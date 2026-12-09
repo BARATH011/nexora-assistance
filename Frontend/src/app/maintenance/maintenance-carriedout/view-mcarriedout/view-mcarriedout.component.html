@@ -1,0 +1,424 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="send()">
+    <div class="row">
+        <div class="col-xl-12">
+
+            <div>
+
+                <div class="container" #printContent>
+                    <div class="form">
+                        <h2> </h2>
+
+                        <div class="row col-sm-12 mb-3">
+                            <div class="col-sm-4">
+                                <div class="form-group row">
+                                    <label for="location_id" class="col-sm-6 required">Location</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{getLocationName(model.location_id)}}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="type_id" class="col-sm-6 required">
+                                        Type</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{getTypeName(model.type_id) }}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="wo_id" class="col-sm-6 required">Fleet No</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{model.vehicles?.item_no }}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="description" class="col-sm-6 required">Description
+                                    </label>
+                                    <div class="col-sm-6 text-left">
+                                        {{model.description }}
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="mplan_id" class="col-sm-6 required">Maintenance Plan No.</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{model.mplan?.plan_no }}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="checklist_id" class="col-sm-6 ">Check List No.</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{model.checklist?.name }}
+                                    </div>
+                                </div>
+
+
+                            </div>
+                            <div class="col-sm-4">
+
+
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="form-group row ">
+                                    <label for="carriedout_no" class="col-sm-6 required">No</label>
+
+                                    <div class="col-sm-6 text-left">
+                                        {{model.carriedout_no }}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="document_date" class="col-sm-6 required">Document
+                                        Date</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{model.document_date | dateFormat}}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="status" class="col-sm-6 required">Status</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.status }}
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="technician_id" class="col-sm-6 required">Technician</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{model.technician?.name }}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="current_reading" class="col-sm-6 ">Current Reading</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.current_reading }}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="freq_in_kmhr" class="col-sm-6 required">Freq. in Km/Hr</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{model.freq_in_kmhr}}
+
+                                    </div>
+                                    <div class="form-group row"
+                                        *ngIf="model.freq_in_kmhr=='Yes' || model.freq_in_kmhr==''">
+                                        <label for="freq_type" class="col-sm-6 ">Freq. Type</label>
+                                        <div class="col-sm-6 text-left">
+                                            {{model.freq_type }}
+                                        </div>
+                                    </div>
+                                    <div class="form-group row" *ngIf="model.freq_in_kmhr=='No'">
+                                        <label for="frequency" class="col-sm-6 ">Frequency
+                                        </label>
+                                        <div class="col-sm-6 text-left">
+                                            {{ model.frequency }}
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-sm-12 mb-3">
+
+
+                                <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+                                    <li class="nav-item" [ngbNavItem]="1">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Maintenance Activites</a>
+                                        <ng-template ngbNavContent>
+
+
+
+                                            <div class=" col-sm-12 row item_contents">
+
+                                                <div class="table-responsive">
+
+                                                    <table class="table table-bordered">
+                                                        <tr>
+                                                            <th>#
+                                                            </th>
+                                                            <th>Activity
+                                                            </th>
+                                                            <th>Service/Changed</th>
+                                                            <th>Satisfactory?</th>
+                                                            <th>Status
+                                                            </th>
+                                                            <th>Remarks</th>
+
+                                                        </tr>
+
+
+                                                        <tr *ngFor="let item of model.activities; let i = index"
+                                                            [ngClass]="{ 'highlight': item.is_selected}">
+                                                            <th scope="row"
+                                                                (click)="toggleActivitiesSelected($event, item)">
+                                                                {{ i
+                                                                + 1 }}</th>
+                                                            <td>{{ item.activity_name }}</td>
+                                                            <td class="text-center"><input type="checkbox"
+                                                                    class="border_none "
+                                                                    [(ngModel)]="item.service_changed"
+                                                                    name="service_changed_{{i}}" [disabled]="true">
+                                                            </td>
+                                                            <td class="text-center"><input type="checkbox"
+                                                                    class="border_none " [(ngModel)]="item.satisfactory"
+                                                                    name="satisfactory_{{i}}" [disabled]="true">
+                                                            </td>
+                                                            <td>
+                                                                {{item.status }}
+                                                            </td>
+                                                            <td>{{ item.remarks }}
+                                                            </td>
+
+                                                        </tr>
+                                                        <tr *ngFor="let i of emptyActivityRows; let last = last">
+                                                            <th>&nbsp;
+                                                            </th>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+
+                                                        </tr>
+
+                                                    </table>
+
+                                                </div>
+
+                                            </div>
+                                        </ng-template>
+                                    </li>
+
+                                    <li class="nav-item" [ngbNavItem]="2">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Spares / Consumables
+                                            Details</a>
+                                        <ng-template ngbNavContent>
+                                            <div class=" col-sm-12 row item_contents">
+
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <tr>
+                                                            <th>#
+                                                            </th>
+                                                            <th>Item ID
+                                                            </th>
+                                                            <th>Item Description</th>
+                                                            <th>Item Type</th>
+                                                            <th>UOM</th>
+                                                            <th>Quantity </th>
+                                                            <th>Warehouse</th>
+                                                            <th>Stock</th>
+                                                            <th>Unit Price</th>
+                                                            <th>Total</th>
+                                                            <th>Remarks</th>
+                                                        </tr>
+
+
+                                                        <tr *ngFor="let item of model.items; let i = index"
+                                                            [ngClass]="{ 'highlight': item.is_selected}">
+                                                            <th scope="row" (click)="toggleItemSelected($event, item)">
+                                                                {{ i
+                                                                + 1 }}</th>
+                                                            <td>
+                                                                {{item.item_no }}
+
+                                                            </td>
+                                                            <td class="text-center">{{ item.item_name }}</td>
+                                                            <td class="text-center"> {{item.item_type }}</td>
+                                                            <td class="text-center"> {{getUomName(item.uom_code) }} </td>
+                                                            <td class="text-center"> {{item.quantity }}</td>
+                                                            <td> {{getWarehouseName(item.warehouse_id)}} </td>
+                                                            <td class="text-center">{{ item.stock }} </td>
+                                                            <td>{{ item.unit_price }} </td>
+                                                            <td>{{item.total}} </td>
+                                                            <td> {{item.remarks }} </td>
+                                                        </tr>
+                                                        <tr *ngFor="let i of emptyRows; let last = last">
+                                                            <th>&nbsp;
+                                                            </th>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+
+                                                        </tr>
+
+                                                    </table>
+
+                                                </div>
+                                            </div>
+
+                                        </ng-template>
+                                    </li>
+                                    <li class="nav-item" [ngbNavItem]="3">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">ManHours Cost
+                                            Details</a>
+                                        <ng-template ngbNavContent>
+                                            <div class=" col-sm-12 row item_contents">
+
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <tr>
+                                                            <th>#
+                                                            </th>
+                                                            <th>Employee Name
+                                                            </th>
+                                                            <th>Man Hours Spent</th>
+                                                            <th>Cost / Hrs</th>
+                                                            <th>Total Cost</th>
+
+                                                            <th>Remarks</th>
+
+                                                        </tr>
+
+
+                                                        <tr *ngFor="let item of model.manhours_cost; let i = index"
+                                                            [ngClass]="{ 'highlight': item.is_selected}">
+                                                            <th scope="row" (click)="toggleMHSelected($event, item)">
+                                                                {{ i
+                                                                + 1 }}</th>
+                                                            <td>
+                                                                {{item.employee_name}}
+
+
+                                                            </td>
+                                                            <td class="text-center"> {{item.manhours_spent }} </td>
+                                                            <td class="text-center">{{ item.cost_hrs }}</td>
+                                                            <td class="text-center">{{item.total_cost}}
+
+                                                            </td>
+                                                            <td class="text-center">{{ item.remarks }} </td>
+
+
+
+                                                        </tr>
+                                                        <tr *ngFor="let i of emptyManhoursRows; let last = last">
+                                                            <th>&nbsp;
+                                                            </th>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+                                                            <td>&nbsp;
+                                                            </td>
+
+                                                        </tr>
+
+                                                    </table>
+
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                    <li class="nav-item" [ngbNavItem]="4">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Attachments</a>
+                                        <ng-template ngbNavContent>
+                                            <app-attachments [id]="model.id" [type]="types" [edit]="false"
+                                                [attachData]="model.attachments_list"
+                                                (attachmentsChanged)="updateAttachments($event)"></app-attachments>
+
+                                        </ng-template>
+                                    </li>
+                                </ul>
+                                <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                            </div>
+
+                            <div class="form-group col-sm-12  row mb-3">
+
+
+                                <div class="col-sm-6">
+
+                                    <div class="form-group row">
+                                        <label for="prepared_by" class="col-sm-6 required">Prepared By</label>
+                                        <div class="col-sm-6 text-left">
+                                            {{model.preparedBy?.name }}
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="approved_by" class="col-sm-6 ">Approved By</label>
+                                        <div class="col-sm-6 text-left">
+                                            {{model.approvedBy?.name }}
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="remarks" class="col-sm-6 ">
+                                            Remarks</label>
+                                        <div class="col-sm-6 text-left">
+                                            {{model.remarks }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="form-group row">
+                                        <label for="grand_total" class="col-sm-6">Grand Total</label>
+                                        <div class="col-sm-6 text-left">
+                                            {{model.grand_total }}
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="approved_status" class="col-sm-6">Approved Status</label>
+                                        <div class="col-sm-6 text-left">
+                                            {{ model.approved_status }}
+
+                                        </div>
+                                    </div>
+                                    <div class="form-group row" *ngIf="editMode">
+                                        <label for="material_issue_no" class="col-sm-6 ">Material Issue No
+                                            <button *ngIf="model.material_issue_id" type="button"
+                                                class="btn btn-sm btn-link-warning btn-eye"
+                                                (click)="viewDocument(model.material_issue_id)"><i
+                                                    class="fas fa-eye text-right"></i></button>
+                                        </label>
+
+                                        <div class="col-sm-6 text-left">
+                                            {{model.material_issue_no }}
+
+                                        </div>
+                                    </div>
+
+
+
+
+
+
+
+                                </div>
+
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</app-modal>

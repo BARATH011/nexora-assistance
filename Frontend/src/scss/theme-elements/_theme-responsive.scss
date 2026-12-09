@@ -1,0 +1,280 @@
+// =============================================================================
+//  CENTRAL THEME — RESPONSIVE HARDENING
+// -----------------------------------------------------------------------------
+//  Cross-breakpoint fixes on top of Datta's existing responsive rules and the
+//  shell / dashboard / header partials. Presentation only — no templates, no
+//  logic. Loaded last from `styles.scss`.
+//
+//  Breakpoints used (Bootstrap-aligned):
+//    ≥1400  xxl   ·  1200–1399  xl   ·  992–1199  lg
+//    768–991  md  ·  576–767   sm   ·  <576  xs
+// =============================================================================
+
+// ---------------------------------------------------------------------------
+//  1 · Global "no horizontal page overflow" guard
+// ---------------------------------------------------------------------------
+//  Keep the h-scroll clip on <html> ONLY. `overflow` on <body> makes the body
+//  the scroll container for `position: sticky` descendants (the dynamic tab
+//  strip) while <html> is what actually scrolls — which silently breaks sticky.
+//  <html>'s overflow-x still propagates to the viewport, so the page keeps its
+//  no-horizontal-scrollbar guarantee.
+html {
+  max-width: 100%;
+  overflow-x: hidden;               // canonical no-h-scroll (propagates to the viewport)
+}
+body {
+  max-width: 100%;
+  overflow-x: clip; 
+}
+.pcoded-main-container,
+.pcoded-wrapper,
+.pcoded-content,
+.pcoded-inner-content,
+.page-wrapper,
+.main-body {
+  max-width: 100%;
+  min-width: 0;
+}
+
+// ---------------------------------------------------------------------------
+//  2 · Charts never push the layout (ApexCharts keeps a stale pixel width
+//      between a resize and its own reflow)
+// ---------------------------------------------------------------------------
+apx-chart,
+.apexcharts-canvas,
+.apexcharts-canvas svg {
+  max-width: 100% !important;
+}
+apx-chart {
+  display: block;
+  overflow: hidden;
+}
+
+// ---------------------------------------------------------------------------
+//  3 · Wide content scrolls inside its own box, never the page
+// ---------------------------------------------------------------------------
+.table-responsive,
+.single-table-container,
+.table-container,
+.dataTables_wrapper .dataTables_scrollBody {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+// pre / code / long unbroken strings
+.card-body pre { max-width: 100%; overflow-x: auto; }
+
+// ---------------------------------------------------------------------------
+//  4 · KPI card grid — de-densify below xxl so tiles stay readable
+//      (the markup ships `col-md-2` = 6-up from 768px, which is far too tight)
+// ---------------------------------------------------------------------------
+@media (max-width: 1399.98px) {
+  .row > [class*="col-"]:has(> .kpi-tile),
+  .row > [class*="col-"]:has(> .kpi-tile-blue),
+  .sc-summary > [class*="col-"] {
+    flex: 0 0 25%;
+    max-width: 25%;                 // 4-up
+  }
+}
+@media (max-width: 991.98px) {
+  .row > [class*="col-"]:has(> .kpi-tile),
+  .row > [class*="col-"]:has(> .kpi-tile-blue) {
+    flex: 0 0 33.3333%;
+    max-width: 33.3333%;            // 3-up (tablet)
+  }
+  .sc-summary > [class*="col-"] { flex: 0 0 25%; max-width: 25%; }
+}
+@media (max-width: 767.98px) {
+  .row > [class*="col-"]:has(> .kpi-tile),
+  .row > [class*="col-"]:has(> .kpi-tile-blue),
+  .sc-summary > [class*="col-"] {
+    flex: 0 0 50%;
+    max-width: 50%;                 // 2-up (mobile)
+  }
+}
+
+// alert / RAG cards: comfortable stacking on small screens
+@media (max-width: 575.98px) {
+  .row > [class*="col-"]:has(> .alert-card) { flex: 0 0 100%; max-width: 100%; }
+  .rag-matrix .rag-cell { flex: 1 1 100%; max-width: 100%; }
+  .card .card-body,
+  .card .card-block { padding: 14px; }
+}
+
+// ---------------------------------------------------------------------------
+//  5 · Header — recover the global search on narrow desktops / large tablets
+// ---------------------------------------------------------------------------
+@media (min-width: 992px) and (max-width: 1279.98px) {
+  body .pcoded-header {
+    .user-chip__meta { display: none; }          // avatar + caret only
+    app-nav-left .full-screen { display: none; }  // free up space for search
+    .db-badge { display: none; }
+    app-nav-left app-search-dropdown,
+    #main-search { max-width: 320px; }
+    #main-search .input-group { min-width: 150px; }
+    app-nav-right > .navbar-nav { gap: 2px; }
+  }
+}
+
+// ---------------------------------------------------------------------------
+//  5b · Desktop — keep the rail a fixed viewport panel
+//      nav-content adds `.menupos-static` (position:absolute; height:100%)
+//      when the page first loads narrow, and never removes it on resize past
+//      992px. That leaves the desktop sidebar absolutely-positioned against a
+//      full-page-tall inline host — it balloons to ~13000px and its content
+//      scrolls out of view. Pin it here regardless of that stale class.
+// ---------------------------------------------------------------------------
+@media (min-width: 992px) {
+  body .pcoded-navbar,
+  body .pcoded-navbar.menupos-static {
+    position: fixed !important;
+    top: 0;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    transform: none !important;
+    margin-left: 0 !important;
+  }
+}
+
+// ---------------------------------------------------------------------------
+//  6 · Mobile / tablet — off-canvas drawer + collapsed "⋯" header panel
+// ---------------------------------------------------------------------------
+.pc-menu-backdrop { display: none; }   // only active in the mobile block below
+
+@media (max-width: 991.98px) {
+  // Datta's stock off-canvas hide is `margin-left: -Menu-width`, but on this
+  // shell the <app-admin> host is `display:inline`, which over-constrains the
+  // abs-positioned navbar and makes that negative margin do nothing (the menu
+  // never closes). Slide it with a transform instead.
+  body .pcoded-navbar {
+    z-index: 1031;
+    // stock mobile rule switches to `position:absolute; height:100%`, but the
+    // <app-admin> host is a full-page-tall inline box, so the rail balloons to
+    // ~15000px and its content scrolls out of view. Keep it a fixed viewport
+    // panel and slide it with a transform.
+    position: fixed !important;
+    top: 0;
+    height: 100vh !important;
+    margin-left: 0 !important;
+    transform: translateX(-100%);
+    transition: transform 0.28s ease, box-shadow 0.28s ease;
+    will-change: transform;
+  }
+  body .pcoded-navbar.mob-open {
+    transform: translateX(0) !important;
+    box-shadow: 0 0 0 100vmax rgba(16, 24, 40, 0.42);
+  }
+
+  // tap-to-close backdrop (sits under the drawer, over everything else)
+  .pc-menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1030;
+  }
+
+  // the "⋯" panel: stacked, full-width, usable search
+  body .pcoded-header .navbar-collapse {
+    align-items: stretch;
+
+    app-nav-left,
+    app-nav-right {
+      display: block;
+      width: 100%;
+      margin: 0;
+    }
+    app-nav-left > .navbar-nav,
+    app-nav-right > .navbar-nav {
+      display: flex;
+      flex-direction: row;       // Bootstrap's .navbar-nav is column below the expand bp
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      width: 100%;
+    }
+
+    // the sidebar already carries the brand — drop the redundant header logo
+    app-nav-left > .navbar-nav > li:first-child { display: none; }
+
+    // search — full width, first
+    app-nav-left .nav-search-item {
+      order: -1;
+      display: block;
+      width: 100%;
+      flex: 0 0 100%;
+    }
+    app-nav-left app-search-dropdown,
+    #main-search,
+    #main-search .input-group,
+    app-search-dropdown .dropdown {
+      width: 100% !important;
+      max-width: none !important;
+    }
+    #main-search .input-group .form-control { width: 100% !important; }
+    app-search-dropdown ul { width: 100%; }
+
+    app-nav-left .full-screen { display: none; }
+
+    // right controls flow in a single wrapping row, not a tall stack
+    app-nav-right > .navbar-nav {
+      justify-content: flex-start;
+      align-items: center;
+    }
+    app-nav-right > .navbar-nav > li {
+      flex: 0 0 auto;
+      width: auto;
+      display: flex;
+      align-items: center;
+    }
+    app-nav-right .drp-user { margin-left: auto; }   // push user chip to the end
+    .user-chip__meta { display: flex; }
+    .db-badge { display: inline-flex; }
+  }
+}
+
+// ---------------------------------------------------------------------------
+//  6b · Tabs scroll horizontally instead of wrapping on narrow screens
+// ---------------------------------------------------------------------------
+@media (max-width: 767.98px) {
+  .nav-tabs,
+  .sc-tabs,
+  ul[ngbNav].nav-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    &::-webkit-scrollbar { display: none; height: 0; }
+
+    .nav-item,
+    .nav-link { flex: 0 0 auto; white-space: nowrap; }
+  }
+}
+
+// ---------------------------------------------------------------------------
+//  7 · Content padding scales down on small screens
+// ---------------------------------------------------------------------------
+@media (max-width: 767.98px) {
+  .pcoded-content { padding: 8px 12px 20px; }
+  .page-header { padding: 8px 0 2px; }
+  .page-header-title h5,
+  .page-header .page-block h5 { font-size: 18px; }
+}
+@media (max-width: 575.98px) {
+  .pcoded-content { padding: 6px 10px 16px; }
+  .card { margin-bottom: 14px; }
+  // stacked toolbars (Add / Refresh / filter Apply-Reset rows)
+  .d-flex.justify-content-between { flex-wrap: wrap; gap: 8px; }
+}
+
+// ---------------------------------------------------------------------------
+//  8 · Custom filter / toolbar rows wrap instead of overflowing
+// ---------------------------------------------------------------------------
+app-common-filter .container { padding-left: 12px !important; padding-right: 12px; }
+@media (max-width: 767.98px) {
+  app-common-filter .row > [class*="col-"] { flex: 0 0 50%; max-width: 50%; }
+}
+@media (max-width: 479.98px) {
+  app-common-filter .row > [class*="col-"] { flex: 0 0 100%; max-width: 100%; }
+}

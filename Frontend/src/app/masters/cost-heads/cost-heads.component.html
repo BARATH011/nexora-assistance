@@ -1,0 +1,96 @@
+<!-- <div class="row" >
+    <div class="col-xl-12">
+         
+      <app-card
+        [cardTitle]="title"
+        [options]="false"
+        [buttonConfig]="buttonConfig"
+        blockClass="p-0"
+      >
+        <div class="table-responsive">
+          <app-data-table 
+          [headers]="tableHeaders"   
+          [tableData]="dataList" 
+          [buttonConfig]="rowBtnConfig"
+        ></app-data-table>
+
+         
+        </div>
+      </app-card>
+    </div>
+    </div> -->
+
+
+<div class="row">
+    <div class="col-xl-12">
+
+        <app-card [cardTitle]="title" [options]="false" [buttonConfig]="buttonConfig" blockClass="p-0">
+            <!-- <div class="table-responsive" >
+        <app-data-table 
+        [type]="'multiSelect'"
+        
+        [headers]="tableHeaders"  
+         [tableData]="dataList" 
+         (selectedItemsChange)="handleSelectedItems($event)"
+         ></app-data-table>
+    </div> -->
+            <div class="table-container">
+                <div class="single-table-container">
+                    
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <!-- <th>#</th> -->
+                                <th>Select</th>
+
+                                <th>Cost Head</th>
+                                <th>Cost Type</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let list of dataList; let i = index">
+                                <!-- <th scope="row">{{i+1}}</th> -->
+                                <th class="text-center">
+                                    <input type="checkbox" [id]="'checkbox_' + list.id"
+                                        [name]="'selectedParent_' + list.id" [value]="list.id"
+                                        [checked]="list.selected" (change)="toggleLock($event, list.id, list)">
+                                </th>
+                                @if(list.selected){
+                                <td>
+                                    <input type="text" class="form-control form-control-sm" placeholder="Name"
+                                        name="name_{{list.id}}" [(ngModel)]="list.name"   required />
+                                </td>
+                                <td>
+                                    <select class="form-select" placeholder="Country" name="country_id"
+                                                [(ngModel)]="list.cost_type" #country_id="ngModel"
+                                                 >
+                                                <option *ngFor="let items of cost_type_list" [value]="items" [selected]="items == list.cost_type">{{
+                                                    items }}</option>
+                                            </select>
+                                </td>
+                                }
+                                @else {
+                                <td>{{list.name}}</td>
+                                <td>{{list.cost_type}}</td>
+                                }
+
+
+                            </tr>
+                            <tr *ngIf="!(dataList && dataList.length > 0)">
+                                <td colspan="6" class="text-center">No data available</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+
+                </div>
+                <div class="col-sm-12 text-right">
+                    <button class="btn btn-sm btn-primary" (click)="updateItem()">Update</button>
+                    <!-- <button class="btn btn-sm btn-primary" (click)="toggleselectAll(true)">Select All</button>
+                    <button class="btn btn-sm btn-primary" (click)="toggleselectAll(false)">Clear Selection</button> -->
+                </div>
+            </div>
+        </app-card>
+    </div>
+</div>

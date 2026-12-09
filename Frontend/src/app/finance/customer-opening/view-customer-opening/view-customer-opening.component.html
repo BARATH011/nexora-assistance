@@ -1,0 +1,147 @@
+<!-- Modal Window -->
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName">
+    <div class="row">
+        <div class="col-xl-12">
+            <ng-container *ngTemplateOutlet="sharedContent"></ng-container>
+        </div>
+    </div>
+</app-modal>
+
+
+<ng-template #sharedContent>
+    <div class="row">
+        <div class="col-xl-12">
+            <div class="container">
+                <div class="form">
+
+
+                    <div class="row mb-3">
+                        <div class="row col-sm-12">
+
+                            <div class="form-group row col-sm-6">
+                                <label for="document_no" class="col-sm-4 required">No.</label>
+                                <div class="col-sm-8 text-left">
+                                    {{ model.document_no }}
+                                </div>
+                            </div>
+
+                            <div class="form-group row col-sm-6">
+                                <label for="document_date" class="col-sm-4 required">Document Date</label>
+                                <div class="col-sm-8 text-left">
+                                    {{ model.document_date | dateFormat}}
+                                </div>
+                            </div>
+
+
+
+                            <div class="form-group row col-sm-6">
+                                <label for="posting_date" class="col-sm-4 required">Posting Date</label>
+                                <div class="col-sm-8 text-left">
+                                    {{ model.posting_date | dateFormat}}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="ref_no1" class="col-sm-4">Ref 1.</label>
+                                <div class="col-sm-8 text-left">
+                                    {{ model.ref_no1 }}
+                                </div>
+                            </div>
+
+                            <!-- Right Column -->
+                            <div class="form-group row col-sm-6">
+                                <label for="ref_no2" class="col-sm-4">Ref 2.</label>
+                                <div class="col-sm-8 text-left">
+                                    {{ model.ref_no2 }}
+                                </div>
+                            </div>
+
+                            <!-- <div class="form-group row col-sm-6"  >
+      <label for="price_source" class="col-sm-4">Price Source for Whse Stock Posting</label>
+      <div class="col-sm-8 text-left">
+        {{ model.price_source }}
+      </div>
+    </div> -->
+                        </div>
+                    </div>
+
+
+
+                    <!-- Items Table -->
+                    <div class="item_contents">
+                        <div class="entries table-responsive">
+                            <table class="table table-bordered">
+
+                                <tr>
+                                    <th>#</th>
+                                    <th>G/L Acct/BP No.</th>
+                                    <th>G/L Acct/BP Name</th>
+                                    <th>Debit</th>
+                                    <th>Credit</th>
+                                </tr>
+
+                                <tr *ngFor="let item of model.items; let i = index">
+                                    <th scope="row">{{ i + 1 }}</th>
+                                    <td>
+                                        <div class="input-group">
+                                            {{ item.bp_gl_account_no }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {{ item.bp_gl_account_name }}
+                                    </td>
+
+                                    <td class="text-right">
+                                        {{item?.debit | numberFormat}}
+                                    </td>
+                                    <td class="text-right">
+                                        {{item.credit| numberFormat }}
+                                    </td>
+
+                                </tr>
+                                <tr>
+                                    <td colspan="3"></td>
+                                    <td class="text-right">{{(model?.total_debit || 0) | numberFormat }}</td>
+                                    <td class="text-right">{{(model?.total_credit || 0) | numberFormat}}</td>
+
+                                </tr>
+                                
+
+                            </table>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-6">
+                            <div class="form-group row">
+                                <label for="remarks" class="col-sm-6 col-form-label">Remarks</label>
+                                <div class="col-sm-6">
+                                    {{ model.remarks }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row" *ngIf="model.journal_id">
+                        <label for="journal_id" class="col-sm-4 ">Journal Entry No. </label>
+                        <div class="col-sm-8 text-left">
+                            <button type="button" class="btn btn-sm btn-link-warning btn-eye"
+                                (click)="viewJournal(model.journal_id)"><i class="fas fa-eye text-right"></i></button>
+                            {{
+                            model.journal_no }}
+                        </div>
+                    </div>
+                    <!-- <div class="row mb-3">
+                        <div class="col-sm-6">
+                            <div class="form-group row">
+                                <label for="journal_remark" class="col-sm-6 col-form-label">Journal Remark</label>
+                                <div class="col-sm-6">
+                                    {{ model.journal_remark }}
+                                </div>
+                            </div>
+                        </div>
+                    </div> -->
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>

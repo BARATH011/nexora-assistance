@@ -1,0 +1,294 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="closeModal()">
+
+    <div class="row">
+        <div class="col-xl-12">
+
+            <div>
+                <div class="container" #printContent>
+                    <div class="form">
+                        <h2> </h2>
+                        <!-- Header Section -->
+                        <div class="row col-sm-12">
+                            <!-- Company Code Dropdown -->
+                            <div class="form-group row col-sm-6">
+                                <label for="company_code" class="col-sm-4 required">Company Code</label>
+                                <div class="col-sm-8 text-left">
+
+                                    {{model.customer?.code }}
+
+                                </div>
+                            </div>
+
+                            <!-- Job Delivery No Input -->
+                            <div class="form-group row col-sm-6">
+                                <label for="job_delivery_no" class="col-sm-4 required">Job Delivery No</label>
+                                <div class="col-sm-8">
+
+                                    {{ model.job_delivery_no }}
+
+                                </div>
+                            </div>
+
+                            <!-- Company Name Dropdown -->
+                            <div class="form-group row col-sm-6">
+                                <label for="company_name" class="col-sm-4 required">Company Name</label>
+                                <div class="col-sm-8 text-left">
+                                    {{model.company_name }}
+
+                                </div>
+                            </div>
+                            <!-- Delivery Date -->
+                            <div class="form-group row col-sm-6">
+                                <label for="delivery_date" class="col-sm-4 required">Delivery Date</label>
+                                <div class="col-sm-8 text-left">
+                                    {{model.delivery_date }}
+
+                                </div>
+                            </div>
+
+
+                            <!-- Job Work No -->
+                            <div class="form-group row  col-sm-6">
+                                <label for="job_work_order_id" class="col-sm-4 required">Job Work Order No
+                                    <!-- <button *ngIf="model?.job_workno" type="button"
+                                            class="btn btn-sm btn-link-warning btn-eye text-right"
+                                            (click)="ViewDocument('Sales Orders', model?.job_workno)"><i
+                                                class="fas fa-eye text-right" title="View"></i></button> -->
+                                </label>
+                                <div class="col-sm-8 text-left">
+
+                                    {{ model.job_workorder?.job_work_order_no }}
+                                </div>
+                            </div>
+
+
+                            <!-- Status Dropdown -->
+                            <div class="form-group row col-sm-6">
+                                <label for="status" class="col-sm-4 required">Status</label>
+                                <div class="col-sm-8 text-left">
+                                    {{model.status }}
+                                </div>
+                            </div>
+
+                            <!---Tabs-->
+                            <div class="col-sm-12 mb-3">
+                                <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+                                    <!-- Item Details Tab -->
+                                    <li class="nav-item" [ngbNavItem]="1">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Item
+                                            Details</a>
+                                        <ng-template ngbNavContent>
+                                            <div class="col-sm-12 row item_contents">
+
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Item Code</th>
+                                                            <th>Item Name</th>
+                                                            <th>SAC Code</th>
+                                                            <th>Work Description</th>
+                                                            <th>UOM</th>
+                                                            <th>Qty</th>
+                                                            <th>Job Rate</th>
+                                                            <th>Base Amount</th>
+                                                            <th>Discount Amount</th>
+                                                            <th>Price After discount</th>
+                                                            <th>Tax Code</th>
+                                                            <th>Tax Amount</th>
+                                                            <th>Total Amount</th>
+                                                            <th>Remarks</th>
+                                                            <th>Line Status</th>
+                                                            <th>Open Qty</th>
+                                                            <th></th>
+                                                        </tr>
+                                                        <tr *ngFor="let item of model.items; let i = index">
+                                                            <th scope="row">{{ i + 1 }}</th>
+                                                            <td>
+                                                                {{item.item_no }}
+                                                            </td>
+                                                            <td>
+                                                                {{ item.item_name }}
+                                                            </td>
+                                                            <td>
+                                                                {{ item.sac_code}}
+                                                            </td>
+                                                            <td>
+                                                                {{ item.work_description}}
+                                                            </td>
+                                                            <td>
+                                                                {{ item.uom_code}}
+                                                            </td>
+                                                            <td class="text-right">
+                                                                {{ item.quantity }}
+                                                            </td>
+                                                            <td class="text-right">
+                                                                {{ item.job_work_rate}}
+                                                            </td>
+                                                            <td class="text-right">{{ item.base_amount | numberFormat }}
+                                                            </td>
+                                                            <td class="text-right">
+                                                                {{ item.discount_amount}}
+                                                            </td>
+                                                            <td class="text-right">{{item.price_after_discount |
+                                                                numberFormat }}</td>
+                                                            <td>
+                                                                {{item.tax_code }}
+                                                            </td>
+                                                            <td class="text-right">{{ item.tax_amount | numberFormat }}
+                                                            </td>
+                                                            <td class="text-right">{{ item.total_amount | numberFormat
+                                                                }}
+                                                            </td>
+                                                            <td> {{item.remarks }}</td>
+                                                            <td>
+                                                                {{getStatus(item.delivery_status)}}</td>
+                                                            <td>{{item?.delivery_remaining_qty}}</td>
+                                                        </tr>
+                                                        <tr *ngFor="let i of emptyRows; let last = last">
+                                                            <th>&nbsp;</th>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                        </tr>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+
+
+
+                                    <!-- BOM Details Tab -->
+                                    <li class="nav-item" [ngbNavItem]="3">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-bom"
+                                            aria-selected="true">BOM
+                                            Details</a>
+                                        <ng-template ngbNavContent>
+                                            <div class="col-sm-12 row item_contents">
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Item No</th>
+                                                            <th>Description</th>
+                                                            <th>Process ID</th>
+                                                            <th>UOM</th>
+                                                            <th>Quantity</th>
+                                                            <th>Warehouse</th>
+                                                            <!-- <th>Issue Method</th>
+                                                                <th>Last Purchase Price</th> -->
+                                                            <th>Remarks</th>
+                                                        </tr>
+
+                                                        <tr *ngFor="let bom of getBomDetailsForItem(model.items[currentItemIndex]?.id); let i = index"
+                                                            [ngClass]="{ 'highlight': bom.is_selected }">
+                                                            <td>{{ i + 1 }}</td>
+                                                            <td>{{ bom.item_no }}</td>
+                                                            <td> {{bom.description }}</td>
+                                                            <td>{{ bom.process_id }}</td>
+                                                            <td>{{ bom.uom_group_id }}</td>
+                                                            <td>{{ bom.quantity }}</td>
+                                                            <td>{{ bom.warehouse_id }}</td>
+                                                            <!-- <td>{{ bom.issue_method }}</td>
+                                                                <td> {{bom.last_purchase_price }}</td> -->
+                                                            <td>
+                                                                {{ bom.remarks }}
+                                                            </td>
+                                                        </tr>
+
+                                                        <tr *ngFor="let i of emptyBomRows; let last = last">
+                                                            <th>&nbsp;</th>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <!-- <td>&nbsp;</td>
+                                                                <td>&nbsp;</td> -->
+                                                        </tr>
+
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+
+                                    <!-- Note Tab -->
+                                    <li class="nav-item" [ngbNavItem]="4">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-notes">Notes</a>
+                                        <ng-template ngbNavContent>
+                                            <div class="row col-sm-12">
+                                                <div class="form-group row col-sm-12">
+                                                    <label for="remarks" class="col-sm-6">Notes</label>
+                                                    <div class="col-sm-6 text-left">
+                                                        {{model.remarks }}
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+
+                                    <!-- Attachments Tab -->
+                                    <li class="nav-item" [ngbNavItem]="5">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-attachments">Attachments</a>
+                                        <ng-template ngbNavContent>
+                                            <app-attachments [id]="model.id" [type]="types" [edit]="false"
+                                                [attachData]="model.attachments_list"></app-attachments>
+                                        </ng-template>
+                                    </li>
+                                </ul>
+                                <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                            </div>
+
+                            <div class="form-group col-sm-12 row">
+                                <div class="form-group row col-sm-6" style="height: fit-content;">
+                                    <div class="form-group row ">
+                                        <label for="sales_emp_id" class="col-sm-4 required">Prepared By</label>
+                                        <div class="col-sm-8 text-left">
+
+                                            {{model.preparedBy?.name}}
+
+                                        </div>
+                                    </div>
+
+
+                                    <div class="form-group row">
+                                        <label for="remarks" class="col-sm-4 ">Remarks</label>
+                                        <div class="col-sm-8 text-left">
+                                            {{model.remarks }}
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</app-modal>
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

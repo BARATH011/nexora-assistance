@@ -1,0 +1,1029 @@
+<!-- <div class="row">
+  <div class="col-xl-12">
+    <app-card [cardTitle]="title" [options]="false" blockClass="p-0">
+      <div>
+        <div class="container"> -->
+          <ng-container [ngTemplateOutlet]="viewMode ? modalTemplate : pageTemplate"></ng-container>
+
+<ng-template #modalTemplate>
+  <app-modal [modalHeader]="title" [loading]="loading" [footer]="false" (onSubmitForm)="back()">
+    <div class="container" #printContent>
+      <ng-container *ngTemplateOutlet="contentTemplate"></ng-container>
+    </div>
+  </app-modal>
+</ng-template>
+
+<ng-template #pageTemplate>
+  <div class="row">
+    <div class="col-xl-12">
+      <app-card [cardTitle]="title" [options]="false" [iconButtonConfig]="iconButtonConfig" blockClass="p-0">
+        <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+          <ng-container *ngTemplateOutlet="contentTemplate"></ng-container>
+        </div>
+      </app-card>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #contentTemplate>
+          <div class="form">
+            <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+              <div class="row col-sm-12">
+                <!-- Left Column -->
+                <div class="col-sm-6">
+                  <!-- Customer Code -->
+                  <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !customer_id.valid }">
+                    <label for="customer_id" class="col-sm-4 required">Customer Code</label>
+                    <!-- <div class="col-sm-8 text-left">
+                      <div class="input-container input-group">
+                        <input type="hidden" name="customer_id" [(ngModel)]="model.customer_id" #customer_id="ngModel"
+                          required>
+                        <input #searchInput type="text" placeholder="Customer Code" class="form-control form-control-sm"
+                          (keydown)="onKeyDown($event, 'customer')" [value]="model.customer?.code"
+                          (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)" readonly>
+                        <button type="button" class="btn btn-outline-primary search-icon"
+                          [class.active]="searchIconActive" (click)="openAddModal('customer')">
+                          <i class="feather icon-search"></i>
+                        </button>
+                      </div>
+                      <small *ngIf="f.submitted && !customer_id.valid" class="text-danger">Customer Code is
+                        required</small>
+                    </div> -->
+                    <div class="col-sm-8 text-left">
+                      <div class="input-container input-group">
+                        <input type="hidden" placeholder="Customer" name="customer_id" [(ngModel)]="model.customer_id"
+                          #customer_id="ngModel" required>
+
+                        <!-- Customer Code with eye icon near value -->
+                        <div class="customer-code-box form-control form-control-sm">
+                          <span>{{ model.customer?.code }}</span>
+                          <i *ngIf="model.customer_id" class="fas fa-eye customer-eye-icon" title="View Customer"
+                            (click)="viewCustomerDetails()"></i>
+                        </div>
+
+                        <button type="button" class="btn btn-outline-primary search-icon"
+                          [class.active]="searchIconActive" (click)="openAddModal('customer')" [disabled]="is_disabled">
+                          <i class="feather icon-search"></i>
+                        </button>
+                      </div>
+
+                      <small *ngIf="f.submitted && !customer_id.valid" class="text-danger">
+                        Customer is required
+                      </small>
+
+                      <input type="hidden" placeholder="tax_applicable" name="tax_applicable"
+                        [(ngModel)]="model.tax_applicable" #tax_applicable="ngModel" readonly>
+                    </div>
+                  </div>
+
+                  <!-- Customer Name -->
+                  <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !customer_name.valid }">
+                    <label for="customer_name" class="col-sm-4 required">Customer Name</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="text" class="form-control form-control-sm" placeholder="Customer Name"
+                        name="customer_name" [(ngModel)]="model.customer_name" #customer_name="ngModel" required
+                        readonly />
+                      <small *ngIf="f.submitted && !customer_name.valid" class="text-danger">Customer Name is
+                        required</small>
+                    </div>
+                  </div>
+
+                  <!-- Contact Person -->
+                  <div class="form-group row">
+                    <label for="contact_person" class="col-sm-4">Contact Person</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="text" class="form-control form-control-sm" placeholder="Contact Person"
+                        name="contact_person" [(ngModel)]="model.contact_person" readonly />
+                    </div>
+                  </div>
+
+                  <!-- Contact Number -->
+                  <div class="form-group row">
+                    <label for="contact_number" class="col-sm-4">Contact Number</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="text" class="form-control form-control-sm" placeholder="Contact Number"
+                        name="contact_number" [(ngModel)]="model.contact_number" readonly />
+                    </div>
+                  </div>
+
+                  <!-- Email ID -->
+                  <div class="form-group row">
+                    <label for="email_id" class="col-sm-4">Email ID</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="email" class="form-control form-control-sm" placeholder="Email ID" name="email_id"
+                        [(ngModel)]="model.email_id" [readonly]="!canEdit"/>
+                    </div>
+                  </div>
+
+                     <!-- Branch -->
+                  <div class="form-group row" *ngIf="enable_branch"
+                    [ngClass]="{ 'has-error': f.submitted && !branch.valid }">
+                    <label for="branch" class="col-sm-4 required">Branch</label>
+                    <div class="col-sm-8 text-left">
+                      <select class="form-select form-control-sm" name="branch" [(ngModel)]="model.branch"
+                        #branch="ngModel" required [disabled]="is_disabled">
+                        <option value="">Select Branch</option>
+                        <option *ngFor="let items of branch_list" [value]="items.id">{{ items.name }}</option>
+                      </select>
+                      <small *ngIf="f.submitted && !branch.valid" class="text-danger">Branch is required</small>
+                    </div>
+                  </div>
+
+                  <!-- Installation Assignment Num -->
+                  <div class="form-group row"
+                    [ngClass]="{ 'has-error': f.submitted && !installation_request_num.valid }">
+                    <label for="installation_request_num" class="col-sm-4 required">Installation Request
+                      Num</label>
+                    <div class="col-sm-8 text-left">
+                      <div class="input-container input-group">
+                        <input type="hidden" name="installation_assignment_id"
+                          [(ngModel)]="model.installation_assignment_id">
+                        <input #searchInput type="text" placeholder="Installation Request Num"
+                          class="form-control form-control-sm" name="installation_request_num"
+                          #installation_request_num="ngModel" [(ngModel)]="model.installation_request_num"
+                          (keydown)="onKeyDown($event, 'install_assign')" [value]="model.install_assign?.assignment_num"
+                          (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)" readonly required>
+                        <!-- <button type="button" class="btn btn-outline-primary search-icon"
+                          [class.active]="searchIconActive" (click)="openAddModal('install_assign')">
+                          <i class="feather icon-search"></i>
+                        </button> -->
+                      </div>
+                      <small *ngIf="f.submitted && !installation_request_num.valid" class="text-danger">Installation
+                        Request Num is required</small>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="col-sm-6">
+                  <!-- Completion Num -->
+                  <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !completion_num.valid }">
+                    <label for="completion_num" class="col-sm-4 required">Completion Num</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="text" class="form-control form-control-sm" placeholder="Completion Num"
+                        name="completion_num" [(ngModel)]="model.completion_num" #completion_num="ngModel" [readonly]="!canEdit" required />
+                      <small *ngIf="f.submitted && !completion_num.valid" class="text-danger">Completion Num is
+                        required</small>
+                    </div>
+                  </div>
+
+                  <!-- Completion Date -->
+                  <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !completion_date.valid }">
+                    <label for="completion_date" class="col-sm-4 required">Document Date</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="date" class="form-control form-control-sm" name="completion_date"
+                        [(ngModel)]="model.completion_date" #completion_date="ngModel" required [readonly]="!canEdit"/>
+                      <small *ngIf="f.submitted && !completion_date.valid" class="text-danger">Completion Date is
+                        required</small>
+                    </div>
+                  </div>
+
+                  <!-- Installation Start Date -->
+                  <div class="form-group row">
+                    <label for="installation_start_date" class="col-sm-4">Installation Start Date <span class="text-danger">*</span></label>
+                    <div class="col-sm-8 text-left">
+                      <input type="date" class="form-control form-control-sm" name="installation_start_date"
+                        [(ngModel)]="model.installation_start_date" [readonly]="!canEdit" required/>
+                    </div>
+                  </div>
+
+                  <!-- Installation End Date -->
+                  <div class="form-group row">
+                    <label for="installation_end_date" class="col-sm-4">Installation End Date <span class="text-danger">*</span></label>
+                    <div class="col-sm-8 text-left">
+                      <input type="date" class="form-control form-control-sm" name="installation_end_date"
+                        [(ngModel)]="model.installation_end_date" [readonly]="!canEdit" required/>
+                    </div>
+                  </div>
+
+
+                  <!-- Sales Employee -->
+                  <div class="form-group row">
+                    <label for="sales_employee" class="col-sm-4">Sales Employee</label>
+                    <div class="col-sm-8 text-left">
+                      <div class="input-container input-group">
+                        <input #searchInput type="text" placeholder="Choose From List"
+                          class="form-control form-control-sm" (keydown)="onKeyDown($event, 'sales_employee')"
+                          [value]="model.sales_employee?.name" (focus)="toggleSearchIcon(true)"
+                          (blur)="toggleSearchIcon(false)" [readonly]="!canEdit">
+                        <button type="button" class="btn btn-outline-primary search-icon"
+                          [class.active]="searchIconActive" (click)="openAddModal('sales_employee')" [disabled]="!canEdit">
+                          <i class="feather icon-search"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                      <!-- Installation Address - col-6 with label 4 and input 8 -->
+                  <div class="form-group row">
+                    <label for="installation_address" class="col-sm-4">Installation Address</label>
+                    <div class="col-sm-8 text-left">
+                      <textarea class="form-control form-control-sm" rows="2" placeholder="Installation Address"
+                        name="installation_address" [(ngModel)]="model.installation_address" [disabled]="!canEdit"></textarea>
+                    </div>
+                  </div>
+
+                        <!-- Status -->
+                  <div class="form-group row">
+                    <label for="status" class="col-sm-4">Status</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="text" class="form-control form-control-sm" placeholder="Status" name="status"
+                        [(ngModel)]="model.status" readonly [readonly]="!canEdit" />
+                    </div>
+                  </div>
+
+                  <!-- Pre Installation Status -->
+                  <!-- <div class="form-group row">
+                    <label for="pre_installation_status" class="col-sm-4">Pre Installation Status</label>
+                    <div class="col-sm-8 text-left">
+                      <select class="form-select form-control-sm" name="pre_installation_status"
+                        [(ngModel)]="model.pre_installation_status">
+                        <option value="">Select Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                        <option value="On Hold">On Hold</option>
+                      </select>
+                    </div>
+                  </div> -->
+                </div>
+              </div>
+
+              <!-- Tabs Section -->
+              <div class="col-sm-12 mb-3">
+                <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+                  <!-- Items Tab -->
+                  <li class="nav-item" [ngbNavItem]="1">
+                    <a class="nav-link" ngbNavLink>Items</a>
+                    <ng-template ngbNavContent>
+                      <div class="col-sm-12 row item_contents">
+                        <div class="table-responsive">
+                          <table class="table table-bordered">
+                            <tr>
+                              <th rowspan="3">S.No</th>
+                              <!-- <th>Model</th> -->
+                              <th rowspan="3">Item No</th>
+                              <th rowspan="3">Item Name</th>
+                              <th rowspan="3">UOM</th>
+                              <!-- <th>SO Qty</th> -->
+                              <th rowspan="3">Invoice Qty</th>
+                              <th rowspan="3">Installed Qty</th>
+                              <th colspan="4">Warranty Period</th>
+                              <th rowspan="3">Remarks</th>
+                              <th rowspan="3"></th>
+                            </tr>
+                            <tr>
+                              <th colspan="2" class="table-header-sticky-row2">Motor</th>
+                              <th colspan="2" class="table-header-sticky-row2">Other Parts</th>
+                            </tr>
+                            <tr>
+                              <th>Start Date</th>
+                              <th>End Date</th>
+                              <th>Start Date</th>
+                              <th>End Date</th>
+                            </tr>
+                            <tr *ngFor="let item of model.items; let i = index"
+                              (contextmenu)="onRightClick($event, item)">
+                              <th scope="row">{{ i + 1 }}</th>
+                              <td>
+                                <div class="input-group w-7">
+                                  <input #searchInput type="text" placeholder="Search..."
+                                    class="form-control form-control-sm" (keydown)="onKeyDown($event, 'items', i)"
+                                    [value]="item.item_no" (focus)="toggleSearchIcon(true)"
+                                    (blur)="toggleSearchIcon(false)">
+                                  <button type="button" class="btn btn-outline-primary search-icon"
+                                    [class.active]="searchIconActive" (click)="openAddModal('items', i)" [disabled]="!canEdit">
+                                    <i class="feather icon-search"></i>
+                                  </button>
+                                </div>
+                              </td>
+                              <td>
+                                <input type="text" class="border_none" [(ngModel)]="item.item_name" readonly
+                                  placeholder="" [ngModelOptions]="{standalone: true}">
+                              </td>
+                              <!-- <td>{{item.item_name}}</td> -->
+                              <td>
+                                <select class="form-select" name="uom_code_{{i}}" [(ngModel)]="item.uom_code">
+                                  <option *ngFor="let center of uom_group_list" [value]="center.id"
+                                    [selected]="center.id === item.uom_code" [disabled]="!canEdit">{{ center.name }}</option>
+                                </select>
+                              </td>
+                              <!-- <td>
+                                <input type="number" class="border_none text-right" min="0" [value]="item.so_qty"
+                                  placeholder="">
+                              </td> -->
+                              <td>
+                                <!-- <input type="number" class="border_none text-right" min="0" [value]="item.invoice_qty"
+                                  placeholder=""> -->
+                                {{item.invoice_qty || item.quantity}}
+                              </td>
+                              <td>
+                                <input type="number" class="border_none text-right" min="0" [value]="item.installed_qty"
+                                  placeholder="Installed Qty" [readonly]="!canEdit">
+                              </td>
+                              <td>{{item.motor_warranty !==1 ? (item.motor_warranty_period_start_date | dateFormat) :
+                                'N/A'}}</td>
+                              <td>{{item.motor_warranty !==1 ? (item.motor_warranty_period_end_date | dateFormat) :
+                                'N/A'}}</td>
+                              <td>{{item.other_parts_warranty !==1 ? (item.other_parts_warranty_period_start_date |
+                                dateFormat) : 'N/A'}}</td>
+                              <td>{{item.other_parts_warranty !==1 ? (item.other_parts_warranty_period_end_date |
+                                dateFormat) : 'N/A'}}</td>
+                              <td>
+                                <input type="text" class="border_none" [value]="item.remarks"
+                                  (input)="onInputChange($event, i, 'remarks')" (keydown.enter)="addInput(item)"
+                                  placeholder="Remarks" [readonly]="!canEdit">
+                              </td>
+                              <td>
+                                <button type="button" class="btn btn-sm btn-link-danger"
+                                  *ngIf="item.item_id != '' && !item.is_deleted" (click)="markForDeletion(item, i)"
+                                  [disabled]="is_disabled">
+                                  <i class="fas fa-trash-alt"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-link-success" *ngIf="item.is_deleted"
+                                  (click)="restoreItem(item)" [disabled]="is_disabled">
+                                  <i class="fas fa-undo"></i>
+                                </button>
+                              </td>
+                            </tr>
+                          </table>
+
+                        </div>
+                      </div>
+                    </ng-template>
+                  </li>
+                  <!-- Installation Check List Tab - Fixed HTML -->
+                  <li class="nav-item" [ngbNavItem]="2">
+                    <a class="nav-link" ngbNavLink>Check List</a>
+                    <ng-template ngbNavContent>
+                      <div class="col-sm-12 row mt-3">
+                        <div class="table-responsive">
+                          <table class="table table-bordered">
+                            <tr>
+                              <th>Check Item</th>
+                              <th>Yes</th>
+                              <th>No</th>
+                              <th>NA</th>
+                            </tr>
+                            <tr>
+                              <td>Equipment Installed as per Layout</td>
+                              <td>
+                                <input type="radio" name="equipment_installed" value="Yes"
+                                  [checked]="model.installation_checklist.equipment_installed_as_per_layout === 1
+                                  || model.installation_checklist.equipment_installed_as_per_layout === true"
+                                  (change)="onEquipmentInstalledChange($event)" [disabled]="!canEdit">
+                              </td>
+                              <td>
+                                <input type="radio" name="equipment_installed" value="No"
+                                  [checked]="model.installation_checklist.equipment_installed_as_per_layout === 0
+                                  || model.installation_checklist.equipment_installed_as_per_layout === false"
+                                  (change)="onEquipmentInstalledChange($event)" [disabled]="!canEdit">
+                              </td>
+                              <td>
+                                <input type="radio" name="equipment_installed" value="NA"
+                                  [checked]="model.installation_checklist.equipment_installed_as_per_layout === null"
+                                  (change)="onEquipmentInstalledChange($event)" [disabled]="!canEdit">
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>Stabilizer Connection</td>
+                              <td>
+                                <input type="radio" name="stabilizer_connection" value="Yes"
+                                  [checked]="model.installation_checklist.stabilizer_connection === 1
+                                  || model.installation_checklist.stabilizer_connection === true"
+                                  (change)="onStabilizerConnectionChange($event)" [disabled]="!canEdit">
+                              </td>
+                              <td>
+                                <input type="radio" name="stabilizer_connection" value="No"
+                                  [checked]="model.installation_checklist.stabilizer_connection === 0
+                                  || model.installation_checklist.stabilizer_connection === false"
+                                  (change)="onStabilizerConnectionChange($event)" [disabled]="!canEdit">
+                              </td>
+                              <td>
+                                <input type="radio" name="stabilizer_connection" value="NA"
+                                  [checked]="model.installation_checklist.stabilizer_connection === null"
+                                  (change)="onStabilizerConnectionChange($event)" [disabled]="!canEdit">
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>Physical Damage Observed</td>
+                              <td>
+                                <input type="radio" name="physical_damage" value="Yes"
+                                  [checked]="model.installation_checklist.physical_damage === 1
+                                  || model.installation_checklist.physical_damage === true"
+                                  (change)="onPhysicalDamageChange($event)" [disabled]="!canEdit">
+                              </td>
+                              <td>
+                                <input type="radio" name="physical_damage" value="No"
+                                  [checked]="model.installation_checklist.physical_damage === 0
+                                  || model.installation_checklist.physical_damage === false"
+                                  (change)="onPhysicalDamageChange($event)" [disabled]="!canEdit">
+                              </td>
+                              <td>
+                                <input type="radio" name="physical_damage" value="NA"
+                                  [checked]="model.installation_checklist.physical_damage === null"
+                                  (change)="onPhysicalDamageChange($event)" [disabled]="!canEdit">
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>Trial Run Successful/User Training Provided</td>
+                              <td>
+                                <input type="radio" name="trial_run" value="Yes"
+                                  [checked]="model.installation_checklist.trial_run_successful === 1
+                                  || model.installation_checklist.trial_run_successful === true"
+                                  (change)="onTrialRunChange($event)" [disabled]="!canEdit">
+                              </td>
+                              <td>
+                                <input type="radio" name="trial_run" value="No"
+                                  [checked]="model.installation_checklist.trial_run_successful === 0
+                                  || model.installation_checklist.trial_run_successful === false"
+                                  (change)="onTrialRunChange($event)" [disabled]="!canEdit">
+                              </td>
+                              <td>
+                                <input type="radio" name="trial_run" value="NA"
+                                  [checked]="model.installation_checklist.trial_run_successful === null"
+                                  (change)="onTrialRunChange($event)" [disabled]="!canEdit">
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>Issue Exists</td>
+                              <td>
+                                <input type="radio" name="issue_exists" value="Yes"
+                                  [checked]="model.installation_checklist.issue_exists === 1
+                                  || model.installation_checklist.issue_exists === true"
+                                  (change)="onIssueChange($event)" [disabled]="!canEdit">
+                              </td>
+                              <td>
+                                <input type="radio" name="issue_exists" value="No"
+                                  [checked]="model.installation_checklist.issue_exists === 0
+                                  || model.installation_checklist.issue_exists === false"
+                                  (change)="onIssueChange($event)" [disabled]="!canEdit">
+                              </td>
+                              <td>
+                                <input type="radio" name="issue_exists" value="NA"
+                                  [checked]="model.installation_checklist.issue_exists === null"
+                                  (change)="onIssueChange($event)" [disabled]="!canEdit">
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
+
+                        <!-- ✅ FIX: plain div, no ngbNavContent wrapper — renders inline right after the checklist table -->
+                        <div class="form-group row mt-3" *ngIf="model.installation_checklist.issue_exists === 1 || model.installation_checklist.issue_exists === true">
+                          <label for="issue_details" class="col-sm-4">Issue Details</label>
+                          <div class="col-sm-12 row item_contents">
+                            <div class="table-responsive">
+                              <table class="table table-bordered">
+                                <tr>
+                                  <th>S.No</th>
+                                  <th>Item No</th>
+                                  <th>Item Name</th>
+                                  <th>Issue Details</th>
+                                  <th>Issue Qty</th>
+                                  <th>Issue Status</th>
+                                  <th></th>
+                                </tr>
+
+                                <tr
+                                  *ngFor="let row of model.installation_checklist.issues; let i = index; trackBy: trackByIndex">
+                                  <th scope="row">{{ i + 1 }}</th>
+
+                                  <td>
+                                    <div class="input-group w-7">
+                                      <input #searchInput type="text" placeholder="Search..."
+                                        class="form-control form-control-sm"
+                                        (keydown)="onKeyDown($event, 'pending_issue_item', i)" [value]="row.item_no"
+                                        (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)" readonly>
+                                      <button type="button" class="btn btn-outline-primary search-icon"
+                                        [class.active]="searchIconActive"
+                                        (click)="openAddModal('pending_issue_item', i)">
+                                        <i class="feather icon-search"></i>
+                                      </button>
+                                    </div>
+                                  </td>
+
+                                  <td>
+                                    <input type="text" class="border_none" style="width:100%" [value]="row.item_name" readonly>
+                                  </td>
+
+                                  <td>
+                                    <input type="text" class="border_none" [value]="row.issue_details" style="width:100%"
+                                      placeholder="Issue Details" [disabled]="!row.item_no"
+                                      (input)="onIssueDetailChange($event, i)" [readonly]="!canEdit">
+                                  </td>
+
+                                  <td>
+                                    <input type="number" class="border_none text-right" style="width:100%" min="0"
+                                      [value]="row.issue_qty" placeholder="Issue Qty" [disabled]="!row.item_no"
+                                      (input)="onIssueQtyChange($event, i)" [readonly]="!canEdit">
+                                  </td>
+
+                                  <td>
+                                    <div class="col-sm-8">
+                                      <select class="form-select" name="issue_status_{{i}}"
+                                        [(ngModel)]="row.issue_status"  [ngModelOptions]="{standalone: true}" [disabled]="!canEdit">
+                                        <option [ngValue]="null">Select Option</option>
+                                        <option [ngValue]="0">Pending</option>
+                                        <option [ngValue]="1">Issue Solved</option>
+                                      </select>
+                                    </div>
+                                  </td>
+
+                                  <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-link-danger"
+                                      *ngIf="row.item_no && !row.is_deleted" (click)="removeIssueRow(row, i)"
+                                      [disabled]="model.installation_checklist.issues.length === 1 && !row.item_no && !canEdit">
+                                      <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-link-success" *ngIf="row.is_deleted"
+                                      (click)="restoreIssueRow(row)" [disabled]="!canEdit">
+                                      <i class="fas fa-undo"></i>
+                                    </button>
+                                  </td>
+                                </tr>
+                              </table>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-template>
+                  </li>
+
+                  <!-- Safety & Quality Check Tab -->
+                  <!-- <li class="nav-item" [ngbNavItem]="3">
+                    <a class="nav-link" ngbNavLink>Safety & Quality Check</a>
+                    <ng-template ngbNavContent>
+                      <div class="col-sm-12 row mt-3">
+                        <div class="table-responsive">
+                          <table class="table table-bordered">
+                            <tr>
+                              <th>Check Item</th>
+                              <th>Yes</th>
+                              <th>No</th>
+                              <th>NA</th>
+                            </tr>
+                            <tr>
+                              <td>Safety Guards / Covers Fixed</td>
+                              <td>
+                                <input type="radio" name="safety_guards" value="Yes"
+                                  [checked]="model.safety_quality_checklist.safety_guards_fixed === 1"
+                                  (change)="onSafetyGuardsChange($event)">
+                              </td>
+                              <td>
+                                <input type="radio" name="safety_guards" value="No"
+                                  [checked]="model.safety_quality_checklist.safety_guards_fixed === 0"
+                                  (change)="onSafetyGuardsChange($event)">
+                              </td>
+                              <td>
+                                <input type="radio" name="safety_guards" value="NA"
+                                  [checked]="model.safety_quality_checklist.safety_guards_fixed === null"
+                                  (change)="onSafetyGuardsChange($event)">
+                              </td>
+                            </tr>
+                          
+                            <tr>
+                              <td>Noise / Vibration within Limit</td>
+                              <td>
+                                <input type="radio" name="noise_vibration" value="Yes"
+                                  [checked]="model.safety_quality_checklist.noise_vibration_within_limit === 1"
+                                  (change)="onNoiseVibrationChange($event)">
+                              </td>
+                              <td>
+                                <input type="radio" name="noise_vibration" value="No"
+                                  [checked]="model.safety_quality_checklist.noise_vibration_within_limit === 0"
+                                  (change)="onNoiseVibrationChange($event)">
+                              </td>
+                              <td>
+                                <input type="radio" name="noise_vibration" value="NA"
+                                  [checked]="model.safety_quality_checklist.noise_vibration_within_limit === null"
+                                  (change)="onNoiseVibrationChange($event)">
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>Area Cleaned After Installation</td>
+                              <td>
+                                <input type="radio" name="area_cleaned" value="Yes"
+                                  [checked]="model.safety_quality_checklist.area_cleaned === 1"
+                                  (change)="onAreaCleanedChange($event)">
+                              </td>
+                              <td>
+                                <input type="radio" name="area_cleaned" value="No"
+                                  [checked]="model.safety_quality_checklist.area_cleaned === 0"
+                                  (change)="onAreaCleanedChange($event)">
+                              </td>
+                              <td>
+                                <input type="radio" name="area_cleaned" value="NA"
+                                  [checked]="model.safety_quality_checklist.area_cleaned === null"
+                                  (change)="onAreaCleanedChange($event)">
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
+                      </div>
+                    </ng-template>
+                  </li> -->
+
+                  <!-- User Training & Handover Tab -->
+                  <!-- <li class="nav-item" [ngbNavItem]="4">
+                    <a class="nav-link" ngbNavLink>User Training & Handover</a>
+                    <ng-template ngbNavContent>
+                      <div class="col-sm-12 row mt-3">
+                        <div class="table-responsive">
+                          <table class="table table-bordered">
+                            <tr>
+                              <th>Check Item</th>
+                              <th>Yes</th>
+                              <th>No</th>
+                              <th>NA</th>
+                            </tr>
+                            <tr>
+                              <td>User Training Provided</td>
+                              <td>
+                                <input type="radio" name="user_training" value="Yes"
+                                  [checked]="model.user_training_handover.user_training_provided === 1"
+                                  (change)="onUserTrainingChange($event)">
+                              </td>
+                              <td>
+                                <input type="radio" name="user_training" value="No"
+                                  [checked]="model.user_training_handover.user_training_provided === 0"
+                                  (change)="onUserTrainingChange($event)">
+                              </td>
+                              <td>
+                                <input type="radio" name="user_training" value="NA"
+                                  [checked]="model.user_training_handover.user_training_provided === null"
+                                  (change)="onUserTrainingChange($event)">
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
+                        <div class="col-sm-12 mt-3">
+                          <div class="form-group row">
+                            <label for="training_duration" class="col-sm-4">Training Duration (Hours)</label>
+                            <div class="col-sm-8">
+                              <input type="number" class="form-control form-control-sm" placeholder="Training Duration"
+                                name="training_duration" [(ngModel)]="model.user_training_handover.training_duration">
+                            </div>
+                          </div>
+                          <div class="form-group row mt-2">
+                            <label class="col-sm-4">User Manual / Documents Handed Over</label>
+                            <div class="col-sm-8">
+                              <label class="radio-inline me-3">
+                                <input type="radio" name="user_manual" value="Yes"
+                                  [checked]="model.user_training_handover.user_manual_handed_over === 1"
+                                  (change)="onUserManualChange($event)"> Yes
+                              </label>
+                              <label class="radio-inline me-3">
+                                <input type="radio" name="user_manual" value="No"
+                                  [checked]="model.user_training_handover.user_manual_handed_over === 0"
+                                  (change)="onUserManualChange($event)"> No
+                              </label>
+                              <label class="radio-inline">
+                                <input type="radio" name="user_manual" value="NA"
+                                  [checked]="model.user_training_handover.user_manual_handed_over === null"
+                                  (change)="onUserManualChange($event)"> NA
+                              </label>
+                            </div>
+                          </div>
+                          <div class="form-group row mt-2">
+                            <label class="col-sm-4">Warranty Card Explained</label>
+                            <div class="col-sm-8">
+                              <label class="radio-inline me-3">
+                                <input type="radio" name="warranty_card" value="Yes"
+                                  [checked]="model.user_training_handover.warranty_card_explained === 1"
+                                  (change)="onWarrantyCardChange($event)"> Yes
+                              </label>
+                              <label class="radio-inline me-3">
+                                <input type="radio" name="warranty_card" value="No"
+                                  [checked]="model.user_training_handover.warranty_card_explained === 0"
+                                  (change)="onWarrantyCardChange($event)"> No
+                              </label>
+                              <label class="radio-inline">
+                                <input type="radio" name="warranty_card" value="NA"
+                                  [checked]="model.user_training_handover.warranty_card_explained === null"
+                                  (change)="onWarrantyCardChange($event)"> NA
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-template>
+                  </li> -->
+
+                  <!-- Pending Issues Tab -->
+                  <!-- <li class="nav-item" [ngbNavItem]="5">
+                    <a class="nav-link" ngbNavLink>Pending Issues (If Any)</a>
+                    <ng-template ngbNavContent>
+                      <div class="col-sm-12 row mt-3">
+                        <div class="form-group row">
+                          <label class="col-sm-4">Issue Exists</label>
+                          <div class="col-sm-8">
+                            <label class="radio-inline me-3">
+                              <input type="radio" name="issue_exists" value="Yes"
+                                [checked]="model.pending_issues.issue_exists === 1"
+                                (change)="onIssueExistsChange($event)"> Yes
+                            </label>
+                            <label class="radio-inline me-3">
+                              <input type="radio" name="issue_exists" value="No"
+                                [checked]="model.pending_issues.issue_exists === 0"
+                                (change)="onIssueExistsChange($event)"> No
+                            </label>
+                            <label class="radio-inline">
+                              <input type="radio" name="issue_exists" value="NA"
+                                [checked]="model.pending_issues.issue_exists === null"
+                                (change)="onIssueExistsChange($event)"> NA
+                            </label>
+                          </div>
+                        </div>
+                        <div class="form-group row mt-3" *ngIf="model.pending_issues.issue_exists === 1">
+                          <label for="issue_details" class="col-sm-4">Issue Details</label>
+
+                          <div class="col-sm-12 row item_contents">
+                            <div class="table-responsive">
+                              <table class="table table-bordered">
+
+                                <tr>
+                                  <th>S.No</th>
+                                  <th>Item No</th>
+                                  <th>Item Name</th>
+                                  <th>Issue Details</th>
+                                  <th>Issue Status</th>
+                                  <th></th>
+                                </tr>
+
+                                <tr
+                                  *ngFor="let row of model.pending_issues.issues; let i = index; trackBy: trackByIndex">
+                                  <th scope="row">{{ i + 1 }}</th>
+
+                                  <td>
+                                    <div class="input-group w-7">
+                                      <input #searchInput type="text" placeholder="Search..."
+                                        class="form-control form-control-sm"
+                                        (keydown)="onKeyDown($event, 'pending_issue_item', i)" [value]="row.item_no"
+                                        (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)" readonly>
+                                      <button type="button" class="btn btn-outline-primary search-icon"
+                                        [class.active]="searchIconActive"
+                                        (click)="openAddModal('pending_issue_item', i)">
+                                        <i class="feather icon-search"></i>
+                                      </button>
+                                    </div>
+                                  </td>
+                                  <td>
+                                    <input type="text" class="border_none" [value]="row.item_name" readonly>
+                                  </td>
+                                  <td>
+                                    <input type="text" class="border_none" [value]="row.issue_details"
+                                      placeholder="Issue Details" [disabled]="!row.item_no"
+                                      (input)="onIssueDetailChange($event, i)">
+                                  </td>
+
+                                  <td>
+
+                                    <div class="col-sm-8">
+                                      <select class="form-select" name="issue_status_{{i}}"
+                                        [(ngModel)]="row.issue_status">
+                                        <option [ngValue]="null">Select Option</option>
+                                        <option [ngValue]="0">Pending</option>
+                                        <option [ngValue]="1">Issue Solved</option>
+                                      </select>
+                                    </div>
+                                  </td>
+
+                                  <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-link-danger"
+                                      *ngIf="row.item_no && !row.is_deleted" (click)="removeIssueRow(row, i)"
+                                      [disabled]="model.pending_issues.issues.length === 1 && !row.item_no">
+                                      <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-link-success" *ngIf="row.is_deleted"
+                                      (click)="restoreIssueRow(row)">
+                                      <i class="fas fa-undo"></i>
+                                    </button>
+                                  </td>
+                                </tr>
+
+                              </table>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-template>
+                  </li> -->
+
+                  <li class="nav-item" [ngbNavItem]="7">
+                    <a class="nav-link" ngbNavLink>Engineer Details</a>
+                    <ng-template ngbNavContent>
+                      <div class="col-sm-12 row mt-3">
+                        <!-- <div class="form-group row col-sm-6">
+                          <label for="engineer_name" class="col-sm-4">Engineer Name</label>
+                          <div class="col-sm-8">
+                            <input type="text" class="form-control form-control-sm" placeholder="Engineer Name"
+                              name="engineer_name" [(ngModel)]="model.installation_details.engineer_name" />
+                          </div>
+                        </div> -->
+                        <!-- <div class="form-group row col-sm-6">
+                          <label for="customer_confirmation" class="col-sm-4">Customer Confirmation</label>
+                          <div class="col-sm-8">
+                            <select class="form-select" name="customer_confirmation"
+                              [(ngModel)]="model.installation_details.customer_confirmation">
+                              <option [ngValue]="null">Select Option</option>
+                              <option [ngValue]="1">Yes</option>
+                              <option [ngValue]="0">No</option>
+                              <option [ngValue]="null">NA</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="form-group row col-sm-6">
+                          <label for="customer_acknowledgement" class="col-sm-4">Customer Acknowledgement</label>
+                          <div class="col-sm-8">
+                            <select class="form-select" name="customer_acknowledgement"
+                              [(ngModel)]="model.installation_details.customer_acknowledgement">
+                              <option [ngValue]="null">Select Option</option>
+                              <option [ngValue]="1">Yes</option>
+                              <option [ngValue]="0">No</option>
+                              <option [ngValue]="null">NA</option>
+                            </select>
+                          </div>
+                        </div> -->
+                        <div class="col-sm-12 row item_contents">
+                          <div class="table-responsive" style="text-align: center;">
+                            <table class="table table-bordered" style="width: 50%;">
+                              <tr>
+                                <th style="width:50px;">S.No</th>
+                                <!-- <th style="width:400px;">Employee No.</th> -->
+                                <th style="width:600px;">Engineer Name</th>
+                                <th style="width:600px;">Team Lead</th>
+                                <th style="width:100px;">Actions</th>
+                              </tr>
+                              <tr *ngFor="let engineer of assignedEngineers; let i = index; trackBy: trackByIndex">
+                                <th>{{ i + 1 }}</th>
+                                <td>
+                                  <div class="input-group w-7">
+                                    <input #searchInput type="text" placeholder="Search..."
+                                      class="form-control form-control-sm" (keydown)="onKeyDown($event, 'engineers', i)"
+                                      [value]="engineer?.emp_name || engineer?.name || ''"
+                                      (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)">
+                                    <button type="button" class="btn btn-outline-primary search-icon"
+                                      [class.active]="searchIconActive" (click)="openAddModal('engineer', i)" [disabled]="!canEdit">
+                                      <i class="feather icon-search"></i>
+                                    </button>
+                                  </div>
+                                </td>
+                                <!-- <td>{{ engineer?.name || engineer?.emp_name || '' }}</td> -->
+                                <td>
+                                  <div class="input-group w-7">
+                                    <input #searchInput type="text" placeholder="Search..."
+                                      class="form-control form-control-sm" [value]="engineer?.team_lead || ''"
+                                      (keydown)="onKeyDown($event, 'team_lead', i)" (focus)="toggleSearchIcon(true)"
+                                      (blur)="toggleSearchIcon(false)" readonly>
+                                    <button type="button" class="btn btn-outline-primary search-icon"
+                                      [class.active]="searchIconActive" (click)="openAddModal('team_lead', i)" [disabled]="!canEdit">
+                                      <i class="feather icon-search" ></i>
+                                    </button>
+                                  </div>
+                                </td>
+                                <td>
+                                  <button type="button" class="btn btn-sm btn-link-danger"
+                                    *ngIf="engineer?.emp_id && !engineer.is_deleted"
+                                    (click)="markEngineerForDeletion(engineer, i)" [disabled]="is_disabled">
+                                    <i class="fas fa-trash-alt"></i>
+                                  </button>
+                                  <button type="button" class="btn btn-sm btn-link-success" *ngIf="engineer.is_deleted"
+                                    (click)="restoreEngineer(engineer)" [disabled]="is_disabled">
+                                    <i class="fas fa-undo"></i>
+                                  </button>
+                                </td>
+                              </tr>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-template>
+                  </li>
+                  <!-- Installation Details Tab -->
+                  <li class="nav-item" [ngbNavItem]="8">
+                    <a class="nav-link" ngbNavLink>Customer Acknowledgement</a>
+                    <ng-template ngbNavContent>
+                      <div class="col-sm-12 row mt-3">
+                        <!-- <div class="form-group row col-sm-6">
+                          <label for="engineer_name" class="col-sm-4">Engineer Name</label>
+                          <div class="col-sm-8">
+                            <input type="text" class="form-control form-control-sm" placeholder="Engineer Name"
+                              name="engineer_name" [(ngModel)]="model.installation_details.engineer_name" />
+                          </div>
+                        </div> -->
+                        <div class="form-group row col-sm-6">
+                          <label for="customer_confirmation" class="col-sm-4">Customer Confirmation</label>
+                          <div class="col-sm-8">
+                            <select class="form-select" name="customer_confirmation"
+                              [(ngModel)]="model.installation_details.customer_confirmation" [disabled]="!canEdit">
+                              <option [ngValue]="null">Select Option</option>
+                              <option [ngValue]="1">Yes</option>
+                              <option [ngValue]="0">No</option>
+                            </select>
+                          </div>
+
+
+                          <div >
+                            <label class="col-sm-4">
+                              Attachments <span *ngIf="model.installation_details.customer_confirmation === 1 || model.installation_details.customer_confirmation === '1'" class="text-danger">*</span>
+                            </label>
+                            <div>
+                              <app-attachments [id]="model.id || ''" [type]="types" [edit]="editMode && canEdit"
+                                [attachData]="model.attachments_list"
+                                (attachmentsChanged)="updateAttachments($event)"></app-attachments>
+
+                              <div class="text-danger small mt-1" *ngIf="showAttachmentError">
+                                At least one attachment is required when Customer Confirmation is Yes.
+                              </div>
+                            </div>
+                          </div>
+
+                        </div>
+                        <!-- <div class="form-group row col-sm-6">
+                          <label for="customer_acknowledgement" class="col-sm-4">Customer Acknowledgement</label>
+                          <div class="col-sm-8">
+                            <select class="form-select" name="customer_acknowledgement"
+                              [(ngModel)]="model.installation_details.customer_acknowledgement">
+                              <option [ngValue]="null">Select Option</option>
+                              <option [ngValue]="1">Yes</option>
+                              <option [ngValue]="0">No</option>
+                              <option [ngValue]="null">NA</option>
+                            </select>
+                          </div>
+                        </div> -->
+                      </div>
+                    </ng-template>
+                  </li>
+                </ul>
+                <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+              </div>
+
+              <div class="form-group col-sm-12  row" (contextmenu)="onMainRightClick($event)">
+                <div class="form-group row col-sm-7" style="height: fit-content;">
+                  <div class="form-group row " [ngClass]="{ 'has-error': f.submitted && !remarks.valid }">
+                    <label for="remarks" class="col-sm-4 ">Remarks</label>
+                    <div class="col-sm-8 text-left">
+                      <textarea rows="5" class="form-control form-control-sm" placeholder="Remarks" name="remarks"
+                        [(ngModel)]="model.remarks" #remarks="ngModel" [disabled]="!canEdit"></textarea>
+                      <small *ngIf="f.submitted && !remarks.valid" class="text-danger">Remarks is
+                        required</small>
+                    </div>
+                  </div>
+                  <div class="form-group row" *ngIf="model.status === 'Cancelled' && model.cancel_reason">
+                    <label class="col-sm-4" style="color: #dc3545;">Cancellation Reason</label>
+                    <div class="col-sm-8 text-left">
+                      <span style="color: #dc3545; font-weight: 600;" title="{{model.cancel_reason}}">{{ model.cancel_reason }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Buttons -->
+              <div class="form-group row mt-3">
+                <div class="col-sm-12 text-center">
+                  <button *ngIf="canEdit" type="submit" [disabled]="loading" class="btn btn-sm btn-primary">
+                    {{btnName}}
+                    <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+                  </button>
+                  <button type="button" [disabled]="loading" class="btn btn-sm btn-danger ms-2" (click)="back()">
+                    {{ viewMode ? 'Close' : 'Cancel' }}
+                    <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+                  </button>
+                  <div *ngIf="canEdit" class="btn-group mb-2 me-2" ngbDropdown [placement]="'bottom-left'">
+                    <button class="btn btn-sm btn-warning" ngbDropdownToggle type="button"
+                      [disabled]="!model.customer_id">
+                      Copy From
+                    </button>
+                    <div ngbDropdownMenu>
+                      <!-- <a class="dropdown-item" href="javascript:"
+                                                (click)="openAddModal('delivery')">Sales Delivery</a> -->
+                      <a class="dropdown-item" href="javascript:" (click)="openAddModal('install_req')">Installation
+                        Request</a>
+                      <!-- <a class="dropdown-item" href="javascript:" (click)="openAddModal('return')">Sales Return</a> -->
+
+                    </div>
+                  </div>
+                  <div *ngIf="model.id && copyToOptionList.length" class="btn-group mb-2 me-2" ngbDropdown
+                    [placement]="'bottom-left'">
+                    <button class="btn btn-sm btn-success" ngbDropdownToggle type="button"
+                      [disabled]="!model.customer_id">
+                      Copy To
+                    </button>
+                    <div ngbDropdownMenu>
+                      <a *ngFor="let opt of copyToOptionList" class="dropdown-item" href="javascript:void(0)"
+                        (click)="onCopyTo(opt.action)">
+                        <i [class]="opt.icon"></i> {{ opt.label }}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </form>
+          </div>
+        <!-- </div>
+      </div>
+    </app-card>
+  </div>
+</div> -->
+</ng-template>

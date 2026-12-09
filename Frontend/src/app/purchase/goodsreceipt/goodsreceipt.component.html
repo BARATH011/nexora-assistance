@@ -1,0 +1,60 @@
+<div class="row">
+  <div class="col-xl-12">
+
+    <app-card [cardTitle]="title" [options]="false" [buttonConfig]="buttonConfig" blockClass="p-0">
+
+      <div class="table-responsive">
+        <app-dynamic-datatable [headers]="tableHeaders" [tableData]="dataList" [buttonConfig]="rowBtnConfig"
+          [enablefilter]="true" [filterData]="filter" (filterChanged)="onFilterChanged($event)"></app-dynamic-datatable>
+      </div>
+    </app-card>
+  </div>
+</div><!-- Edit Warning Alert -->
+<ng-template #editWarningModal let-modal>
+  <div class="modal-header border-0 pb-0">
+    <div class="d-flex align-items-center gap-3">
+      <div class="warning-icon-wrapper">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+          <path
+            d="M8.982 1.566a1.13 1.13 0 0 0-1.964 0L.165 13.233c-.457.778.091 1.767.982 1.767h13.706c.89 0 1.438-.99.982-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
+        </svg>
+      </div>
+      <h5 class="modal-title mb-0 fw-semibold text-dark">
+        Edit Document Warning
+      </h5>
+    </div>
+    <button type="button" class="btn-close" (click)="modal.dismiss()" aria-label="Close"></button>
+  </div>
+
+  <div class="modal-body pt-2">
+    <p class="text-secondary mb-3">
+      Editing this document may affect related
+      <strong class="text-dark">Journal Entry, Stock, Tax, and Accounting</strong> values.
+    </p>
+    <p class="text-secondary mb-3">
+      Please review all changes carefully before saving. Incorrect modifications may result in
+      accounting discrepancies or inaccurate financial records.
+    </p>
+    <div class="alert-note mb-3">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="flex-shrink-0"
+        style="margin-top: 2px;">
+        <path
+          d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z" />
+      </svg>
+      <span>This document is being edited at your own risk. You are responsible for verifying the accuracy and impact of
+        all changes made.</span>
+    </div>
+    <p class="mb-0 fw-semibold text-dark">
+      Do you want to continue editing this document?
+    </p>
+  </div>
+
+  <div class="modal-footer border-0 pt-0">
+    <button type="button" class="btn btn-light border px-4" (click)="modal.dismiss()">
+      Cancel
+    </button>
+    <button type="button" class="btn btn-warning-solid px-4" (click)="modal.close(true)">
+      Continue Editing
+    </button>
+  </div>
+</ng-template>

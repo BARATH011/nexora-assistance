@@ -1,0 +1,238 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+  <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !document_id.valid }">
+      <label for="document_id" class="col-sm-6 required">Document Name</label>
+      <div class="col-sm-6 text-left">
+        <select class="form-select" placeholder="document_id" name="document_id" [(ngModel)]="model.document_id"
+          #document_id="ngModel" required>
+          <option *ngFor="let items of  serial_document_list" [value]="items.id">{{ items.title }}</option>
+        </select>
+        <small *ngIf="f.submitted && !document_id.valid" class="text-danger">Document name is required</small>
+      </div>
+    </div>
+
+    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !default_series.valid }">
+      <label for="default_series" class="col-sm-6 required">Default Series</label>
+      <div class="col-sm-6 text-left">
+        <select class="form-select" placeholder="default_series" name="default_series"
+          [(ngModel)]="model.default_series" #default_series="ngModel" required>
+          <option>Manual</option>
+          <option>Auto</option>
+        </select>
+        <small *ngIf="f.submitted && !default_series.valid" class="text-danger">Default Series is required</small>
+      </div>
+    </div>
+    <div *ngIf="model.document_id == 14" class="form-group row"
+      [ngClass]="{ 'has-error': f.submitted && !partner_type.valid }">
+      <label for="partner_type" class="col-sm-6 required">Item Groups</label>
+      <div class="col-sm-6 text-left">
+        <select class="form-select form-control-sm" placeholder="partner_type" name="partner_type"
+          [(ngModel)]="model.partner_type" #partner_type="ngModel" required>
+          <option *ngFor="let items of item_groups_list" [value]="items.id">{{ items.name }}</option>
+        </select>
+        <small *ngIf="f.submitted && !partner_type.valid" class="text-danger">Partner Type is
+          required</small>
+      </div>
+    </div>
+    <div *ngIf="model.document_id == 18" class="form-group row"
+      [ngClass]="{ 'has-error': f.submitted && !partner_type.valid }">
+      <label for="partner_type" class="col-sm-6 required">Partner Type</label>
+      <div class="col-sm-6 text-left">
+        <select class="form-select form-control-sm" placeholder="partner_type" name="partner_type"
+          [(ngModel)]="model.partner_type" #partner_type="ngModel" required>
+          <option *ngFor="let items of partner_type_list" [value]="items.id">{{ items.name }}</option>
+        </select>
+        <small *ngIf="f.submitted && !partner_type.valid" class="text-danger">Partner Type is
+          required</small>
+      </div>
+    </div>
+    <div *ngIf="model.document_id == 46" class="form-group row"
+      [ngClass]="{ 'has-error': f.submitted && !partner_type.valid }">
+      <label for="partner_type" class="col-sm-6 required">Company</label>
+      <div class="col-sm-6 text-left">
+        <select class="form-select form-control-sm" placeholder="partner_type" name="partner_type"
+          [(ngModel)]="model.partner_type" #partner_type="ngModel" required>
+          <option *ngFor="let items of branch_list" [value]="items.id">{{ items.name }}</option>
+        </select>
+        <small *ngIf="f.submitted && !partner_type.valid" class="text-danger">Partner Type is
+          required</small>
+      </div>
+    </div>
+    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !prefix.valid }">
+      <label for="prefix" class="col-sm-6 required">Prefix</label>
+      <div class="col-sm-6 text-left">
+        <input type="text" class="form-control form-control-sm" placeholder="Prefix" name="prefix"
+          [(ngModel)]="model.prefix" #prefix="ngModel" [required]="!isPrefixOptional()"
+          (ngModelChange)="changeSampleFormat()" />
+        <small *ngIf="f.submitted && !prefix.valid" class="text-danger">Prefix is required</small>
+      </div>
+    </div>
+    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted   }">
+      <label for="is_year" class="col-sm-6 ">Current Year </label>
+      <div class="col-sm-6 text-left row">
+        <label for="is_year" class="col-6"><input type="checkbox" id="is_year" name="is_year" class="form-check-input"
+            [(ngModel)]="model.is_year" #is_year="ngModel" (ngModelChange)="changeSampleFormat()" />
+          Yes
+        </label>
+        @if(model.is_year)
+        {
+        <div class="col-sm-6">
+          <input type="text" class="form-control form-control-sm" placeholder="No of Character" name="year"
+            [(ngModel)]="model.year" #year="ngModel" required (ngModelChange)="changeSampleFormat()" />
+        </div>
+        <small *ngIf="f.submitted && !year.valid" class="text-danger">Year is
+          required</small>
+        }
+      </div>
+    </div>
+    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !no_of_character.valid }">
+      <label for="no_of_character" class="col-sm-6">No of Character</label>
+      <div class="col-sm-6 text-left">
+        <input type="text" class="form-control form-control-sm" placeholder="No of Character" name="no_of_character"
+          [(ngModel)]="model.no_of_character" #no_of_character="ngModel" (ngModelChange)="changeSampleFormat()" max="10"
+          min="1" maxlength="2" />
+        <small *ngIf="f.submitted && !no_of_character.valid" class="text-danger">No of Character is required</small>
+      </div>
+    </div>
+
+
+    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !first_no.valid }">
+      <label for="first_no" class="col-sm-6 required">Starting No</label>
+      <div class="col-sm-6 text-left">
+      <input type="number" class="form-control form-control-sm" placeholder="Starting No" name="first_no"
+        [(ngModel)]="model.first_no" #first_no="ngModel" min="1" required (ngModelChange)="changeSampleFormat()"
+        pattern="^[0-9]+$" (input)="preventE($event)" />
+      <div *ngIf="f.submitted && first_no.invalid">
+        <small *ngIf="first_no.errors?.['required']" class="text-danger">Starting No is required.</small>
+        <small *ngIf="first_no.errors?.['pattern']" class="text-danger">
+          Only numbers are allowed.
+        </small>
+      </div>
+      </div>
+    </div>
+    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !suffix.valid }">
+      <label for="suffix" class="col-sm-6">Suffix</label>
+      <div class="col-sm-6 text-left">
+        <input type="text" class="form-control form-control-sm" placeholder="Suffix" name="suffix"
+          [(ngModel)]="model.suffix" #suffix="ngModel" (ngModelChange)="changeSampleFormat()" />
+        <small *ngIf="f.submitted && !suffix.valid" class="text-danger">Suffix is required</small>
+      </div>
+    </div>
+    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !seperator.valid }">
+      <label for="seperator" class="col-sm-6">Seperator</label>
+      <div class="col-sm-6 text-left">
+        <input type="text" class="form-control form-control-sm" placeholder="seperator" name="seperator"
+          [(ngModel)]="model.seperator" #seperator="ngModel" (ngModelChange)="changeSampleFormat()"
+          pattern="^[_.\/\\-]+$" minlength="1" maxlength="1" />
+        <small *ngIf="f.submitted && !seperator.valid" class="text-danger">Seperator is required</small>
+        <div *ngIf="seperator.invalid && seperator.touched">
+          <small *ngIf="seperator.errors?.['required']" class="text-danger">Seperator is required.</small>
+          <small *ngIf="seperator.errors?.['pattern']" class="text-danger">
+            Only (_ . / \-) are allowed.
+          </small>
+        </div>
+      </div>
+    </div>
+    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted}">
+      <label for="suffix" class="col-sm-6 ">Sample Format</label>
+      <div class="col-sm-6 text-left">
+        {{model.sample_format}}
+      </div>
+    </div>
+    <!-- <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+      <label for="remarks" class="col-sm-6 ">Status </label>
+      <div class="col-sm-6 text-left">
+        <label for="is_active"><input type="checkbox" id="is_active" name="is_active" class="form-check-input"
+            [(ngModel)]="model.is_active" #is_active="ngModel" />
+          Active
+        </label>
+
+        <small *ngIf="f.submitted && !is_active.valid" class="text-danger">Status is
+          required</small>
+      </div>
+    </div> -->
+    <div class=" col-sm-12 row item_contents">
+
+
+
+
+      <!-- <div class="table-wrapper">
+                        <div class="frozen-column">
+                            <table class="table">
+                              <thead>
+                                <tr>
+                                  <th>#</th>
+                                  <th class="sticky-column">Name</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                            
+                                     <tr > 
+                                        
+                                  <td>1</td>
+                                  <td class="sticky-column"> 
+                                    <input type="text" class="border_none form-control form-control-sm"  [value]="model.document_name"  >
+                                
+                                </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                          
+                    <div class="scrollable-content"> 
+                        <table class="table">
+                            <tr> 
+                                <th>Default Series</th>
+                                <th>First No.</th>
+                                <th>Next No.</th>
+                                <th>Last No.</th>
+                                <th>Prefix</th>
+                                <th>Suffix</th>
+                                <th>Remarks</th>
+                                <th>Group</th>
+                                <th>Period Ind.</th>
+                                <th>Cancellation</th>
+                                <th>Lock</th>
+                                <th>Digital Series</th>
+                                
+                            </tr>
+                            
+                                <tr>
+                                <td><input type="text" class="border_none form-control form-control-sm "  min="1" [value]="model.default_series" (input)="onInputChange($event, 0, 'default_series')" ></td>
+                                <td><input type="number" class="border_none form-control form-control-sm "  min="1" [value]="model.first_no" (input)="onInputChange($event, 0, 'first_no')" ></td>
+                                <td>{{model?.next_no}}</td>
+                                <td><input type="number" class="border_none form-control form-control-sm "  min="1" [value]="model.last_no" (input)="onInputChange($event, 0, 'last_no')" ></td>
+                                <td><input type="text" class="border_none form-control form-control-sm "  min="1" [value]="model.prefix" (input)="onInputChange($event, 0, 'prefix')" ></td>
+                                <td><input type="text" class="border_none form-control form-control-sm "  min="1" [value]="model.suffix" (input)="onInputChange($event, 0, 'suffix')" ></td>
+                                <td><input type="text" class="border_none form-control form-control-sm "  min="1" [value]="model.remarks" (input)="onInputChange($event, 0, 'remarks')" ></td>
+                                <td>
+                                    <select class="form-select" placeholder="group_id" name="group_id" [(ngModel)]="model.group_id">
+                                        <option *ngFor="let items of  groups_list" [value]="items">{{ items }}</option>
+                                    </select>
+                                </td>
+                                <td>
+
+                                    <div  class="input-group" style="line-height: 20px;padding:0px;">
+                                        <select class="form-select" placeholder="period_indicator_id" name="period_indicator_id" [(ngModel)]="model.period_indicator_id">
+                                            <option *ngFor="let items of  period_indicator_list" [value]="items.id">{{ items.name }}</option>
+                                        </select>
+                                        <button class="btn btn-outline-primary" type="button" (click)="openAddModal('period_indicator')"><i class="feather icon-plus"></i></button>
+                                     </div>
+                                  
+                                </td>
+                                <td class="sticky-column"><input type="checkbox" class="border_none " [checked]="model.is_cancellation"  [value]="model.is_cancellation"   (input)="onInputChange($event, 0, 'is_cancellation')" ></td>
+                                <td class="sticky-column"><input type="checkbox" class="border_none " [checked]="model.is_lock"  [value]="model.is_lock"   (input)="onInputChange($event, 0, 'is_lock')" ></td>
+                                <td class="sticky-column"><input type="checkbox" class="border_none " [checked]="model.is_digital_series"  [value]="model.is_digital_series"   (input)="onInputChange($event, 0, 'is_digital_series')" ></td>
+                               
+                            </tr>
+                        
+                        
+                      </table>
+                  
+                    </div>
+                   
+                      
+                </div> -->
+    </div>
+  </form>
+</app-modal>

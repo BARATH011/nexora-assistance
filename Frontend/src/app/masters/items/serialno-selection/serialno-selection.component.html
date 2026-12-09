@@ -1,0 +1,77 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+    <div class="container">
+        
+        <!-- Rows from Documents Section -->
+        <div class="section item_contents ">
+            <h4>Rows from Documents</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+
+
+                    <tr>
+                        <th>#</th>
+                        <th>Doc. No.</th>
+                        <th>Item Number</th>
+                        <th>Item Description</th>
+                        <th>Whse Code</th>
+                        <th>Whse Name</th>
+                        <th>Quantity</th>
+                        <th>Total Selected</th>
+                        <th>Open Qty</th>
+                    </tr>
+
+
+                    <tr *ngFor="let row of documentRows; let i = index" [ngClass]="{ 'highlight': row?.is_selected}"
+                        (click)="toggleSelected($event, row, i)">
+                        <td>{{ i + 1 }}</td>
+                        <td>{{ row.doc_no }}</td>
+                        <td>{{ row.item_no }}</td>
+                        <td>{{ row.item_name }}</td>
+                        <td>{{ row.warehouse_code }}</td>
+                        <td>{{ row.warehouse_name }}</td>
+                        <td>{{ row.quantity }}</td>
+                        <td>{{ row.total_selected_qty }}</td>
+                        <td>{{ row.remaining_qty }}</td>
+                    </tr>
+
+                </table>
+            </div>
+        </div>
+        
+     
+
+        <div class="row col-sm-12">
+            <div class="col-sm-5">
+                <div class="table-responsive">
+                    <app-data-table #dataTable [type]="'multipleSelect'" [headers]="tableHeaders" [tableData]="filteredSerialBatch"
+                        (selectedItemsChange)="handleSelectedItems($event)" [options]="{page_length:false,  }"></app-data-table>
+                </div>
+            </div>
+            <div class="col-sm-2 text-center" style="margin-top:7%">
+                <button class="btn btn-primary" (click)="moveSelectedItems()">></button>
+                 <!-- <button class="btn btn-primary" (click)="removeSelectedItemsFromTarget()"><</button> -->
+            </div>
+            <div class="col-sm-5">
+                <div class="table-responsive">
+                    <app-data-table   [headers]="tableHeaders" [tableData]="selectedItems1.selectedSerialBatch"
+                         [options]="{page_length:false,   }"  [buttonConfig]="rowBtnConfig"></app-data-table>
+                </div>
+            </div>
+
+        </div>
+        <!-- Summary Section -->
+        <div class="summary">
+            <label class="col-sm-6">Available Quantity : {{ total_available_qty }}</label>
+            <label class="col-sm-6">Total Selected : {{ total_selected_qty }}</label>
+
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="actions">
+            <!-- <button (click)="onOk()">OK</button>
+          <button (click)="onCancel()">Cancel</button> -->
+        </div>
+    </div>
+
+</app-modal>

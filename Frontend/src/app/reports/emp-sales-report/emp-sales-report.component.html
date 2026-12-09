@@ -1,0 +1,168 @@
+<div class="row">
+    <div class="col-xl-12">
+        <app-card [cardTitle]="title" [options]="false" blockClass="p-0">
+            <div class="sales-report-container p-3">
+                <form [formGroup]="filterForm" (ngSubmit)="applyFilters(filterForm)">
+                    <div class="row g-2 align-items-end filter-toolbar mb-3">
+                        <div class="col-sm-6 col-md-3 col-lg-2">
+                            <label for="fromDate" class="form-label mb-1">From Date</label>
+                            <input id="fromDate" type="date" class="form-control form-control-sm"
+                                formControlName="fromDate" />
+                        </div>
+
+                        <div class="col-sm-6 col-md-3 col-lg-2">
+                            <label for="toDate" class="form-label mb-1">To Date</label>
+                            <input id="toDate" type="date" class="form-control form-control-sm"
+                                formControlName="toDate" />
+                        </div>
+
+                        <div class="col-sm-6 col-md-3 col-lg-4">
+                            <label for="sales_employee" class="form-label mb-1">Sales Employee</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" 
+                                    class="form-control form-control-sm" 
+                                    placeholder="Search Employee..." 
+                                    formControlName="sales_employee_name"
+                                    (click)="openSalesEmployeeModal()"
+                                    readonly
+                                    style="cursor: pointer;" />
+                                <button type="button" class="btn btn-outline-danger"
+                                    *ngIf="filterForm.get('sales_employee_name')?.value"
+                                    (click)="clearSalesEmployee(); $event.stopPropagation()"
+                                    title="Clear">
+                                    <i class="feather icon-x"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-primary"
+                                    (click)="openSalesEmployeeModal()"
+                                    title="Search Employee">
+                                    <i class="feather icon-search"></i>
+                                </button>
+                            </div>
+                            <input type="hidden" formControlName="sales_employee_id" />
+                        </div>
+
+                        <div class="col-sm-6 col-md-3 col-lg-4">
+                            <label for="branch_id" class="form-label mb-1">Branch</label>
+                            <select class="form-select form-select-sm" id="branch_id" formControlName="branch_id">
+                                <option value="All">All</option>
+                                <option *ngFor="let branch of branch_list" [value]="branch.id">
+                                    {{ branch.name }}
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Toolbar Buttons -->
+                        <div class="col-12 d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
+                            <div>
+                                <button type="button" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-1"
+                                    (click)="showHelp = !showHelp">
+                                    <i class="feather icon-info"></i>
+                                    {{ showHelp ? 'Hide report guide' : 'Show report guide' }}
+                                </button>
+                            </div>
+                            <div class="d-flex justify-content-end gap-2 ms-auto">
+                                <button type="submit" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" [disabled]="isLoading">
+                                    <i class="feather icon-search" *ngIf="!isLoading"></i>
+                                    <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                    {{ isLoading ? 'Loading...' : 'Apply Filters' }}
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                                    (click)="resetFilters()" title="Reset Filters">
+                                    <i class="feather icon-refresh-cw"></i> Reset
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1"
+                                    (click)="exportToExcel()" [disabled]="isLoading || !dataList?.length" title="Export to Excel">
+                                    <i class="feather icon-file-text"></i> Export Excel
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                                    (click)="printPreview()" [disabled]="isLoading || !dataList?.length" title="Print Report">
+                                    <i class="feather icon-printer"></i> Print
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
+                                    (click)="exportToPDF()" [disabled]="isLoading || !dataList?.length" title="Export to PDF">
+                                    <i class="feather icon-file"></i> PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="col-12" *ngIf="dateError">
+                            <div class="alert alert-danger alert-sm mt-2 mb-0 py-1 px-2">
+                                {{ dateError }}
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Report Guide -->
+                <div class="card mb-3" *ngIf="showHelp">
+                    <div class="card-body p-3">
+                        <h6 class="mb-2">About this report</h6>
+                        <ul class="mb-3 small">
+                            <li *ngFor="let note of reportNotes">{{ note }}</li>
+                        </ul>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered mb-0 small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width:18%">Column</th>
+                                        <th style="width:15%">Taken from</th>
+                                        <th>What it shows / how it is calculated</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let col of columnGuide">
+                                        <td><strong>{{ col.column }}</strong></td>
+                                        <td>{{ col.source }}</td>
+                                        <td>{{ col.explanation }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive" *ngIf="enableFlg">
+                    <app-data-table id="salesReportTable" [headers]="tableHeaders" [tableData]="dataList"
+                        [buttonConfig]="rowBtnConfig" [options]="options">
+                    </app-data-table>
+                </div>
+            </div>
+        </app-card>
+    </div>
+</div>
+
+<div>
+    <div id="printSection" class="hide">
+        <div class="header">
+            <h2>{{title}} - {{ fromDate | date: 'shortDate' }} - {{ toDate | date: 'shortDate' }}</h2>
+        </div>
+        <table class="report-table" [border]="1">
+            <thead>
+                <tr>
+                    <th *ngFor="let header of tableHeaders">{{ header.display }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of dataList; let i = index;">
+                    <td *ngFor="let header of tableHeaders">
+                        <ng-container *ngIf="header.format === 'numberFormat'; else normalCell">
+                            <div class="text-right">{{item[header.key] | number:'1.3-3' }}</div>
+                        </ng-container>
+                        <ng-template #normalCell>
+                            {{ item[header.key] }}
+                        </ng-template>
+                    </td>
+                </tr>
+            </tbody>
+            <tfoot *ngIf="dataList.length > 0">
+                <tr style="font-weight: bold; background-color: #f8f9fa;">
+                    <td colspan="4" style="text-align: right;">Total:</td>
+                    <td class="text-right">{{ getTotalTaxable() | number:'1.3-3' }}</td>
+                    <td class="text-right">{{ getTotalTax() | number:'1.3-3' }}</td>
+                    <td class="text-right">{{ getTotalAmount() | number:'1.3-3' }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>

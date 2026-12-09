@@ -1,0 +1,65 @@
+<div class="row" >
+    <div class="col-xl-12">
+        
+      <app-card
+        cardTitle="Charts of Accounts"
+        [options]="false"
+        [buttonConfig]="buttonConfig"
+        blockClass="p-0"
+      >
+      <!-- <div class="table-responsive" >
+        <app-data-table 
+        [type]="'multiSelect'"
+        
+        [headers]="tableHeaders"  
+         [tableData]="dataList" 
+         (selectedItemsChange)="handleSelectedItems($event)"
+         ></app-data-table>
+    </div> -->
+    <div class="table-container" >
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>#</th>
+                <!-- <th>Account No</th> -->
+                <th>Account Name</th>
+                <th>Select</th>
+                <!-- <th><input type="checkbox" [checked]="selectall" [(ngModel)]="selectall" (click)="toggleselectAll()" ></th> -->
+                <!-- <th>Action</th> -->
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let list of dataList; let i = index">
+                <th scope="row">{{i+1}}</th>
+                <!-- <td>{{list.account_no}}</td> -->
+                <td>{{list.name}}</td>
+               
+                <th align="center">
+                  <input type="checkbox" 
+                  [id]="'checkbox_' + list.id" 
+                  [name]="'selectedParent_' + list.id" 
+                  [value]="list.id" 
+                  [checked]="isChecked(list.id)" 
+                  (change)="toggleLock($event, list.id)">
+                </th>
+                <!-- <td><button class="btn btn-sm btn-primary" (click)="editItem(list)">Edit</button></td> -->
+              </tr>
+              <tr *ngIf="!(dataList && dataList.length > 0)">
+                <td colspan="6" class="text-center">No data available</td>
+              </tr>
+            </tbody>
+          </table>
+          
+
+        </div>
+        <div class="col-sm-12 text-right">
+          <button class="btn btn-sm btn-primary"  (click)="openCAModel()">Ok</button>
+            <button class="btn btn-sm btn-primary" (click)="exportToExcel()">Export to Excel</button>
+          <button class="btn btn-sm btn-primary"  (click)="toggleselectAll(true)">Select All</button>
+          <button class="btn btn-sm btn-primary"  (click)="toggleselectAll(false)">Clear Selection</button>
+        </div>
+        </div>
+      </app-card>
+    </div>
+    </div>

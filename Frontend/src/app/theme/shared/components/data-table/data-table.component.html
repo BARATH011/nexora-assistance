@@ -1,0 +1,308 @@
+<div class="table-container">
+  <div class="controls-container">
+    <div class="dt-toolbar" role="toolbar" aria-label="Table controls">
+
+      <!-- Search -->
+      <div class="dt-search" [class.is-active]="!!searchTerm">
+        <i class="fas fa-search dt-search__icon" aria-hidden="true"></i>
+        <input #searchData type="text" role="searchbox" class="dt-search__input" placeholder="Search..."
+          [(ngModel)]="searchTerm" (input)="applyFilter()" aria-label="Search table">
+      </div>
+
+      <!-- Optional extra toolbar content passed in by the parent (shown next to Search) -->
+      <ng-content select="[dtToolbarExtra]"></ng-content>
+
+      <span class="dt-toolbar__spacer"></span>
+
+      <!-- Columns -->
+      <div class="dt-menu-wrap dt-menu-wrap--columns" *ngIf="headers?.length" (focusout)="onMenuFocusOut($event)">
+        <button #columnsBtn type="button" class="dt-btn" [class.is-on]="columnMenuOpen" (click)="toggleColumnMenu()"
+          aria-haspopup="true" [attr.aria-expanded]="columnMenuOpen" aria-label="Columns" title="Show or hide columns">
+          <i class="fas fa-columns" aria-hidden="true"></i>
+          <span class="dt-btn__label">Columns</span>
+        </button>
+        <div class="dt-menu" *ngIf="columnMenuOpen" role="group" aria-label="Show columns">
+          <div class="dt-menu__head">
+            <span>Show columns</span>
+            <button type="button" class="dt-link" (click)="resetColumns()">Reset</button>
+          </div>
+          <label class="dt-menu__item dt-menu__item--check" *ngFor="let h of headers">
+            <input type="checkbox" [checked]="isColumnVisible(h.key)" (change)="toggleColumn(h.key)">
+            <span>{{ h.display }}</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Export -->
+      <div class="dt-menu-wrap" *ngIf="options.excel" ngbDropdown role="group" aria-label="Export">
+        <button type="button" class="dt-btn" ngbDropdownToggle title="Export" aria-label="Export">
+          <i class="fas fa-download" aria-hidden="true"></i>
+          <span class="dt-btn__label">Export</span>
+        </button>
+        <div ngbDropdownMenu class="dt-menu dt-menu--end" role="group" aria-label="Export options">
+          <button type="button" class="dt-menu__item" ngbDropdownItem (click)="exportToExcel()"
+            [disabled]="isExportingExcel">
+            <i class="fas" [ngClass]="isExportingExcel ? 'fa-spinner fa-spin' : 'fa-file-excel'"
+              aria-hidden="true"></i>
+            {{ isExportingExcel ? 'Exporting…' : 'Export to Excel' }}
+          </button>
+          <button type="button" class="dt-menu__item" ngbDropdownItem (click)="exportToPdf()"
+            [disabled]="isExportingPdf">
+            <i class="fas" [ngClass]="isExportingPdf ? 'fa-spinner fa-spin' : 'fa-file-pdf'" aria-hidden="true"></i>
+            {{ isExportingPdf ? 'Exporting…' : 'Export to PDF' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Print -->
+      <button type="button" class="dt-btn" (click)="printTable()" title="Print" aria-label="Print">
+        <i class="fas fa-print" aria-hidden="true"></i>
+        <span class="dt-btn__label">Print</span>
+      </button>
+
+      <!-- Refresh -->
+      <button type="button" class="dt-btn" (click)="refreshTable()" title="Refresh" aria-label="Refresh">
+        <i class="fas fa-redo" aria-hidden="true"></i>
+        <span class="dt-btn__label">Refresh</span>
+      </button>
+
+      <!-- Rows per page (toolbar) -->
+      <!-- <div class="dt-toolbar__size">
+        <span>Show</span>
+        <select class="dt-select" [(ngModel)]="itemsPerPage" (change)="changePageSize($event)"
+          aria-label="Rows per page">
+          <option *ngFor="let option of itemsPerPageOptions" [value]="option">{{ option }}</option>
+        </select>
+        <span>per page</span>
+      </div> -->
+
+    </div>
+  </div>
+
+  <div class="single-table-container">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th *ngIf="showIndexColumn && type!='multiSelect' && type != 'multipleSelect'">#</th>
+          <th *ngIf="type=='multiSelect' || type == 'multipleSelect'">
+            @if(type=='multipleSelect')
+            {
+            <input type="checkbox" (change)="toggleAllCheckboxes($event)">
+            }
+            @else if(type=='multiSelect') {
+            Choose
+            }
+
+          </th>
+          <th *ngIf="buttonConfig.length > 0 && buttonAlign == 'left'" 
+              [style.width]="options?.actionColumnWidth || (buttonConfig.length > 1 ? (buttonConfig.length * 105) + 'px' : '100px')"
+              [style.min-width]="options?.actionColumnWidth || (buttonConfig.length > 1 ? (buttonConfig.length * 105) + 'px' : '100px')">Actions</th>
+
+          <th *ngFor="let header of visibleHeaders" (click)="sortData(header.key)" [ngClass]="header.align ? 'text-' + header.align : ''">
+            {{ header.display }}
+            <span *ngIf="sortBy === header.key" class="sort-icon">
+              {{ sortDirection === 'asc' ? '▲' : '▼' }}
+            </span>
+          </th>
+          <th *ngIf="buttonConfig.length > 0 && buttonAlign == 'right'" 
+              [style.width]="options?.actionColumnWidth || (buttonConfig.length > 1 ? (buttonConfig.length * 105) + 'px' : '100px')"
+              [style.min-width]="options?.actionColumnWidth || (buttonConfig.length > 1 ? (buttonConfig.length * 105) + 'px' : '100px')">Actions</th>
+
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of pagedData; let i=index;"
+          [ngClass]="{
+            'highlight': item.is_selected,
+            'blinking-red': item._isOverdue,
+            'blinking-green': item._isUrgent,
+            'blinking-orange': item._isWarning
+          }">
+          <td *ngIf="showIndexColumn && type != 'multiSelect' && type != 'multipleSelect' && type !='multipleSelectItems'"
+            class="text-center"> {{ (currentPage - 1) *
+            itemsPerPage + i + 1 }}</td>
+          <td *ngIf="type == 'multiSelect'" class="text-center">
+            <input type="checkbox" [(ngModel)]="item.selected" (change)="toggleCheckbox(item)">
+          </td>
+          <td *ngIf="type == 'multipleSelect'" class="text-center">
+            <input type="checkbox" [(ngModel)]="item.selected" (change)="toggleSelected($event, item)">
+          </td>
+          <td *ngIf="type == 'multipleSelectItems'" class="text-center">
+            <input type="checkbox" [(ngModel)]="item.is_selected" (change)="toggleSelectedItems($event, item)">
+          </td>
+          <td *ngIf="type == 'singleSelect'" class="text-center">
+            <input type="radio" name="singleSelect" [(ngModel)]="singleSelectedItem" [value]="item"
+              (change)="onSingleSelect(item)">
+          </td>
+          <td *ngIf="buttonConfig.length > 0 && buttonAlign == 'left'" class="text-nowrap"
+              [style.width]="options?.actionColumnWidth || (buttonConfig.length > 1 ? (buttonConfig.length * 105) + 'px' : '100px')"
+              [style.min-width]="options?.actionColumnWidth || (buttonConfig.length > 1 ? (buttonConfig.length * 105) + 'px' : '100px')">
+            <div class="d-inline-flex align-items-center gap-1">
+              <ng-container *ngFor="let button of buttonConfig">
+                <button (click)="button.onclick(item)" class="btn btn-sm" type="button" [ngClass]="button.class"
+                  [disabled]="button.disabled && button.disabled(item)"
+                  [title]="button.title || button.name">
+                  <i [class]="button.icon" [class.me-1]="button.name" *ngIf="button.icon"></i>
+                  {{ button.name }}
+                </button>
+              </ng-container>
+            </div>
+          </td>
+          <td *ngFor="let header of visibleHeaders"
+            [ngClass]="[header.cellClass ? header.cellClass(item) : '', header.wrap ? 'wrap-cell' : 'truncate-cell', header.align ? 'text-' + header.align : '']"
+            [style.max-width]="header.width || null"
+            [title]="!header.wrap && header.format !== 'image' ? getDisplayValue(item, header) : null">
+
+            <ng-container *ngIf="header.format === 'dateFormat'; else checkNumberFormat">
+              {{ getDisplayValue(item, header) | dateFormat }}
+            </ng-container>
+
+            <ng-template #checkNumberFormat>
+              <ng-container *ngIf="header.format === 'numberFormat'; else checkIndianCurrency">
+                <div [ngClass]="header.align ? 'text-' + header.align : 'text-right'"> {{ getDisplayValue(item, header) | numberFormat: getNumberFormatOptions(header) }}</div>
+                <!-- 3 decimal places -->
+              </ng-container>
+            </ng-template>
+            <ng-template #checkIndianCurrency>
+              <ng-container *ngIf="header.format === 'indianCurrency'; else viewCell">
+                <div [ngClass]="header.align ? 'text-' + header.align : 'text-right'"> {{ getDisplayValue(item, header) | indianCurrency: getNumberFormatOptions(header) }}</div>
+              </ng-container>
+            </ng-template>
+            <ng-template #viewCell>
+              <ng-container *ngIf="header.format === 'view'; else imageCell">
+                {{ getDisplayValue(item, header) }} <button type="button" class="btn btn-sm btn-link-warning btn-eye"
+                  (click)="header.onclick(item)"><i class="fas fa-eye text-right"></i></button>
+              </ng-container>
+            </ng-template>
+            <ng-template #imageCell>
+              <ng-container *ngIf="header.format === 'image'; else normalCell">
+
+                <img [src]="getDisplayValue(item, header) || 'assets/images/noimage.png'" width="100px" height="60px" />
+
+              </ng-container>
+            </ng-template>
+            <ng-template #normalCell>
+
+              <!-- Dropdown -->
+              <ng-container *ngIf="header.type == 'dropdown'; else checkTextbox">
+
+                <select class="form-select form-select-sm" [(ngModel)]="item[header.key]"
+                  [disabled]="header.disabled ? header.disabled(item) : false">
+
+                  <option value="">Select</option>
+
+                  <option *ngFor="let opt of header.options" [value]="opt">
+                    {{ opt }}
+                  </option>
+
+                </select>
+
+              </ng-container>
+
+              <!-- Textbox -->
+              <ng-template #checkTextbox>
+
+                <ng-container *ngIf="header.type == 'textbox'; else normalValue">
+
+                  <input type="text" class="form-control form-control-sm" [(ngModel)]="item[header.key]"
+                    [disabled]="header.disabled ? header.disabled(item) : false">
+
+                </ng-container>
+
+              </ng-template>
+
+              <!-- Existing behaviour -->
+              <ng-template #normalValue>
+
+                {{ getDisplayValue(item, header) }}
+
+              </ng-template>
+
+            </ng-template>
+          </td>
+          <td *ngIf="buttonConfig.length > 0 && buttonAlign == 'right'" class="text-nowrap"
+              [style.width]="options?.actionColumnWidth || (buttonConfig.length > 1 ? (buttonConfig.length * 105) + 'px' : '100px')"
+              [style.min-width]="options?.actionColumnWidth || (buttonConfig.length > 1 ? (buttonConfig.length * 105) + 'px' : '100px')">
+            <div class="d-inline-flex align-items-center gap-1">
+              <ng-container *ngFor="let button of buttonConfig">
+                <button (click)="button.onclick(item)" class="btn btn-sm" type="button" [ngClass]="button.class"
+                  [disabled]="button.disabled && button.disabled(item)"
+                  [title]="button.title || button.name">
+                  <i [class]="button.icon" [class.me-1]="button.name" *ngIf="button.icon"></i>
+                  {{ button.name }}
+                </button>
+              </ng-container>
+            </div>
+          </td>
+        </tr>
+        <!-- Grand Total Row -->
+
+
+        <tr *ngIf="pagedData.length === 0">
+          <td [attr.colspan]="visibleHeaders.length + 2" class="text-center">No data available</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr class="footer-row grand-total-row" *ngIf="pagedData.length > 0 && options?.is_grandTotal">
+          <td *ngIf="showIndexColumn && type!='multiSelect' && type != 'multipleSelect' && type !='multipleSelectItems'" class="text-center"><strong>Total</strong></td>
+          <td *ngIf="type=='multiSelect' || type == 'multipleSelect' || type == 'multipleSelectItems' || type == 'singleSelect'"></td>
+          <td *ngIf="buttonConfig.length > 0 && buttonAlign == 'left'"></td>
+
+          <td *ngFor="let header of visibleHeaders">
+            <ng-container *ngIf="isNumericColumn(header) && !shouldHideTotal(header.key); else emptyCell">
+              <div [ngClass]="header.align ? 'text-' + header.align : 'text-right'" *ngIf="header.format === 'numberFormat' || (header.onlyStock && header.format !== 'indianCurrency')">
+                <strong>{{ getGrandTotalForColumn(header.key) | numberFormat: getNumberFormatOptions(header) }}</strong>
+              </div>
+              <div [ngClass]="header.align ? 'text-' + header.align : 'text-right'" *ngIf="header.format === 'indianCurrency'">
+                <strong>{{ getGrandTotalForColumn(header.key) | indianCurrency: getNumberFormatOptions(header) }}</strong>
+              </div>
+            </ng-container>
+            <ng-template #emptyCell></ng-template>
+          </td>
+
+          <td *ngIf="buttonConfig.length > 0 && buttonAlign == 'right'"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- ── Pagination footer ── -->
+  <div class="dt-footer" *ngIf="options?.pagination !== false">
+
+    <div class="dt-footer__size">
+      <label for="dtPageSize">Rows per page</label>
+      <select id="dtPageSize" class="dt-select" [(ngModel)]="itemsPerPage" (change)="changePageSize($event)"
+        aria-label="Rows per page">
+        <option *ngFor="let option of itemsPerPageOptions" [value]="option">{{ option }}</option>
+      </select>
+    </div>
+
+    <div class="dt-footer__count" *ngIf="rangeEnd"
+      [attr.aria-label]="'Showing rows ' + rangeStart + ' to ' + rangeEnd + ' of ' + filteredData.length">
+      <strong aria-hidden="true">{{ rangeStart }}&ndash;{{ rangeEnd }}</strong>
+      <span aria-hidden="true"> of {{ filteredData.length }}</span>
+    </div>
+
+    <nav class="dt-pager" aria-label="Pagination" *ngIf="totalPages()">
+      <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="firstPage()"
+        [disabled]="currentPage === 1" title="First page" aria-label="First page">
+        <i class="fas fa-angle-double-left" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="prevPage()"
+        [disabled]="currentPage === 1" title="Previous page" aria-label="Previous page">
+        <i class="fas fa-angle-left" aria-hidden="true"></i>
+      </button>
+      <span class="dt-pager__status" aria-live="polite">
+        Page <strong>{{ currentPage }}</strong> of {{ totalPages() }}
+      </span>
+      <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="nextPage()"
+        [disabled]="totalPages() == 0 || currentPage === totalPages()" title="Next page" aria-label="Next page">
+        <i class="fas fa-angle-right" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="lastPage()"
+        [disabled]="totalPages() == 0 || currentPage === totalPages()" title="Last page" aria-label="Last page">
+        <i class="fas fa-angle-double-right" aria-hidden="true"></i>
+      </button>
+    </nav>
+  </div>
+</div>

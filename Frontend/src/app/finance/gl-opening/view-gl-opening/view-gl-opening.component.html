@@ -1,0 +1,100 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="closeModal()">
+    <div class="row">
+        <div class="col-xl-12">
+
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="container-fluid">
+                        <div class="form">
+                            <div class="view-card">
+
+                                <div class="view-fields-2col">
+                                    <div class="vf-row">
+                                        <div class="vf-label">No.</div>
+                                        <div class="vf-value">{{ model.document_no }}</div>
+                                    </div>
+                                    <div class="vf-row">
+                                        <div class="vf-label">Opening Balance Account</div>
+                                        <div class="vf-value">{{ model.opening_balance_account }}</div>
+                                    </div>
+                                    <div class="vf-row">
+                                        <div class="vf-label">Account Description</div>
+                                        <div class="vf-value">{{ model.opening_balance_offset }}</div>
+                                    </div>
+                                    <div class="vf-row">
+                                        <div class="vf-label">Document Date</div>
+                                        <div class="vf-value">{{ model.date | dateFormat }}</div>
+                                    </div>
+                                    <div class="vf-row">
+                                        <div class="vf-label">Ref. 1</div>
+                                        <div class="vf-value">{{ model.ref1 }}</div>
+                                    </div>
+                                    <div class="vf-row">
+                                        <div class="vf-label">Ref. 2</div>
+                                        <div class="vf-value">{{ model.ref2 }}</div>
+                                    </div>
+                                </div>
+
+                                <!-- Items Table -->
+                                <div class="item_contents mt-3">
+                                    <div class="entries table-responsive">
+                                        <table class="table table-bordered">
+
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Due Date</th>
+                                                <th>Code </th>
+                                                <th>Name</th>
+                                                <!-- <th>Balance (LC)</th> -->
+                                                <th>OB (LC) </th>
+                                                <th>Remarks</th>
+                                            </tr>
+
+                                            <tr *ngFor="let item of model.items; let i = index">
+                                                <th scope="row">{{ i + 1 }}</th>
+                                                <td>
+                                                    {{ item.due_date | dateFormat}}
+                                                </td>
+                                                <td>
+                                                    {{ item.code }}
+                                                </td>
+                                                <td>
+                                                    {{ item.name }}
+                                                </td>
+                                                <td>
+                                                    {{item.ob_lc | numberFormat}}
+                                                </td>
+                                                <td>
+                                                    {{item.remarks}}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="view-fields-2col mt-3">
+                                    <div class="vf-row">
+                                        <div class="vf-label">Remarks</div>
+                                        <div class="vf-value">{{ model.remarks || '-' }}</div>
+                                    </div>
+                                    <div class="vf-row" *ngIf="model.journal_id">
+                                        <div class="vf-label">Journal Entry No.</div>
+                                        <div class="vf-value d-flex align-items-center gap-2">
+                                            <button type="button" class="btn btn-sm btn-link-warning btn-eye p-0"
+                                                (click)="viewJournal(model.journal_id)">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            {{ model.journal_no }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</app-modal>

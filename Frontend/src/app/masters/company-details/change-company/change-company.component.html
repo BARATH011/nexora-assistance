@@ -1,0 +1,24 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="chooseWhse()">
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th> Choose </th>
+                    <th> Company Name </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of filteredWarehouses; let i=index;" [ngClass]="{ 'highlight': item.is_selected}">
+                    <th class="text-center">
+                        <input type="checkbox" [(ngModel)]="item.selected" (change)="toggleCheckbox(item)"
+                             > 
+                    </th>
+                    <td>{{item.company_name}}</td>
+                </tr>
+                <tr *ngIf="filteredWarehouses.length === 0">
+                    <td [attr.colspan]="2" class="text-center">No data available</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</app-modal>

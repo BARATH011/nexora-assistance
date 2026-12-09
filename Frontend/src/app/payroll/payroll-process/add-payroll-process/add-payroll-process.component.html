@@ -1,0 +1,442 @@
+<!-- <app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="send()"
+    [isMaximized]="true">
+     -->
+<div class="row" >
+    <div class="col-xl-12">
+        <app-card cardTitle="{{title}}" [options]="false" loadCard="true" [iconButtonConfig]="iconButtonConfig"
+            #contentToDisplay blockClass="p-0">
+            <div>
+
+                <div class="container" #printContent>
+                    <div class="form">
+                        <!-- <div class="logo"><img src="assets/images/logo6.png" height="77px" width="150px" alt="Logo" /><span> </span></div> -->
+                        <h2> </h2>
+
+                        <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+                            <div class="row col-sm-12 mb-3">
+                                <div class="col-sm-4">
+
+
+                                    <div class="form-group row"
+                                        [ngClass]="{ 'has-error': f.submitted && !emp_type_id.valid }">
+                                        <label for="emp_type_id" class="col-sm-6 ">Employee Type</label>
+                                        <div class="col-sm-6 text-left">
+                                            <div class="input-group">
+
+                                                <select class="form-select" placeholder="Employee Type"
+                                                    name="emp_type_id" [(ngModel)]="model.emp_type_id"
+                                                    #emp_type_id="ngModel" required
+                                                    (change)="getEmployeeList(model.emp_type_id)">
+                                                    <option *ngFor="let items of emp_type_list" [value]="items.id">{{
+                                                        items.name }}</option>
+                                                </select>
+                                                <!-- <button class="btn btn-outline-primary" type="button" (click)="openAddLocationeModal()"><i class="feather icon-plus"></i></button> -->
+                                            </div>
+
+                                            <small *ngIf="f.submitted && !emp_type_id.valid" class="text-danger">
+                                                Employee Type
+                                                is required</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row"
+                                        [ngClass]="{ 'has-error': f.submitted && !pay_period_id.valid }">
+                                        <label for="pay_period_id" class="col-sm-6 ">Pay Period</label>
+                                        <div class="col-sm-6 text-left">
+                                            <div class="input-container  input-group">
+                                                <input type="hidden" placeholder="Vendor" name="pay_period_id"
+                                                    [(ngModel)]="model.pay_period_id" #pay_period_id="ngModel" required>
+                                                <input #searchInput type="text" placeholder="Search..."
+                                                    class="form-control" [value]="model.pay_period?.pay_period_code"
+                                                    (keydown)="onKeyDown($event, 'pay_period')"
+                                                    (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)">
+                                                <button type="button" class="btn btn-outline-primary search-icon"
+                                                    [class.active]="searchIconActive"
+                                                    (click)="openAddModal('pay_period')"><i
+                                                        class="feather icon-search"></i></button>
+                                            </div>
+
+
+                                            <small *ngIf="f.submitted && !pay_period_id.valid" class="text-danger">Pay
+                                                Period is
+                                                required</small>
+                                        </div>
+                                    </div>
+                                    <!-- <div class="form-group row"
+                                        [ngClass]="{ 'has-error': f.submitted && !location_id.valid }">
+                                        <label for="location_id" class="col-sm-6 ">Location</label>
+                                        <div class="col-sm-6 text-left">
+                                            <div class="input-group">
+                                                <select class="form-select" placeholder="Location" name="location_id"
+                                                    [(ngModel)]="model.location_id" #location_id="ngModel" required>
+                                                    <option *ngFor="let items of  location_list" [value]="items.id">
+                                                        {{
+                                                        items.name }}</option>
+                                                </select>
+                                                <button class="btn btn-outline-primary" type="button"
+                                                    (click)="openAddLocationeModal()"><i
+                                                        class="feather icon-plus"></i></button>
+                                            </div>
+
+                                            <small *ngIf="f.submitted && !location_id.valid"
+                                                class="text-danger">Location is
+                                                required</small>
+                                        </div>
+                                    </div> -->
+
+                                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !year.valid }">
+                                        <label for="year" class="col-sm-6 ">Year</label>
+                                        <div class="col-sm-6 text-left">
+                                            <input type="year" class="form-control form-control-sm" placeholder="Year"
+                                                name="year" [(ngModel)]="model.year" #year="ngModel" required />
+                                            <small *ngIf="f.submitted && !year.valid" class="text-danger">
+                                                Year is
+                                                required</small>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row"
+                                        [ngClass]="{ 'has-error': f.submitted && !from_date.valid }">
+                                        <label for="attendance_date" class="col-sm-6 ">From Date</label>
+                                        <div class="col-sm-6 text-left">
+                                            <input type="date" class="form-control form-control-sm"
+                                                placeholder="From Date" name="from_date" [(ngModel)]="model.from_date"
+                                                #from_date="ngModel" required />
+                                            <small *ngIf="f.submitted && !from_date.valid" class="text-danger">
+                                                Attendance Date is
+                                                required</small>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="form-group row"
+                                        [ngClass]="{ 'has-error': f.submitted && !pay_period_month.valid }">
+                                        <label for="pay_period_month" class="col-sm-6 ">Pay Period Month </label>
+                                        <div class="col-sm-6 text-left">
+                                            <input type="text" class="form-control form-control-sm"
+                                                placeholder="Pay Period Month" name="pay_period_month"
+                                                [(ngModel)]="model.pay_period_month" #pay_period_month="ngModel"
+                                                required />
+                                            <small *ngIf="f.submitted && !pay_period_month.valid" class="text-danger">
+                                                Attendance Date is
+                                                required</small>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+                                <div class="col-sm-4">
+
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="form-group row "
+                                        [ngClass]="{ 'has-error': f.submitted && !process_no.valid }">
+                                        <label for="process_no" class="col-sm-6 ">No</label>
+
+                                        <div class="col-sm-6 text-left">
+                                            <input type="text" #findNo class="form-control form-control-sm"
+                                                placeholder=" No" name="process_no" [(ngModel)]="model.process_no"
+                                                #process_no="ngModel" (keydown.enter)="onEnterKeyPressed($event)"
+                                                required [readonly]="isReadOnly" />
+                                            <small *ngIf="f.submitted && !process_no.valid" class="text-danger">No is
+                                                required</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row"
+                                        [ngClass]="{ 'has-error': f.submitted && !document_date.valid }">
+                                        <label for="document_date" class="col-sm-6 ">Date</label>
+                                        <div class="col-sm-6 text-left">
+                                            <input type="date" class="form-control form-control-sm"
+                                                placeholder="Invoice Date" name="document_date"
+                                                [(ngModel)]="model.document_date" #document_date="ngModel" />
+                                            <small *ngIf="f.submitted && !document_date.valid"
+                                                class="text-danger">Invoice
+                                                Date is required</small>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row"
+                                        [ngClass]="{ 'has-error': f.submitted && !status.valid }">
+                                        <label for="status" class="col-sm-6 ">Status</label>
+                                        <div class="col-sm-6 text-left">
+                                            <input type="text" class="form-control form-control-sm" placeholder="status"
+                                                name="status" [(ngModel)]="model.status" #status="ngModel" readonly />
+                                            <!-- <select class="form-select" placeholder="Qty Break Up By" name="status"
+                                                [(ngModel)]="model.status" #status="ngModel">
+                                                <option *ngFor="let items of  status_list" [value]="items">{{ items }}
+                                                </option>
+                                            </select> -->
+                                            <small *ngIf="f.submitted && !status.valid" class="text-danger">Status is
+                                                required</small>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="form-group row"
+                                        [ngClass]="{ 'has-error': f.submitted && !to_date.valid }">
+                                        <label for="to_date" class="col-sm-6 ">To Date</label>
+                                        <div class="col-sm-6 text-left">
+                                            <input type="date" class="form-control form-control-sm"
+                                                placeholder="Attendance Date" name="to_date" [(ngModel)]="model.to_date"
+                                                #to_date="ngModel" required />
+                                            <small *ngIf="f.submitted && !to_date.valid" class="text-danger">
+                                                Attendance Date is
+                                                required</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row"
+                                        [ngClass]="{ 'has-error': f.submitted && !search_emp_id.valid }">
+                                        <label for="search_emp_id" class="col-sm-6 ">Search Emp Code</label>
+                                        <div class="col-sm-6 text-left">
+                                            <div class="input-group">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    placeholder="Search..." name="search_emp_id"
+                                                    (input)="searchEmpCode(model.search_emp_id)"
+                                                    [(ngModel)]="model.search_emp_id" #search_emp_id="ngModel" />
+                                                <!-- <input #searchInput type="text" placeholder="Search..."
+                                                    class="form-control form-control-sm" 
+                                                    (keydown)="onKeyDown($event, 'employee')" [value]="model.emp_code"
+                                                    (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)"> -->
+                                                <!-- <button type="button" class="btn btn-outline-primary search-icon"
+                                                    [class.active]="searchIconActive"
+                                                    (click)="openAddModal('employee')"><i
+                                                        class="feather icon-search"></i></button> -->
+                                            </div>
+                                            <small *ngIf="f.submitted && !search_emp_id.valid" class="text-danger">
+                                                Attendance Date is
+                                                required</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="col-sm-12 mb-3">
+
+                                <!-- 
+                                <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+                                    <li class="nav-item" [ngbNavItem]="1">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Item Details</a>
+                                        <ng-template ngbNavContent> -->
+
+
+
+                                <div class=" col-sm-12 row item_contents">
+
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Employee ID *</th>
+                                                <th>Employee Name</th>
+                                                <th>Employee Code</th>
+                                                <th>Designation</th>
+                                                <th>Department</th>
+                                                <th>Total Days</th>
+                                                <th>Payable Days</th>
+                                                <th>Salary</th>
+                                                <th>Other Allowance 1</th>
+                                                <th>Other Allowance 2</th>
+                                                <th>Other Allowance 3</th>
+                                                <th>OT Hours - Normal</th>
+                                                <th>OT Hours - Friday</th>
+                                                <th>OT Amount - Normal</th>
+                                                <th>OT Amount - Friday</th>
+                                                <th>PASI EMP CONT</th>
+                                                <th>PASI CO CONT</th>
+                                                <th>Loan amount</th>
+                                                <th>Other Deduction 1</th>
+                                                <th>Other Deduction 2</th>
+                                                <th>Other Deduction 3</th>
+                                                <th>Total Deduction</th>
+                                                <th>Net Amount</th>
+                                                <th>Remarks</th>
+                                                <th>Hold</th>
+                                            </tr>
+
+
+                                            <tr *ngFor="let item of model.items; let i = index">
+                                                <th scope="row">{{ i + 1 }}</th>
+                                                <td>
+                                                    <!-- <div class="input-group">
+                                                                        <input #searchInput type="text"
+                                                                            placeholder="Search..."
+                                                                            class="form-control form-control-sm"
+                                                                            (keydown)="onKeyDown($event, 'items', i)"
+                                                                            [value]="item.item_no"
+                                                                            (focus)="toggleSearchIcon(true)"
+                                                                            (blur)="toggleSearchIcon(false)">
+                                                                        <button type="button"
+                                                                            class="btn btn-outline-primary search-icon"
+                                                                            [class.active]="searchIconActive"
+                                                                            (click)="openAddModal('items', i)"><i
+                                                                                class="feather icon-search"></i></button>
+                                                                    </div> -->
+                                                    <input type="text" class="border_none" [value]="item.emp_no"
+                                                        (input)="onInputChange($event, i, 'emp_no')"
+                                                        (keydown.enter)="addInput(item)" readonly>
+                                                </td>
+                                                <td>{{item.first_name}} {{item.last_name}}</td>
+                                                <td>{{item.emp_code}}</td>
+                                                <td>{{item.designation}}</td>
+                                                <td>{{item.department}}</td>
+                                                <td><input type="number" class="border_none " min="1"
+                                                        [(ngModel)]="item.total_days" name="total_days_{{i}}"></td>
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.payable_days" name="payable_days_{{i}}"></td>
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.salary" name="salary_{{i}}"></td>
+
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.other_allowance1"
+                                                        name="other_allowance1_{{i}}"></td>
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.other_allowance2"
+                                                        name="other_allowance2_{{i}}"></td>
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.other_allowance3"
+                                                        name="other_allowance3_{{i}}"></td>
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.normal_ot_hours" name="normal_ot_hours_{{i}}">
+                                                </td>
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.friday_ot_hours" name="friday_ot_hours_{{i}}">
+                                                </td>
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.normal_ot_amount"
+                                                        name="normal_ot_amount_{{i}}"></td>
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.friday_ot_amount"
+                                                        name="friday_ot_amount_{{i}}"></td>
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.pesi_emp_cont" name="pesi_emp_cont_{{i}}">
+                                                </td>
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.pesi_co_cont" name="pesi_co_cont_{{i}}"></td>
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.loan_amount" name="loan_amount_{{i}}"></td>
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.other_deduction1" (input)="calculateTotalDeduction(item)"
+                                                        name="other_deduction1_{{i}}"></td>
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.other_deduction2" (input)="calculateTotalDeduction(item)"
+                                                        name="other_deduction2_{{i}}"></td>
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.other_deduction3" (input)="calculateTotalDeduction(item)"
+                                                        name="other_deduction3_{{i}}"></td>
+                                                <td>{{item.total_deduction}}
+                                                    <!-- <input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.total_deduction" name="total_deduction_{{i}}"> -->
+                                                </td>
+                                                <td><input type="number" class="border_none " min="0"
+                                                        [(ngModel)]="item.net_amount" name="net_amount_{{i}}"></td>
+
+                                                <td><input type="text" class="border_none " [(ngModel)]="item.remarks"
+                                                        name="remarks_{{i}}"></td>
+                                                <td><input type="checkbox" class="border_none "
+                                                        [(ngModel)]="item.is_hold" name="is_hold_{{i}}"
+                                                        (input)="onInputChange($event, i, 'is_hold')"></td>
+
+                                            </tr>
+                                            <tr *ngFor="let j of emptyRows; let last = last">
+                                                <th>&nbsp;</th>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                            </tr>
+
+                                        </table>
+
+                                    </div>
+
+                                </div>
+                                <!-- </ng-template>
+                                    </li>  
+
+                                 </ul>
+                                <div [ngbNavOutlet]="nav1" class="mt-2"></div>-->
+                            </div>
+
+                            <div class="form-group col-sm-12  row mb-3">
+
+
+                                <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !remarks.valid }">
+                                    <label for="remarks" class="col-sm-4 ">Remarks</label>
+                                    <div class="col-sm-8 text-left">
+                                        <textarea class="form-control form-control-sm " placeholder="Remarks"
+                                            name="remarks" [(ngModel)]="model.remarks" #remarks="ngModel"></textarea>
+
+                                        <small *ngIf="f.submitted && !remarks.valid" class="text-danger">Remarks For
+                                            Hold.
+                                            is
+                                            required</small>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="form-group col-sm-12  row mb-3">
+                                <div class="form-group row">
+                                    <div class="col-sm-2 text-left">
+                                        <button [disabled]="loading" class="btn btn-sm btn-primary">{{btnName}}
+                                            <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                                        <button type="button" [disabled]="loading" class="btn btn-sm btn-danger">Cancel
+                                            <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                                    </div>
+                                    <div class="col-sm-10 text-right">
+
+
+                                        <button type="button" [disabled]="loading" class="btn btn-sm btn-primary">Import
+                                            From Excel
+                                            Details<i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+
+
+                                        <!-- <div class="btn-group mb-2 me-2" ngbDropdown [placement]="'bottom-left'">
+                                                    <button class="btn btn-sm btn-warning" ngbDropdownToggle type="button"
+                                                        [disabled]="!model.vendor_id">
+                                                        Copy From
+                                                    </button>
+                                                    <div ngbDropdownMenu>
+            
+                                                        <a class="dropdown-item" href="javascript:"
+                                                            (click)="openAddModal('orders')">Purchase Orders</a>
+                                                        <a class="dropdown-item" href="javascript:"
+                                                            (click)="openAddModal('receipt')">Purchase Receipt</a>
+                                                    </div>
+                                                </div> -->
+                                    </div>
+
+                                </div>
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+
+        </app-card>
+    </div>
+</div>
+<!-- </app-modal> -->
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

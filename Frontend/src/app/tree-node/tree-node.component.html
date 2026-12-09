@@ -1,0 +1,137 @@
+<!-- <div class="tree-node">
+    <div>{{ node.name }}</div>
+    <div *ngIf="node.children">
+      <app-tree-node *ngFor="let child of node.children" [node]="child"></app-tree-node>
+    </div>
+  </div> -->
+
+  <!-- <ul *ngIf="treeData" class="tree">
+    <li *ngFor="let node of treeData">
+        <span   >
+             <span *ngIf="node.items.length != 0" >
+                  <b><span class="caret" [ngClass]="activeNode === node ?  'caret caret-down' : 'caret' "></span></b> 
+            </span>
+            <span *ngIf="node.items.length == 0"  style="width:10px;padding: 12px;"><b></b></span>  
+            <span ><button class="btn btn-danger" (click)="selectedNode(node )">{{ node.name }} </button> 
+               <span *ngIf="node.items.length != 0" class="badge badge-primary">{{node.items.length}}</span>   
+            </span>
+        </span>
+        <app-tree-node *ngIf="  ((node.items | json) != '{}')" [treeData]="node.items" (click)="selectedNode(node)"></app-tree-node>
+    </li>  
+  </ul> -->
+
+  <!-- <ul *ngIf="treeData" class="tree">
+    <li *ngFor="let node of treeData">
+        
+      <span>
+        <span *ngIf="node.children.length != 0" >
+            <b><span class="caret" [ngClass]="activeNode === node ?  'caret caret-down' : 'caret' "></span></b> 
+      </span>
+      <span *ngIf="node.children.length == 0"  style="width:10px;padding: 12px;"><b></b></span>  
+        <span>
+          <button class="btn btn-danger" (click)="selectedNode(node)">
+           <span *ngIf="node.level != 1">{{ node.account_no }} - </span>  {{ node.account_name }}
+          </button> 
+        </span>
+      </span>
+      <app-tree-node *ngIf="node.children && node.children.length > 0" 
+                     [treeData]="node.children" 
+                     (nodeSelected)="selectedNode($event)">
+      </app-tree-node>
+    </li>  
+  </ul> -->
+
+  <!-- <ul *ngIf="treeData" class="tree">
+    <li *ngFor="let node of treeData">
+        <span   >
+             <span *ngIf="node.children?.length > 0" >
+                  <b><span class="caret" (click)="toggleChild(node)" [ngClass]="node.showChildren ?  'caret caret-down' : 'caret' "></span></b> 
+            </span>
+            <span *ngIf="node.children?.length == 0"  style="width:10px;padding: 12px;"><b></b></span>  
+            <span >
+                <button class="btn btn-danger" (click)="selectedNode(node)" 
+                (mouseover)="highlightNode(node)" (mouseleave)="removeHighlight(node)"
+                [ngClass]="{ 'highlighted': node === highlightedNode }">
+          <span *ngIf="node.level != 1">{{ node.account_no }} - </span> {{ node.account_name }}
+        </button>
+              
+            </span>
+        </span>
+        <app-tree-node *ngIf="node.showChildren && node.children && node.children?.length > 0" 
+            [treeData]="node.children" 
+            (nodeSelected)="selectedNode($event)">
+        </app-tree-node>
+    </li>  
+  </ul>  -->
+
+
+  <!-- app-tree-node.component.html -->
+
+<!-- app-tree-node.component.html -->
+<div class="tree-container">
+
+  <div class="search-container" *ngIf="isRootNode">
+    <div class="search-input-wrapper">
+      <input
+        type="text"
+        class="form-control search-input"
+        placeholder="Search accounts..."
+        [(ngModel)]="searchTerm"
+        (input)="onSearchChange()"
+      />
+      <button *ngIf="searchTerm" class="clear-search" (click)="clearSearch()">
+        &times;
+      </button>
+    </div>
+  </div>
+
+
+  <ul *ngIf="displayTreeData" class="tree">
+    <li *ngFor="let node of displayTreeData">
+      <span>
+        <span *ngIf="node.children?.length > 0">
+          <b>
+            <span
+              class="caret"
+              (click)="toggleChild(node)"
+              [ngClass]="
+                node.showChildren ? 'caret caret-down' : 'caret'
+              "
+            ></span>
+          </b>
+        </span>
+        <span
+          *ngIf="node.children?.length == 0"
+          style="width: 10px; padding: 12px"
+          ><b></b
+        ></span>
+        <span [ngClass]="{'titleaccount': node.category_type == 1, 'activeaccount': node.category_type == 2}">
+          <button
+            class="btn btn-danger tree-node-btn" 
+            (click)="selectedNode(node)"
+            (mouseover)="highlightNode(node)"
+            (mouseleave)="removeHighlight(node)"
+            [ngClass]="{ highlighted: node === highlightedNode }"
+          >
+            <span *ngIf="node.level != 1" 
+              >{{ node.account_no }} -
+            </span>
+            <span [innerHTML]="highlightMatches(node.account_name)"></span>
+          </button>
+        </span>
+      </span>
+      <app-tree-node
+        *ngIf="node.showChildren && node.children && node.children?.length > 0"
+        [treeData]="node.children"
+        [searchTerm]="searchTerm"
+        [isRootNode]="false"
+        (nodeSelected)="selectedNode($event)"
+      >
+      </app-tree-node>
+    </li>
+  </ul>
+
+  <div *ngIf="searchTerm && (!displayTreeData || displayTreeData.length === 0)" class="no-results">
+    No matching accounts found
+  </div>
+</div>

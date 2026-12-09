@@ -1,0 +1,373 @@
+.expenditure-consolidate-container {
+  background-color: var(--surface-color);
+  border-radius: 4px;
+
+  .filter-toolbar {
+    background-color: var(--page-background);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 12px 14px;
+
+    label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-select,
+    .form-control {
+      font-size: 12px;
+      border-color: var(--border-color);
+
+      &:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px var(--primary-soft);
+      }
+    }
+  }
+
+  .report-table-wrapper {
+    max-height: calc(100vh - 280px);
+    overflow: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  .report-table {
+    margin-bottom: 0;
+    font-size: 11.5px;
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+
+    thead {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+
+      tr {
+        background: var(--table-header-background);
+
+        th {
+          color: var(--table-header-text-color);
+          font-weight: 600;
+          padding: 8px 10px;
+          border-color: var(--border-color);
+          white-space: nowrap;
+          letter-spacing: 0.3px;
+        }
+      }
+    }
+
+    .col-gl-code {
+      min-width: 130px;
+      width: 130px;
+    }
+
+    .col-gl-name {
+      min-width: 270px;
+    }
+
+    .col-branch {
+      min-width: 160px;
+      text-align: right;
+    }
+
+    .col-total {
+      min-width: 135px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    tbody {
+      tr.data-row {
+        transition: background-color 0.15s ease;
+
+        &:hover {
+          background-color: var(--primary-soft);
+        }
+
+        td {
+          padding: 6px 10px;
+          border-color: var(--border-color);
+          vertical-align: middle;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+        }
+
+        .gl-code-cell {
+          font-weight: 500;
+          color: var(--text-secondary);
+        }
+
+        .gl-name-cell {
+          color: var(--text-primary);
+        }
+
+        .number-cell {
+          color: var(--text-primary);
+        }
+
+        .row-total-cell {
+          font-weight: 600;
+          color: var(--text-primary);
+          background-color: var(--page-background);
+        }
+
+        &.subheading-row {
+          background-color: var(--page-background);
+          cursor: pointer;
+          user-select: none;
+
+          &:hover {
+            background-color: var(--primary-soft);
+          }
+
+          td {
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+          }
+
+          .toggle-icon {
+            font-size: 11px;
+            color: var(--primary-color);
+          }
+
+          .subheading-title {
+            color: var(--text-primary);
+            font-size: 11.5px;
+            letter-spacing: 0.2px;
+          }
+
+          .subheading-total {
+            background-color: var(--page-background);
+            color: var(--text-primary);
+          }
+        }
+
+        &.child-row {
+          background-color: var(--surface-color);
+
+          &:hover {
+            background-color: var(--primary-soft);
+          }
+
+          .child-gl-code {
+            padding-left: 14px;
+            color: var(--text-secondary);
+            font-size: 11px;
+          }
+
+          .tree-branch {
+            color: var(--text-secondary);
+            font-weight: bold;
+            margin-right: 4px;
+          }
+
+          .child-gl-name {
+            padding-left: 14px;
+            color: var(--text-primary);
+          }
+        }
+      }
+
+      .section-header-row {
+        &.direct-header {
+          background-color: var(--primary-soft);
+
+          td {
+            color: var(--primary-dark);
+            border-top: 2px solid var(--primary-color);
+            border-bottom: 1px solid var(--primary-color);
+          }
+        }
+
+        &.indirect-header {
+          background-color: var(--success-soft);
+
+          td {
+            color: var(--success-dark);
+            border-top: 2px solid var(--success-dark);
+            border-bottom: 1px solid var(--success-dark);
+          }
+        }
+
+        &.purchase-header {
+          background-color: var(--warning-soft);
+
+          td {
+            color: var(--warning-dark);
+            border-top: 2px solid var(--warning-dark);
+            border-bottom: 1px solid var(--warning-dark);
+          }
+        }
+
+        .section-title {
+          font-size: 12px;
+          font-weight: 700;
+          padding: 8px 12px;
+          letter-spacing: 0.5px;
+        }
+      }
+
+      .subtotal-row {
+        font-weight: 600;
+
+        td {
+          padding: 7px 10px;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+          color: inherit;
+        }
+
+        &.direct-subtotal {
+          background-color: var(--page-background);
+          border-top: 1px solid var(--border-color);
+          border-bottom: 1px solid var(--border-color);
+          color: var(--primary-dark);
+        }
+
+        &.indirect-subtotal {
+          background-color: var(--page-background);
+          border-top: 1px solid var(--border-color);
+          border-bottom: 1px solid var(--border-color);
+          color: var(--success-dark);
+        }
+
+        &.purchase-subtotal {
+          background-color: var(--page-background);
+          border-top: 1px solid var(--border-color);
+          border-bottom: 1px solid var(--border-color);
+          color: var(--warning-dark);
+        }
+
+        .section-total-cell {
+          background-color: var(--page-background);
+        }
+      }
+
+      .spacer-row {
+        td {
+          padding: 3px 0;
+          background-color: var(--surface-color);
+          border: none;
+        }
+      }
+
+      .grand-total-row {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        background: var(--page-background);
+        box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08);
+
+        td {
+          padding: 9px 10px;
+          font-size: 12px;
+          color: var(--text-primary);
+          background-color: var(--page-background);
+          border-top: 2px solid var(--border-color);
+          border-bottom: 2px solid var(--border-color);
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+        }
+
+        .grand-total-label {
+          font-weight: 800;
+          letter-spacing: 0.5px;
+        }
+
+        .grand-total-final {
+          background-color: rgba(15, 23, 42, 0.08);
+          font-size: 12.5px;
+          font-weight: 800;
+        }
+      }
+    }
+
+    /* ===== Sticky first 2 columns (GL Code, GL Name) ===== */
+
+    // Header cells
+    thead tr th {
+
+      &:nth-child(1),
+      &:nth-child(2) {
+        position: sticky;
+        z-index: 12;
+        background: var(--table-header-background);
+      }
+
+      &:nth-child(1) {
+        left: 0;
+      }
+
+      &:nth-child(2) {
+        left: 130px; // must equal .col-gl-code width
+        box-shadow: 2px 0 4px rgba(0, 0, 0, 0.12);
+      }
+    }
+
+    // Body cells (section header and spacer rows are skipped because they use colspan)
+    tbody tr:not(.section-header-row):not(.spacer-row) {
+
+      >td:nth-child(1),
+      >td:nth-child(2) {
+        position: sticky;
+        z-index: 2;
+        background-color: var(--surface-color);
+      }
+
+      >td:nth-child(1) {
+        left: 0;
+        min-width: 130px;
+        width: 130px;
+        max-width: 130px;
+      }
+
+      >td:nth-child(2) {
+        left: 130px;
+        box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
+      }
+
+      // hover: tint is layered over a solid color so scrolled columns never show through
+      &.data-row:hover>td:nth-child(1),
+      &.data-row:hover>td:nth-child(2) {
+        background-image: linear-gradient(var(--primary-soft), var(--primary-soft));
+      }
+
+      &.subheading-row>td:nth-child(1),
+      &.subheading-row>td:nth-child(2) {
+        background-color: var(--page-background);
+      }
+
+      &.subtotal-row>td:nth-child(1),
+      &.subtotal-row>td:nth-child(2) {
+        background-color: var(--page-background);
+      }
+
+      &.grand-total-row>td:nth-child(1),
+      &.grand-total-row>td:nth-child(2) {
+        background-color: var(--page-background);
+        z-index: 6;
+      }
+    }
+  }
+
+  .gl-eye-icon {
+    cursor: pointer;
+    font-size: 11px;
+    color: var(--primary-color, #1f497d);
+    margin-left: 6px;
+    display: inline-block;
+    vertical-align: middle;
+    transition: transform 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      color: #0d6efd;
+      transform: scale(1.2);
+    }
+  }
+}

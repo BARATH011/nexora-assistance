@@ -1,0 +1,341 @@
+<div class="row" >
+    <div class="col-xl-12">
+
+        <app-card cardTitle="Tax Invoice" [options]="false" blockClass="p-0" [buttonConfig]="buttonConfig">
+
+         
+            <div class="invoice-container" #content style="margin-top: 50px;">
+                <header>
+                    <h2>TAX INVOICE</h2>
+
+                </header>
+                <div class="header"  >
+                    <table width="100%" style="border: 1px solid black;">
+                        <tr>
+                            <td width="50%" valign="top">
+                                <table width="100%" height="100%" cellspacing="5px" cellpadding="5px"
+                                    style="padding: 10px!important;">
+                                    <tr>
+                                        <th width="40%">Customer Name</th>
+                                        <td width="5%">:</td>
+                                        <td>{{reportData.vendor?.name}}</td>
+
+                                    </tr>
+                                    <tr>
+                                        <th>Address</th>
+                                        <td>:</td>
+                                        <td class="address-column">{{reportData.vendor?.address}}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Customer Code</th>
+                                        <td>:</td>
+                                        <td>{{reportData.vendor?.code}}</td>
+
+                                    </tr>
+                                    <tr>
+                                        <th>Customer VAT</th>
+                                        <td>:</td>
+                                        <td>{{reportData.vendor?.vat_no}}</td>
+
+                                    </tr>
+                                    <tr>
+                                        <th>Purchase Order & Date</th>
+                                        <td>:</td>
+                                        <td>{{reportData.invoice_date | date}}</td>
+
+                                    </tr>
+                                    <tr>
+                                        <th>Payment Term</th>
+                                        <td>:</td>
+                                        <td>{{reportData.payment_term?.name}} Payable immediatelly Due net</td>
+
+                                    </tr>
+                                    <tr>
+                                        <th>Other Ref</th>
+                                        <td>:</td>
+                                        <td>{{reportData.customer_ref_no}}</td>
+
+                                    </tr>
+                                </table>
+                            </td>
+                            <td>
+                                <table width="100%" cellspacing="5px" cellpadding="5px"
+                                    style="padding: 10px!important;">
+                                    <tr>
+
+                                        <th width="40%">Company Name</th>
+                                        <td width="5%">:</td>
+                                        <td>{{reportData.company?.company_name}}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Address</th>
+                                        <td>:</td>
+                                        <td class="address-column">{{reportData.company?.full_address}}</td>
+
+                                    </tr>
+                                    <tr>
+                                        <th>VAT Number</th>
+                                        <td>:</td>
+                                        <td>{{reportData.company?.federal_tax_id}}</td>
+
+                                    </tr>
+                                    <tr>
+                                        <th>Tax Number </th>
+                                        <td>:</td>
+                                        <td>{{reportData.company?.federal_tax_id}}</td>
+
+                                    </tr>
+                                    <tr>
+                                        <th>Invoice No</th>
+                                        <td>:</td>
+                                        <td>{{reportData.invoice_no}}</td>
+
+                                    </tr>
+                                    <tr>
+                                        <th>Invoice Date</th>
+                                        <td>:</td>
+                                        <td>{{reportData.invoice_date | date}}</td>
+
+                                    </tr>
+                                    <tr>
+                                        <th>Sales Employee</th>
+                                        <td>:</td>
+                                        <td></td>
+
+                                    </tr>
+                                    <tr>
+                                        <th>Date of Advance</th>
+                                        <td>:</td>
+                                        <td></td>
+
+                                    </tr>
+                                    <tr>
+                                        <th>Place of Supply</th>
+                                        <td>:</td>
+                                        <td>{{ reportData?.location }}</td>
+
+                                    </tr>
+                                    <tr>
+                                        <th>Currency</th>
+                                        <td>:</td>
+                                        <td>{{reportData?.currency}}</td>
+
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <br>
+                    <table width="100%">
+
+                        <tr>
+                            <td colspan="2">
+
+
+
+                                <table class="item-table" style="border: 1px solid black;">
+                                    <thead>
+                                        <tr>
+                                            <th>SL NO</th>
+                                            <th>ITEM DESCRIPTION</th>
+                                            <th>DO No & DATE</th>
+                                            <th>UOM</th>
+                                            <th>QTY</th>
+                                            <th> UNIT PRICE</th>
+                                            <th>DIS</th>
+                                            <th>TOTAL PRICE (EXCL TAX)</th>
+                                            <th>TAX %</th>
+                                            <th>TAX AMOUNT</th>
+                                            <th>TOTAL PRICE (INCL TAX)</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let item of reportData.items; let i=index">
+                                            <td style="border-bottom: 1px solid black !important;">{{ i+1 }}</td>
+
+                                            <td style="border-bottom: 1px solid black !important;">{{ item?.item_name }}
+                                            </td>
+                                            <td style="border-bottom: 1px solid black !important;">{{
+                                                reportData?.delivery_date }}</td>
+                                            <td style="border-bottom: 1px solid black !important;">{{ item?.uom_name }}
+                                            </td>
+                                            <td class="text-center" style="border-bottom: 1px solid black !important;">
+                                                {{ item.quantity }}</td>
+                                            <td class="text-center" style="border-bottom: 1px solid black !important;">
+                                                {{ item?.unit_price }}</td>
+                                            <td class="text-center" style="border-bottom: 1px solid black !important;">
+                                                {{ item?.discount }}</td>
+                                            <td class="text-center" style="border-bottom: 1px solid black !important;">
+                                                {{ item?.total }}</td>
+                                            <td class="text-center" style="border-bottom: 1px solid black !important;">
+                                                {{ item?.tax_rate }}</td>
+                                            <td class="text-center" style="border-bottom: 1px solid black !important;">
+                                                {{ item?.tax_amount }}</td>
+                                            <td class="text-right" style="border-bottom: 1px solid black !important;">{{
+                                                sumof(item?.total, item?.tax_amount) }}</td>
+                                        </tr>
+                                        <tr *ngFor="let i of emptyRows; let last = last">
+                                            <td
+                                                [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                                &nbsp;</td>
+                                            <td
+                                                [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                                &nbsp;</td>
+                                            <td
+                                                [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                                &nbsp;</td>
+                                            <td
+                                                [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                                &nbsp;</td>
+                                            <td
+                                                [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                                &nbsp;</td>
+                                            <td
+                                                [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                                &nbsp;</td>
+                                            <td
+                                                [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                                &nbsp;</td>
+                                            <td
+                                                [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                                &nbsp;</td>
+                                            <td
+                                                [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                                &nbsp;</td>
+                                            <td
+                                                [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                                &nbsp;</td>
+                                            <td
+                                                [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                                &nbsp;</td>
+
+                                        </tr>
+                                        <tr>
+                                            <td colspan="7" rowspan="4">
+                                                Amount in Words : {{setAmountInWords(reportData.total) }}
+                                            </td>
+
+                                            <td colspan="3" class="text-right">Total Before Tax:</td>
+                                            <td class="text-right">{{ reportData.sub_total | currency:'OMR' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="3" class="text-right">Total Tax Amount:</td>
+                                            <td class="text-right">{{ reportData.tax | currency:'OMR' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="3" class="text-right"><strong>Total Amount:</strong></th>
+                                            <th class="text-right"><strong>{{ reportData.total | currency:'OMR' }}</strong>
+                                            </th>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border-bottom: 1px solid #000;">
+                                <h4>Bank Details :</h4>
+                                <table>
+                                    <tr>
+                                        <td>Bank Name</td>
+                                        <td>:</td>
+                                        <td>Bank Muscat OMR</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Bank A/C No</td>
+                                        <td>:</td>
+                                        <td>0337001256700016</td>
+                                    </tr>
+                                    <tr>
+                                        <td>SWIFT Code</td>
+                                        <td>:</td>
+                                        <td>BMUSOMRXXXX</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Branch</td>
+                                        <td>:</td>
+                                        <td>Ruwi High Street</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Country</td>
+                                        <td>:</td>
+                                        <td>Sultanate of Oman</td>
+                                    </tr>
+                                </table>
+                            </td>
+
+                            <td style="border-bottom: 1px solid #000;">
+
+                                <h4>Tax Summary Amount in {{reportData?.currency}}</h4>
+                                <table width="90%" style="width: 90% !important;" cellpadding="5px" cellspacing="5px"
+                                    style="border: 1px solid #000;">
+                                    <thead>
+                                        <tr>
+
+                                            <th>Tax %</th>
+                                            <th>Base Amount</th>
+                                            <th>Tax</th>
+                                            <th>Gross</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>{{ reportData.items[0]?.tax_rate}}</td>
+                                            <td>{{ reportData.sub_total}}</td>
+                                            <td>{{ reportData.tax}}</td>
+                                            <td>{{ reportData.total}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+
+                    </table>
+                </div>
+
+                <div class="signature">
+
+
+                    <div class="sign-area">
+                        <table width="100%" style="text-align: center !important;margin-top: 100px!important;">
+                            <tr>
+                                <td>
+                                    <div class="prepared">
+                                        <p>Prepared By</p>
+                                        <p>Name: [Prepared Name]</p>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="verified">
+                                        <p>Verified By</p>
+                                        <p>Name: [Verified Name]</p>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="approved">
+                                        <p>Approved By</p>
+                                        <p>Name: [Approved Name]</p>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="authorized">
+                                        <p>Authorized By</p>
+                                        <p>Name: [Authorized Name]</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button class="btn btn-primary" (click)="print()">Print</button>
+                <button class="btn btn-primary" (click)="generatePDF()">Download PDF</button>
+            </div>
+
+        </app-card>
+    </div>
+</div>

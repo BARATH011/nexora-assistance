@@ -1,0 +1,42 @@
+<div class="table-responsive"> 
+    <table class="table table-bordered">
+        <tr><th>#</th><th>Item No.</th><th>Name</th><th>Quantity</th><th>UoM Code</th><th>Unit Price</th><th>Discount</th><th>Tax Code</th><th>Total (LC)</th><th>Cost Center</th><th>Liine Status</th><th>Open Qty</th></tr>
+        <tr *ngFor="let item of tableData; let i = index">
+            <th scope="row">{{ i + 1 }}</th>
+            <td>
+                <div class="input-container"> 
+                    <input #searchInput type="text" 
+                           placeholder="Search..." 
+                          [readOnly]="true"
+                           [value]="item.item_no"
+                           (focus)="toggleSearchIcon(true)" 
+                           (blur)="toggleSearchIcon(false)">
+                    <button type="button" class="search-icon" [class.active]="searchIconActive"  (click)="openAddModal('items', i)" ><i   class="feather icon-search"></i></button>
+                  </div>
+                <!-- <input type="text" class="border_none" [value]="item.item_no" (input)="onInputChange($event, i, 'item_no')" (keydown.enter)="addInput(item)"> -->
+            </td>
+            <td>{{getItemName(item.id)}}</td>
+            <td><input type="number" class="border_none text-right"  min="1" [value]="item.quantity" (input)="onInputChange($event, i, 'quantity')" (keydown.enter)="addInput(item)"></td>
+            <td>{{getUOMName(item.uom_code)}}
+                <!-- <input type="text" class="border_none" [value]="item?.uom_code" (input)="onInputChange($event, i, 'uom_code')" (keydown.enter)="addInput(item)"> -->
+                <!-- <select class="form-select" name="item.uom_code" [(ngModel)]="item.uom_code" >
+                    <option value="" selected>-select-</option>
+                    <option *ngFor="let items of  uom_group_list" [value]="items.id">{{ items.name }}</option>
+                </select> -->
+            </td>
+            <td><input type="number" class="border_none text-right" min="0" [value]="item.unit_price" (input)="onInputChange($event, i, 'unit_price')" (keydown.enter)="addInput(item)"></td>
+            <td><input type="number" class="border_none text-right" min="0" [value]="item.discount" (input)="onInputChange($event, i, 'discount')" (keydown.enter)="addInput(item)"></td>
+            <td><input type="text" class="border_none text-right" [value]="item?.tax_code" (input)="onInputChange($event, i, 'tax_code')" (keydown.enter)="addInput(item)"></td>
+            <td><input type="number" class="border_none text-right" [value]="item.total" readonly></td>
+            <td>
+                <select class="form-select"   name="cost_center_id_{{i}}" [(ngModel)]="item.cost_center_id">
+                    <option *ngFor="let center of cost_center_list" [value]="center.id" [selected]="center.id === item.cost_center_id">{{ center.name }}</option>
+                  </select>
+                  
+            </td>
+            <td><input type="text" class="border_none text-right" [value]="item?.remarks" (input)="onInputChange($event, i, 'remarks')" (keydown.enter)="addInput(item)"></td>
+           
+    
+  </table>
+
+</div>

@@ -1,0 +1,188 @@
+<app-card [cardTitle]="title" [options]="false" loadCard="true">
+  <div class="container">
+    <form #f="ngForm" (ngSubmit)="f.form.valid && saveFormsubmit(f)" novalidate>
+      <!-- Header Section -->
+      <div class="row">
+        <!-- Left Column: Header Fields (Stacked Vertically) -->
+        <div class="col-sm-4">
+          <!-- Account Dropdown -->
+          <!-- <div class="form-group mb-3" [ngClass]="{ 'has-error': f.submitted && !account_id.valid }">
+            <label class="required">Account</label>
+            <select class="form-select form-control-sm" name="account_id" [(ngModel)]="model.account_id"
+              #account_id="ngModel" required>
+              <option value="">-- Select Account --</option>
+              <option *ngFor="let acc of bank_list" [value]="acc.id">{{ acc.name }} ({{ acc.account_no }})</option>
+            </select>
+            <small *ngIf="f.submitted && !account_id.valid" class="text-danger">Account is required</small>
+          </div> -->
+
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !gl_account_id.valid }">
+            <label for="gl_account_id" class="col-sm-6 required">G/L Account</label>
+            <div class="col-sm-6 text-left">
+              <input type="hidden" name="gl_account_id" [(ngModel)]="model.gl_account_id" #gl_account_id="ngModel"
+                required />
+              <div class="input-group">
+                <input #searchInput type="text" placeholder="Search..." class="form-control form-control-sm"
+                  [readOnly]="true" [value]="model.gl_accounts?.account_no" (focus)="toggleSearchIcon(true)"
+                  (blur)="toggleSearchIcon(false)" [disabled]="editMode">
+                <button type="button" class="btn btn-outline-primary search-icon" [class.active]="searchIconActive"
+                  (click)="openAddModal('gl_accounts')" [disabled]="editMode"><i
+                    class="feather icon-search"></i></button>
+
+              </div>
+              <small *ngIf="f.submitted && !gl_account_id.valid" class="text-danger">G/L Account
+                is required</small>
+            </div>
+          </div>
+
+          <!-- Statement End Date -->
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !statement_end_date.valid }">
+            <label class="col-sm-6 required">Statement End Date</label>
+            <div class="col-sm-6 text-left">
+              <input type="date" class="form-control form-control-sm" name="statement_end_date"
+                [(ngModel)]="model.statement_end_date" #statement_end_date="ngModel" required>
+              <small *ngIf="f.submitted && !statement_end_date.valid" class="text-danger">Date is required</small>
+            </div>
+          </div>
+
+          <!-- Ending Statement Amount -->
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !ending_statement_amount.valid }">
+            <label class="col-sm-6 required">Ending Amount</label>
+            <div class="col-sm-6 text-left">
+              <input type="number" class="form-control form-control-sm" name="ending_statement_amount"
+                [(ngModel)]="model.ending_statement_amount" #ending_statement_amount="ngModel" required min="0" (blur)="calculateSelectedTotal()">
+              <small *ngIf="f.submitted && !ending_statement_amount.valid" class="text-danger">Ending Amount is
+                required</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Summary Textarea -->
+        <div class="col-sm-4">
+          <div class="form-group row">
+            <label for="reviewNotes" class="col-sm-6">Summary</label>
+            <!-- <textarea class="form-control" rows="8" name="reviewNotes" [(ngModel)]="model.review_notes"></textarea> -->
+          </div>
+          <div class="form-group row" >
+            <label for="reviewNotes" class="col-sm-6">ENDING STATEMENT BALANCE</label>
+            <div class="col-sm-6 text-right">{{model.ending_statement_amount | numberFormat}}</div>
+            <!-- <textarea class="form-control" rows="8" name="reviewNotes" [(ngModel)]="model.review_notes"></textarea> -->
+          </div>
+          <div class="form-group row" >
+            <label for="reviewNotes" class="col-sm-6">LAST RECONCILED BALANCE</label>
+            <div class="col-sm-6 text-right">{{model.last_reconciled_balance | numberFormat}}</div>
+            <!-- <textarea class="form-control" rows="8" name="reviewNotes" [(ngModel)]="model.review_notes"></textarea> -->
+          </div>
+          <div class="form-group row" >
+            <label for="reviewNotes" class="col-sm-6">DIFFERENCE</label>
+            <div class="col-sm-6 text-right">{{model.difference_amount | numberFormat }}</div>
+            <!-- <textarea class="form-control" rows="8" name="reviewNotes" [(ngModel)]="model.review_notes"></textarea> -->
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-12 mb-3">
+
+
+        <!-- Tabs Section -->
+        <ul class="nav nav-tabs mt-4" ngbNav #nav1="ngbNav">
+          <li class="nav-item" [ngbNavItem]="1">
+
+            <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Reconcile</a>
+            <ng-template ngbNavContent>
+              <div class=" col-sm-12 row item_contents">
+                <div class="table-responsive mt-3">
+                  <table class="table table-bordered table-sm">
+
+                    <tr>
+                      <th>#</th>
+                      <th>Match Group</th>
+                      <th>Date</th>
+                      <th>Type</th>
+                      <th>Tran No</th>
+                      <th>Name</th>
+                      <th>Memo</th>
+                      <th class="required">Cleared Date</th>
+                      <th>Amount</th>
+                    </tr>
+
+                    <tr *ngFor="let item of model.items; let i = index">
+                      <td>{{ i + 1 }}</td>
+                      <td class="sticky-column"><input type="checkbox" class="border_none " [checked]="item.match_group"
+                          [value]="item.match_group" name="match_group_{{i}}"
+                          (input)="onInputChange($event, i, 'match_group')" /></td>
+
+
+                      <td>{{ item.document_date | dateFormat}}</td>
+                      <td>{{ item.document_type }}</td>
+                      <td>{{ item.document_no }}</td>
+                      <td>{{ item.name }}</td>
+                      <td>{{ item.memo }}</td>
+                      <td><input type="date" name="cleared_date" class="border_none"
+                                                            [value]="item.cleared_date" name="cleared_date{{i}}"
+                                                            (input)="onInputChange($event, i, 'cleared_date')"
+                                                            [disabled]="editMode"></td>
+                      <td class="text-right">{{ item.amount | numberFormat }}</td>
+                    </tr>
+
+
+                  </table>
+
+                </div>
+              </div>
+            </ng-template>
+          </li>
+
+          <li class="nav-item" [ngbNavItem]="2">
+            <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Review</a>
+
+            <ng-template ngbNavContent>
+              <div class="form-group mt-3">
+                <label>Notes</label>
+                <textarea class="form-control" rows="6" [(ngModel)]="model.review_notes" name="review_notes"></textarea>
+              </div>
+            </ng-template>
+          </li>
+        </ul>
+
+        <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+
+      </div>
+      <div class="form-group row col-sm-12">
+        <div class="form-group row col-sm-7"></div>
+        <div class="form-group row col-sm-5">
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !total_trans_amount.valid }">
+            <label for="total_trans_amount" class="col-sm-6 required">Selected Transcation</label>
+            <div class="col-sm-6 text-right">
+              <input type="text" class="form-control form-control-sm text-right" placeholder="Sub Total"
+                name="total_trans_amount" [(ngModel)]="model.total_trans_amount" appFormatOnBlur
+                [formatOptions]="{decimalPlaces: 3, useGrouping: false}" #total_trans_amount="ngModel" readonly />
+              <small *ngIf="f.submitted && !total_trans_amount.valid" class="text-danger">Transcation Total
+                is required</small>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Submit Button -->
+      <div class="text-right mt-4">
+        <button [disabled]="loading" class="btn btn-sm btn-primary">{{btnName}} <i class="fa fa-spinner fa-spin fa-fw"
+            *ngIf="loading"></i></button>
+        <button type="button" [disabled]="loading" class="btn btn-sm btn-danger" (click)="back()">Cancel
+          <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+        <!-- <button [disabled]="loading" class="btn btn-sm btn-primary">Adjustment <i class="fa fa-spinner fa-spin fa-fw"
+            *ngIf="loading"></i></button> -->
+        <div class="btn-group mb-2 me-2" ngbDropdown [placement]="'top-right'">
+          <button class="btn btn-sm btn-info" ngbDropdownToggle type="button" [disabled]="!model.gl_account_id">
+            Adjustment
+          </button>
+          <div ngbDropdownMenu>
+
+            <a class="dropdown-item" href="javascript:" (click)="openAddModal('incoming_payments')">Incoming Payments</a>
+             <a class="dropdown-item" href="javascript:" (click)="openAddModal('outgoing_payments')">Outgoing Payments</a>
+              <a class="dropdown-item" href="javascript:" (click)="openAddModal('journal_entry')">Journal Entry</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</app-card>

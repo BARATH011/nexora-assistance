@@ -1,0 +1,30 @@
+const controller = require('../controllers/serviceCall.controller');
+
+module.exports = function(app) {
+    app.get("/api/service-call", controller.getAll);
+    app.get('/api/service-call/getNextItem', controller.getNextItem);
+    app.get('/api/service-call/getDropdownData', controller.getDropdownData);
+    app.get('/api/service-call/spare-items/:id', controller.getspareforparent);
+    app.get('/api/service-call/getByCustomerId/:id', controller.getByCustomerId);
+    app.get('/api/service-call/getByEngineerId/:id', controller.getByEngineerId);
+    app.get('/api/service-call/getByContractNo/:contract_no', controller.getByContractNo);
+    app.get('/api/service-call/getByStatus/:status', controller.getByStatus);
+    app.post("/api/service-call", controller.getBySelectedId);
+    app.get("/api/service-call/:id", controller.getById);
+    app.post("/api/service-call/add", controller.create);
+    app.post("/api/service-call/update/:id", controller.update);
+    app.get("/api/service-call/delete/:id", controller.deleteServiceCall);
+    app.get("/api/service-call/deleteItem/:id", controller.deleteItem);
+    app.post("/api/service-call/search", controller.search);
+    app.post("/api/service-call/searchDocumentNo", controller.searchDocumentNo);
+    app.get("/api/service-call/cancelEntry/:id", controller.cancelEntry);
+    app.post("/api/service-call/cancelEntry/:id", controller.cancelEntry);
+    app.post('/api/service-call/getFirstLastNextPrevDocumentNo', controller.getFirstLastNextPrevDocumentNo);
+    app.post("/api/service-call/closeEntry/:id", controller.closeEntry);
+    app.post("/api/service-call/complete/:id", controller.completeServiceCall);
+    app.post("/api/service-call/assign/:id", controller.assignEngineer);
+    app.post("/api/service-call/reassign/:id", controller.reassignEngineer);
+    app.post('/api/service-call/spare-items/add', controller.addSpareItem);
+    app.get('/api/service-call/getByCustomerIdforInvoice/:id', controller.getByCustomerIdforService);
+    app.get('/api/service-call/logs/:id', controller.getLogByParentId);
+};

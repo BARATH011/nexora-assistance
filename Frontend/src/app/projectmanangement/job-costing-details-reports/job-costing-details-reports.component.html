@@ -1,0 +1,171 @@
+<div class="row">
+    <div class="col-xl-12">
+
+        <app-card [cardTitle]="title" [options]="false" blockClass="p-0">
+
+
+            <div class="po-register-container">
+
+                <div class="container" style="padding-left:50px;margin-top: 20px;">
+
+                    <form [formGroup]="filterForm" (ngSubmit)="applyFilters(filterForm)">
+                        <div class=" row">
+
+                            <!-- <div class="form-group  col-sm-2" >
+            <label for="startDate">Start Date</label>
+            <input id="startDate" type="date" class="form-control form-control-sm" formControlName="startDate" />
+            </div>
+            <div class="form-group  col-sm-2" >
+            <label for="endDate">End Date</label>
+            <input id="endDate" type="date" class="form-control form-control-sm" formControlName="endDate" />
+            </div> -->
+                            <div class="form-group  col-sm-2">
+                                <label for="search">Project:</label>
+                                <!-- <select id="search" class="form-select form-control-sm" formControlName="search" required >
+                    
+                <option *ngFor="let item of project_list" [value]="item.id">{{ item.code}}-{{item.name}}</option>
+                </select> -->
+                                <div class="input-container input-group">
+                                    <input type="hidden" placeholder="search" name="search" formControlName="search"
+                                        required>
+                                    <input #searchInput type="text" placeholder="Search..." class="form-control"
+                                        [value]="project?.code+' - '+project?.name " />
+                                    <button type="button" class="btn btn-outline-primary search-icon"
+                                        (click)="openAddModal('bp_project')">
+                                        <i class="feather icon-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group  col-sm-2">
+                                <label for="search">Cost Center:</label>
+                                <!-- <select id="search" class="form-select form-control-sm" formControlName="search" required >
+                    
+                <option *ngFor="let item of project_list" [value]="item.id">{{ item.code}}-{{item.name}}</option>
+                </select> -->
+                                <div class="input-container input-group">
+                                    <input type="hidden" placeholder="search" name="search" formControlName="search"
+                                        required>
+                                    <input #searchInput type="text" placeholder="Search..." class="form-control"
+                                        [value]="cost_center?.cost_center+' - '+cost_center?.name " />
+                                    <button type="button" class="btn btn-outline-primary search-icon"
+                                        (click)="openAddModal('cost_center')">
+                                        <i class="feather icon-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- <div class="form-group  col-sm-2">
+          
+             <div for="status" class="col-sm-12" style="word-wrap: break-word;">{{project_name}}</div>
+           </div> -->
+                            <div class="form-group  col-sm-2">
+                                <div for="status" class="col-sm-12">&nbsp;</div>
+                                <button type="submit" class="btn btn-sm btn-primary">Apply Filters</button>
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+
+                <div class="table-responsive" id="reportTable" *ngIf="enableFlg">
+                    <div class="actions">
+                        <button (click)="exportToExcel()" class="btn btn-primary btn-sm">Export to Excel</button>
+                        <button (click)="printPreview()" class="btn btn-primary btn-sm">Print</button>
+                        <button (click)="exportToPDF()" class="btn btn-info btn-sm">PDF</button>
+                    </div>
+                    <div class="actions col-sm-6">
+                        <div class="row">
+                            <div class="form-group row col-sm-6">
+                                <label for="code" class="col-sm-6 ">Project Code</label>
+                                <div class="col-sm-6 text-left">
+                                    {{project?.code}}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="code" class="col-sm-6 ">Project Name</label>
+                                <div class="col-sm-6 text-left">
+                                    {{project?.name}}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="code" class="col-sm-6 ">Cost Center Code</label>
+                                <div class="col-sm-6 text-left">
+                                    {{cost_center?.cost_center}}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="code" class="col-sm-6 ">Cost Center Name</label>
+                                <div class="col-sm-6 text-left">
+                                    {{cost_center?.name}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive" style="margin:5px 30px ;">
+                        <app-data-table [headers]="tableHeaders" [tableData]="dataList" [options]="options"></app-data-table>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+        </app-card>
+    </div>
+</div>
+
+
+<div>
+    <div id="printSection" class="hide">
+        <div class="header">
+            <!-- <img [src]="imageUrl" alt="Header Image" class="header-image" /> -->
+            <h2>Job Costing Details - Reports</h2>
+        </div>
+        <div class="row">
+            <div class="form-group row col-sm-6">
+                <label for="code" class="col-sm-6 ">Project Code</label>
+                <div class="col-sm-6 text-left">
+                    {{project?.code}}
+                </div>
+            </div>
+            <div class="form-group row col-sm-6">
+                <label for="code" class="col-sm-6 ">Project Name</label>
+                <div class="col-sm-6 text-left">
+                    {{project?.name}}
+                </div>
+            </div>
+            <div class="form-group row col-sm-6">
+                <label for="code" class="col-sm-6 ">Cost Center Code</label>
+                <div class="col-sm-6 text-left">
+                    {{cost_center?.cost_center}}
+                </div>
+            </div>
+            <div class="form-group row col-sm-6">
+                <label for="code" class="col-sm-6 ">Cost Center Name</label>
+                <div class="col-sm-6 text-left">
+                    {{cost_center?.name}}
+                </div>
+            </div>
+        </div>
+
+
+
+        <table class="report-table" [border]="1">
+            <thead>
+                <tr>
+                    <th *ngFor="let header of tableHeaders">{{ header.display }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let vehicle of dataList">
+                    <td *ngFor="let header of tableHeaders">
+
+
+                        {{ vehicle[header.key] }}
+
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

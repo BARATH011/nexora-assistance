@@ -1,0 +1,58 @@
+<app-modal [modalHeader]="'Spare Items'">
+  <div class="single-table-container">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;">S.No</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;">Type</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;">Item No</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;">Item Name</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;">Qty</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;">Warehouse</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;">Cost</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of rows; let i = index">
+          <th scope="row" style="text-align:center;">{{ row.s_no }}</th>
+          <td>{{row.type == 1 ? 'Motor' : 'Other Parts'}}</td>
+          <td>{{ row.item_no }}</td>
+          <td>{{ row.item_name }}</td>
+          <td class="text-right">
+            <input *ngIf="editMode" type="number" class="form-control form-control-sm"
+                   [(ngModel)]="row.qty" name="qty_{{i}}">
+            <span *ngIf="!editMode">{{ row.qty }}</span>
+          </td>
+          <td> {{getWarehouseName(row.warehouse_id)}}</td>
+          <td class="text-right">{{ row.cost }}</td>
+          <td class="text-center">
+            <select *ngIf="editMode" class="form-select" [(ngModel)]="row.status" name="status_{{i}}">
+              <option value="Out of Stock">Out of Stock</option>
+              <option value="Despatched">Despatched</option>
+            </select>
+            <span *ngIf="!editMode">{{ row.status }}</span>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th colspan="6" class="text-end" style="background-color:#4a7ebb;color:#fff;">Total</th>
+          <th class="text-end" style="background-color:#4a7ebb;color:#fff;">{{ totalCost }}</th>
+          <th></th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="modal-footer">
+    <!-- <button type="button" class="btn btn-sm btn-secondary" (click)="toggleEdit()">
+      {{ editMode ? 'Cancel Edit' : 'Edit' }}
+    </button>
+    <button *ngIf="editMode" type="button" class="btn btn-sm btn-primary" (click)="save()">Save</button> -->
+    <button *ngIf="canDownload" type="button" class="btn btn-sm btn-primary" title="Download" (click)="downloadPDF()">
+      <i class="feather icon-download"></i>
+    </button>
+    <button type="button" class="btn btn-sm btn-danger" (click)="close()">Close</button>
+  </div>
+</app-modal>

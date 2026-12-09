@@ -1,0 +1,222 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="send()">
+  <div class="row">
+    <div class="col-xl-12">
+
+      <div class="container contra-view" #printContent (contextmenu)="onMainRightClick($event)">
+        <div class="form">
+          <h2></h2>
+
+          <div class="row col-sm-12">
+            <div class="form-group row col-sm-6">
+              <label for="id" class="col-sm-6">Number</label>
+              <div class="col-sm-6 text-left">
+                {{ model.id }}
+              </div>
+            </div>
+
+            <div class="form-group row col-sm-6">
+              <label for="posting_date" class="col-sm-6">Posting Date</label>
+              <div class="col-sm-6 text-left">
+                {{ model.posting_date | dateFormat }}
+              </div>
+            </div>
+
+            <div class="form-group row col-sm-6">
+              <label for="due_date" class="col-sm-6">Due Date</label>
+              <div class="col-sm-6 text-left">
+                {{ model.due_date | dateFormat }}
+              </div>
+            </div>
+
+            <div class="form-group row col-sm-6">
+              <label for="document_date" class="col-sm-6">Document Date</label>
+              <div class="col-sm-6 text-left">
+                {{ model.document_date | dateFormat }}
+              </div>
+            </div>
+
+            <div class="form-group row col-sm-6">
+              <label for="remarks" class="col-sm-6">Remarks</label>
+              <div class="col-sm-6 text-left">
+                {{ model.remarks }}
+              </div>
+            </div>
+
+            <div class="form-group row col-sm-6">
+              <label for="origin" class="col-sm-6">Origin</label>
+              <div class="col-sm-6 text-left">
+                {{ model.origin }}
+                <button *ngIf="model.origin != 'CT'" type="button" class="btn btn-sm btn-link-warning btn-eye"
+                  (click)="viewOriginDetails(model.origin, model.origin_no)">
+                  <i class="fas fa-eye text-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group row col-sm-6">
+              <label for="origin_no" class="col-sm-6">Origin No.</label>
+              <div class="col-sm-6 text-left">
+                {{ model.origin_no }}
+              </div>
+            </div>
+
+            <div class="form-group row col-sm-6">
+              <label for="transNo" class="col-sm-6">Trans. No.</label>
+              <div class="col-sm-6 text-left">
+                {{ model.transNo }}
+              </div>
+            </div>
+
+            <div class="form-group row col-sm-6">
+              <label for="transCode" class="col-sm-6">Trans. Code</label>
+              <div class="col-sm-6 text-left">
+                {{ model.transCode }}
+              </div>
+            </div>
+
+            <div class="form-group row col-sm-6">
+              <label for="ref1" class="col-sm-6">Ref 1</label>
+              <div class="col-sm-6 text-left">
+                {{ model.ref1 }}
+              </div>
+            </div>
+
+            <div class="form-group row col-sm-6">
+              <label for="ref2" class="col-sm-6">Ref 2</label>
+              <div class="col-sm-6 text-left">
+                {{ model.ref2 }}
+              </div>
+            </div>
+
+            <div class="form-group row col-sm-6">
+              <label for="ref3" class="col-sm-6">Ref 3</label>
+              <div class="col-sm-6 text-left">
+                {{ model.ref3 }}
+              </div>
+            </div>
+
+            <div class="form-group row col-sm-6">
+              <label for="total_amount" class="col-sm-6">Total Amount</label>
+              <div class="col-sm-6 text-left">
+                {{ model.total_amount | numberFormat }}
+              </div>
+            </div>
+
+            <div class="form-group row col-sm-6" *ngIf="model.is_revese_date">
+              <label for="revese_date" class="col-sm-6">Reverse Date</label>
+              <div class="col-sm-6 text-left">
+                {{ model.revese_date | dateFormat }}
+              </div>
+            </div>
+          </div>
+
+          <div class="col-sm-12 mb-3">
+            <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+              <li class="nav-item" [ngbNavItem]="1">
+                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Contents</a>
+                <ng-template ngbNavContent>
+
+                  <div class="col-sm-12 row item_contents">
+                    <div class="table-responsive">
+                      <table class="table table-bordered">
+                        <tr>
+                          <th>#</th>
+                          <th>G/L Acct/BP No.</th>
+                          <th>G/L Acct/BP Name</th>
+                          <th>Debit</th>
+                          <th>Credit</th>
+                          <th>Gross Value</th>
+                        </tr>
+                        <tr *ngFor="let item of model.items; let i = index">
+                          <th scope="row">{{ i + 1 }}</th>
+                          <td>
+                            {{ item.account_no }}
+                            <button *ngIf="item.gl_account_id" type="button" class="btn btn-sm btn-link-warning btn-eye"
+                              (click)="viewAccountLedger(item)" title="View Account Ledger">
+                              <i class="fas fa-eye text-right"></i>
+                            </button>
+                          </td>
+                          <td>{{ item.account_name }}</td>
+                          <td class="text-right">{{ item.debit | numberFormat }}</td>
+                          <td class="text-right">{{ item.credit | numberFormat }}</td>
+                          <td class="text-right">{{ item.gross_value | numberFormat }}</td>
+                        </tr>
+                        <tr>
+                          <td colspan="3"></td>
+                          <td class="text-right">{{ model?.total_debit | numberFormat }}</td>
+                          <td class="text-right">{{ model?.total_credit | numberFormat }}</td>
+                          <td></td>
+                        </tr>
+                        <tr>
+                          <td colspan="3"></td>
+                          <td class="text-right">{{ model?.remaining_debit | numberFormat }}</td>
+                          <td class="text-right">{{ model?.remaining_credit | numberFormat }}</td>
+                          <td></td>
+                        </tr>
+                      </table>
+                    </div>
+                  </div>
+                </ng-template>
+              </li>
+
+              <li class="nav-item" [ngbNavItem]="2">
+                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Attachments</a>
+                <ng-template ngbNavContent>
+                  <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+                    [attachData]="model.attachments_list"></app-attachments>
+                </ng-template>
+              </li>
+            </ul>
+            <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+          </div>
+
+          <div class="sales-order-footer">
+            <div class="sales-order-footer-left">
+              <div class="form-group row">
+                <label for="footer_remarks" class="col-sm-6">Remarks</label>
+                <div class="col-sm-6 text-left">
+                  {{ model.footer_remarks }}
+                </div>
+              </div>
+              <div class="form-group row" *ngIf="model.journal_id != null">
+                <label for="journal_id" class="col-sm-6">Journal Entry Ref
+                  <button *ngIf="model.journal_id" type="button" class="btn btn-sm btn-link-warning btn-eye"
+                    (click)="viewDocument(model.journal_id)"><i class="fas fa-eye text-right"></i></button>
+                </label>
+                <div class="col-sm-6 text-left">
+                  {{ model.journal_no }}
+                </div>
+              </div>
+            </div>
+
+            <div class="sales-order-total-box">
+              <div class="form-group row">
+                <label for="total_debit" class="col-sm-6">Total Debit</label>
+                <div class="col-sm-6 text-right">
+                  {{ model.total_debit | numberFormat }}
+                </div>
+              </div>
+              <div class="form-group row">
+                <label for="total_credit" class="col-sm-6">Total Credit</label>
+                <div class="col-sm-6 text-right">
+                  {{ model.total_credit | numberFormat }}
+                </div>
+              </div>
+              <div class="form-group row">
+                <label for="total_amount" class="col-sm-6">Total Amount</label>
+                <div class="col-sm-6 text-right">
+                  {{ model.total_amount | numberFormat }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</app-modal>
+
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

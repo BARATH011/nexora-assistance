@@ -1,0 +1,100 @@
+<div class="target-master-container">
+  <!-- Top Stat Cards -->
+  <div class="row g-3 mb-3">
+    <div class="col-md-6 col-sm-6">
+      <div class="card stat-card border-0 shadow-sm bg-gradient-primary text-white">
+        <div class="card-body d-flex align-items-center justify-content-between p-3">
+          <div>
+            <span class="text-white-50 text-uppercase fw-semibold font-size-12">Total Targets Defined</span>
+            <h3 class="mb-0 mt-1 fw-bold text-white">{{ totalTargetsCount }}</h3>
+            <small class="text-white-50">Active Employee Goals</small>
+          </div>
+          <div class="stat-icon bg-white-20 rounded-circle d-flex align-items-center justify-content-center">
+            <i class="feather icon-users font-size-24 text-white"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-sm-6">
+      <div class="card stat-card border-0 shadow-sm bg-gradient-success text-white">
+        <div class="card-body d-flex align-items-center justify-content-between p-3">
+          <div>
+            <span class="text-white-50 text-uppercase fw-semibold font-size-12">Total Annual Target</span>
+            <h3 class="mb-0 mt-1 fw-bold text-white">{{ totalAnnualTargetAmount | indianCurrency }}</h3>
+            <small class="text-white-50">Cumulative Target Value</small>
+          </div>
+          <div class="stat-icon bg-white-20 rounded-circle d-flex align-items-center justify-content-center">
+            <i class="feather icon-trending-up font-size-24 text-white"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Toolbar -->
+  <div class="card filter-card border-0 shadow-sm mb-3">
+    <div class="card-body p-3">
+      <div class="row align-items-end g-2">
+        <div class="col-md-3 col-sm-6">
+          <label class="form-label font-size-12 text-muted fw-semibold mb-1">Financial Year</label>
+          <select 
+            class="form-select form-select-sm" 
+            [(ngModel)]="selectedFinancialYear" 
+            (change)="onFilterChange()">
+            <option value="All">All Financial Years</option>
+            <option *ngFor="let fy of financialYears" [value]="fy">{{ fy }}</option>
+          </select>
+        </div>
+
+        <div class="col-md-4 col-sm-6">
+          <label class="form-label font-size-12 text-muted fw-semibold mb-1">Employee</label>
+          <select 
+            class="form-select form-select-sm" 
+            [(ngModel)]="selectedEmployeeId" 
+            (change)="onFilterChange()">
+            <option value="All">All Employees</option>
+            <option *ngFor="let emp of employeeList" [value]="emp.id">
+              {{ emp.name }} {{ emp.emp_no ? '(' + emp.emp_no + ')' : '' }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-5 col-sm-12 d-flex flex-wrap gap-2 justify-content-md-end align-items-center">
+          <button class="btn btn-sm btn-outline-secondary px-2 shadow-sm fw-semibold" (click)="openNewFinancialYearModal()" title="Create and configure a new Financial Year">
+            <i class="feather icon-calendar me-1"></i> + New FY
+          </button>
+          <button class="btn btn-sm btn-outline-primary px-2 shadow-sm fw-semibold" (click)="openCarryForwardModal()">
+            <i class="feather icon-repeat me-1"></i> Carry Forward Targets
+          </button>
+          <button class="btn btn-sm btn-primary px-3" (click)="onFilterChange()">
+            <i class="feather icon-filter me-1"></i> Filter
+          </button>
+          <button class="btn btn-sm btn-outline-secondary px-3" (click)="resetFilters()">
+            <i class="feather icon-rotate-ccw me-1"></i> Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Data Table Card -->
+  <div class="row">
+    <div class="col-xl-12">
+      <app-card 
+        [cardTitle]="title" 
+        [options]="false" 
+        [buttonConfig]="buttonConfig" 
+        blockClass="p-0">
+        <div class="table-responsive">
+          <app-data-table 
+            [headers]="tableHeaders" 
+            [tableData]="dataList" 
+            [options]="options"
+            [buttonConfig]="rowBtnConfig">
+          </app-data-table>
+        </div>
+      </app-card>
+    </div>
+  </div>
+</div>

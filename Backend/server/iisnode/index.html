@@ -1,0 +1,87 @@
+<html>
+<head>
+    <title>iisnode logs</title>
+    <style type="text/css">
+        body
+        {
+            font-family: "Trebuchet MS" , Arial, Helvetica, sans-serif;
+        }
+        table
+        {
+            border-collapse: collapse;
+        }
+        td, th
+        {
+            border: 1px solid lightgray;
+            padding: 3px 7px 2px 7px;
+        }
+        th
+        {
+            text-align: left;
+            padding-top: 5px;
+            padding-bottom: 4px;
+            background-color: Gray;
+            color: #ffffff;
+        }
+        td.stderr
+        {
+            color: Red;
+        }
+    </style>
+</head>
+<body>
+    <table id="logFilesTable">
+        <tr>
+            <th>
+                Computer name
+            </th>
+            <th>
+                PID
+            </th>
+            <th>
+                Type
+            </th>
+            <th>
+                Created
+            </th>
+            <th>
+                Link
+            </th>
+        </tr>
+    </table>
+    <p id="lastUpdated"></p>
+    <script type="text/javascript">
+
+        // this is replaced with actual data at runtime by code in interceptor.js
+        var logFiles = [{"file":"ERPSUPPORT-22628-stderr-1739620121999.txt","computername":"ERPSUPPORT","pid":22628,"type":"stderr","created":1739620121999},{"file":"ERPSUPPORT-22628-stdout-1739620121996.txt","computername":"ERPSUPPORT","pid":22628,"type":"stdout","created":1739620121996},{"file":"ERPSUPPORT-22704-stderr-1739676723907.txt","computername":"ERPSUPPORT","pid":22704,"type":"stderr","created":1739676723907},{"file":"ERPSUPPORT-22704-stdout-1739676723904.txt","computername":"ERPSUPPORT","pid":22704,"type":"stdout","created":1739676723904},{"file":"ERPSUPPORT-24604-stderr-1739676740873.txt","computername":"ERPSUPPORT","pid":24604,"type":"stderr","created":1739676740873},{"file":"ERPSUPPORT-24604-stdout-1739676740870.txt","computername":"ERPSUPPORT","pid":24604,"type":"stdout","created":1739676740870},{"file":"ERPSUPPORT-26796-stderr-1739676514091.txt","computername":"ERPSUPPORT","pid":26796,"type":"stderr","created":1739676514091},{"file":"ERPSUPPORT-26796-stdout-1739676514087.txt","computername":"ERPSUPPORT","pid":26796,"type":"stdout","created":1739676514087},{"file":"ERPSUPPORT-27416-stderr-1739676774227.txt","computername":"ERPSUPPORT","pid":27416,"type":"stderr","created":1739676774227},{"file":"ERPSUPPORT-27416-stdout-1739676774223.txt","computername":"ERPSUPPORT","pid":27416,"type":"stdout","created":1739676774223},{"file":"ERPSUPPORT-30676-stderr-1739676670042.txt","computername":"ERPSUPPORT","pid":30676,"type":"stderr","created":1739676670042},{"file":"ERPSUPPORT-30676-stdout-1739676670039.txt","computername":"ERPSUPPORT","pid":30676,"type":"stdout","created":1739676670039},{"file":"ERPSUPPORT-32852-stderr-1739676608886.txt","computername":"ERPSUPPORT","pid":32852,"type":"stderr","created":1739676608886},{"file":"ERPSUPPORT-32852-stdout-1739676608882.txt","computername":"ERPSUPPORT","pid":32852,"type":"stdout","created":1739676608882},{"file":"ERPSUPPORT-34328-stderr-1739676466235.txt","computername":"ERPSUPPORT","pid":34328,"type":"stderr","created":1739676466235},{"file":"ERPSUPPORT-34328-stdout-1739676466230.txt","computername":"ERPSUPPORT","pid":34328,"type":"stdout","created":1739676466230},{"file":"ERPSUPPORT-37892-stderr-1739620226470.txt","computername":"ERPSUPPORT","pid":37892,"type":"stderr","created":1739620226470},{"file":"ERPSUPPORT-37892-stdout-1739620226465.txt","computername":"ERPSUPPORT","pid":37892,"type":"stdout","created":1739620226465},{"file":"ERPSUPPORT-40932-stderr-1739620169236.txt","computername":"ERPSUPPORT","pid":40932,"type":"stderr","created":1739620169236},{"file":"ERPSUPPORT-40932-stdout-1739620169233.txt","computername":"ERPSUPPORT","pid":40932,"type":"stdout","created":1739620169233},{"file":"ERPSUPPORT-47684-stderr-1739676706332.txt","computername":"ERPSUPPORT","pid":47684,"type":"stderr","created":1739676706332},{"file":"ERPSUPPORT-47684-stdout-1739676706329.txt","computername":"ERPSUPPORT","pid":47684,"type":"stdout","created":1739676706329}];
+        var lastUpdated = 1739676775723;
+        var date = new Date();
+
+        date.setTime(lastUpdated);
+        document.getElementById('lastUpdated').innerHTML = 'Index was last updated ' + date;
+
+        logFiles.sort(function (a, b) {
+            return b.created - a.created;
+        });
+
+        var logFilesTable = document.getElementById("logFilesTable");
+        for (var i = 0; i < logFiles.length; i++) {
+            var logFile = logFiles[i];
+            date.setTime(logFile.created);
+            var row = logFilesTable.insertRow(-1);
+            var computerNameCell = row.insertCell(0);
+            var pidCell = row.insertCell(1);
+            var typeCell = row.insertCell(2);
+            var dateCell = row.insertCell(3);
+            var logCell = row.insertCell(4);
+            computerNameCell.innerHTML = logFile.computername;
+            pidCell.innerHTML = logFile.pid.toString();
+            typeCell.innerHTML = logFile.type;
+            typeCell.setAttribute('class', logFile.type);
+            dateCell.innerHTML = date.toString();
+            logCell.innerHTML = '<a href="' + logFile.file + '">log</a>';
+        };
+
+    </script>
+</body>
+</html>

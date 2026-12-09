@@ -1,0 +1,102 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="closeModal()">
+  <div class="container bank-reconcile-view">
+    <div class="form">
+
+      <div class="form-container">
+        <div class="left-column">
+          <div class="form-group row">
+            <label for="gl_account_id" class="required">Reconcile No</label>
+            <div>{{ model.reconcile_no }}</div>
+          </div>
+          <div class="form-group row">
+            <label for="gl_account_id" class="required">G/L Account</label>
+            <div>{{ model.gl_accounts?.account_no }}</div>
+          </div>
+          <div class="form-group row">
+            <label class="required">Statement End Date</label>
+            <div>{{ model.statement_end_date | dateFormat }}</div>
+          </div>
+          <div class="form-group row">
+            <label class="required">Ending Amount</label>
+            <div>{{ model.ending_statement_amount | numberFormat }}</div>
+          </div>
+        </div>
+
+        <div class="right-column">
+          <div class="form-group row">
+            <label>Ending Statement Balance</label>
+            <div>{{ model.ending_statement_amount | numberFormat }}</div>
+          </div>
+          <div class="form-group row">
+            <label>Last Reconciled Balance</label>
+            <div>{{ model.last_reconciled_balance | numberFormat }}</div>
+          </div>
+          <div class="form-group row">
+            <label>Difference</label>
+            <div>{{ model.difference_amount | numberFormat }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-12 mb-3">
+        <ul class="nav nav-tabs mt-4" ngbNav #nav1="ngbNav">
+          <li class="nav-item" [ngbNavItem]="1">
+            <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Reconcile</a>
+            <ng-template ngbNavContent>
+              <div class="col-sm-12 row item_contents">
+                <div class="table-wrapper">
+                  <div class="scrollable-content">
+                    <table class="table">
+                      <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Tran No</th>
+                        <th>Name</th>
+                        <th>Memo</th>
+                        <th>Cleared Date</th>
+                        <th>Amount</th>
+                      </tr>
+                      <tr *ngFor="let item of model.items; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td>{{ item.document_date | dateFormat }}</td>
+                        <td>{{ item.document_type }}</td>
+                        <td>{{ item.document_no }}</td>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.memo }}</td>
+                        <td>{{ item.cleared_date | dateFormat }}</td>
+                        <td class="text-right">{{ item.amount | numberFormat }}</td>
+                      </tr>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </li>
+
+          <li class="nav-item" [ngbNavItem]="2">
+            <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Review</a>
+            <ng-template ngbNavContent>
+              <div class="form-group row mt-3">
+                <label>Notes</label>
+                <div>{{ model.review_notes }}</div>
+              </div>
+            </ng-template>
+          </li>
+        </ul>
+
+        <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+      </div>
+
+      <div class="bottom-section mb-2">
+        <div class="right-column">
+          <div class="form-group row">
+            <label class="required">Selected Transaction</label>
+            <div class="text-right">{{ model.total_trans_amount | numberFormat }}</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</app-modal>

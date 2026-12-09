@@ -1,0 +1,97 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+    <div class="container">
+        
+          
+        <!-- Rows from Documents Section -->
+        <div class="section item_contents ">
+          <h4>Rows from Documents</h4>
+          <div class="table-responsive"> 
+            <table class="table table-bordered">
+         
+            
+              <tr>
+                <th>#</th>
+                <th>Doc. No.</th>
+                <th>Item Number</th>
+                <th>Item Description</th>
+                <th>Whse Code</th>
+                <th>Whse Name</th>
+                <th>Total Needed</th>
+                <th>Total Created</th>
+                <th>Open Qty</th>
+              </tr>
+           
+          
+              <tr *ngFor="let row of documentRows; let i = index" [ngClass]="{ 'highlight': row?.is_selected}" (click)="toggleSelected($event, row, i)">
+                <td>{{ i + 1 }}</td>
+                <td>{{ row.doc_no }}</td>
+                <td>{{ row.item_no }}</td>
+                <td>{{ row.item_name }}</td>
+                <td>{{ row.warehouse_code }}</td>
+                <td>{{ row.warehouse_name }}</td>
+                <td>{{ row.total_needed }}</td>
+                <td>{{ row.total_created }}</td>
+                <td>{{ row.remaining_created }}</td>
+              </tr>
+            
+          </table>
+          </div>
+        </div>
+       
+        <!-- Created Batches Section -->
+        <div class="section item_contents">
+          <h4>Created Serial Numbers</h4>
+          <div class="table-responsive"> 
+            <table class="table table-bordered">
+            
+              <tr>
+                <th>#</th>
+                <th>Mfr Serial No</th>
+                <th>Serial No</th>
+                <th>Lot No</th>
+                
+                <th>Expiration Date</th>
+                <th>Mfr Date</th>
+                <th>Admission Date</th>
+                <th>Mfr Warranty Start</th>
+                <th>Mfr Warranty End</th>
+                <th>Location</th>
+                <th>Details</th>
+                 
+              </tr>
+           
+              <tr *ngFor="let sserial of selectedItems.createdBatches; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td><input type="number" class="form-control border_none" [(ngModel)]="sserial.mfr_serial_no"   (ngModelChange)="updateBatch(sserial,i, 'mfr_serial_no', $event)" placeholder="Mfr Serial No"></td>
+                <td><input type="number" class="form-control border_none" [(ngModel)]="sserial.serial_no"   (ngModelChange)="updateBatch(sserial, i, 'serial_no', $event)" placeholder="Serial No"></td>
+                <td><input type="text" class="form-control border_none" [(ngModel)]="sserial.lot_no" (ngModelChange)="updateBatch(sserial, i, 'lot_no', $event)" placeholder="Lot No"></td>
+                <td><input type="date" class="form-control border_none" [(ngModel)]="sserial.expiration_date" (ngModelChange)="updateBatch(sserial, i, 'expiration_date', $event)" placeholder="Expiration Date"></td>
+                <td><input type="date" class="form-control border_none" [(ngModel)]="sserial.mfr_date" (ngModelChange)="updateBatch(sserial, i, 'mfr_date', $event)" placeholder="Manufacture Date"></td>
+                <td><input type="date" class="form-control border_none" [(ngModel)]="sserial.admission_date" (ngModelChange)="updateBatch(sserial, i, 'admission_date', $event)" placeholder="Admission Date"></td>
+                <td><input type="date" class="form-control border_none" [(ngModel)]="sserial.mfr_warranty_start" (ngModelChange)="updateBatch(sserial, i, 'mfr_warranty_start', $event)" placeholder="Warranty Start"></td>
+                <td><input type="date" class="form-control border_none" [(ngModel)]="sserial.mfr_warranty_end" (ngModelChange)="updateBatch(sserial, i, 'mfr_warranty_end', $event)" placeholder="Warranty End"></td>
+                <td><input type="text" class="form-control border_none" [(ngModel)]="sserial.location" (ngModelChange)="updateBatch(sserial, i, 'location', $event)" placeholder="Location"></td>
+                <td><input type="text" class="form-control border_none" [(ngModel)]="sserial.details" (ngModelChange)="updateBatch(sserial, i, 'details', $event)" placeholder="Details"></td>
+                
+                 
+              </tr>
+            
+          </table>
+        </div>
+        </div>
+      
+        <!-- Summary Section -->
+        <div class="summary">
+          <label>Total Created : {{ selectedItems.total_created }}</label>
+          
+        </div>
+      
+        <!-- Action Buttons -->
+        <div class="actions">
+          <!-- <button (click)="onOk()">OK</button>
+          <button (click)="onCancel()">Cancel</button> -->
+        </div>
+      </div>
+      
+</app-modal>

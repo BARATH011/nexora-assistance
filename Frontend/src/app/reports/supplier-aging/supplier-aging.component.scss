@@ -1,0 +1,197 @@
+.level-1 {
+  padding-left: 5px !important;
+  background-color: var(--primary-soft);
+}
+
+.level-2 {
+  padding-left: 30px !important;
+}
+
+.level-3 {
+  padding-left: 60px !important;
+}
+
+.level-4 {
+  padding-left: 90px !important;
+}
+
+.level-5 {
+  padding-left: 120px !important;
+}
+
+.table th,
+.table td {
+  border: 1px solid var(--border-color) !important;
+  font-weight: bold;
+}
+
+/* Taller header */
+.table thead th {
+  padding: 16px 8px;
+  vertical-align: middle;
+  line-height: 1.3;
+}
+
+.table th {
+  background-color: var(--table-header-background);
+  color: var(--table-header-text-color);
+}
+
+.table td:not(.level-1) {
+  background-color: var(--surface-color) !important;
+  color: var(--text-primary);
+}
+
+.caret {
+  cursor: pointer;
+  user-select: none;
+}
+
+.caret::before {
+  content: "\25B6";
+  color: var(--text-primary);
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.caret-down::before {
+  transform: rotate(90deg);
+}
+
+.text-debit-green {
+  color: #28a745 !important;
+  font-weight: 500;
+}
+
+.text-credit-red {
+  color: #dc3545 !important;
+  font-weight: 500;
+}
+
+.table .grand-total-row td {
+  background-color: var(--page-background) !important;
+  color: var(--text-primary) !important;
+  font-weight: bold;
+}
+
+.table .grand-total-row td.text-debit-green {
+  color: #28a745 !important;
+}
+
+.table .grand-total-row td.text-credit-red {
+  color: #dc3545 !important;
+}
+
+/* ===== Report scroll area: sticky header, footer and frozen columns ===== */
+.report-scroll {
+  max-height: calc(100vh - 220px);
+  overflow: auto;
+
+  .table {
+    border-collapse: separate !important;
+    border-spacing: 0;
+    border-left: 1px solid var(--border-color);
+    border-top: 1px solid var(--border-color);
+    margin-bottom: 0;
+  }
+
+  .table th,
+  .table td {
+    border-width: 0 1px 1px 0 !important;
+    white-space: nowrap;
+    padding: 4px 8px;
+    font-size: 0.8rem;
+  }
+
+  /* Sticky header */
+  .table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+
+  /* Sticky Grand Total row */
+  .table tfoot td {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+  }
+
+  /* Frozen columns: S.No, Supplier Code, Supplier Name */
+  .table thead th:nth-child(1),
+  .table tbody td:nth-child(1) {
+    min-width: 60px;
+    max-width: 60px;
+    width: 60px;
+    position: sticky;
+    left: 0;
+    z-index: 2;
+  }
+
+  .table thead th:nth-child(2),
+  .table tbody td:nth-child(2) {
+    min-width: 140px;
+    max-width: 140px;
+    width: 140px;
+    position: sticky;
+    left: 60px;
+    z-index: 2;
+  }
+
+  .table thead th:nth-child(3),
+  .table tbody td:nth-child(3) {
+    min-width: 300px;
+    max-width: 300px;
+    width: 300px;
+    position: sticky;
+    left: 200px;
+    z-index: 2;
+  }
+
+  .table tbody td:nth-child(3) {
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  /* Header cells that are both top and left sticky must sit above everything */
+  .table thead th:nth-child(-n+3) {
+    z-index: 5;
+  }
+
+  /* Grand Total label cell (colspan 3) stays visible on horizontal scroll */
+  .table tfoot .grand-total-row td:first-child {
+    left: 0;
+    z-index: 4;
+  }
+
+  /* Row hover highlight for easier reading */
+  .table tbody tr:hover td {
+    filter: brightness(0.95);
+  }
+}
+
+.report-scroll .table thead th {
+  padding: 18px 8px !important;
+  height: 55px;
+  vertical-align: middle !important;
+  line-height: 1.3 !important;
+}
+
+/* Don't clip content when printing */
+@media print {
+  .report-scroll {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+.report-scroll table th.supplier-name-cell,
+.report-scroll table td.supplier-name-cell {
+  width: 260px;
+  min-width: 260px;
+  max-width: 260px;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}

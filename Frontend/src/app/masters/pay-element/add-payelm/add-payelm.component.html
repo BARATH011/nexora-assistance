@@ -1,0 +1,144 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+    <!-- <app-card
+    cardTitle="{{title}}"
+    [options]="false"
+    #contentToDisplay
+    blockClass="p-0"
+    > -->
+    <div>
+        <div class="container">
+            <div class="form">
+
+                <h2> </h2>
+
+                <form name="form" (ngSubmit)="f.form.valid && saveBranchFormsubmit(f)" #f="ngForm" novalidate
+                    autocomplete="off">
+
+
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !code.valid }">
+                        <label for="code" class="col-sm-4 required">Pay Element Code</label>
+                        <div class="col-sm-8 text-left">
+                            <input type="text" class="form-control form-control-sm" placeholder="Pay Element Code"
+                                name="code" [(ngModel)]="model.code" #code="ngModel" required readonly />
+                            <small *ngIf="f.submitted && !code.valid" class="text-danger">Pay Element Code is
+                                required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !name.valid }">
+                        <label for="name" class="col-sm-4 required">Description</label>
+                        <div class="col-sm-8 text-left">
+                            <input type="text" class="form-control form-control-sm" placeholder="Description"
+                                name="name" [(ngModel)]="model.name" #name="ngModel" required />
+                            <small *ngIf="f.submitted && !name.valid" class="text-danger">Description is
+                                required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !type.valid }">
+                        <label for="type" class="col-sm-4 required">Type</label>
+                        <div class="col-sm-8 text-left">
+                            <select class="form-select" [ngClass]="{'readonly-select' : readonlyFlg }" placeholder="type" name="type" [(ngModel)]="model.type"
+                                #type="ngModel" required (change)="changeType()">
+                                <option *ngFor="let items of  type_list" [value]="items">{{ items }}
+                                </option>
+                            </select>
+                            <small *ngIf="f.submitted && !type.valid" class="text-danger">Type is
+                                required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !paid_category_id.valid }">
+                        <label for="paid_category_id" class="col-sm-4 required">Paid Category</label>
+                        <div class="col-sm-8 text-left">
+                            <select class="form-select" placeholder="Paid Category" name="paid_category_id"
+                                [(ngModel)]="model.paid_category_id" #paid_category_id="ngModel" required>
+                                <option *ngFor="let items of  paid_category_list" [value]="items">{{ items }}
+                                </option>
+                            </select>
+                            <small *ngIf="f.submitted && !paid_category_id.valid" class="text-danger">Paid Category is
+                                required</small>
+                        </div>
+                    </div>
+                    <!-- <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !staff_account_id.valid }">
+                        <label for="staff_account_id" class="col-sm-4 ">Staff Account</label>
+                        <div class="col-sm-8 text-left">
+                            <input type="hidden" class="form-control form-control-sm" placeholder="Staff Account"
+                                name="staff_account_id" [(ngModel)]="model.staff_account_id" #staff_account_id="ngModel" />
+                            <div class="input-group">
+
+                                <input #searchInput type="text" placeholder="Account Code..."
+                                    class="form-control form-control-sm" (keydown)="onKeyDown($event, 'staff_accounts')"
+                                    [value]="model.staff_account_no" (focus)="toggleSearchIcon(true)"
+                                    (blur)="toggleSearchIcon(false)">
+                                <button type="button" class="btn btn-outline-primary search-icon"
+                                    [class.active]="searchIconActive" (click)="openAddModal('staff_accounts')"><i
+                                        class="feather icon-search"></i></button>
+                            </div>
+                            <small *ngIf="f.submitted && !staff_account_id.valid" class="text-danger">Staff Account is
+                                required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !labour_account_id.valid }">
+                        <label for="labour_account_id" class="col-sm-4 ">Labour Account</label>
+                        <div class="col-sm-8 text-left">
+                            <input type="hidden" class="form-control form-control-sm" placeholder="Labour Account"
+                                name="labour_account_id" [(ngModel)]="model.labour_account_id" #labour_account_id="ngModel" />
+                            <div class="input-group">
+
+                                <input #searchInput type="text" placeholder="Account Code..."
+                                    class="form-control form-control-sm"
+                                    (keydown)="onKeyDown($event, 'labour_accounts')" [value]="model.labour_account_no"
+                                    (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)">
+                                <button type="button" class="btn btn-outline-primary search-icon"
+                                    [class.active]="searchIconActive" (click)="openAddModal('labour_accounts')"><i
+                                        class="feather icon-search"></i></button>
+                            </div>
+                            <small *ngIf="f.submitted && !labour_account_id.valid" class="text-danger">Labour Account is
+                                required</small>
+                        </div>
+                    </div> -->
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !pay_element.valid }">
+                        <label for="pay_element" class="col-sm-4 required">Pay Element</label>
+                        <div class="col-sm-8 text-left">
+                            <select class="form-select" [ngClass]="{'readonly-select' : readonlyFlg }" placeholder="pay_element" name="pay_element"
+                                [(ngModel)]="model.pay_element" #pay_element="ngModel" required>
+                                <option *ngFor="let items of  pay_element_list" [value]="items">{{ items }}
+                                </option>
+                            </select>
+                            <small *ngIf="f.submitted && !pay_element.valid" class="text-danger">Pay Element is
+                                required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !fixed.valid }">
+                        <label for="fixed" class="col-sm-4 ">Fixed</label>
+                        <div class="col-sm-8 text-left">
+                            <input type="checkbox" class="form-check-input" placeholder="fixed" name="fixed"
+                                [(ngModel)]="model.is_fixed" #fixed="ngModel" />
+                            <small *ngIf="f.submitted && !fixed.valid" class="text-danger">Fixed status is
+                                required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+                        <label for="remarks" class="col-sm-4 ">Status </label>
+                        <div class="col-sm-8 text-left">
+                            <label for="is_active"><input type="checkbox" id="is_active" name="is_active"
+                                    class="form-check-input" [(ngModel)]="model.is_active" #is_active="ngModel" />
+                                Active
+                            </label>
+
+                            <small *ngIf="f.submitted && !is_active.valid" class="text-danger">Status is
+                                required</small>
+                        </div>
+                    </div>
+                    <!-- <div class="form-group row">
+                        <div class="col-sm-12 text-center">
+                          <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                        </div>
+                        
+                      </div> -->
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- </app-card> -->
+</app-modal>

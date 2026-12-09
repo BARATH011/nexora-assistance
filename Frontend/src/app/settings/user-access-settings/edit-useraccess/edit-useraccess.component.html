@@ -1,0 +1,368 @@
+
+
+
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+    
+<div class="mb-3">
+  <label class="d-flex align-items-center gap-2">
+    <input
+      type="checkbox"
+      [(ngModel)]="menuSortingOrderAccess"
+    />
+    <span>Menu Sorting Order</span>
+  </label>
+</div>
+
+<div class="mb-3">
+  <label class="d-flex align-items-center gap-2">
+    <input
+      type="checkbox"
+      [(ngModel)]="spareListPageAccess"
+    />
+    <span>Spare List Page</span>
+  </label>
+</div>
+
+    
+      
+<table *ngIf="menuAccess" class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Main Menu</th>
+        <th>Sub Menu</th>
+        <th>Sub Sub Menu</th>
+        <th width="8%">List</th>
+        <th width="8%">Add New</th>
+        <th width="8%">Edit</th>
+        <th width="8%">View</th>
+      </tr>
+    </thead>
+    <tbody>
+      <ng-container *ngFor="let node of menuAccess; let i = index">
+        <tr *ngIf="node.menu_type == 'collapse'">
+          <td >
+            <span *ngIf="node.submenu?.length > 0">
+              <b>
+                <span class="caret" (click)="toggleChild(node)"
+                      [ngClass]="node?.showChildren ? 'caret caret-down' : 'caret'"></span>
+              </b>
+            </span>
+            <span *ngIf="node.submenu?.length == 0" style="width:10px;padding: 12px;"><b></b></span>
+            <span (click)="toggleChild(node)">{{ node.menu_name }}</span>
+          </td>
+          <td></td>
+         
+        <td><label for="all_{{node.menu_id}}"><input type="checkbox" id="all_{{node.menu_id}}" [(ngModel)]="node.is_fullaccess"
+                    [indeterminate]="node.is_partial" (change)="setSubmenuAccess(node)" /> FullAccess</label></td>
+          <!-- <td><input type="checkbox" [(ngModel)]="node.is_addnew" /></td>
+          <td><input type="checkbox" [(ngModel)]="node.is_edit" /></td>
+          <td><input type="checkbox" [(ngModel)]="node.is_view" /></td> -->
+        </tr>
+        <tr *ngIf="node.menu_type == 'item'">
+            <td>
+                <input type="checkbox" [checked]="node.is_fullaccess"
+                    (change)="updateScreenAccess(node, $event)" /> {{ node.menu_name }}
+            </td>
+            <td></td>
+            <td></td>
+            <td><input type="checkbox" [(ngModel)]="node.is_list" (change)="updateCheckbox(node, 'is_list', $event)" /></td>
+            <td><input type="checkbox" [(ngModel)]="node.is_addnew" (change)="updateCheckbox(node, 'is_addnew', $event)" /></td>
+            <td><input type="checkbox" [(ngModel)]="node.is_edit" (change)="updateCheckbox(node, 'is_edit', $event)" /></td>
+            <td><input type="checkbox" [(ngModel)]="node.is_view" (change)="updateCheckbox(node, 'is_view', $event)" /></td>
+          </tr>
+        <ng-container *ngIf="node.showChildren">
+          <ng-container *ngFor="let whse of node.submenu">
+            
+            <tr *ngIf="whse.menu_type == 'collapse'">
+              <td></td>
+              <td>
+                <span *ngIf="whse.submenu?.length > 0">
+                  <b>
+                    <span class="caret" (click)="toggleChild(whse)"
+                          [ngClass]="whse?.showChildren ? 'caret caret-down' : 'caret'"></span>
+                  </b>
+                </span>
+                <span *ngIf="whse.submenu?.length == 0" style="width:10px;padding: 12px;"><b></b></span>
+                <span (click)="toggleChild(whse)">{{ whse.menu_name }}</span>
+              </td>
+            <td><label for="sub_{{whse.menu_id}}"><input type="checkbox" id="sub_{{whse.menu_id}}" [(ngModel)]="whse.is_fullaccess"
+                [indeterminate]="whse.is_partial" (change)="setSubmenuAccess(whse)" /> FullAccess</label></td>
+              <!-- <td><input type="checkbox" [(ngModel)]="whse.is_list" /></td>
+              <td><input type="checkbox" [(ngModel)]="whse.is_addnew" /></td>
+              <td><input type="checkbox" [(ngModel)]="whse.is_edit" /></td>
+              <td><input type="checkbox" [(ngModel)]="whse.is_view" /></td> -->
+            </tr>
+            <tr *ngIf="whse.menu_type == 'item'">
+                <td></td>
+                <td>
+                    <input type="checkbox" [checked]="whse.is_fullaccess"
+                        (change)="updateScreenAccess(whse, $event, node)" /> {{ whse.menu_name }}
+                </td>
+                <td></td>
+                <td><input type="checkbox" [(ngModel)]="whse.is_list" (change)="updateCheckbox(whse, 'is_list', $event, node)" />
+                </td>
+                <td><input type="checkbox" [(ngModel)]="whse.is_addnew" (change)="updateCheckbox(whse, 'is_addnew', $event, node)" /></td>
+                <td><input type="checkbox" [(ngModel)]="whse.is_edit" (change)="updateCheckbox(whse, 'is_edit', $event, node)" /></td>
+                <td><input type="checkbox" [(ngModel)]="whse.is_view" (change)="updateCheckbox(whse, 'is_view', $event, node)" /></td>
+            </tr>
+            <ng-container *ngIf="whse.showChildren">
+              <ng-container *ngFor="let subm of whse.submenu">
+                <tr *ngIf="subm.menu_type == 'collapse'">
+                  <td></td>
+                  <td></td>
+                  <td>
+                    <span *ngIf="subm.submenu?.length > 0">
+                      <b>
+                        <span class="caret" (click)="toggleChild(subm)"
+                              [ngClass]="subm?.showChildren ? 'caret caret-down' : 'caret'"></span>
+                      </b>
+                    </span>
+                    <span *ngIf="subm.submenu?.length == 0" style="width:10px;padding: 12px;"><b></b></span>
+                    <span (click)="toggleChild(subm)">{{ subm.menu_name }}</span>
+                  </td>
+                 
+                  
+                  <!-- <td><input type="checkbox" [(ngModel)]="subm.is_list" (change)="updateCheckbox(subm, 'is_list', $event)" /></td>
+                  <td><input type="checkbox" [(ngModel)]="subm.is_addnew" (change)="updateCheckbox(subm, 'is_addnew', $event)" /></td>
+                  <td><input type="checkbox" [(ngModel)]="subm.is_edit" (change)="updateCheckbox(subm, 'is_edit', $event)" /></td>
+                  <td><input type="checkbox" [(ngModel)]="subm.is_view" (change)="updateCheckbox(subm, 'is_view', $event)" /></td> -->
+                </tr>
+                <tr *ngIf="subm.menu_type == 'item'">
+                    <td></td>
+                    <td></td>
+                    <td>
+                        <input type="checkbox" [checked]="subm.is_fullaccess"
+                            (change)="updateScreenAccess(subm, $event, whse, node)" /> {{ subm.menu_name }}
+                    </td>
+                    <td><input type="checkbox" [(ngModel)]="subm.is_list"
+                            (change)="updateCheckbox(subm, 'is_list', $event, whse, node)" /></td>
+                    <td><input type="checkbox" [(ngModel)]="subm.is_addnew"(change)="updateCheckbox(subm, 'is_addnew', $event, whse, node)" /></td>
+                    <td><input type="checkbox" [(ngModel)]="subm.is_edit"(change)="updateCheckbox(subm, 'is_edit', $event, whse, node)" /></td>
+                    <td><input type="checkbox" [(ngModel)]="subm.is_view"(change)="updateCheckbox(subm, 'is_view', $event, whse, node)" /></td>
+                </tr>
+              </ng-container>
+            </ng-container>
+          </ng-container>
+        </ng-container>
+      </ng-container>
+    </tbody>
+  </table>
+  <div class="actions1 text-right">
+    <button class="btn btn-sm btn-primary" (click)="expandAll()">Expand All</button>
+    <button class="btn btn-sm btn-secondary" (click)="collapseAll()">Collapse All</button>
+    <!-- <button class="btn btn-success" (click)="ok()">OK</button> -->
+  </div>
+    <!-- <app-submenu-useraccess *ngIf="menuAccess.length > 0" [menuItems]="menuAccess"></app-submenu-useraccess> -->
+
+      
+    <!-- 
+<div class="table-responsive"> 
+    <table class="table table-bordered table-hover">
+        <tr>
+            <th>#</th>
+            <th>Menu Name</th>
+            
+            <th>
+                <input type="checkbox" class="" [(ngModel)]="selectAllList" (change)="toggleAll('is_list', selectAllList)">List
+            </th>
+            <th>
+                <input type="checkbox" class="" [(ngModel)]="selectAllAddNew" (change)="toggleAll('is_addnew', selectAllAddNew)">Add New
+            </th>
+            <th>
+                <input type="checkbox" class="" [(ngModel)]="selectAllEdit" (change)="toggleAll('is_edit', selectAllEdit)">Edit
+            </th>
+            <th>
+                <input type="checkbox" class="" [(ngModel)]="selectAllView" (change)="toggleAll('is_view', selectAllView)">View
+            </th>
+        </tr>
+    
+        <tr *ngFor="let item of menuAccess; let i = index">
+            <th scope="row">{{ i + 1 }}</th>
+            <td>{{ item.menu_name }}</td>
+            
+            <th>
+                <input type="checkbox" class="" [(ngModel)]="item.is_list" (change)="checkIfAllSelected('is_list')">
+            </th>
+            <th>
+                <input type="checkbox" class="" [(ngModel)]="item.is_addnew" (change)="checkIfAllSelected('is_addnew')">
+            </th>
+            <th>
+                <input type="checkbox" class="" [(ngModel)]="item.is_edit" (change)="checkIfAllSelected('is_edit')">
+            </th>
+            <th>
+                <input type="checkbox" class="" [(ngModel)]="item.is_view" (change)="checkIfAllSelected('is_view')">
+            </th>
+        </tr>
+    </table>
+    
+
+</div> -->
+
+
+
+
+
+    <!-- <div ngbAccordion #accordion="ngbAccordion">
+        <div *ngFor="let menu of menuAccess" ngbAccordionItem="{{menu.menu_id}}" #accordionItem="ngbAccordionItem"
+        [collapsed]="!isOpen(menu.menu_id)" 
+        (click)="toggleAccordion(menu.menu_id)" [disabled]="menu.menu_type =='item'">
+            <div ngbAccordionHeader class="accordion-button custom-header justify-content-between">
+                <button ngbAccordionToggle [disabled]="menu.menu_type =='item'"
+                    class="p-0 btn btn-link container-fluid text-start ps-0 m-0 col-sm-6">
+                    {{ menu.menu_name }}
+                </button>
+                <label for="all_{{menu.menu_id}}" class="col-sm-4" style="margin-left: 5px;">
+                    <input type="checkbox" id="all_{{menu.menu_id}}" [(ngModel)]="menu.is_fullaccess"
+                        (change)="setSubmenuAccess(menu)" [attr.aria-label]="'Full Access for ' + menu.menu_name"
+                        style="margin-left: 10px;" />
+                    Full Access
+                </label>
+                <button ngbAccordionToggle class="btn btn-link p-0 col-sm-1">
+                    <i *ngIf="menu.menu_type !='item'"
+                        [ngClass]="{'bs-accordion-btn-icon': true, 'opened': !accordionItem.collapsed}"></i>
+                </button>
+            </div>
+            <div ngbAccordionCollapse>
+                <div ngbAccordionBody>
+                    <ng-container *ngIf="menu.submenu.length == 0 ; else itemSubmenu">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Submenu</th>
+                                <th width="8%">List</th>
+                                <th width="8%">Add New</th>
+                                <th width="8%">Edit</th>
+                                <th width="8%">View</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngIf="menu.submenu.length === 0">
+                                <td colspan="5" class="text-center"></td>
+                            </tr>
+                            <tr *ngFor="let submenu of menu.submenu">
+                                <td>{{ submenu?.menu_name }}</td>
+                                <td>
+                                    <input type="checkbox" [checked]="submenu?.is_list"
+                                        (change)="updateCheckbox(submenu, 'is_list', $event)" />
+                                </td>
+                                <td>
+                                    <input type="checkbox" [checked]="submenu?.is_addnew"
+                                        (change)="updateCheckbox(submenu, 'is_addnew', $event)" />
+                                </td>
+                                <td>
+                                    <input type="checkbox" [checked]="submenu?.is_edit"
+                                        (change)="updateCheckbox(submenu, 'is_edit', $event)" />
+                                </td>
+                                <td>
+                                    <input type="checkbox" [checked]="submenu?.is_view"
+                                        (change)="updateCheckbox(submenu, 'is_view', $event)" />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    </ng-container>
+                    <ng-template #itemSubmenu>
+                        <ng-container  *ngFor="let submenu of menu.submenu">
+                            {{submenu?.menu_name}} {{submenu?.menu_type}}
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Submenu</th>
+                                        <th width="8%">List</th>
+                                        <th width="8%">Add New</th>
+                                        <th width="8%">Edit</th>
+                                        <th width="8%">View</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngIf="submenu.length === 0">
+                                        <td colspan="5" class="text-center"></td>
+                                    </tr>
+                                    <tr *ngFor="let subsubmenu of submenu.submenu">
+                                        <td>{{ subsubmenu?.menu_name }}</td>
+                                        <td>
+                                            <input type="checkbox" [checked]="subsubmenu?.is_list"
+                                                (change)="updateCheckbox(subsubmenu, 'is_list', $event)" />
+                                        </td>
+                                        <td>
+                                            <input type="checkbox" [checked]="subsubmenu?.is_addnew"
+                                                (change)="updateCheckbox(subsubmenu, 'is_addnew', $event)" />
+                                        </td>
+                                        <td>
+                                            <input type="checkbox" [checked]="subsubmenu?.is_edit"
+                                                (change)="updateCheckbox(subsubmenu, 'is_edit', $event)" />
+                                        </td>
+                                        <td>
+                                            <input type="checkbox" [checked]="subsubmenu?.is_view"
+                                                (change)="updateCheckbox(subsubmenu, 'is_view', $event)" />
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </ng-container>
+                    </ng-template>
+                </div>
+            </div>
+        </div>
+    </div> -->
+
+    <!-- <button class="btn btn-sm btn-outline-primary me-2" (click)="expandAll(accordion)">Expand all</button>
+    <button class="btn btn-sm btn-outline-primary me-2" (click)="collapseAll(accordion)">Collapse all</button> -->
+
+    <!-- 
+<div class="accordion" id="accordionExample">
+    <div class="accordion-item" *ngFor="let menu of menuAccess">
+        <div class="form-group">
+            <button class="accordion-button collapsed" type="button" 
+              
+               >
+                <h4 class="accordion-header col-sm-6" id="heading{{menu.menu_id}}">
+                    {{ menu.menu_name }}
+                </h4>
+                <label for="all_{{menu.menu_id}}" class="accordion-header col-sm-4" style="margin-left: 5px;"  (click)="stopPropagation($event)" >
+                    <input type="checkbox" id="all_{{menu.menu_id}}" [(ngModel)]="menu.is_fullaccess"
+                          
+                           (change)="setSubmenuAccess(menu)"
+                           [attr.aria-label]="'Full Access for ' + menu.menu_name" 
+                           style="margin-left: 10px;" />
+                    Full Access 
+                </label>
+                <button class="accordion-button collapsed" type="button" 
+                (click)="onButtonClick($event)" 
+                data-bs-toggle="collapse"
+                [attr.data-bs-target]="'#collapse' + menu.menu_id" aria-expanded="false"
+                [attr.aria-controls]="'collapse' + menu.menu_id">
+                </button>
+            </button>
+        </div>
+
+        <div id="collapse{{menu.menu_id}}" class="accordion-collapse collapse"
+             [attr.aria-labelledby]="'heading' + menu.menu_id" data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Submenu</th>
+                            <th width="8%">List</th>
+                            <th width="8%">Add New</th>
+                            <th width="8%">Edit</th>
+                            <th width="8%">View</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let submenu of menu.submenu">
+                            <td>{{ submenu.menu_name }}</td>
+                            <td><input type="checkbox" [(ngModel)]="submenu.is_list" /></td>
+                            <td><input type="checkbox" [(ngModel)]="submenu.is_addnew" /></td>
+                            <td><input type="checkbox" [(ngModel)]="submenu.is_edit" /></td>
+                            <td><input type="checkbox" [(ngModel)]="submenu.is_view" /></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+ -->
+
+</app-modal>

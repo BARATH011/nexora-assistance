@@ -1,0 +1,51 @@
+<!-- <app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="openAddWhseModal()"> 
+   
+   
+           
+              
+            <div class="table-responsive" >
+              <app-data-table 
+              [headers]="tableHeaders"  
+               [tableData]="filteredWarehouses" 
+               [buttonConfig]="buttonConfig">
+               ></app-data-table>
+    
+              
+             
+            </div>
+          
+           
+    </app-modal> -->
+
+
+
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName"
+  (onSubmitForm)="onSubmitForm()">
+
+  <div class="modal-body">
+    <div class="d-flex justify-content-end mb-2">
+      <button type="button" class="btn btn-sm btn-primary" (click)="openAddNew()">
+        Add New
+      </button>
+    </div>
+    <div class="table-responsive" style="padding:5px;">
+      <div *ngIf="method=='Single'">
+        <app-data-table 
+          [headers]="tableHeaders"  
+          [tableData]="filteredWarehouses" 
+          [buttonConfig]="buttonConfig">
+        </app-data-table>
+      </div>
+
+      <div *ngIf="method=='multipleSelect'">
+        <app-data-table 
+          [type]="'multipleSelect'" 
+          [headers]="tableHeaders" 
+          [tableData]="filteredWarehouses"
+          (selectedItemsChange)="handleSelectedItems($event)">
+        </app-data-table>
+      </div>
+    </div>
+  </div>
+
+</app-modal>

@@ -1,0 +1,167 @@
+<!-- <div class="row">
+  <div class="col-xl-12">
+    <app-card
+      [cardTitle]="title"
+      [options]="false"
+      [buttonConfig]="buttonConfig"
+      blockClass="p-0"
+    >
+        <div class="row p-3 filter-section">
+        <div class="col-sm-3">
+          <div class="form-group">
+            <label>Start Date</label>
+            <input 
+              type="date" 
+              class="form-control" 
+              [(ngModel)]="filter.startDate"
+            >
+          </div>
+        </div>
+        <div class="col-sm-3">
+          <div class="form-group">
+            <label>End Date</label>
+            <input 
+              type="date" 
+              class="form-control" 
+              [(ngModel)]="filter.endDate"
+            >
+          </div>
+        </div>
+        <div class="col-sm-3 d-flex align-items-end">
+          <div class="form-group">
+            <button class="btn btn-primary" (click)="applyFilter()">
+              <i class="fas fa-search"></i> Apply Filter
+            </button>
+            <button class="btn btn-secondary ml-2" (click)="clearFilter()">
+              <i class="fas fa-times"></i> Clear
+            </button>
+          </div>
+        </div>
+        <div class="col-sm-3 d-flex align-items-end justify-content-end">
+          <div class="form-group">
+            <span class="text-muted" *ngIf="filteredDataList.length > 0">
+              Showing {{ filteredDataList.length }} records
+            </span>
+          </div>
+        </div>
+      </div>
+ <div class=" col-sm-12 row item_contents">
+        <div class="table-wrapper">
+          <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead >
+            <tr >
+              <th *ngFor="let header of tableHeaders"  [ngClass]="{ 'table-success': '' }">{{ header.display }}</th>
+            </tr>
+          </thead>
+         <tbody>
+      <tr *ngFor="let row of dataList; let i = index">
+        <td *ngFor="let header of tableHeaders">
+          <ng-container *ngIf="header.key === 'sno'">
+            {{ i + 1 }}
+          </ng-container>
+          <ng-container *ngIf="header.key !== 'sno' && header.key !== 'action'">
+            {{ row[header.key] || '-' }}
+          </ng-container>
+          <ng-container *ngIf="header.key === 'action'">
+            <button class="btn btn-sm btn-primary" (click)="editItem(row)">Edit</button>
+          </ng-container>
+        </td>
+      </tr>
+    </tbody>
+        </table>
+          </div>
+    </div>
+    </div>
+
+    </app-card>
+  </div>
+</div> -->
+
+<div class="row">
+  <div class="col-xl-12">
+    <app-card [cardTitle]="title" [options]="false" [buttonConfig]="buttonConfig" blockClass="p-0">
+      <!-- Filter Section -->
+      <div class="row p-3 filter-section align-items-end">
+        <div class="col-sm-3">
+          <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" class="form-control" [(ngModel)]="tempFilter.startDate">
+          </div>
+        </div>
+        <div class="col-sm-3">
+          <div class="form-group">
+            <label>End Date</label>
+            <input type="date" class="form-control" [(ngModel)]="tempFilter.endDate">
+          </div>
+        </div>
+        <div class="col-sm-3">
+          <div class="form-group">
+            <button class="btn btn-sm btn-primary" (click)="applyFilter()">
+              Apply Filters
+            </button>
+            <!-- <button class="btn btn-secondary ml-2" (click)="clearFilter()">
+              <i class="fas fa-times"></i> Clear
+            </button> -->
+          </div>
+        </div>
+        <div class="col-sm-3 d-flex justify-content-end">
+          <span>Show </span>
+          <select class="mx-2" [(ngModel)]="filter.itemsPerPage" (change)="changePageSize($event)">
+            <option *ngFor="let option of itemsPerPageOptions" [value]="option">{{ option }}</option>
+          </select>
+          <span> per page</span>
+        </div>
+      </div>
+
+      <div class="col-sm-12 row item_contents">
+        <div class="table-wrapper">
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th *ngFor="let header of tableHeaders">
+                    {{ header.display }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of paginatedDataList; let i = index">
+                  <td *ngFor="let header of tableHeaders">
+                    <ng-container *ngIf="header.key === 'sno'">
+                      {{ (filter.currentPage - 1) * filter.itemsPerPage + i + 1 }}
+                    </ng-container>
+                    <ng-container *ngIf="header.key !== 'sno' && header.key !== 'action'">
+                      {{ row[header.key] || '-' }}
+                    </ng-container>
+                    <ng-container *ngIf="header.key === 'action'">
+                      <button class="btn btn-sm btn-primary" (click)="editItem(row)">Edit</button>
+                    </ng-container>
+                  </td>
+                </tr>
+                <tr *ngIf="filteredDataList.length === 0">
+                  <td [attr.colspan]="tableHeaders.length" class="text-center text-muted py-3">
+                    No records found
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="filteredDataList.length > 0">
+        <div class="pagination">
+          <button type="button" class="btn btn-sm btn-primary" (click)="firstPage()"
+            [disabled]="filter.currentPage === 1">First</button>
+          <button type="button" class="btn btn-sm btn-primary" (click)="prevPage()"
+            [disabled]="filter.currentPage === 1">Previous</button>
+          <span>Page {{ filter.currentPage }} of {{ filter.totalPage }}</span>
+          <button type="button" class="btn btn-sm btn-primary" (click)="nextPage()"
+            [disabled]="filter.totalPage === 0 || filter.currentPage === filter.totalPage">Next</button>
+          <button type="button" class="btn btn-sm btn-primary" (click)="lastPage()"
+            [disabled]="filter.totalPage === 0 || filter.currentPage === filter.totalPage">Last</button>
+        </div>
+      </div>
+    </app-card>
+  </div>
+</div>

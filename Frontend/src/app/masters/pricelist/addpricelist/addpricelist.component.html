@@ -1,0 +1,172 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+    <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+        
+        <!-- Header Section -->
+        <div class="row mb-3">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label" [ngClass]="{ 'required': !combinedMode }">Price List Name</label>
+                    <input type="text" class="form-control form-control-sm" placeholder="Enter price list name"
+                        [(ngModel)]="priceListName" name="priceListName" [required]="!combinedMode" [disabled]="combinedMode">
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label required">Effective Date</label>
+                    <input type="date" class="form-control form-control-sm" 
+                           [(ngModel)]="effectiveDate" name="effectiveDate" 
+                           (change)="onEffectiveDateChange()" required>
+                </div>
+            </div>
+            <!-- <div class="col-sm-4 text-end">
+                <div class="form-group">
+                    <label class="form-label">&nbsp;</label>
+                    <div>
+                        <span class="badge bg-info me-2">Total: {{filteredItems.length}} items</span>
+                        <span class="badge bg-success" *ngIf="uploadedExcelData?.length">Excel Loaded: {{uploadedExcelData.length}}</span>
+                    </div>
+                </div>
+            </div> -->
+        </div>
+
+           <div class="row mb-3">
+            <div class="col-sm-12">
+                <div class="form-group">
+                    <label class="form-label">Search</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-sm" 
+                               placeholder="Search by Item No, Item Name, Make, Group, Type..." 
+                               [(ngModel)]="searchTerm" name="searchTerm" 
+                               (input)="searchItems()">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="searchTerm = ''; searchItems()" *ngIf="searchTerm">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <!-- <div class="row mb-3">
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label class="form-label">Filter by Item No</label>
+                    <input type="text" class="form-control form-control-sm" 
+                           placeholder="Search by Item No..." 
+                           [(ngModel)]="searchTerm" name="searchTerm" 
+                           (input)="filterByItemNo()">
+                </div>
+            </div>
+            <div class="col-sm-6 text-end">
+                <div class="form-group">
+                    <label class="form-label">&nbsp;</label>
+                    <div>
+                        <button type="button" class="btn btn-sm btn-secondary" (click)="resetFilter()">
+                            <i class="fas fa-undo me-1"></i> Reset Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+
+        <!-- Single Table with Horizontal Scroll -->
+        <div class="col-sm-12 row item_contents">
+            <div class="single-table-container table-loading-wrapper">
+        
+                <!-- Loading overlay -->
+                <div class="table-loading-overlay" *ngIf="loading">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p>Loading price list data, please wait...</p>
+                </div>
+        
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Item No</th>
+                            <th>Model No</th>
+                            <th>Item Name</th>
+                            <th>Item Group</th> 
+                            <th>Sub Group 1</th>   
+                            <th>Sub Group 2</th>   
+                            <th>Sub Group 3</th> 
+                            <th>Brand</th>
+                            <th>Supplier</th>
+                            <th *ngIf="!combinedMode">Price</th>
+                            <th *ngIf="!combinedMode">Price List Date</th>
+                            <th *ngIf="combinedMode">MRP</th>
+                            <th *ngIf="combinedMode">Selling Price</th>
+                            <th *ngIf="combinedMode">Dealer Price</th>
+                            <th *ngIf="combinedMode">Approval Price</th>
+                            </thead>
+                    <tbody>
+                        <tr *ngFor="let item of filteredItems; let i = index" 
+                            [ngClass]="{ 'table-success': item.is_updated_from_excel }">
+                            <td class="text-center">{{i + 1}}</td>
+                            <td>{{item.item_no}}</td>
+                            <td>{{item.model_no || '-'}}</td>
+                            <td>
+                                <div class="truncate-text" [title]="item.item_name" [attr.data-fulltext]="item.item_name">
+                                    {{item.item_name}}
+                                </div>
+                            </td>
+                            <td>{{item.item_group_name || '-'}}</td>
+                            <td>{{item.sub_group_1_name || '-'}}</td>  
+<td>{{item.sub_group_2_name || '-'}}</td>  
+<td>{{item.sub_group_3_name || '-'}}</td> 
+<td>{{item.brand_name || '-'}}</td>
+                            <td>{{item.supplier_name || '-'}}</td>
+                            <td *ngIf="!combinedMode">
+                                <input type="number" class="form-control form-control-sm text-end" min="0" step="0.01" [value]="item.price"
+                                    (change)="onPriceChange($event, i)">
+                            </td>
+                            <td *ngIf="!combinedMode">
+                                <input type="date" class="form-control form-control-sm" [value]="item.price_list_date"
+                                    (change)="onPriceListDateChange($event, i)">
+                            </td>
+                            <td *ngIf="combinedMode">
+                                <input type="number" class="form-control form-control-sm text-end" min="0" step="0.01" [value]="item.mrp"
+                                    (change)="onPriceFieldChange($event, i, 'mrp')">
+                            </td>
+                            <td *ngIf="combinedMode">
+                                <input type="number" class="form-control form-control-sm text-end" min="0" step="0.01" [value]="item.selling_price"
+                                    (change)="onPriceFieldChange($event, i, 'selling_price')">
+                            </td>
+                            <td *ngIf="combinedMode">
+                                <input type="number" class="form-control form-control-sm text-end" min="0" step="0.01" [value]="item.dealer_price"
+                                    (change)="onPriceFieldChange($event, i, 'dealer_price')">
+                            </td>
+                            <td *ngIf="combinedMode">
+                                <input type="number" class="form-control form-control-sm text-end" min="0" step="0.01" [value]="item.approval_price"
+                                    (change)="onPriceFieldChange($event, i, 'approval_price')">
+                            </td>
+                            </tr>
+                        <tr *ngIf="filteredItems.length === 0">
+                            <td [attr.colspan]="combinedMode ? 14 : 12" class="text-center text-muted py-3">
+                                No items found. {{searchTerm ? 'Try different search term.' : 'Upload Excel to update prices.'}}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Footer Buttons -->
+        <div class="row mt-3">
+            <div class="col-sm-12 text-center">
+                <button type="button" class="btn btn-sm btn-primary me-2" (click)="uploadPriceList()">
+                    <i class="fas fa-upload me-1"></i> Upload Price List
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary me-2" (click)="downloadTemplate()">
+                    <i class="fas fa-download me-1"></i> Download Template
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" (click)="downloadFilteredExcel()">
+                    <i class="fas fa-file-excel me-1"></i> Export to Excel
+                </button>
+            </div>
+        </div>
+    </form>
+</app-modal>

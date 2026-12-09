@@ -1,0 +1,186 @@
+<div class="row">
+    <div class="col-xl-12">
+        <!-- <div class="text-right"><button type='button' class='btn btn-sm btn-primary' (click)="addNew()">Add New</button>
+        </div> -->
+        <app-card [cardTitle]="title" [options]="false" blockClass="p-0" [hidHeader]="false">
+            <div class="container">
+                <div class="form">
+                    <!-- <div class="logo"><img src="assets/images/logo6.png" height="77px" width="150px" alt="Logo" /><span> </span></div> -->
+
+                    <!-- ── Theme colour palette (from version 2) ─────────────────── -->
+                    <div class="col-sm-12 mb-4">
+                        <label class="d-block mb-2"
+                            style="font-weight:600;color:var(--text-secondary);text-transform:uppercase;font-size:12px;letter-spacing:.04em;">
+                            Theme Colour
+                        </label>
+                        <div class="palette-grid">
+                            <button type="button" class="palette-card" *ngFor="let p of palettes"
+                                [class.active]="currentPalette === p.name" (click)="applyPalette(p.name)">
+                                <span class="palette-swatch" [ngClass]="'palette-swatch--' + p.name"></span>
+                                <span>{{ p.label }}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <h2> </h2>
+                    <div class="col-sm-12 mb-3">
+
+                        <div class=" col-sm-12 row item_contents1">
+                            <form name="form" (ngSubmit)="f.form.valid && saveGeneralSetting(f)" #f="ngForm" novalidate>
+                                <div class="row col-sm-6">
+                                    <div class="form-group row col-sm-12"
+                                        [ngClass]="{ 'has-error': f.submitted && !menuBackground.valid }">
+                                        <label for="menuBackground" class="col-sm-6 ">Menu Background Color</label>
+                                        <div class="col-sm-6 text-left">
+                                            <div class="input-container  input-group">
+                                                <input type="color" placeholder="App Name" name="menuBackground"
+                                                    [(ngModel)]="model.menuBackground" #menuBackground="ngModel"
+                                                    required>
+                                                <input type="text" class="form-control form-control-sm " placeholder=""
+                                                    name="menuBackground" [(ngModel)]="model.menuBackground">
+                                            </div>
+                                            <small *ngIf="f.submitted && !menuBackground.valid" class="text-danger">Menu
+                                                Background Color is required</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row col-sm-12"
+                                        [ngClass]="{ 'has-error': f.submitted && !menuTextColor.valid }">
+                                        <label for="menuTextColor" class="col-sm-6 ">Menu Text Color</label>
+
+                                        <div class="col-sm-6 text-left">
+                                            <div class="input-container  input-group">
+                                                <input type="color" placeholder="App Name" name="menuTextColor"
+                                                    [(ngModel)]="model.menuTextColor" #menuTextColor="ngModel" required>
+                                                <input type="text" class="form-control form-control-sm " placeholder=""
+                                                    name="menuTextColor" [(ngModel)]="model.menuTextColor">
+                                            </div>
+                                            <small *ngIf="f.submitted && !menuTextColor.valid" class="text-danger">Menu
+                                                Text Color is required</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row col-sm-12"
+                                        [ngClass]="{ 'has-error': f.submitted && !menuActiveColor.valid }">
+                                        <label for="menuActiveColor" class="col-sm-6 ">Menu Active Color</label>
+
+                                        <div class="col-sm-6 text-left">
+                                            <div class="input-container  input-group">
+                                                <input type="color" placeholder="App Name" name="menuActiveColor"
+                                                    [(ngModel)]="model.menuActiveColor" #menuActiveColor="ngModel"
+                                                    required>
+                                                <input type="text" class="form-control form-control-sm " placeholder=""
+                                                    name="menuActiveColor" [(ngModel)]="model.menuActiveColor">
+                                            </div>
+                                            <small *ngIf="f.submitted && !menuActiveColor.valid"
+                                                class="text-danger">Secondary Color is required</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row col-sm-12"
+                                        [ngClass]="{ 'has-error': f.submitted && !submenuBackground.valid }">
+                                        <label for="submenuBackground" class="col-sm-6 ">Submenu Background
+                                            Color</label>
+
+                                        <div class="col-sm-6 text-left">
+                                            <div class="input-container  input-group">
+                                                <input type="color" placeholder="Header Background Name"
+                                                    name="submenuBackground" [(ngModel)]="model.submenuBackground"
+                                                    #submenuBackground="ngModel" required>
+                                                <input type="text" class="form-control form-control-sm " placeholder=""
+                                                    name="submenuBackground" [(ngModel)]="model.submenuBackground">
+                                            </div>
+                                            <small *ngIf="f.submitted && !submenuBackground.valid"
+                                                class="text-danger">Submenu Background Color is required</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row col-sm-12"
+                                        [ngClass]="{ 'has-error': f.submitted && !headerBackground.valid }">
+                                        <label for="headerBackground" class="col-sm-6 ">Header Background Color</label>
+
+                                        <div class="col-sm-6 text-left">
+                                            <div class="input-container  input-group">
+                                                <input type="color" placeholder="Header Background Name"
+                                                    name="headerBackground" [(ngModel)]="model.headerBackground"
+                                                    #headerBackground="ngModel" required>
+                                                <input type="text" class="form-control form-control-sm " placeholder=""
+                                                    name="headerBackground" [(ngModel)]="model.headerBackground">
+                                            </div>
+                                            <small *ngIf="f.submitted && !headerBackground.valid"
+                                                class="text-danger">Header Background Color is required</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row col-sm-12"
+                                        [ngClass]="{ 'has-error': f.submitted && !headerTextColor.valid }">
+                                        <label for="headerTextColor" class="col-sm-6 ">Header Text Color</label>
+
+                                        <div class="col-sm-6 text-left">
+                                            <div class="input-container  input-group">
+                                                <input type="color" placeholder="Header Background Name"
+                                                    name="headerTextColor" [(ngModel)]="model.headerTextColor"
+                                                    #headerTextColor="ngModel" required>
+                                                <input type="text" class="form-control form-control-sm " placeholder=""
+                                                    name="headerTextColor" [(ngModel)]="model.headerTextColor">
+                                            </div>
+                                            <small *ngIf="f.submitted && !headerTextColor.valid"
+                                                class="text-danger">Header Text Color is required</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row col-sm-12"
+                                        [ngClass]="{ 'has-error': f.submitted && !tableHeaderBackground.valid }">
+                                        <label for="tableHeaderBackground" class="col-sm-6 ">TableHeader Background
+                                            Color</label>
+
+                                        <div class="col-sm-6 text-left">
+                                            <div class="input-container  input-group">
+                                                <input type="color" placeholder="Table Header Background Name"
+                                                    name="tableHeaderBackground"
+                                                    [(ngModel)]="model.tableHeaderBackground"
+                                                    #tableHeaderBackground="ngModel" required>
+                                                <input type="text" class="form-control form-control-sm " placeholder=""
+                                                    name="tableHeaderBackground"
+                                                    [(ngModel)]="model.tableHeaderBackground">
+                                            </div>
+                                            <small *ngIf="f.submitted && !tableHeaderBackground.valid"
+                                                class="text-danger">Table Header Background Color is required</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row col-sm-12"
+                                        [ngClass]="{ 'has-error': f.submitted && !tableHeaderTextColor.valid }">
+                                        <label for="tableHeaderTextColor" class="col-sm-6 ">Table Header Text
+                                            Color</label>
+
+                                        <div class="col-sm-6 text-left">
+                                            <div class="input-container  input-group">
+                                                <input type="color" placeholder="Header Background Name"
+                                                    name="tableHeaderTextColor" [(ngModel)]="model.tableHeaderTextColor"
+                                                    #tableHeaderTextColor="ngModel" required>
+                                                <input type="text" class="form-control form-control-sm " placeholder=""
+                                                    name="tableHeaderTextColor"
+                                                    [(ngModel)]="model.tableHeaderTextColor">
+                                            </div>
+                                            <small *ngIf="f.submitted && !tableHeaderTextColor.valid"
+                                                class="text-danger">Table Header Text Color is required</small>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <div class="col-sm-12 text-center">
+                                            <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i
+                                                    class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- ── Dark / Light theme switcher (from version 1) ───────── -->
+                        <div class="theme-switcher">
+                            <button (click)="applyDarkTheme()">Dark Theme</button>
+                            <button (click)="applyLightTheme()">Light Theme</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </app-card>
+    </div>
+</div>

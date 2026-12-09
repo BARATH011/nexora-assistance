@@ -1,0 +1,367 @@
+<div class="row">
+  <div class="col-xl-12">
+
+    <app-card [cardTitle]="title" [options]="false" blockClass="p-0">
+
+
+      <div class="po-register-container">
+
+        <div class="container" style="padding-left:50px;margin-top: 20px;">
+
+          <form [formGroup]="filterForm" (ngSubmit)="applyFilters(filterForm)">
+            <div class=" row">
+
+              <!-- <div class="form-group  col-sm-2" >
+            <label for="startDate">Start Date</label>
+            <input id="startDate" type="date" class="form-control form-control-sm" formControlName="startDate" />
+            </div>
+            <div class="form-group  col-sm-2" >
+            <label for="endDate">End Date</label>
+            <input id="endDate" type="date" class="form-control form-control-sm" formControlName="endDate" />
+            </div> -->
+              <div class="form-group  col-sm-2">
+                <label for="search">Project:</label>
+                <!-- <select id="search" class="form-select form-control-sm" formControlName="search" required >
+
+                <option *ngFor="let item of project_list" [value]="item.id">{{ item.code}}-{{item.name}}</option>
+                </select> -->
+                <div class="input-container input-group">
+                  <input type="hidden" placeholder="search" name="search" formControlName="search" required>
+                  <input #searchInput type="text" placeholder="Search..." class="form-control"
+                    [value]="project?.code+' - '+project?.name " />
+                  <button type="button" class="btn btn-outline-primary search-icon"
+                    (click)="openAddModal('bp_project')">
+                    <i class="feather icon-search"></i>
+                  </button>
+                </div>
+              </div>
+              <!-- <div class="form-group  col-sm-2">
+
+             <div for="status" class="col-sm-12" style="word-wrap: break-word;">{{project_name}}</div>
+           </div> -->
+              <div class="form-group  col-sm-2">
+                <div for="status" class="col-sm-12">&nbsp;</div>
+                <button type="submit" class="btn btn-sm btn-primary">Apply Filters</button>
+              </div>
+            </div>
+          </form>
+
+        </div>
+
+        <div class="table-responsive" id="reportTable" *ngIf="enableFlg">
+          <div class="actions">
+            <button (click)="exportToExcel()" class="btn btn-primary btn-sm">Export to Excel</button>
+            <button (click)="printPreview()" class="btn btn-primary btn-sm">Print</button>
+            <button (click)="exportToPDF()" class="btn btn-info btn-sm">PDF</button>
+          </div>
+          <div class="actions col-sm-6">
+            <table [border]="1">
+              <tbody>
+                <tr>
+                  <th>Project No</th>
+                  <th>{{fleet_details?.project_code}}</th>
+                </tr>
+                <tr>
+                  <th>Project</th>
+                  <th>{{fleet_details?.project_name}}</th>
+                </tr>
+                <tr>
+                  <th>Start Date</th>
+                  <th>{{fleet_details?.document_date | dateFormat}}</th>
+                </tr>
+                <tr>
+                  <th>Exp.End Date</th>
+                  <th>{{fleet_details?.document_date | dateFormat}}</th>
+                </tr>
+                <tr>
+                  <th>Contract Value</th>
+                  <th>{{fleet_details?.contract_value}}</th>
+                </tr>
+                <tr>
+                  <th>Budget Value</th>
+                  <th>{{fleet_details?.budget_value}}</th>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+          <!-- <app-data-table id="poTable" [headers]="tableHeaders" [tableData]="dataList"
+            [buttonConfig]="rowBtnConfig"></app-data-table> -->
+          <div class="table-responsive" style="margin:5px 30px ;">
+
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Group Code</th>
+                  <th>Cost Code</th>
+                  <th>Cost Name</th>
+                  <th>Budget<br>(A)</th>
+                  <th>Progress %</th>
+                  <th>Progress <br>Budget</th>
+                  <th>Total Committed Cost<br>[PO/SO](B)</th>
+                  <th>Total Utilized Cost<br>[P/S](C)</th>
+                  <th>Available Committed Cost<br> (D=B-C)</th>
+                  <th>Other Actual Cost<br>(E)</th>
+                  <th>Progress Utilized<br> (F=C+E)</th>
+                  <th>Total Cost<br>(G=B+E)</th>
+                  <th>Balance Budget<br>(H=A-G)</th>
+
+
+
+                </tr>
+              </thead>
+<tbody>
+  <ng-container *ngFor="let item of dataList; let i = index">
+    <!-- Direct/Indirect row -->
+    <tr>
+      <td>{{ i + 1 }}</td>
+      <td colspan="3">
+        <span class="caret"
+              (click)="toggleGroupExpand(item)"
+              [ngClass]="item.showGroupChildren ? 'caret caret-down' : 'caret'"></span>
+        {{ item.name }}
+      </td>
+      <td class="text-right">{{ calculateSubtotal(item.child, 'budget_cost') | number:'1.3-3' }}</td>
+      <td></td>
+      <td></td>
+      <td class="text-right">{{ calculateSubtotal(item.child, 'total_committed_cost') | number:'1.3-3'}}</td>
+      <td class="text-right">{{ calculateSubtotal(item.child, 'total_utilized_cost') | number:'1.3-3' }}</td>
+      <td class="text-right">{{ calculateSubtotal(item.child, 'available_committed_cost') | number:'1.3-3' }}</td>
+      <td class="text-right">{{ calculateSubtotal(item.child, 'other_actual_cost') | number:'1.3-3' }}</td>
+      <td></td>
+      <td class="text-right">{{ calculateSubtotal(item.child, 'total_cost') | number:'1.3-3' }}</td>
+      <td class="text-right">{{ calculateSubtotal(item.child, 'balance_budget') | number:'1.3-3' }}</td>
+
+    </tr>
+
+    <!-- Group code rows -->
+    <ng-container *ngIf="item.showGroupChildren">
+      <ng-container *ngFor="let group of item.child">
+        <tr>
+          <td></td>
+          <td colspan="3">
+            <span class="caret"
+                  (click)="toggleCostExpand(group)"
+                  [ngClass]="group.showCostChildren ? 'caret caret-down' : 'caret'"></span>
+            {{ group.group_code }}
+          </td>
+          <td class="text-right">{{ group.subtotal.budget_cost | numberFormat }}</td>
+          <td></td>
+          <td></td>
+          <td class="text-right">{{ group.subtotal.total_committed_cost | numberFormat }}</td>
+          <td class="text-right">{{ group.subtotal.total_utilized_cost | numberFormat }}</td>
+          <td class="text-right">{{ group.subtotal.available_committed_cost | numberFormat }}</td>
+          <td class="text-right">{{ group.subtotal.other_actual_cost | numberFormat }}</td>
+          <td></td>
+          <td class="text-right">{{ group.subtotal.total_cost | numberFormat }}</td>
+          <td class="text-right">{{ group.subtotal.balance_budget | numberFormat }}</td>
+        </tr>
+
+        <!-- Cost center details -->
+        <ng-container *ngIf="group.showCostChildren">
+          <ng-container *ngFor="let cost of group.costDetails">
+            <tr [ngClass]="{ 'highlight': cost.balance_budget < 0 }">
+              <td></td>
+              <td></td>
+              <td>{{ cost.costcenter_code }}</td>
+              <td>{{ cost.costcenter_name }}</td>
+              <td class="text-right">{{ cost.budget_cost | numberFormat }}</td>
+              <td class="text-right">{{ cost.progress_percent | numberFormat:{style: 'percent'} }}</td>
+              <td class="text-right">{{ cost.progress_budget | numberFormat }}</td>
+              <td class="text-right">{{ cost.total_committed_cost | numberFormat }}</td>
+              <td class="text-right">{{ cost.total_utilized_cost | numberFormat }}</td>
+              <td class="text-right">{{ cost.available_committed_cost | numberFormat }}</td>
+              <td class="text-right">{{ cost.other_actual_cost | numberFormat }}</td>
+              <td class="text-right">{{ cost.progress_utilized | numberFormat }}</td>
+              <td class="text-right">{{ cost.total_cost | numberFormat }}</td>
+              <td class="text-right">{{ cost.balance_budget | numberFormat }}</td>
+            </tr>
+          </ng-container>
+
+
+        </ng-container>
+      </ng-container>
+
+
+    </ng-container>
+  </ng-container>
+</tbody>
+
+
+
+              <tfoot>
+                <tr>
+                  <th></th>
+                  <th colspan="3">Grand Total</th>
+                  <th class="text-right">{{ calculateGrandTotal(dataList, 'budget_cost') | number:'1.3-3' }}</th>
+                  <th></th>
+                  <th></th>
+                  <th class="text-right">{{ calculateGrandTotal(dataList, 'total_committed_cost') | number:'1.3-3' }}
+                  </th>
+                  <th class="text-right">{{ calculateGrandTotal(dataList, 'total_utilized_cost') | number:'1.3-3' }}
+                  </th>
+                  <th class="text-right">{{ calculateGrandTotal(dataList, 'available_committed_cost') | number:'1.3-3'
+                    }}</th>
+                  <th class="text-right">{{ calculateGrandTotal(dataList, 'other_actual_cost') | number:'1.3-3' }}</th>
+                  <th></th>
+                  <th class="text-right">{{ calculateGrandTotal(dataList, 'total_cost') | number:'1.3-3' }}</th>
+                  <th class="text-right">{{ calculateGrandTotal(dataList, 'balance_budget') | number:'1.3-3' }}</th>
+                </tr>
+              </tfoot>
+            </table>
+
+
+          </div>
+
+             <div class="actions1 text-right">
+              <button class="btn btn-sm btn-primary" (click)="expandAll()">Expand</button>
+              <button class="btn btn-sm btn-secondary" (click)="collapseAll()">Collapse</button>
+
+            </div>
+        </div>
+
+
+
+
+      </div>
+    </app-card>
+  </div>
+</div>
+
+
+<div>
+  <div id="printSection" class="hide">
+    <div class="header">
+      <!-- <img [src]="imageUrl" alt="Header Image" class="header-image" /> -->
+      <h2>Fleet Jobcard Details - Reports</h2>
+    </div>
+    <table class="report-table40" [border]="1">
+      <tr>
+        <th>Project No</th>
+        <th>{{fleet_details?.project_name}}</th>
+      </tr>
+      <tr>
+        <th>Project</th>
+        <th>{{fleet_details?.project_code}}</th>
+      </tr>
+      <tr>
+        <th>Start Date</th>
+        <th>{{fleet_details?.document_date | date}}</th>
+      </tr>
+      <tr>
+        <th>Exp.End Date</th>
+        <th>{{fleet_details?.document_date | date}}</th>
+      </tr>
+      <tr>
+        <th>Contract Value</th>
+        <th>{{fleet_details?.contract_value}}</th>
+      </tr>
+      <tr>
+        <th>Total Contract Value</th>
+        <th>{{fleet_details?.contract_value}}</th>
+      </tr>
+
+    </table>
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Code</th>
+          <th>Cost Name</th>
+          <th>Budget<br>(A)</th>
+          <th>Total Committed Cost<br>[PO/SO](B)</th>
+          <th>Total Utilized Cost<br>[P/S](C)</th>
+          <th>Available Committed Cost<br> (D=B-C)</th>
+          <th>Other Actual Cost<br>(E)</th>
+          <th>Total Cost<br>(F=B+E)</th>
+          <th>Balance Budget<br>(G=A-F)</th>
+
+
+
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let item of dataList; let i = index">
+          <tr *ngIf="item.name">
+            <td>{{ i + 1 }}</td>
+
+            <td colspan="2">{{ item.name }}</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <ng-container>
+
+            <ng-container *ngFor="let detail of item.child">
+              <tr>
+                <td></td>
+                <td>{{ detail.costcenter_code}}</td>
+                <td>{{ detail.costcenter_name}}</td>
+                <td class="text-right">{{ detail.budget_cost | number:'1.3-3'}}</td>
+                <td class="text-right">{{ detail.total_committed_cost | number:'1.3-3' }}</td>
+                <td class="text-right">{{ detail.total_utilized_cost | number:'1.3-3'}}</td>
+                <td class="text-right">{{ detail.available_committed_cost | number:'1.3-3' }}</td>
+                <td class="text-right">{{ detail.other_actual_cost | number:'1.3-3' }}</td>
+                <td class="text-right">{{ detail.total_cost | number:'1.3-3' }}</td>
+                <td class="text-right">{{ detail.balance_budget | number:'1.3-3' }}</td>
+
+              </tr>
+
+
+            </ng-container>
+            <tr>
+              <th></th>
+              <th colspan="2">Sub Total</th>
+              <th class="text-right">{{ calculateSubtotal(item.child, 'budget_cost') | number:'1.3-3' }}</th>
+              <th class="text-right">{{ calculateSubtotal(item.child, 'total_committed_cost') | number:'1.3-3' }}</th>
+              <th class="text-right">{{ calculateSubtotal(item.child, 'total_utilized_cost') | number:'1.3-3' }}</th>
+              <th class="text-right">{{ calculateSubtotal(item.child, 'available_committed_cost') | number:'1.3-3' }}
+              </th>
+              <th class="text-right">{{ calculateSubtotal(item.child, 'other_actual_cost') | number:'1.3-3' }}</th>
+              <th class="text-right">{{ calculateSubtotal(item.child, 'total_cost') | number:'1.3-3' }}</th>
+              <th class="text-right">{{ calculateSubtotal(item.child, 'balance_budget') | number:'1.3-3' }}</th>
+            </tr>
+          </ng-container>
+        </ng-container>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th></th>
+          <th colspan="2">Grand Total</th>
+          <th class="text-right">{{ calculateGrandTotal(dataList, 'budget_cost') | number:'1.3-3' }}</th>
+          <th class="text-right">{{ calculateGrandTotal(dataList, 'total_committed_cost') | number:'1.3-3' }}</th>
+          <th class="text-right">{{ calculateGrandTotal(dataList, 'total_utilized_cost') | number:'1.3-3' }}</th>
+          <th class="text-right">{{ calculateGrandTotal(dataList, 'available_committed_cost') | number:'1.3-3' }}</th>
+          <th class="text-right">{{ calculateGrandTotal(dataList, 'other_actual_cost') | number:'1.3-3' }}</th>
+          <th class="text-right">{{ calculateGrandTotal(dataList, 'total_cost') | number:'1.3-3' }}</th>
+          <th class="text-right">{{ calculateGrandTotal(dataList, 'balance_budget') | number:'1.3-3' }}</th>
+        </tr>
+      </tfoot>
+    </table>
+
+
+
+    <!-- <table class="report-table" [border]="1">
+<thead>
+    <tr>
+        <th *ngFor="let header of tableHeaders">{{ header.display }}</th>
+    </tr>
+</thead>
+<tbody>
+    <tr *ngFor="let vehicle of dataList">
+        <td *ngFor="let header of tableHeaders">
+
+
+                {{ vehicle[header.key] }}
+
+        </td>
+    </tr>
+</tbody>
+</table> -->
+  </div>
+</div>

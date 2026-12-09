@@ -1,0 +1,43 @@
+ <div class="modal-border" role="dialog" 
+     [ngClass]="{'maximized': isMaximized, 'minimized': isMinimized}"
+     [attr.aria-hidden]="isMinimized" 
+     [attr.aria-expanded]="!isMinimized" 
+     [attr.aria-labelledby]="'modal-' + modalHeader">
+  
+  <!-- Modal Header -->
+  <div class="modal-header">
+    <div class="modal-title pull-left">
+      <span>{{ modalHeader }}</span>
+    </div>
+    <div class="modal-header-buttons">
+      <!-- Minimize button -->
+      <button type="button" class="btn btn-sm btn-secondary btn-minimize" (click)="toggleMinimize()">
+        <span inert>&#8211;</span>
+      </button>
+      <!-- Maximize/Restore button -->
+      <button *ngIf="!hideMaximize" type="button" class="btn btn-sm btn-secondary close-button" (click)="toggleMaximize()"
+        aria-label="Toggle maximize/minimize">
+        <span inert>{{ isMaximized ? '&#9632;' : '&#x26F6;' }}</span>
+      </button>
+      <!-- Close button -->
+      <button class="btn btn-sm btn-danger close-button" aria-label="Close" (click)="closeModal()">
+        <span inert>&times;</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Body (visible when not minimized) -->
+  <div class="modal-body" *ngIf="!isMinimized">
+    <ng-content></ng-content>
+  </div>
+
+  <!-- Modal Footer (visible when not minimized) -->
+  <div class="modal-footer" *ngIf="footer && !isMinimized">
+    <button [disabled]="loading" class="btn btn-sm btn-primary" (click)="onFormSubmit()">
+      {{ btnName }}
+      <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+    </button>
+    <button class="btn btn-sm btn-danger" (click)="closeModal()">Cancel</button>
+  </div>
+</div>
+

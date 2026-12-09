@@ -1,0 +1,149 @@
+<div class="card" [ngClass]="cardClass" [@cardRemove]="cardRemove" #toAnimate>
+  @if (!hidHeader) {
+    <div class="card-header" [ngClass]="headerClass">
+      @if (!customHeader) {
+        <h5>{{ cardTitle }}</h5>
+      }
+      
+        <div class="card-header-right">
+          <ul class="list-inline ms-auto mb-0 d-flex justify-content-end flex-wrap" style="padding:10px;">
+
+            <li class="list-inline-item align-bottom me-4" *ngFor="let button of iconButtonConfig" >
+              <button *ngIf="button.name == 'Print'" title="Print" class="avtar avtar-s btn-link-primary" (click)="button.onclickevent()"><i class="fa fa-print f-22"></i></button>
+              <button *ngIf="button.name == 'Excel'" [title]="button.title || 'Excel'" class="avtar avtar-s btn-link-primary" (click)="button.onclickevent()"><i class="fa fa-file-excel f-22"></i></button>
+              <button *ngIf="button.name == 'Word'" title="Word" class="avtar avtar-s btn-link-primary" (click)="button.onclickevent()"><i class="fa fa-file-word f-22"></i></button>
+              <button *ngIf="button.name == 'PDF'" title="PDF" class="avtar avtar-s btn-link-primary" (click)="button.onclickevent()"><i class="fa fa-file-pdf f-22"></i></button>
+
+              <button *ngIf="button.name == 'Find'" title="Find" class="avtar avtar-s btn-link-info" (click)="button.onclickevent()"><i class="fa fa-binoculars f-22"></i></button>
+              <button *ngIf="button.name == 'Add New'" title="Add New" class="avtar avtar-s btn-link-info" (click)="button.onclickevent()"><i class="fas fa-file-medical f-22"></i></button>
+              <button *ngIf="button.name == 'Spare'" title="Spare" class="avtar avtar-s btn-link-info" (click)="button.onclickevent()"><i class="fa fa-file f-22"></i></button>
+              <button *ngIf="button.name == 'First Record'" title="First Data Record" class="avtar avtar-s btn-link-success" (click)="button.onclickevent()"><i class="fa fa-fast-backward f-22"></i></button>
+              <button *ngIf="button.name == 'Previous Record'"  title="Previous Record" class="avtar avtar-s btn-link-success" (click)="button.onclickevent()"><i class="fa fa-backward f-22"></i></button>
+              <button *ngIf="button.name == 'Next Record'" title="Next Record" class="avtar avtar-s btn-link-success" (click)="button.onclickevent()"><i class="fa fa-forward f-22"></i></button>
+              <button *ngIf="button.name == 'Last Record'" title="Last Data Record" class="avtar avtar-s btn-link-success" (click)="button.onclickevent()"><i class="fa fa-fast-forward f-22"></i></button>
+
+
+              <button *ngIf="button.name == 'Edit Record'" title="Edit Record" class="avtar avtar-s btn-link-warning" (click)="button.onclickevent()"><i class="fa fa-pencil-alt f-22"></i></button>
+              <button *ngIf="button.name == 'View Record'" title="View Record" class="avtar avtar-s btn-link-warning" (click)="button.onclickevent()"><i class="fa fa-eye f-22"></i></button>
+              <button *ngIf="button.name == 'Download'" [title]="button.title || 'Download'" class="avtar avtar-s btn-link-warning" (click)="button.onclickevent()"><i class="fa fa-download f-22"></i></button>
+              <button *ngIf="button.name == 'Duplicate'" title="Duplicate" class="avtar avtar-s btn-link-warning" (click)="button.onclickevent()"><i class="fas fa-copy f-22"></i></button>
+              <button *ngIf="button.name == 'Share'" title="Share" class="avtar avtar-s btn-link-secondary" (click)="button.onclickevent()"><i class="fa fa-paper-plane f-22"></i></button>
+              <button *ngIf="button.name == 'Back'" title="Back" class="avtar avtar-s btn-link-secondary" (click)="button.onclickevent()"><i class="fa fa-share f-22"></i></button>
+            </li>
+            
+            <!-- <li class="list-inline-item align-bottom me-4"><button title="Print" class="avtar avtar-s btn-link-secondary" disabled="true"><i class="fa fa-print f-22"></i></button></li>
+            <li class="list-inline-item align-bottom me-4"><button title="Excel" class="avtar avtar-s btn-link-secondary" disabled="true"><i class="fa fa-file-excel f-22"></i></button></li>
+            <li class="list-inline-item align-bottom me-4"><button title="Word" class="avtar avtar-s btn-link-secondary" disabled="true"><i class="fa fa-file-word f-22"></i></button></li>
+            <li class="list-inline-item align-bottom me-4"><button title="PDF" class="avtar avtar-s btn-link-secondary" disabled="true"><i class="fa fa-file-pdf f-22"></i></button></li>
+
+            <li class="list-inline-item align-bottom me-4"><button title="Find" class="avtar avtar-s btn-link-secondary" disabled="true"><i class="fa fa-binoculars f-22"></i></button></li>
+
+            <li class="list-inline-item align-bottom me-4"><button title="Add New" class="avtar avtar-s btn-link-secondary" disabled="true"><i class="fas fa-file-medical f-22"></i></button></li>
+            <li class="list-inline-item align-bottom me-4"><button title="First Data Record" class="avtar avtar-s btn-link-success" disabled="true"><i class="fa fa-fast-backward f-22"></i></button></li>
+            <li class="list-inline-item align-bottom me-4"><button  title="Previous Record" class="avtar avtar-s btn-link-success" disabled="true"><i class="fa fa-backward f-22"></i></button></li>
+            
+
+            <li class="list-inline-item align-bottom me-4"><button title="Next Record" class="avtar avtar-s btn-link-success" disabled="true"><i class="fa fa-forward f-22"></i></button></li>
+            <li class="list-inline-item align-bottom me-4"><button title="Last Data Record" class="avtar avtar-s btn-link-success" disabled="true"><i class="fa fa-fast-forward f-22"></i></button></li>
+            <li class="list-inline-item align-bottom me-4"><button title="Edit Record" class="avtar avtar-s btn-link-secondary" (click)="buttonConfig.onclickevent()" disabled="true"><i class="fa fa-pencil-alt f-22"></i></button></li>
+              <li class="list-inline-item align-bottom me-4"><button title="View Record" class="avtar avtar-s btn-link-secondary" disabled="true"><i class="fa fa-eye f-22"></i></button></li>
+              <li class="list-inline-item align-bottom me-4"><button title="Download" class="avtar avtar-s btn-link-secondary" disabled="true"><i class="fa fa-download f-22"></i></button></li>
+              <li class="list-inline-item align-bottom me-4"><button title="Duplicate" class="avtar avtar-s btn-link-secondary" disabled="true"><i class="fas fa-copy f-22"></i></button></li>
+              <li class="list-inline-item align-bottom me-4"><button title="Share" class="avtar avtar-s btn-link-secondary" disabled="true"><i class="fa fa-paper-plane f-22"></i></button></li>
+              <li class="list-inline-item align-bottom me-4"><button title="Back" class="avtar avtar-s btn-link-secondary" [disabled]="true"><i class="fa fa-share f-22"></i></button></li> -->
+              <li class="list-inline-item align-bottom me-2" *ngFor="let btn of buttonsList">
+                <button type="button" class="btn btn-sm" [ngClass]="btn.class || 'btn-primary'" (click)="btn.onclickevent()">
+                  <i *ngIf="btn.icon" class="me-1" [ngClass]="btn.icon"></i>{{ btn.name }}
+                </button>
+              </li>
+              <li class="list-inline-item align-bottom me-4" *ngIf="buttonConfig && buttonConfig.name"> <button *ngIf="buttonConfig" class="btn btn-sm btn-primary" (click)="buttonConfig.onclickevent()">{{ buttonConfig.name }}</button></li>
+            </ul>
+            <!-- <button *ngIf="buttonConfig" class="btn btn-sm btn-primary" (click)="buttonConfig.onclickevent()">{{ buttonConfig.name }}</button> -->
+            <!-- <button *ngIf="backbtn" class="btn btn-secondary" (click)="backbtn.onclickevent()">{{ backbtn.name }}</button> -->
+            <div class="btn-group card-option dropdown" ngbDropdown>
+          @if (this.options && !customHeader) {
+            <button
+              type="button"
+              class="btn dropdown-toggle btn-icon"
+              ngbDropdownToggle
+            >
+              <i class="feather icon-more-horizontal"></i>
+            </button>
+            <ul
+              class="list-unstyled card-option dropdown-menu dropdown-menu-right"
+              ngbDropdownMenu
+            >
+              <li
+                class="dropdown-item full-card"
+                (click)="fullCardToggle(toAnimate, '', true)"
+                role="none"
+                (keypress)="fullCardToggle(toAnimate, '', true)"
+              >
+                <a href="javascript:"
+                  ><span
+                    ><i class="feather" [ngClass]="fullIcon"></i>
+                    {{
+                      this.cardClass === "full-card" ? "Restore" : "Maximize"
+                    }}</span
+                  ></a
+                >
+              </li>
+              <li
+                class="dropdown-item minimize-card"
+                (click)="collapsedCardToggle()"
+                role="none"
+                (keypress)="collapsedCardToggle()"
+              >
+                <a href="javascript:"
+                  ><span
+                    ><i class="feather" [ngClass]="collapsedIcon"></i>
+                    {{
+                      this.collapsedCard === "collapsed" ? "Expand" : "Collapse"
+                    }}
+                  </span>
+                  <span style="display: none"
+                    ><i class="feather icon-plus"></i></span
+                ></a>
+              </li>
+              <li
+                class="dropdown-item reload-card"
+                (click)="cardRefresh()"
+                role="none"
+                (keypress)="cardRefresh()"
+              >
+                <a href="javascript:"
+                  ><i class="feather icon-refresh-cw"></i> Reload</a
+                >
+              </li>
+              <li
+                class="dropdown-item close-card"
+                (click)="cardRemoveAction()"
+                role="none"
+                (keypress)="cardRemoveAction()"
+              >
+                <a href="javascript:"
+                  ><i class="feather icon-trash"></i> Remove</a
+                >
+              </li>
+            </ul>
+          }
+          </div>
+        </div>
+     
+      @if (customHeader) {
+        <ng-content select=".app-card-header"></ng-content>
+      }
+    </div>
+  }
+  <div [@collapsedCard]="collapsedCard">
+    <div class="card-block" [ngClass]="blockClass">
+      <ng-content></ng-content>
+    </div>
+  </div>
+  @if (loadCard) {
+    <div class="card-loader">
+      <i class="pct-loader1 anim-rotate"></i>
+    </div>
+  }
+  
+</div>

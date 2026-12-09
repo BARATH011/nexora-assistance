@@ -1,0 +1,79 @@
+// =============================================================================
+//  CENTRAL THEME — COLOUR PALETTES
+// -----------------------------------------------------------------------------
+//  The single source of truth for every selectable theme colour. Each palette
+//  is one `:root[data-palette="<name>"]` block that redefines ONLY the brand
+//  tokens (`--primary-color`, `--primary-dark`, `--primary-rgb`, and the active-
+//  navigation gradient). Everything else in the app already reads those tokens,
+//  so switching `document.documentElement.dataset.palette` re-skins primary
+//  buttons, active sidebar, header accents, links, KPI accents, focus rings,
+//  badges, table headers, tabs, pagination … globally.
+//
+//  `ThemeService.setPalette(name)` writes the attribute + persists it.
+//  The same map also generates `.palette-swatch--<name>` preview chips for the
+//  selector UI, so the colours are never duplicated in a component.
+//
+//  Loaded from `styles.scss` right after `_theme-root`.
+// =============================================================================
+
+// name : (primary, primary-dark, "primary r,g,b", second-colour, "second r,g,b")
+//   single palettes  → second-colour == primary  (gradient falls back to -dark)
+//   combo palettes    → second-colour is the "+ X" hue (gradient primary → X);
+//                       --secondary-color is then that hue so it shows on
+//                       secondary UI, not just inside the gradient.
+$theme-palettes: (
+  "orange":        (#f57c00, #e65100, "245, 124, 0",   #f57c00, "245, 124, 0"),
+  "blue":          (#1976d2, #1565c0, "25, 118, 210",  #1976d2, "25, 118, 210"),
+  "green":         (#2e7d32, #1b5e20, "46, 125, 50",   #2e7d32, "46, 125, 50"),
+  "red":           (#d32f2f, #b71c1c, "211, 47, 47",   #d32f2f, "211, 47, 47"),
+  "purple":        (#7b1fa2, #6a1b9a, "123, 31, 162",  #7b1fa2, "123, 31, 162"),
+  "maroon":        (#8d2a2a, #5d1a1a, "141, 42, 42",   #8d2a2a, "141, 42, 42"),
+  "orange-purple": (#f57c00, #e65100, "245, 124, 0",   #7b1fa2, "123, 31, 162"),
+  "blue-green":    (#1976d2, #1565c0, "25, 118, 210",  #2e7d32, "46, 125, 50"),
+  "purple-orange": (#7b1fa2, #6a1b9a, "123, 31, 162",  #f57c00, "245, 124, 0"),
+  "red-blue":      (#d32f2f, #b71c1c, "211, 47, 47",   #1976d2, "25, 118, 210"),
+  "red-maroon":    (#d32f2f, #b71c1c, "211, 47, 47",   #8d2a2a, "141, 42, 42"),
+  "green-purple":  (#2e7d32, #1b5e20, "46, 125, 50",   #7b1fa2, "123, 31, 162"),
+);
+
+@each $name, $p in $theme-palettes {
+  $primary:  nth($p, 1);
+  $dark:     nth($p, 2);
+  $rgb:      nth($p, 3);
+  $second:   nth($p, 4);
+  $second-rgb: nth($p, 5);
+  $grad-end: if($second == $primary, $dark, $second);
+  $is-combo: $second != $primary;
+
+  :root[data-palette="#{$name}"] {
+    --primary-color: #{$primary};
+    --primary-dark:  #{$dark};
+    --primary-rgb:   #{$rgb};
+    --primary-gradient: linear-gradient(135deg, #{$primary} 0%, #{$grad-end} 100%);
+    --sidebar-active-background: linear-gradient(135deg, #{$primary} 0%, #{$grad-end} 100%);
+
+    // combo palettes: the "+ X" hue drives the secondary tokens so it actually
+    // shows up (badges, chips, secondary buttons, nav accent) — not only inside
+    // the gradient. Single palettes keep secondary == primary.
+    @if $is-combo {
+      --secondary-color: #{$second};
+      --secondary-dark:  #{$second};
+      --secondary-rgb:   #{$second-rgb};
+    }
+  }
+
+  // preview chip for the selector UI (same colours, defined once)
+  .palette-swatch--#{$name} {
+    background: linear-gradient(135deg, #{$primary} 0%, #{$grad-end} 100%);
+  }
+}
+
+// generic swatch chip
+.palette-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}

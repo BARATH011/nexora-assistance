@@ -1,0 +1,312 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="viewReport()">
+  <div class="row">
+    <div class="col-xl-12">
+      <div>
+        <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+          <div class="form">
+            <!-- Main Form Fields - Two Column Layout -->
+            <div class="row">
+              <!-- Left Column -->
+              <div class="col-sm-6">
+                <!-- Customer Code -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Customer Code</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.customer?.code || model.customer_code || '-' }}
+                  </div>
+                </div>
+
+                <!-- Service Call Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Service Call Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.service_call_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Call Type -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Call Type</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.call_type || '-' }}
+                  </div>
+                </div>
+
+                <!-- Service Call Date -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Service Call Date</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.service_call_date | dateFormat }}
+                  </div>
+                </div>
+
+                <!-- Allocation Date -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Allocation Date</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.allocation_date | dateFormat }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column -->
+              <div class="col-sm-6">
+                <!-- Allocation Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Allocation Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.allocation_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Customer Name -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Customer Name</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.customer_name || model.customer?.name || '-' }}
+                  </div>
+                </div>
+
+                <!-- Priority -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Priority</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.priority || '-' }}
+                  </div>
+                </div>
+
+                <!-- Branch / Location -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Branch / Location</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.branch_location || '-' }}
+                  </div>
+                </div>
+
+                <!-- Call Status -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Call Status</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.call_status || '-' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Second Row -->
+            <div class="row mt-2">
+              <!-- Left Column -->
+              <div class="col-sm-6">
+                <!-- Contact Person -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Contact Person</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.contact_person || '-' }}
+                  </div>
+                </div>
+
+                <!-- Contract Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Contract Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.contract_num || '-' }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column -->
+              <div class="col-sm-6">
+                <!-- Mobile Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Mobile Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.mobile_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Contract Type -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Contract Type</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.contract_type || '-' }}
+                  </div>
+                </div>
+
+                <!-- Email ID -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Email ID</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.email_id || '-' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabs Section -->
+            <div class="col-sm-12 mb-3 mt-3">
+              <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+                
+                <!-- Engineer Selection & Allocation Tab -->
+                <li class="nav-item" [ngbNavItem]="1">
+                  <a class="nav-link" ngbNavLink>Engineer Selection & Allocation</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row">
+                      <!-- Assigned Engineer -->
+                      <div class="form-group row col-sm-6">
+                        <label class="col-sm-4">Assigned Engineer</label>
+                        <div class="col-sm-8 text-left">
+                          {{ getAllocationValue('assigned_engineer') }}
+                        </div>
+                      </div>
+
+                      <!-- Support Team -->
+                      <div class="form-group row col-sm-6">
+                        <label class="col-sm-4">Support Team</label>
+                        <div class="col-sm-8 text-left">
+                          {{ getAllocationValue('support_team') }}
+                        </div>
+                      </div>
+
+                      <!-- Team Size -->
+                      <div class="form-group row col-sm-6">
+                        <label class="col-sm-4">Team Size</label>
+                        <div class="col-sm-8 text-left">
+                          {{ getAllocationValue('team_size') }}
+                        </div>
+                      </div>
+
+                      <!-- Service Instruction -->
+                      <div class="form-group row col-sm-6">
+                        <label class="col-sm-4">Service Instruction</label>
+                        <div class="col-sm-8 text-left">
+                          {{ getAllocationValue('service_instruction') }}
+                        </div>
+                      </div>
+
+                      <!-- Re-Assign Engineer -->
+                      <div class="form-group row col-sm-6">
+                        <label class="col-sm-4">Re-Assign Engineer</label>
+                        <div class="col-sm-8 text-left">
+                          {{ getAllocationValue('reassign_engineer') }}
+                        </div>
+                      </div>
+
+                      <!-- Re-Assign Reason -->
+                      <div class="form-group row col-sm-6">
+                        <label class="col-sm-4">Re-Assign Reason</label>
+                        <div class="col-sm-8 text-left">
+                          {{ getAllocationValue('reassign_reason') }}
+                        </div>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+
+                <!-- Schedule & Availability Tab -->
+                <li class="nav-item" [ngbNavItem]="2">
+                  <a class="nav-link" ngbNavLink>Schedule & Availability</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row">
+                      <!-- Planned Visit Date -->
+                      <div class="form-group row col-sm-6">
+                        <label class="col-sm-4">Planned Visit Date</label>
+                        <div class="col-sm-8 text-left">
+                          {{ getScheduleValue('planned_visit_date') | dateFormat }}
+                        </div>
+                      </div>
+
+                      <!-- Planned Visit Time -->
+                      <div class="form-group row col-sm-6">
+                        <label class="col-sm-4">Planned Visit Time</label>
+                        <div class="col-sm-8 text-left">
+                          {{ formatTime(getScheduleValue('planned_visit_time')) }}
+                        </div>
+                      </div>
+
+                      <!-- Expected Work Duration -->
+                      <div class="form-group row col-sm-6">
+                        <label class="col-sm-4">Expected Work Duration</label>
+                        <div class="col-sm-8 text-left">
+                          {{ getScheduleValue('expected_work_duration') }}
+                        </div>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+
+                <!-- Remarks & Attachments Tab -->
+                <li class="nav-item" [ngbNavItem]="3">
+                  <a class="nav-link" ngbNavLink>Remarks & Attachments</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row">
+                      <!-- Internal Remarks -->
+                      <div class="form-group row col-sm-12">
+                        <label class="col-sm-2">Internal Remarks</label>
+                        <div class="col-sm-10 text-left">
+                          {{ getRemarksValue('internal_remarks') }}
+                        </div>
+                      </div>
+
+                      <!-- Attachments Component -->
+                      <div class="col-sm-12 mt-3">
+                        <app-attachments [id]="model.id" [type]="types" [edit]="false"
+                          [attachData]="model.remarks_attachments?.attachments_list"></app-attachments>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+              </ul>
+              <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+            </div>
+
+            <!-- Footer Information -->
+            <div class="form-group col-sm-12 row mt-4">
+              <div class="form-group row col-sm-6">
+                <div class="form-group row">
+                  <label class="col-sm-6">Created By</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.created_by?.name || model.created_by_name || '-' }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Created Date</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.created_at | dateFormat }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Updated By</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.updated_by?.name || model.updated_by_name || '-' }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Updated Date</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.updated_at | dateFormat }}
+                  </div>
+                </div>
+              </div>
+              <div class="form-group row col-sm-6">
+                <div class="form-group row">
+                  <label class="col-sm-6">Remarks</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.remarks || '-' }}
+                  </div>
+                </div>
+              </div>
+              <div class="form-group row" *ngIf="model.status === 'Cancelled' && model.cancel_reason">
+                <label class="col-sm-2" style="color: #dc3545;">Cancellation Reason</label>
+                <div class="col-sm-6 text-left">
+                  <span style="color: #dc3545; font-weight: 600;" title="{{model.cancel_reason}}">{{model.cancel_reason}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</app-modal>
+
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

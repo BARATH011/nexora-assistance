@@ -1,0 +1,88 @@
+<div class="modal-header bg-white border-bottom py-3 px-4">
+  <h5 class="modal-title mb-0 fw-bold text-dark">{{ title }}</h5>
+  <button type="button" class="btn-close" aria-label="Close" (click)="cancel()"></button>
+</div>
+
+<div class="modal-body p-4 bg-white">
+  <div class="row g-4">
+    <!-- Financial Year Name -->
+    <div class="col-md-6">
+      <label class="form-label font-size-13 fw-semibold text-dark mb-1">
+        Financial Year Name <span class="text-danger">*</span>
+      </label>
+      <input 
+        type="text" 
+        class="form-control" 
+        placeholder="Enter financial year (e.g. 2026-2027)" 
+        [(ngModel)]="model.name"
+        (input)="onNameChange()"
+        (change)="onNameChange()"
+        list="fySuggestions"
+        name="fy_name"
+        autocomplete="off"
+        required>
+      <datalist id="fySuggestions">
+        <option *ngFor="let item of existingRecords" [value]="item.name">{{ item.name }}</option>
+      </datalist>
+    </div>
+
+    <!-- Start Date -->
+    <div class="col-md-6">
+      <label class="form-label font-size-13 fw-semibold text-dark mb-1">
+        Start Date <span class="text-danger">*</span>
+      </label>
+      <div class="input-group">
+        <input 
+          type="date" 
+          class="form-control" 
+          placeholder="MM/DD/YYYY"
+          [(ngModel)]="model.start_date" 
+          (change)="onStartDateChange()"
+          name="fy_start_date"
+          required>
+      </div>
+    </div>
+
+    <!-- End Date -->
+    <div class="col-md-6">
+      <label class="form-label font-size-13 fw-semibold text-dark mb-1">
+        End Date <span class="text-danger">*</span>
+      </label>
+      <div class="input-group">
+        <input 
+          type="date" 
+          class="form-control" 
+          placeholder="MM/DD/YYYY"
+          [(ngModel)]="model.end_date" 
+          (change)="onEndDateChange()"
+          name="fy_end_date"
+          required>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div class="col-md-6">
+      <label class="form-label font-size-13 fw-semibold text-dark mb-1">
+        Status <span class="text-danger">*</span>
+      </label>
+      <select class="form-select" [(ngModel)]="model.status" name="fy_status" required>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="modal-footer bg-white border-top-0 pt-2 pb-4 px-4 d-flex justify-content-end align-items-center gap-3">
+  <button 
+    type="button" 
+    class="btn btn-secondary px-4 py-2 fw-semibold" 
+    [disabled]="loading || !model.name || !model.start_date || !model.end_date"
+    (click)="saveFinancialYear()">
+    <span class="spinner-border spinner-border-sm me-1" *ngIf="loading"></span>
+    Save Financial Year
+  </button>
+  <button type="button" class="btn btn-link text-secondary text-decoration-none px-2 py-2 fw-semibold" (click)="cancel()">
+    Cancel
+  </button>
+</div>

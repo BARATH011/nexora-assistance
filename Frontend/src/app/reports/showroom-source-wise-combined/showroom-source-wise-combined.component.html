@@ -1,0 +1,452 @@
+<div class="row">
+  <div class="col-xl-12">
+    <app-card cardTitle="Showroom Source Wise Combined Report" [options]="false" blockClass="p-0">
+      <div class="source-wise-container p-3">
+        
+        <!-- Filter Form -->
+        <form name="form" (ngSubmit)="f.form.valid && applyFilters()" #f="ngForm" novalidate>
+          <div class="row g-2 align-items-end filter-toolbar mb-3">
+
+            <!-- From Date -->
+            <div class="col-sm-4 col-md-2">
+              <label for="startDate" class="form-label mb-1">From Date</label>
+              <input id="startDate" type="date" name="startDate" class="form-control form-control-sm"
+                [(ngModel)]="model.startDate" #startDate="ngModel" (change)="validateDates()" required />
+              <small *ngIf="f.submitted && !startDate.valid" class="text-danger" style="font-size:10px;">Required</small>
+              <small *ngIf="dateError" class="text-danger" style="font-size:10px;">{{ dateError }}</small>
+            </div>
+
+            <!-- To Date -->
+            <div class="col-sm-4 col-md-2">
+              <label for="endDate" class="form-label mb-1">To Date</label>
+              <input id="endDate" type="date" name="endDate" class="form-control form-control-sm"
+                [(ngModel)]="model.endDate" #endDate="ngModel" (change)="validateDates()" required />
+              <small *ngIf="f.submitted && !endDate.valid" class="text-danger" style="font-size:10px;">Required</small>
+            </div>
+
+            <!-- Source Dropdown -->
+            <div class="col-sm-4 col-md-2">
+              <label for="source" class="form-label mb-1">Source</label>
+              <select id="source" class="form-select form-select-sm" [(ngModel)]="model.source" name="source">
+                <option *ngFor="let opt of sourceOptions" [value]="opt.value">{{ opt.label }}</option>
+              </select>
+            </div>
+
+            <!-- Type of Call Dropdown -->
+            <div class="col-sm-4 col-md-2">
+              <label for="type_of_call" class="form-label mb-1">Type of Call</label>
+              <select id="type_of_call" class="form-select form-select-sm" [(ngModel)]="model.type_of_call" name="type_of_call">
+                <option *ngFor="let opt of typeOfCallOptions" [value]="opt.value">{{ opt.label }}</option>
+              </select>
+            </div>
+
+            <!-- Branch Dropdown -->
+            <div class="col-sm-4 col-md-2">
+              <label for="branch_id" class="form-label mb-1">Branch</label>
+              <select id="branch_id" class="form-select form-select-sm" [(ngModel)]="model.branch_id" name="branch_id">
+                <option value="">All</option>
+                <option *ngFor="let b of branch_list" [value]="b.id">{{ b.name }}</option>
+              </select>
+            </div>
+
+            <!-- Company Dropdown -->
+            <div class="col-sm-4 col-md-2">
+              <label for="company_id" class="form-label mb-1">Company</label>
+              <select id="company_id" class="form-select form-select-sm" [(ngModel)]="model.company_id" name="company_id">
+                <option value="">All</option>
+                <option *ngFor="let c of company_list" [value]="c.id">{{ c.name }}</option>
+              </select>
+            </div>
+
+            <!-- Executive Search -->
+            <div class="col-sm-6 col-md-3">
+              <label class="form-label mb-1">Sales Executive</label>
+              <div class="input-group input-group-sm">
+                <input type="text" class="form-control form-control-sm" placeholder="Search Executive..."
+                  [value]="model.executive?.name || ''" readonly (click)="openAddModal('executive')"
+                  style="cursor: pointer;" />
+                <button type="button" class="btn btn-outline-secondary" *ngIf="model.executive_id"
+                  (click)="clearExecutive(); $event.stopPropagation()" title="Clear">
+                  <i class="feather icon-x"></i>
+                </button>
+                <button type="button" class="btn btn-outline-primary" (click)="openAddModal('executive')" title="Search Executive">
+                  <i class="feather icon-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tele Caller Search -->
+            <div class="col-sm-6 col-md-3">
+              <label class="form-label mb-1">Tele Caller</label>
+              <div class="input-group input-group-sm">
+                <input type="text" class="form-control form-control-sm" placeholder="Search Tele Caller..."
+                  [value]="model.tele_caller?.name || ''" readonly (click)="openAddModal('tele_caller')"
+                  style="cursor: pointer;" />
+                <button type="button" class="btn btn-outline-secondary" *ngIf="model.tele_caller_id"
+                  (click)="clearTeleCaller(); $event.stopPropagation()" title="Clear">
+                  <i class="feather icon-x"></i>
+                </button>
+                <button type="button" class="btn btn-outline-primary" (click)="openAddModal('tele_caller')" title="Search Tele Caller">
+                  <i class="feather icon-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Action Buttons Toolbar -->
+            <div class="col-12 text-end d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2">
+              <div>
+                <span class="text-muted small" *ngIf="enableFlg"><strong>Total Records:</strong> {{ dataList.length }}</span>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <button type="submit" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1"
+                  [disabled]="isLoading">
+                  <i class="feather icon-search" *ngIf="!isLoading"></i>
+                  <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                  {{ isLoading ? 'Loading...' : 'Apply' }}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-1"
+                  (click)="showHelp = !showHelp">
+                  <i class="feather icon-info"></i>
+                  {{ showHelp ? 'Hide report guide' : 'Show report guide' }}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                  (click)="resetFilters()" title="Reset Filters">
+                  <i class="feather icon-rotate-ccw"></i> Reset
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1"
+                  (click)="exportToExcel()" [disabled]="isLoading || !dataList.length" title="Export to Excel">
+                  <i class="feather icon-file-text"></i> Export Excel
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                  (click)="printPreview()" [disabled]="isLoading || !dataList.length" title="Print Report">
+                  <i class="feather icon-printer"></i> Print
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
+                  (click)="exportToPDF()" [disabled]="isLoading || !dataList.length" title="Export to PDF">
+                  <i class="feather icon-file-text"></i> PDF
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </form>
+
+        <!-- Report Guide -->
+        <div class="card mb-3" *ngIf="showHelp">
+          <div class="card-body p-3">
+            <h6 class="mb-2">About this report</h6>
+            <ul class="mb-3 small">
+              <li *ngFor="let note of reportNotes">{{ note }}</li>
+            </ul>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered mb-0 small">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width:20%">Column</th>
+                    <th style="width:18%">Taken from</th>
+                    <th>What it shows / how it is calculated</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let col of columnGuide">
+                    <td><strong>{{ col.column }}</strong></td>
+                    <td>{{ col.source }}</td>
+                    <td>{{ col.explanation }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="enableFlg" style="margin-top: 12px;">
+          <ul class="nav nav-tabs" style="margin-bottom: 12px;">
+            <li class="nav-item">
+              <a class="nav-link" [class.active]="viewMode === 'source'" (click)="changeViewMode('source')" style="cursor: pointer; font-size: 12px;">
+                Source Wise
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" [class.active]="viewMode === 'branch'" (click)="changeViewMode('branch')" style="cursor: pointer; font-size: 12px;">
+                Branch Wise
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" [class.active]="viewMode === 'combined'" (click)="changeViewMode('combined')" style="cursor: pointer; font-size: 12px;">
+                Combined View
+              </a>
+            </li>
+          </ul>
+
+          
+
+          <!-- Print Section -->
+    
+          <!-- Branch Wise Expandable Accordion View -->
+          <div *ngIf="viewMode === 'branch'" class="branch-accordion-wrapper">
+            <!-- Branch Toolbar -->
+            <div class="branch-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <!-- Search -->
+                <div class="branch-search-box">
+                  <i class="feather icon-search branch-search-icon"></i>
+                  <input type="text" class="form-control form-control-sm branch-search-input"
+                    placeholder="Search Region / Branch..." [(ngModel)]="branchSearchTerm"
+                    (input)="onBranchSearchChange()" />
+                  <button type="button" class="btn btn-link btn-sm branch-search-clear"
+                    *ngIf="branchSearchTerm" (click)="branchSearchTerm = ''; onBranchSearchChange()">
+                    <i class="feather icon-x"></i>
+                  </button>
+                </div>
+
+                <!-- Expand / Collapse All Button -->
+                <button type="button" class="btn btn-sm btn-outline-primary expand-all-btn"
+                  (click)="toggleAllBranches()">
+                  <i class="feather" [ngClass]="areAllBranchesExpanded() ? 'icon-minimize-2' : 'icon-maximize-2'"></i>
+                  <span class="ms-1">{{ areAllBranchesExpanded() ? 'Collapse All' : 'Expand All Branches' }}</span>
+                </button>
+              </div>
+
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-light text-dark border px-2 py-1" style="font-size: 11px;">
+                  {{ getFilteredBranchData().length }} Regions / Branches
+                </span>
+                <span class="text-muted" style="font-size: 11px;" *ngIf="expandedBranchRows.size > 0">
+                  ({{ expandedBranchRows.size }} Expanded)
+                </span>
+              </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive branch-table-container">
+              <table class="table table-bordered table-hover branch-table m-0">
+                <thead>
+                  <tr>
+                    <th style="width: 45px; text-align: center;">#</th>
+                    <th style="width: 40px; text-align: center;"></th>
+                    <th (click)="sortBranchData('branch_name')" style="cursor: pointer; text-align: left;">
+                      REGION
+                      <i class="feather ms-1" *ngIf="branchSortBy === 'branch_name'"
+                        [ngClass]="branchSortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down'"></i>
+                    </th>
+                    <th (click)="sortBranchData('total')" style="cursor: pointer; text-align: right;">
+                      TOTAL
+                      <i class="feather ms-1" *ngIf="branchSortBy === 'total'"
+                        [ngClass]="branchSortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down'"></i>
+                    </th>
+                    <th (click)="sortBranchData('hot')" style="cursor: pointer; text-align: right;">
+                      HOT
+                      <i class="feather ms-1" *ngIf="branchSortBy === 'hot'"
+                        [ngClass]="branchSortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down'"></i>
+                    </th>
+                    <th (click)="sortBranchData('warm')" style="cursor: pointer; text-align: right;">
+                      WARM
+                      <i class="feather ms-1" *ngIf="branchSortBy === 'warm'"
+                        [ngClass]="branchSortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down'"></i>
+                    </th>
+                    <th (click)="sortBranchData('closed')" style="cursor: pointer; text-align: right;">
+                      CLOSED
+                      <i class="feather ms-1" *ngIf="branchSortBy === 'closed'"
+                        [ngClass]="branchSortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down'"></i>
+                    </th>
+                    <th (click)="sortBranchData('closed_value')" style="cursor: pointer; text-align: right;">
+                      CLOSED VALUE
+                      <i class="feather ms-1" *ngIf="branchSortBy === 'closed_value'"
+                        [ngClass]="branchSortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down'"></i>
+                    </th>
+                    <th (click)="sortBranchData('lost')" style="cursor: pointer; text-align: right;">
+                      LOST
+                      <i class="feather ms-1" *ngIf="branchSortBy === 'lost'"
+                        [ngClass]="branchSortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down'"></i>
+                    </th>
+                    <th (click)="sortBranchData('lost_value')" style="cursor: pointer; text-align: right;">
+                      LOST VALUE
+                      <i class="feather ms-1" *ngIf="branchSortBy === 'lost_value'"
+                        [ngClass]="branchSortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down'"></i>
+                    </th>
+                    <th (click)="sortBranchData('cancel')" style="cursor: pointer; text-align: right;">
+                      Cancel
+                      <i class="feather ms-1" *ngIf="branchSortBy === 'cancel'"
+                        [ngClass]="branchSortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down'"></i>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ng-container *ngFor="let b of getPagedBranchData(); let i = index">
+                    <!-- Branch Master Row -->
+                    <tr class="branch-master-row" [class.is-expanded]="isBranchExpanded(b.branch_name)"
+                      (click)="toggleBranchRow(b.branch_name)">
+                      <td class="text-center text-muted" style="font-size: 11px;">{{ (branchCurrentPage - 1) * branchItemsPerPage + i + 1 }}</td>
+                      <td class="text-center p-1">
+                        <button type="button" class="btn-expand-icon"
+                          [class.expanded]="isBranchExpanded(b.branch_name)"
+                          (click)="$event.stopPropagation(); toggleBranchRow(b.branch_name)"
+                          [title]="isBranchExpanded(b.branch_name) ? 'Collapse' : 'Expand sources'">
+                          <i class="feather" [ngClass]="isBranchExpanded(b.branch_name) ? 'icon-minus' : 'icon-plus'"></i>
+                        </button>
+                      </td>
+                      <td class="text-start branch-title-cell">
+                        <span class="branch-name-text">{{ b.branch_name || 'Not Forwarded' }}</span>
+                        <span class="badge rounded-pill bg-light text-primary border ms-2 source-count-pill"
+                          *ngIf="getBranchSources(b.branch_name).length > 0">
+                          {{ getBranchSources(b.branch_name).length }} sources
+                        </span>
+                      </td>
+                      <td class="text-end fw-semibold">{{ b.total || 0 }}</td>
+                      <td class="text-end">{{ b.hot || 0 }}</td>
+                      <td class="text-end">{{ b.warm || 0 }}</td>
+                      <td class="text-end fw-semibold text-primary">{{ b.closed || 0 }}</td>
+                      <td class="text-end fw-semibold text-primary">{{ b.closed_value | numberFormat }}</td>
+                      <td class="text-end">{{ b.lost || 0 }}</td>
+                      <td class="text-end">{{ b.lost_value | numberFormat }}</td>
+                      <td class="text-end">{{ b.cancel || 0 }}</td>
+                    </tr>
+
+                    <!-- Expanded Accordion Detail Row -->
+                    <tr *ngIf="isBranchExpanded(b.branch_name)" class="branch-detail-tr">
+                      <td colspan="11" class="p-0">
+                        <div class="branch-accordion-content">
+                          <div class="branch-detail-header d-flex align-items-center justify-content-between px-3 py-2">
+                            <div class="d-flex align-items-center">
+                              <i class="feather icon-layers text-primary me-2"></i>
+                              <span class="fw-bold text-dark" style="font-size: 12px;">{{ b.branch_name || 'Not Forwarded' }}</span>
+                              <span class="text-muted ms-2" style="font-size: 11px;">— Detailed Source Breakdown</span>
+                            </div>
+                            <span class="badge bg-primary text-white" style="font-size: 10px;">
+                              {{ getBranchSources(b.branch_name).length }} Lead Sources
+                            </span>
+                          </div>
+
+                          <div class="table-responsive px-3 pb-3" *ngIf="getBranchSources(b.branch_name).length > 0">
+                            <table class="table table-sm table-bordered sub-source-table m-0">
+                              <thead>
+                                <tr>
+                                  <th style="width: 35px; text-align: center;">#</th>
+                                  <th style="text-align: left;">SOURCE</th>
+                                  <th style="text-align: right;">TOTAL</th>
+                                  <th style="text-align: right;">HOT</th>
+                                  <th style="text-align: right;">WARM</th>
+                                  <th style="text-align: right;">CLOSED</th>
+                                  <th style="text-align: right;">CLOSED VALUE</th>
+                                  <th style="text-align: right;">LOST</th>
+                                  <th style="text-align: right;">LOST VALUE</th>
+                                  <th style="text-align: right;">CANCEL</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr *ngFor="let s of getBranchSources(b.branch_name); let sIdx = index" class="sub-source-row">
+                                  <td class="text-center text-muted" style="font-size: 11px;">{{ sIdx + 1 }}</td>
+                                  <td class="text-start fw-medium" style="font-size: 11px;">{{ s.source_name || 'Not Assigned' }}</td>
+                                  <td class="text-end fw-semibold" style="font-size: 11px;">{{ s.total || 0 }}</td>
+                                  <td class="text-end" style="font-size: 11px;">{{ s.hot || 0 }}</td>
+                                  <td class="text-end" style="font-size: 11px;">{{ s.warm || 0 }}</td>
+                                  <td class="text-end text-success fw-medium" style="font-size: 11px;">{{ s.closed || 0 }}</td>
+                                  <td class="text-end text-success fw-medium" style="font-size: 11px;">{{ s.closed_value | numberFormat }}</td>
+                                  <td class="text-end text-danger" style="font-size: 11px;">{{ s.lost || 0 }}</td>
+                                  <td class="text-end text-danger" style="font-size: 11px;">{{ s.lost_value | numberFormat }}</td>
+                                  <td class="text-end text-warning" style="font-size: 11px;">{{ s.cancel || 0 }}</td>
+                                </tr>
+                              </tbody>
+                              <tfoot>
+                                <tr class="sub-source-total-row">
+                                  <td colspan="2" class="text-end fw-bold" style="font-size: 11px;">Sub Total ({{ b.branch_name }}):</td>
+                                  <td class="text-end fw-bold" style="font-size: 11px;">{{ getBranchTotal(b.branch_name, 'total') }}</td>
+                                  <td class="text-end fw-bold" style="font-size: 11px;">{{ getBranchTotal(b.branch_name, 'hot') }}</td>
+                                  <td class="text-end fw-bold" style="font-size: 11px;">{{ getBranchTotal(b.branch_name, 'warm') }}</td>
+                                  <td class="text-end fw-bold text-success" style="font-size: 11px;">{{ getBranchTotal(b.branch_name, 'closed') }}</td>
+                                  <td class="text-end fw-bold text-success" style="font-size: 11px;">{{ getBranchTotal(b.branch_name, 'closed_value') | numberFormat }}</td>
+                                  <td class="text-end fw-bold text-danger" style="font-size: 11px;">{{ getBranchTotal(b.branch_name, 'lost') }}</td>
+                                  <td class="text-end fw-bold text-danger" style="font-size: 11px;">{{ getBranchTotal(b.branch_name, 'lost_value') | numberFormat }}</td>
+                                  <td class="text-end fw-bold text-warning" style="font-size: 11px;">{{ getBranchTotal(b.branch_name, 'cancel') }}</td>
+                                </tr>
+                              </tfoot>
+                            </table>
+                          </div>
+
+                          <div *ngIf="getBranchSources(b.branch_name).length === 0" class="text-muted text-center py-3" style="font-size: 11px;">
+                            <i class="feather icon-info me-1"></i> No source details available for this branch.
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </ng-container>
+
+                  <!-- Empty State -->
+                  <tr *ngIf="getFilteredBranchData().length === 0">
+                    <td colspan="11" class="text-center text-muted py-4">
+                      <i class="feather icon-alert-circle me-1"></i> No branch records found matching your filter criteria.
+                    </td>
+                  </tr>
+                </tbody>
+
+                <!-- Grand Total Footer -->
+                <tfoot *ngIf="getFilteredBranchData().length > 0">
+                  <tr class="branch-grand-total-row">
+                    <td colspan="3" class="text-end fw-bold" style="font-size: 12px;">Grand Total:</td>
+                    <td class="text-end fw-bold" style="font-size: 12px;">{{ getBranchGrandTotal('total') }}</td>
+                    <td class="text-end fw-bold" style="font-size: 12px;">{{ getBranchGrandTotal('hot') }}</td>
+                    <td class="text-end fw-bold" style="font-size: 12px;">{{ getBranchGrandTotal('warm') }}</td>
+                    <td class="text-end fw-bold text-primary" style="font-size: 12px;">{{ getBranchGrandTotal('closed') }}</td>
+                    <td class="text-end fw-bold text-primary" style="font-size: 12px;">{{ getBranchGrandTotal('closed_value') | numberFormat }}</td>
+                    <td class="text-end fw-bold text-danger" style="font-size: 12px;">{{ getBranchGrandTotal('lost') }}</td>
+                    <td class="text-end fw-bold text-danger" style="font-size: 12px;">{{ getBranchGrandTotal('lost_value') | numberFormat }}</td>
+                    <td class="text-end fw-bold text-warning" style="font-size: 12px;">{{ getBranchGrandTotal('cancel') }}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <!-- ── Pagination footer (matching app-data-table) ── -->
+            <div class="dt-footer" *ngIf="getFilteredBranchData().length > 0">
+
+              <div class="dt-footer__size">
+                <label for="dtBranchPageSize">Rows per page</label>
+                <select id="dtBranchPageSize" class="dt-select" [(ngModel)]="branchItemsPerPage" (change)="onBranchPageSizeChange($event)"
+                  aria-label="Rows per page">
+                  <option *ngFor="let option of branchItemsPerPageOptions" [value]="option">{{ option }}</option>
+                </select>
+              </div>
+
+              <div class="dt-footer__count" *ngIf="branchRangeEnd"
+                [attr.aria-label]="'Showing rows ' + branchRangeStart + ' to ' + branchRangeEnd + ' of ' + getFilteredBranchData().length">
+                <strong aria-hidden="true">{{ branchRangeStart }}&ndash;{{ branchRangeEnd }}</strong>
+                <span aria-hidden="true"> of {{ getFilteredBranchData().length }}</span>
+              </div>
+
+              <nav class="dt-pager" aria-label="Pagination" *ngIf="branchTotalPages > 0">
+                <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="changeBranchPage(1)"
+                  [disabled]="branchCurrentPage === 1" title="First page" aria-label="First page">
+                  <i class="fas fa-angle-double-left" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="changeBranchPage(branchCurrentPage - 1)"
+                  [disabled]="branchCurrentPage === 1" title="Previous page" aria-label="Previous page">
+                  <i class="fas fa-angle-left" aria-hidden="true"></i>
+                </button>
+                <span class="dt-pager__status" aria-live="polite">
+                  Page <strong>{{ branchCurrentPage }}</strong> of {{ branchTotalPages }}
+                </span>
+                <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="changeBranchPage(branchCurrentPage + 1)"
+                  [disabled]="branchTotalPages == 0 || branchCurrentPage === branchTotalPages" title="Next page" aria-label="Next page">
+                  <i class="fas fa-angle-right" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="changeBranchPage(branchTotalPages)"
+                  [disabled]="branchTotalPages == 0 || branchCurrentPage === branchTotalPages" title="Last page" aria-label="Last page">
+                  <i class="fas fa-angle-double-right" aria-hidden="true"></i>
+                </button>
+              </nav>
+            </div>
+          </div>
+
+          <!-- Data Table Component for Source Wise and Combined View -->
+          <app-data-table 
+            *ngIf="viewMode !== 'branch'"
+            id="sourceWiseTable" 
+            [headers]="getCurrentHeaders()" 
+            [tableData]="getCurrentData()"
+            [buttonConfig]="[]">
+          </app-data-table>
+        </div>
+      </div>
+    </app-card>
+  </div>
+</div>

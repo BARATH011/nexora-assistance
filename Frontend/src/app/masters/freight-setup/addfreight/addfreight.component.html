@@ -1,0 +1,51 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+  <div class="container">
+    <div class="form">
+      <form name="form" (ngSubmit)="f.form.valid && saveBranchFormsubmit(f)" #f="ngForm" novalidate>
+
+        <!-- Name -->
+        <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !name.valid }">
+          <label for="name" class="col-sm-4">Name</label>
+          <div class="col-sm-8 text-left">
+            <input type="text" class="form-control form-control-sm" placeholder="Name" name="name"
+              [(ngModel)]="model.name" #name="ngModel" required />
+            <small *ngIf="f.submitted && !name.valid" class="text-danger">Name is required</small>
+          </div>
+        </div>
+
+        <!-- Company-wise accounts -->
+        <div *ngIf="model.company_accounts?.length">
+          <hr>
+          <label class="fw-bold mb-2">Company-wise Accounts</label>
+
+          <div class="form-group row mb-1">
+            <div class="col-sm-4"></div>
+            <div class="col-sm-4 fw-bold">Revenue Account (Sales)</div>
+            <div class="col-sm-4 fw-bold">Expense Account (Purchase)</div>
+          </div>
+
+          <div class="form-group row" *ngFor="let ca of model.company_accounts; let i = index">
+            <label class="col-sm-4">{{ ca.company_name }}</label>
+            <div class="col-sm-4 text-left">
+              <div class="input-group">
+                <input type="text" placeholder="Search..." class="form-control form-control-sm"
+                  [readOnly]="true" [value]="ca.revenue_account?.account_no || ''">
+                <button type="button" class="btn btn-outline-primary search-icon"
+                  (click)="openAddModal('company_revenue', i)"><i class="feather icon-search"></i></button>
+              </div>
+            </div>
+            <div class="col-sm-4 text-left">
+              <div class="input-group">
+                <input type="text" placeholder="Search..." class="form-control form-control-sm"
+                  [readOnly]="true" [value]="ca.expense_account?.account_no || ''">
+                <button type="button" class="btn btn-outline-primary search-icon"
+                  (click)="openAddModal('company_expense', i)"><i class="feather icon-search"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</app-modal>

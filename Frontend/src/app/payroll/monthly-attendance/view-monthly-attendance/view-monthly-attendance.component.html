@@ -1,0 +1,241 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="send()"
+    [isMaximized]="true">
+    <div class="row">
+        <div class="col-xl-12">
+
+            <!-- <app-card cardTitle="{{title}}" [options]="false" loadCard="true" [iconButtonConfig]="iconButtonConfig"
+            #contentToDisplay blockClass="p-0"> -->
+            <div>
+
+                <div class="container" #printContent>
+                    <div class="form">
+                        <h2> </h2>
+                        <div class="row col-sm-12 mb-3">
+                            <div class="col-sm-4">
+
+
+                                <div class="form-group row">
+                                    <label for="emp_type_id" class="col-sm-6 ">Employee Type</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ getEmployeeType(model.emp_type_id) }}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="pay_period_id" class="col-sm-6 ">Pay Period</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.pay_period?.pay_period_code }}
+                                    </div>
+                                </div>
+
+
+                                <div class="form-group row">
+                                    <label for="year" class="col-sm-6 ">Year</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.year }}
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="attendance_date" class="col-sm-6 ">From Date</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.from_date | dateFormat }}
+                                    </div>
+                                </div>
+
+
+                                <div class="form-group row">
+                                    <label for="pay_period_month" class="col-sm-6 ">Pay Period Month </label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.pay_period_month }}
+                                    </div>
+                                </div>
+
+
+                            </div>
+                            <div class="col-sm-4">
+
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="form-group row ">
+                                    <label for="attendance_no" class="col-sm-6 ">No</label>
+
+                                    <div class="col-sm-6 text-left">
+                                        {{model.attendance_no }}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="document_date" class="col-sm-6 ">Date</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.document_date | dateFormat}}
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="status" class="col-sm-6 ">Status</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.status }}
+                                    </div>
+                                </div>
+
+
+                                <div class="form-group row">
+                                    <label for="to_date" class="col-sm-6 ">To Date</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.to_date | dateFormat}}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="search_emp_id" class="col-sm-6 ">Search Emp Code</label>
+                                    <div class="col-sm-6 text-left">
+                                        <div class="input-group">
+                                            <input type="text" class="form-control form-control-sm"
+                                                placeholder="Search..." name="search_emp_id"
+                                                (input)="searchEmpCode(model.search_emp_id)"
+                                                [(ngModel)]="model.search_emp_id" #search_emp_id="ngModel" />
+
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-sm-12 mb-3">
+
+                            <!-- 
+                                <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+                                    <li class="nav-item" [ngbNavItem]="1">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Item Details</a>
+                                        <ng-template ngbNavContent> -->
+
+
+
+                            <div class=" col-sm-12 row item_contents">
+
+                                <div class="table-responsive">
+                                    <table class="table table-bordered">
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Employee ID *</th>
+                                            <th>Employee Name</th>
+                                            <th>Employee Code</th>
+                                            <th>Holiday</th>
+                                            <!-- <th>AL Taken</th>
+                                            <th>Other Leave</th> -->
+                                            <th *ngFor="let leave of leave_list;">
+                                                {{leave.code}}
+                                            </th>
+                                            <th>Hours Worked</th>
+                                            <th>Total Present Days</th>
+                                            <th>OT Hours - Normal</th>
+                                            <th>OT Hours - Friday</th>
+                                            <th>Project Code</th>
+                                            <th>Remarks</th>
+
+                                        </tr>
+
+
+                                        <tr *ngFor="let item of model.items; let i = index"
+                                            [ngClass]="{ 'highlight': item.is_selected}">
+                                            <th scope="row">{{ i + 1 }}</th>
+                                            <td> {{ item.emp_no }} </td>
+                                            <td>{{item.first_name}} {{item.last_name}}</td>
+                                            <td>{{item.emp_code}}</td>
+                                            <td>{{item.no_of_holidays}}</td>
+                                            <!-- <td>{{item.al_taken}}</td>
+                                            <td>{{item.other_leave}}</td> -->
+                                            <td *ngFor="let leave of leave_list;">
+                                                {{item['leave_'+leave.id]}}
+                                            </td>
+                                            <td>{{item.total_hours_worked}}</td>
+                                            <td>{{item.total_present_days}}</td>
+                                            <td>{{item.normal_ot_hours}}</td>
+                                            <td>{{item.friday_ot_hours}}</td>
+
+                                            <td>
+                                                {{ item.bp_project?.code }}
+
+                                            </td>
+
+
+                                            <td>{{ item.remarks }}</td>
+
+
+                                        </tr>
+                                        <tr *ngFor="let j of emptyRows; let last = last">
+                                            <th>&nbsp;</th>
+                                            <td>&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                            <!-- <td>&nbsp;</td>
+                                            <td>&nbsp;</td> -->
+                                            <td *ngFor="let leave of leave_list;">
+                                                &nbsp;
+                                            </td>
+                                            <td>&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                        </tr>
+
+                                    </table>
+
+                                </div>
+
+                            </div>
+                            <!-- </ng-template>
+                                    </li>  
+
+                                 </ul>
+                                <div [ngbNavOutlet]="nav1" class="mt-2"></div>-->
+                        </div>
+
+                        <div class="form-group col-sm-12  row mb-3">
+                            <div class="form-group col-sm-6  row ">
+                                <div class="form-group row">
+                                    <label for="prepared_by" class="col-sm-4 required">Prepared By</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{ model.preparedBy?.name }}
+                                    </div>
+                                </div>
+                                <div class="form-group row" *ngIf="btn_disable">
+                                    <label for="approved_by" class="col-sm-4  ">Approved By</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{ model.approvedBy?.name }}
+                                    </div>
+                                </div>
+                                <div class="form-group row" *ngIf="btn_disable">
+                                    <label for="approved_status" class="col-sm-4">Approved Status</label>
+                                    <div class="col-sm-8 text-left">
+
+                                        {{ model.approved_status }}
+
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-6  row ">
+                                <div class="form-group row">
+                                    <label for="remarks" class="col-sm-4 ">Remarks</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{ model.remarks }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- </app-card> -->
+        </div>
+    </div>
+</app-modal>
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

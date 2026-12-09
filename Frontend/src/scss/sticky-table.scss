@@ -1,0 +1,144 @@
+/* ===== sticky-table.scss ===== */
+/* Reusable sticky-column table styles. Add to any table via classes below. */
+
+/* Outer box: vertical scroll ONLY. Fixed height, no horizontal overflow here. */
+.table-vscroll-wrapper {
+    overflow: auto;
+    /* now owns BOTH scroll axes, so the horizontal scrollbar stays pinned
+       to the bottom of the visible 480px viewport instead of the bottom
+       of the full table content */
+    position: relative;
+    max-height: 480px;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+}
+
+/* Inner box no longer scrolls on its own — it just lets content overflow
+   up into the outer wrapper, which is now the single source of truth for
+   both scroll axes. This also fixes sticky-col-last's right:0 anchor,
+   since it now sticks relative to the same container that clips the view. */
+.table-scroll-wrapper {
+    overflow: visible;
+    position: relative;
+    max-width: 100%;
+}
+
+/* Thin, modern scrollbar (Chromium/Edge/Brave) */
+.table-scroll-wrapper::-webkit-scrollbar,
+.table-vscroll-wrapper::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar-thumb,
+.table-vscroll-wrapper::-webkit-scrollbar-thumb {
+    background: #9aa5b1;
+    border-radius: 7px;
+    border: 3px solid #f4f6f8;
+    background-clip: padding-box;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar-thumb:hover,
+.table-vscroll-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #94a1ac;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar-track,
+.table-vscroll-wrapper::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sticky-cols-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: max-content;
+    min-width: 100%;
+}
+
+/* --- Sticky header (row 1) --- */
+/* No <thead> tag exists in these templates — the first <tr> IS the header row.
+   Browsers only auto-insert an implicit <tbody>, never an implicit <thead>,
+   so "thead th" never matches here — use tr:first-child instead. */
+.sticky-cols-table {
+    /* set this to your ACTUAL header background color (check DevTools) */
+    --thead-bg: #4a7ebc;
+}
+
+.sticky-cols-table tr:first-child th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--thead-bg) !important;
+}
+
+/* --- Sticky FIRST column (e.g. Item No.) --- */
+.sticky-cols-table th.sticky-col-first,
+.sticky-cols-table td.sticky-col-first {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #ffffff;
+    box-shadow: 2px 0 4px -2px rgba(0, 0, 0, 0.15);
+}
+
+.sticky-cols-table tr:first-child th.sticky-col-first {
+    z-index: 4;
+    /* header + sticky-col overlap: header must win */
+    background: var(--thead-bg) !important;
+}
+
+/* --- Sticky LAST column (e.g. Delete button) --- */
+.sticky-cols-table th.sticky-col-last,
+.sticky-cols-table td.sticky-col-last {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    background: #ffffff;
+}
+
+.sticky-cols-table tr:first-child th.sticky-col-last {
+    z-index: 4;
+    background: var(--thead-bg) !important;
+}
+
+.sticky-cols-table tbody tr:nth-child(even) td {
+    background-color: #fafbfc;
+}
+
+.sticky-cols-table tbody tr:hover td,
+.sticky-cols-table tbody tr:hover th.sticky-col-first {
+    background-color: #eef5ff !important;
+}
+
+/* keep sticky columns opaque on hover too, so the pinned cells don't show through */
+.sticky-cols-table tbody tr:hover td.sticky-col-first,
+.sticky-cols-table tbody tr:hover td.sticky-col-last {
+    background-color: #eef5ff !important;
+}
+
+/* --- Two-row headers (e.g. Sales Order with Warranty sub-columns) ---
+   Row 1's rowspan="2" cells already stick via "tr:first-child th" and
+   cover both header rows automatically. Row 2's own cells (marked with
+   .table-header-sticky-row2 in the HTML) need their own sticky offset
+   equal to row 1's rendered height. */
+.sticky-cols-table tr:first-child th {
+    height: 42px;
+    /* fixes row 1's height so row 2's offset below is reliable */
+    box-sizing: border-box;
+}
+
+.sticky-cols-table tr:nth-child(2) th.table-header-sticky-row2 {
+    position: sticky;
+    top: 42px;
+    /* must equal tr:first-child th's height above */
+    z-index: 3;
+    background: var(--thead-bg) !important;
+}
+
+/* Sticky footer (TOTAL row) — only applies to tables that have a real <tfoot> */
+.sticky-cols-table tfoot td {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    background-color: #f8f9fa;
+}

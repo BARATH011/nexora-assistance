@@ -1,0 +1,120 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+  <div class="container">
+    <div class="form">
+      <form name="form" (ngSubmit)="f.form.valid && saveBpGroupFormSubmit(f)" #f="ngForm" novalidate>
+        
+        <!-- Group Name -->
+        <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !group_name.valid }">
+          <label for="group_name" class="col-sm-4 required">Group Name</label>
+          <div class="col-sm-8 text-left">
+            <input type="text" class="form-control form-control-sm" placeholder="Group Name" name="group_name"
+              [(ngModel)]="model.group_name" #group_name="ngModel" required />
+            <small *ngIf="f.submitted && !group_name.valid" class="text-danger">Group Name is required</small>
+          </div>
+        </div>
+        
+        <!-- Description -->
+        <div class="form-group row">
+          <label for="description" class="col-sm-4">Description</label>
+          <div class="col-sm-8 text-left">
+            <textarea class="form-control form-control-sm" placeholder="Description" name="description"
+              [(ngModel)]="model.description" #description="ngModel" rows="2"></textarea>
+          </div>
+        </div>
+        
+        <!-- Accounts Receivable Search Input -->
+        <div class="form-group row" *ngIf="model.level === 1" [ngClass]="{ 'has-error': f.submitted && !accounts_receivable_id.valid }">
+          <label for="accounts_receivable_id" class="col-sm-4 ">Accounts Receivable</label>
+          <div class="col-sm-8 text-left">
+            <div class="input-container input-group">
+              <input type="hidden" [(ngModel)]="model.accounts_receivable_id" name="accounts_receivable_id" 
+                #accounts_receivable_id="ngModel" >
+              <input type="text" placeholder="Search Account..." class="form-control form-control-sm"
+                [value]="getAccountDisplayName('receivable')"
+                (focus)="toggleSearchIcon(true, 'receivable')" 
+                (blur)="toggleSearchIcon(false, 'receivable')"
+                readonly>
+              <button type="button" class="btn btn-outline-primary btn-sm search-icon"
+                [class.active]="searchIconActive && activeSearchType === 'receivable'"
+                (click)="openAccountModal('receivable')">
+                <i class="feather icon-search"></i>
+              </button>
+            </div>
+            <!-- <small *ngIf="f.submitted && !accounts_receivable_id.valid" class="text-danger">
+              Accounts Receivable is required
+            </small> -->
+          </div>
+        </div>
+        
+        <!-- Down Payment Clearing Account Search Input -->
+        <div class="form-group row" *ngIf="model.level === 1" [ngClass]="{ 'has-error': f.submitted && !down_payment_clearing_account_id.valid }">
+          <label for="down_payment_clearing_account_id" class="col-sm-4 ">Down Payment Clearing Account</label>
+          <div class="col-sm-8 text-left">
+            <div class="input-container input-group">
+              <input type="hidden" [(ngModel)]="model.down_payment_clearing_account_id" 
+                name="down_payment_clearing_account_id" #down_payment_clearing_account_id="ngModel" >
+              <input type="text" placeholder="Search Account..." class="form-control form-control-sm"
+                [value]="getAccountDisplayName('downpayment')"
+                (focus)="toggleSearchIcon(true, 'downpayment')" 
+                (blur)="toggleSearchIcon(false, 'downpayment')"
+                readonly>
+              <button type="button" class="btn btn-outline-primary btn-sm search-icon"
+                [class.active]="searchIconActive && activeSearchType === 'downpayment'"
+                (click)="openAccountModal('downpayment')">
+                <i class="feather icon-search"></i>
+              </button>
+            </div>
+            <!-- <small *ngIf="f.submitted && !down_payment_clearing_account_id.valid" class="text-danger">
+              Down Payment Clearing Account is required
+            </small> -->
+          </div>
+        </div>
+
+<!-- Level Dropdown with onLevelChange handler -->
+<div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !level.valid }">
+  <label for="level" class="col-sm-4 required">Level</label>
+  <div class="col-sm-8 text-left">
+    <select class="form-select" id="level" name="level" 
+      [(ngModel)]="model.level" #level="ngModel" 
+      (ngModelChange)="onLevelChange()" required>
+      <option value="">Select Level</option>
+      <option *ngFor="let level of levelOptions" [value]="level.value">
+        {{ level.label }}
+      </option>
+    </select>
+    <small *ngIf="f.submitted && !level.valid" class="text-danger">Level is required</small>
+  </div>
+</div>
+
+<!-- Parent Dropdown -->
+<div class="form-group row" *ngIf="model.level && model.level > 1" 
+  [ngClass]="{ 'has-error': f.submitted && !parent_id.valid }">
+  <label for="parent_id" class="col-sm-4 required">Parent Group</label>
+  <div class="col-sm-8 text-left">
+    <select class="form-select" id="parent_id" name="parent_id" 
+      [(ngModel)]="model.parent_id" #parent_id="ngModel" required>
+      <option value="">Select Parent Group</option>
+      <option *ngFor="let group of filteredParentGroups" [value]="group.id">
+        {{ group.group_name || group.name }}
+      </option>
+    </select>
+    <small *ngIf="f.submitted && !parent_id.valid" class="text-danger">Parent Group is required</small>
+  </div>
+</div>
+        
+        <!-- Status -->
+        <div class="form-group row">
+          <label for="is_active" class="col-sm-4">Status</label>
+          <div class="col-sm-8 text-left">
+            <label for="is_active">
+              <input type="checkbox" id="is_active" name="is_active" class="form-check-input"
+                [(ngModel)]="model.is_active" #is_active="ngModel" [ngModelOptions]="{standalone: true}" />
+              Active
+            </label>
+          </div>
+        </div>
+        
+      </form>
+    </div>
+  </div>
+</app-modal>

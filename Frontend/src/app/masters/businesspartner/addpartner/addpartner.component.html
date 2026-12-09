@@ -1,0 +1,1019 @@
+<ng-container *ngIf="modelType === 'Model'; else cardTemplate">
+  <!-- Modal Window -->
+  <app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+    <div class="row">
+      <div class="col-xl-12">
+        <!-- Shared Content -->
+        <ng-container *ngTemplateOutlet="sharedContent"></ng-container>
+      </div>
+    </div>
+  </app-modal>
+</ng-container>
+
+<!-- Card Template -->
+<ng-template #cardTemplate>
+  <div class="row">
+    <div class="col-xl-12">
+
+      <app-card [cardTitle]="title" [options]="false" [iconButtonConfig]="iconButtonConfig" blockClass="p-0">
+
+
+        <!-- Shared Content -->
+        <ng-container *ngTemplateOutlet="sharedContent"></ng-container>
+
+      </app-card>
+    </div>
+  </div>
+</ng-template>
+
+
+<ng-template #sharedContent>
+
+  <style>
+    .history-table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .history-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background-color: var(--table-header-background);
+      color: var(--table-header-text-color);
+      border-bottom: 2px solid var(--border-color);
+    }
+  </style>
+
+  <div><!-- <img id="bgImg" src="assets/images/homebg1.jpg"> -->
+    <div class="container">
+      <div class="form">
+        <h2> </h2>
+        <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+          <div class="row col-sm-12">
+            <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !code.valid }">
+              <label for="code" class="col-sm-4 required">Code </label>
+
+              <div class="col-sm-4 text-left">
+                <select class="form-select form-control-sm" placeholder="code" name="code1" [(ngModel)]="model.code1"
+                  #code1="ngModel" (ngModelChange)="getNextItem(model.code1)" [disabled]="isCodeDisable">
+                  <option value="Manual">Manual</option>
+                  <option value="Customer">Auto - Customer</option>
+                  <option value="Supplier">Auto - Supplier</option>
+                </select>
+              </div>
+              <div class="col-sm-4 text-left">
+                <input type="text" class="form-control form-control-sm" placeholder="Code" name="code"
+                  [(ngModel)]="model.code" #code="ngModel" required [readonly]="model.code1 != 'Manual'" />
+                <small *ngIf="f.submitted && !code.valid" class="text-danger">Code is required</small>
+              </div>
+
+            </div>
+            <!-- Name -->
+            <div class="form-group row col-sm-6"
+              [ngClass]="{ 'has-error': f.submitted && (!salutation.valid || !name.valid) }">
+              <label for="name" class="col-sm-4 required">Name</label>
+
+              <div class="col-sm-3 text-left pe-1">
+                <select class="form-select form-control-sm" name="salutation" [(ngModel)]="model.salutation"
+                  #salutation="ngModel" required>
+                  <option value="Mr" selected>Mr</option>
+                  <option value="Mrs">Mrs</option>
+                  <option value="Miss">Miss</option>
+                  <option value="M/s">M/s</option>
+                </select>
+                <small *ngIf="f.submitted && !salutation.valid" class="text-danger">Required</small>
+              </div>
+
+              <div class="col-sm-5 text-left">
+                <input type="text" class="form-control form-control-sm" placeholder="Name" name="name"
+                  [(ngModel)]="model.name" #name="ngModel" required />
+                <small *ngIf="f.submitted && !name.valid" class="text-danger">Name is required</small>
+              </div>
+            </div>
+            <div class="form-group row col-sm-6" *ngIf="model.partner_type === 'Supplier'"
+              [ngClass]="{ 'has-error': f.submitted && !country_id.valid }">
+              <label for="country_id" class="col-sm-4">Country</label>
+              <div class="col-sm-8 text-left">
+                <select class="form-select form-control-sm" name="country_id" [(ngModel)]="model.country_id"
+                  #country_id="ngModel" (change)="selectCountry(model.country_id, 'change')">
+                  <option [ngValue]="null">---Select---</option>
+                  <option *ngFor="let items of country_list" [value]="items.id">{{ items.name }}</option>
+                </select>
+              </div>
+            </div>
+            <!-- Level 1 Group -->
+
+            <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !level1Model.valid }">
+              <label for="level1_group" class="col-sm-4 required"> Group</label>
+              <div class="col-sm-8 text-left">
+                <div class="input-group">
+                  <select class="form-select form-control-sm" id="level1_group" name="level1_group"
+                    [ngModel]="selectedLevel1Id" (ngModelChange)="onLevel1GroupChange($event)" #level1Model="ngModel"
+                    required>
+                    <option [ngValue]="null">---Select Group---</option>
+                    <option *ngFor="let group of level1Groups" [ngValue]="group.id">
+                      {{ group.name }}
+                    </option>
+                  </select>
+                  <button class="btn btn-outline-primary btn-sm" type="button" (click)="openAddGroupModal(1)">
+                    <i class="feather icon-plus"></i>
+                  </button>
+                </div>
+                <small *ngIf="f.submitted && !level1Model.valid" class="text-danger">Level 1 Group is required</small>
+              </div>
+            </div>
+
+            <!-- Level 5 Group Dropdown -->
+            <div class="form-group row col-sm-6" *ngIf="level5Groups.length > 0"
+              [ngClass]="{ 'has-error': f.submitted && !level5Model.valid }">
+              <label for="level5_group" class="col-sm-4">Level 5 Group</label>
+              <div class="col-sm-8 text-left">
+                <div class="input-group">
+                  <select class="form-select form-control-sm" id="level5_group" name="level5_group"
+                    [ngModel]="selected_level5_id" (ngModelChange)="onLevel5GroupChange($event)" #level5Model="ngModel">
+                    <option [ngValue]="null">---Select Group---</option>
+                    <option *ngFor="let group of level5Groups" [ngValue]="group.id">
+                      {{ group.name }}
+                    </option>
+                  </select>
+                  <button class="btn btn-outline-primary btn-sm" type="button" (click)="openAddGroupModal(5)">
+                    <i class="feather icon-plus"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+
+            <input type="hidden" name="group_id" [(ngModel)]="model.group_id" #group_id="ngModel" required>
+
+            <input type="hidden" name="group_id" [(ngModel)]="model.group_id" #group_id="ngModel" required>
+
+
+            <input type="hidden" name="group_id" [(ngModel)]="model.group_id" #group_id="ngModel" required>
+            <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !currency_id.valid }">
+              <label for="currency_id" class="col-sm-4 required">Currency</label>
+              <div class="col-sm-8 text-left">
+                <select class="form-select form-control-sm" placeholder="Currency" name="currency_id"
+                  [(ngModel)]="model.currency_id" #currency_id="ngModel" required>
+                  <option [value]="0">All</option>
+                  <option *ngFor="let items of currency_list" [value]="items.id">{{ items.name }}</option>
+                </select>
+                <small *ngIf="f.submitted && !currency_id.valid" class="text-danger">Currency is required</small>
+              </div>
+            </div>
+            <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !account_balance.valid }">
+              <label for="account_balance" class="col-sm-4 ">Account Balance</label>
+              <div class="col-sm-8 text-left">
+                <div class="input-group">
+                  <input type="text" class="form-control form-control-sm" placeholder="Account Balance"
+                    name="account_balance" [ngModel]="model.account_balance | indianCurrency" #account_balance="ngModel"
+                    readonly />
+                  <!-- Eye icon: only in edit mode, opens GL Ledger modal -->
+                  <button *ngIf="editMode" type="button" class="btn btn-outline-secondary btn-sm" title="View GL Ledger"
+                    (click)="openGLLedger()">
+                    <i class="feather icon-eye"></i>
+                  </button>
+                </div>
+                <small *ngIf="f.submitted && !account_balance.valid" class="text-danger">Account Balance is
+                  required</small>
+              </div>
+            </div>
+            <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !partner_type.valid }">
+              <label for="partner_type" class="col-sm-4 required">Partner Type</label>
+              <div class="col-sm-8 text-left">
+                <select class="form-select form-control-sm" placeholder="partner_type" name="partner_type"
+                  [(ngModel)]="model.partner_type" #partner_type="ngModel" required
+                  [ngClass]="{'readonly-select': manual_flg || editMode}">
+                  <option *ngFor="let items of partner_type_list" [value]="items.id">{{ items.name }}</option>
+                </select>
+                <small *ngIf="f.submitted && !partner_type.valid" class="text-danger">Partner Type is
+                  required</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-12 mb-3">
+
+
+            <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav" [(activeId)]="activeNavId"
+              (navChange)="onNavChange($event)">
+              <li class="nav-item" [ngbNavItem]="1">
+                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">General</a>
+                <ng-template ngbNavContent>
+                  <div class="row col-sm-12">
+                    <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !mobile.valid }">
+                      <label for="additional_identifier" class="col-sm-4 required">Mobile</label>
+                      <div class="col-sm-8 text-left">
+                        <input type="tel" class="form-control form-control-sm" placeholder="Mobile" name="mobile"
+                          [(ngModel)]="model.mobile" (keypress)="allowMobileInput($event)"
+                          (input)="removeMobileSpaces($event)" #mobile="ngModel" [required]="!isInactive()" />
+                        <small *ngIf="f.submitted && !mobile.valid" class="text-danger">Mobile is required</small>
+                      </div>
+                    </div>
+                    <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !telephone.valid }">
+                      <label for="telephone" class="col-sm-4 ">Telephone</label>
+                      <div class="col-sm-8 text-left">
+                        <input type="tel" class="form-control form-control-sm" placeholder="Telephone" name="telephone"
+                          [(ngModel)]="model.telephone" #telephone="ngModel" />
+                        <small *ngIf="f.submitted && !telephone.valid" class="text-danger">Telephone is
+                          required</small>
+                      </div>
+                    </div>
+                    <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !email.valid }">
+                      <label for="email" class="col-sm-4 ">Email</label>
+                      <div class="col-sm-8 text-left">
+                        <input type="email" class="form-control form-control-sm" placeholder="Email" name="email"
+                          [(ngModel)]="model.email" #email="ngModel" />
+                        <small *ngIf="f.submitted && !email.valid" class="text-danger">Email is required</small>
+                      </div>
+                    </div>
+                    <div class="form-group row col-sm-6"
+                      [ngClass]="{ 'has-error': f.submitted && !sales_emp_id.valid }">
+                      <label for="sales_emp_id" class="col-sm-4" [class.required]="isFieldRequired()">Sales
+                        Employee</label>
+                      <div class="col-sm-8 text-left">
+                        <div class="input-group">
+                          <input type="hidden" placeholder="Supplier" name="sales_emp_id"
+                            [(ngModel)]="model.sales_emp_id" #sales_emp_id="ngModel" [required]="isFieldRequired()">
+                          <input #searchInput type="text" placeholder="Search..." class="form-control form-control-sm"
+                            (keydown)="onKeyDown($event, 'sales_emp')" [value]="model.sales_emp?.name"
+                            (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)"
+                            [required]="isFieldRequired()">
+                          <button type="button" class="btn btn-outline-primary search-icon"
+                            [class.active]="searchIconActive" (click)="openAddModal('sales_emp')"><i
+                              class="feather icon-search"></i></button>
+                        </div>
+                        <small *ngIf="f.submitted && !sales_emp_id.valid" class="text-danger">Sales Employee is
+                          required</small>
+                      </div>
+                    </div>
+
+                    <div class="form-group row col-sm-6"
+                      [ngClass]="{ 'has-error': f.submitted && !branch_showroom_id.valid }">
+                      <label for="branch_showroom_id" class="col-sm-4 "
+                        [class.required]="isFieldRequired()">Branch</label>
+                      <div class="col-sm-8 text-left">
+                        <select class="form-select form-control-sm" name="branch_showroom_id"
+                          [(ngModel)]="model.branch_showroom_id" #branch_showroom_id="ngModel"
+                          [required]="isFieldRequired()">
+                          <option value="">-- Select Branch --</option>
+                          <option *ngFor="let items of branchshowroom_list" [value]="items.id">
+                            {{ items.name }}
+                          </option>
+                        </select>
+                        <small *ngIf="f.submitted && !branch_showroom_id.valid" class="text-danger">
+                          Branch is required
+                        </small>
+                      </div>
+                    </div>
+
+
+
+                    <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !remarks.valid }">
+                      <label for="remarks" class="col-sm-2 ">Remarks</label>
+                      <div class="col-sm-10 text-left">
+                        <textarea type="text" class="form-control form-control-sm" placeholder="Remarks" name="remarks"
+                          [(ngModel)]="model.remarks" #remarks="ngModel"></textarea>
+                        <small *ngIf="f.submitted && !remarks.valid" class="text-danger">Remarks is required</small>
+                      </div>
+                    </div>
+
+                    <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted  }">
+                      <label class="col-sm-4 required" for="is_active">Status</label>
+                      <div class="col-sm-8 text-left row">
+
+                        <div class="col-sm-4 mb-3 form-check" *ngFor="let item of items; let i = index">
+                          <input type="radio" id="{{item.name}}" name="is_active_{{i}}"
+                            [checked]="item.id === model.is_active" [value]="item.id" [(ngModel)]="model.is_active" />
+                          <label for="{{item.name}}">{{ item.name }}</label>
+                        </div>
+
+                        <!-- <small *ngIf="f.submitted && !is_active.valid" class=" text-danger">Status is required</small> -->
+                      </div>
+
+                    </div>
+                  </div>
+                </ng-template>
+              </li>
+              <li class="nav-item" [ngbNavItem]="2">
+                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true" class="required">Contact
+                  Person</a>
+                <ng-template ngbNavContent>
+                  <div class="row col-sm-12">
+                    <app-bp-contactperson [contactPersons]="model.contactPersons"
+                      [bp_id]="model.id"></app-bp-contactperson>
+
+
+                  </div>
+                </ng-template>
+              </li>
+              <li class="nav-item" [ngbNavItem]="3">
+                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true"
+                  class="required">Addresses</a>
+                <ng-template ngbNavContent>
+                  <div class="row col-sm-12">
+                    <div class="col-sm-8">
+                      <app-addresses [title]="'Billing Address'" [bp_id]="model.id"
+                        [addresses]="model.billing_addresses" (addBothAddresses)="addBothAddresses($event)">
+                      </app-addresses>
+
+                      <app-addresses [title]="'Shipping Address'" [bp_id]="model.id"
+                        [addresses]="model.shipping_addresses" (addBothAddresses)="addBothAddresses($event)">
+                      </app-addresses>
+                    </div>
+                  </div>
+                </ng-template>
+              </li>
+              <li class="nav-item" [ngbNavItem]="4"
+                *ngIf="!shouldHideFinancialTabs() && model.partner_type === 'Supplier'">
+                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Payment Terms</a>
+                <ng-template ngbNavContent>
+                  <div class="row col-sm-12">
+                    <div class="col-sm-6">
+                      <div class="form-group row col-sm-12"
+                        [ngClass]="{ 'has-error': f.submitted && !payment_terms_id.valid }">
+                        <label for="payment_terms_id" class="col-sm-4 ">Payment Terms</label>
+                        <div class="col-sm-8 text-left">
+                          <div class="input-group   mb-3">
+                            <select class="form-select" placeholder="payment_terms_id" name="payment_terms_id"
+                              [(ngModel)]="model.payment_terms_id" #payment_terms_id="ngModel">
+                              <option *ngFor="let items of  payment_term_list" [value]="items.id">{{ items.name }}
+                              </option>
+                            </select>
+                            <!-- <button class="btn btn-outline-secondary" type="button" (click)="openModal()"><i class="feather icon-plus"></i></button> -->
+                          </div>
+
+                          <small *ngIf="f.submitted && !payment_terms_id.valid" class="text-danger">Payment Terms is
+                            required</small>
+                        </div>
+                      </div>
+                      <div class="form-group row col-sm-12"
+                        [ngClass]="{ 'has-error': f.submitted && !price_list_id.valid }">
+                        <label for="price_list_id" class="col-sm-4 ">Price List</label>
+                        <div class="col-sm-8 text-left">
+                          <select class="form-select" placeholder="Price List" name="price_list_id"
+                            [(ngModel)]="model.price_list_id" #price_list_id="ngModel">
+                            <option *ngFor="let items of  price_list" [value]="items.id">{{ items.name }}</option>
+
+                          </select>
+                          <small *ngIf="f.submitted && !price_list_id.valid" class="text-danger">Price List is
+                            required</small>
+                        </div>
+                      </div>
+                      <div class="form-group row col-sm-12"
+                        [ngClass]="{ 'has-error': f.submitted && !credit_limit.valid }">
+                        <label for="credit_limit" class="col-sm-4 ">Credit Limit</label>
+                        <div class="col-sm-8 text-left">
+                          <input type="number" class="form-control form-control-sm" placeholder="Credit Limit"
+                            name="credit_limit" min="0" [(ngModel)]="model.credit_limit" #credit_limit="ngModel" />
+                          <small *ngIf="f.submitted && !credit_limit.valid" class="text-danger">Credit Limit is
+                            required</small>
+                        </div>
+                      </div>
+                      <div>Business Partner Bank</div>
+                      <div class="form-group row col-sm-12"
+                        [ngClass]="{ 'has-error': f.submitted && !bank_country_id.valid }">
+                        <label for="bank_country_id" class="col-sm-4 ">Bank Country</label>
+                        <div class="col-sm-8 text-left">
+                          <input type="text" class="form-control form-control-sm" placeholder="Bank Country"
+                            name="bank_country_id" [(ngModel)]="model.bank_country_id" #bank_country_id="ngModel" />
+                          <small *ngIf="f.submitted && !bank_country_id.valid" class="text-danger">Bank Country is
+                            required</small>
+                        </div>
+                      </div>
+                      <div class="form-group row col-sm-12"
+                        [ngClass]="{ 'has-error': f.submitted && !bank_name.valid }">
+                        <label for="bank_name" class="col-sm-4 ">Bank Name</label>
+                        <div class="col-sm-8 text-left">
+                          <input type="text" class="form-control form-control-sm" placeholder="Bank Name"
+                            name="bank_name" [(ngModel)]="model.bank_name" #bank_name="ngModel" />
+                          <small *ngIf="f.submitted && !bank_name.valid" class="text-danger">Bank Name is
+                            required</small>
+                        </div>
+                      </div>
+                      <div class="form-group row col-sm-12"
+                        [ngClass]="{ 'has-error': f.submitted && !bank_code.valid }">
+                        <label for="bank_code" class="col-sm-4 ">Bank Code</label>
+                        <div class="col-sm-8 text-left">
+                          <input type="text" class="form-control form-control-sm" placeholder="Bank Code"
+                            name="bank_code" [(ngModel)]="model.bank_code" #bank_code="ngModel" />
+                          <small *ngIf="f.submitted && !bank_code.valid" class="text-danger">Bank Code is
+                            required</small>
+                        </div>
+                      </div>
+                      <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !account.valid }">
+                        <label for="account" class="col-sm-4 ">Account</label>
+                        <div class="col-sm-8 text-left">
+                          <input type="text" class="form-control form-control-sm" placeholder="Account" name="account"
+                            [(ngModel)]="model.account" #account="ngModel" />
+                          <small *ngIf="f.submitted && !account.valid" class="text-danger">Account is
+                            required</small>
+                        </div>
+                      </div>
+                      <div class="form-group row col-sm-12"
+                        [ngClass]="{ 'has-error': f.submitted && !swift_code.valid }">
+                        <label for="swift_code" class="col-sm-4 ">IFSC/SWIFT Code</label>
+                        <div class="col-sm-8 text-left">
+                          <input type="text" class="form-control form-control-sm" placeholder="IFSC/SWIFT Code"
+                            name="swift_code" [(ngModel)]="model.swift_code" #swift_code="ngModel" />
+                          <small *ngIf="f.submitted && !swift_code.valid" class="text-danger">IFSC/SWIFT Code is
+                            required</small>
+                        </div>
+                      </div>
+                      <div class="form-group row col-sm-12"
+                        [ngClass]="{ 'has-error': f.submitted && !bank_account_name.valid }">
+                        <label for="bank_account_name" class="col-sm-4 ">Bank Account Name</label>
+                        <div class="col-sm-8 text-left">
+                          <input type="text" class="form-control form-control-sm" placeholder="Bank Account Name"
+                            name="bank_account_name" [(ngModel)]="model.bank_account_name"
+                            #bank_account_name="ngModel" />
+                          <small *ngIf="f.submitted && !bank_account_name.valid" class="text-danger">Bank Account
+                            Name
+                            is required</small>
+                        </div>
+                      </div>
+                      <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !branch.valid }">
+                        <label for="branch" class="col-sm-4 ">Branch</label>
+                        <div class="col-sm-8 text-left">
+                          <input type="text" class="form-control form-control-sm" placeholder="Branch" name="branch"
+                            [(ngModel)]="model.branch" #branch="ngModel" />
+                          <small *ngIf="f.submitted && !branch.valid" class="text-danger">Branch is required</small>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </ng-template>
+              </li>
+              <li class="nav-item" [ngbNavItem]="6" *ngIf="shouldShowAccountingTab()">
+                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Accounting</a>
+                <ng-template ngbNavContent>
+                  <div class="row col-sm-12">
+
+
+                    <div class="form-group row col-sm-6"
+                      [ngClass]="{ 'has-error': f.submitted && !tax_applicable.valid }">
+                      <label for="tax_applicable" class="col-sm-4 ">TAX Applicable</label>
+                      <div class="col-sm-8 text-left">
+                        <select class="form-select" placeholder="tax_applicable" name="tax_applicable"
+                          [(ngModel)]="model.tax_applicable" #tax_applicable="ngModel">
+                          <option value="Yes">Yes</option>
+                          <option value="No">No</option>
+                        </select>
+                        <small *ngIf="f.submitted && !tax_applicable.valid" class="text-danger">TAX Applicable is
+                          required</small>
+                      </div>
+                    </div>
+
+                    <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !vat_no.valid }">
+                      <label for="vat_no" class="col-sm-4 "
+                        [ngClass]="{ 'required': model.tax_applicable === 'Yes' }">GST No</label>
+                      <div class="col-sm-8 text-left">
+                        <input type="text" class="form-control form-control-sm" placeholder="GST No" name="vat_no"
+                          [(ngModel)]="model.vat_no" #vat_no="ngModel" [required]="model.tax_applicable === 'Yes' && !isInactive()" />
+                        <small *ngIf="f.submitted && !vat_no.valid" class="text-danger">GST No is
+                          required</small>
+                      </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                      <label for="accounts_receivable_id" class="col-sm-4">
+                        {{ model.partner_type === 'Supplier' ? 'Accounts Payable' : 'Accounts Receivable' }}
+                      </label>
+                      <div class="col-sm-8 text-left">
+                        <div class="input-group" [class.locked-account-group]="isAccountsReceivableLocked()"
+                          (click)="isAccountsReceivableLocked() && showLockedAccountAlert(model.partner_type === 'Supplier' ? 'Accounts Payable' : 'Accounts Receivable')">
+                          <input type="hidden" placeholder="accounts_receivable_id" name="accounts_receivable_id"
+                            [(ngModel)]="model.accounts_receivable_id" #accounts_receivable_id="ngModel">
+                          <input #searchInput type="text" placeholder="Search..." class="form-control form-control-sm"
+                            [class.locked-account-input]="isAccountsReceivableLocked()"
+                            [readonly]="isAccountsReceivableLocked()"
+                            (keydown)="!isAccountsReceivableLocked() && onKeyDown($event, 'sales_emp')"
+                            [value]="model.accounts_receivable_no"
+                            (focus)="!isAccountsReceivableLocked() && toggleSearchIcon(true)"
+                            (blur)="toggleSearchIcon(false)">
+                          <button type="button" class="btn btn-outline-primary search-icon"
+                            [class.active]="searchIconActive" [disabled]="isAccountsReceivableLocked()"
+                            [class.locked-account-btn]="isAccountsReceivableLocked()"
+                            (click)="openAddModal('accounts_receivable')">
+                            <i class="feather icon-search"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="form-group row col-sm-6">{{model.accounts_receivable_name}}</div>
+                    <div class="form-group row col-sm-6"
+                      [ngClass]="{ 'has-error': f.submitted  && !accounts_downpayment_id.valid }">
+                      <label for="accounts_downpayment_id" class="col-sm-4 ">Down Payment Clearing
+                        <br>Account</label>
+                      <div class="col-sm-8 text-left">
+                        <div class="input-group" [class.locked-account-group]="isAccountsDownpaymentLocked()"
+                          (click)="isAccountsDownpaymentLocked() && showLockedAccountAlert('Down Payment Clearing Account')">
+                          <input type="hidden" placeholder="Supplier" name="accounts_downpayment_id"
+                            [(ngModel)]="model.accounts_downpayment_id" #accounts_downpayment_id="ngModel">
+                          <input #searchInput type="text" placeholder="Search..." class="form-control form-control-sm"
+                            [class.locked-account-input]="isAccountsDownpaymentLocked()"
+                            [readonly]="isAccountsDownpaymentLocked()"
+                            (keydown)="!isAccountsDownpaymentLocked() && onKeyDown($event, 'accounts_downpayment')"
+                            [value]="model.accounts_downpayment_no"
+                            (focus)="!isAccountsDownpaymentLocked() && toggleSearchIcon(true)"
+                            (blur)="toggleSearchIcon(false)">
+                          <button type="button" class="btn btn-outline-primary search-icon"
+                            [class.active]="searchIconActive" [disabled]="isAccountsDownpaymentLocked()"
+                            [class.locked-account-btn]="isAccountsDownpaymentLocked()"
+                            (click)="openAddModal('accounts_downpayment')"><i
+                              class="feather icon-search"></i></button>
+
+                        </div>
+
+                        <small *ngIf="f.submitted && !accounts_downpayment_id.valid" class="text-danger">Down Payment
+                          Clearing Account is
+                          required</small>
+                      </div>
+                      <!-- <div class="col-sm-4">{{model.accounts_downpayment_name}}</div> -->
+                    </div>
+                    <div class="form-group row col-sm-6">{{model.accounts_downpayment_name}}</div>
+
+
+
+
+                  </div>
+                </ng-template>
+              </li>
+              <li class="nav-item" [ngbNavItem]="8">
+                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Remarks</a>
+                <ng-template ngbNavContent>
+                  <div class="row col-sm-12">
+                    <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !remarks.valid }">
+                      <label for="remarks" class="col-sm-4 ">Remarks</label>
+                      <div class="col-sm-8 text-left">
+                        <textarea class="form-control form-control-sm" placeholder="Remarks" name="pr_bom_type"
+                          [(ngModel)]="model.remarks" #remarks="ngModel"></textarea>
+                        <small *ngIf="f.submitted && !remarks.valid" class="text-danger">Remarks is required</small>
+                      </div>
+                    </div>
+                  </div>
+                </ng-template>
+              </li>
+              <li class="nav-item" [ngbNavItem]="9">
+                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Attachments</a>
+                <ng-template ngbNavContent>
+                  <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+                    [attachData]="model.attachments_list"
+                    (attachmentsChanged)="updateAttachments($event)"></app-attachments>
+
+                </ng-template>
+              </li>
+
+              <li class="nav-item" [ngbNavItem]="10">
+                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">History</a>
+                <ng-template ngbNavContent>
+                  <div class="row col-sm-12 history-wrapper">
+
+                    <!-- Filter bar -->
+                    <div class="col-sm-12 history-filter-bar">
+                      <div class="row align-items-end g-2">
+                        <div class="col-auto">
+                          <label class="form-label small mb-1">From Date</label>
+                          <input type="date" class="form-control form-control-sm" [(ngModel)]="historyFromDate"
+                            name="historyFromDate" (change)="applyHistoryFilter()" />
+                        </div>
+                        <div class="col-auto">
+                          <label class="form-label small mb-1">To Date</label>
+                          <input type="date" class="form-control form-control-sm" [(ngModel)]="historyToDate"
+                            name="historyToDate" (change)="applyHistoryFilter()" />
+                        </div>
+                        <div class="col-auto">
+                          <label class="form-label small mb-1">Doc Type</label>
+                          <select class="form-select form-select-sm" [(ngModel)]="historyDocType" name="historyDocType"
+                            (change)="applyHistoryFilter()">
+                            <option value="">All Types</option>
+                            <option *ngFor="let t of filteredHistoryDocTypes" [value]="t">{{ t }}</option>
+                          </select>
+                        </div>
+                        <div class="col-auto">
+                          <button type="button" class="btn btn-sm btn-primary" (click)="applyHistoryFilter()">
+                            <i class="feather icon-filter"></i> Apply
+                          </button>
+                        </div>
+                        <div class="col-auto">
+                          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="clearHistoryFilter()">
+                            <i class="feather icon-x"></i> Clear
+                          </button>
+                        </div>
+                        <div class="col-auto ms-auto">
+                          <button type="button" class="btn btn-sm btn-outline-success" (click)="exportHistoryToExcel()">
+                            <i class="feather icon-download"></i> Export to Excel
+                          </button>
+                          <button type="button" class="btn btn-sm btn-outline-primary" (click)="getBpHistory(true)">
+                            <i class="feather icon-refresh-cw"></i> Refresh
+                          </button>
+                          <button type="button" class="btn btn-sm btn-primary reconcile-btn" (click)="onReconcile()"
+                            title="Reconcile">
+                            Reconcile
+                            <i class="feather icon-arrow-right ms-2"></i>
+                          </button>
+
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-sm-12">
+                      <div *ngIf="historyLoading" class="text-center p-4 history-loading">
+                        <i class="fa fa-spinner fa-spin fa-fw"></i> Loading history...
+                      </div>
+
+                      <!-- Fixed height + horizontal + vertical scroll wrapper -->
+                      <div class="history-table-scroll" *ngIf="!historyLoading">
+                        <table class="table table-sm table-bordered history-table mb-0">
+                          <thead>
+                            <tr>
+                              <th>Doc Type</th>
+                              <th>Doc No</th>
+                              <!-- <th>Customer Order No</th> -->
+                              <th>{{ model.partner_type === 'Supplier' ? 'Bill/DO No' : 'Customer Order No' }}</th>
+                              <th>Document Date</th>
+                              <th>Posting Date</th>
+                              <!-- <th>Due Date</th>
+                              <th>Reference</th> -->
+                              <th>GL/Account Name</th>
+                              <th class="text-end">Debit</th>
+                              <th class="text-end">Credit</th>
+                              <th class="text-end">Running Balance</th>
+                              <th>Status</th>
+                              <th>Reconcile Status</th>
+                              <th>Remarks</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr *ngFor="let h of pagedHistoryList">
+                              <!-- <tr *ngFor="let h of pagedHistoryList" [class.history-row-closed]="isRowClosed(h)"> -->
+                              <td>
+                                <span class="badge doc-badge" [ngClass]="getDocBadgeClass(h.doc_type)">
+                                  {{ h.doc_type }}
+                                </span>
+                              </td>
+                              <td class="fw-semibold">
+                                {{ h.doc_no }}
+                                <!-- Edit icon disabled here per request — only Sales Order History and PO History tabs should show it
+                              <button type="button" class="btn btn-link btn-sm p-0 ms-1" title="Edit Document"
+                                [disabled]="!isHistoryDocEditable(h)"
+                                (click)="editHistoryDocument(h)">
+                                <i class="feather icon-edit"></i>
+                              </button>
+                              -->
+                                <button type="button" class="btn btn-link btn-sm p-0 ms-1" title="View Document"
+                                  (click)="viewHistoryDocument(h)">
+                                  <i class="feather icon-eye"></i>
+                                </button>
+                              </td>
+                              <!-- <td class="fw-semibold">
+                                {{ h.customer_order_no }}
+                              </td> -->
+                              <td class="fw-semibold">
+                                {{ model.partner_type === 'Supplier' ? h.bill_do_no : h.customer_order_no }}
+                              </td>
+                              <td>{{ h.document_date | date:'dd/MM/yyyy' }}</td>
+                              <td>{{ h.posting_date | date:'dd/MM/yyyy' }}</td>
+                              <!-- <td>{{ h.due_date | date:'dd/MM/yyyy' }}</td>
+                              <td>{{ h.reference }}</td> -->
+                              <td>{{ h.gl_account_name }}</td>
+                              <td class="text-end text-danger">{{ getDisplayDebit(h) ? (getDisplayDebit(h) |
+                                indianCurrency) : '-' }}</td>
+                              <td class="text-end text-success">{{ getDisplayCredit(h) ? (getDisplayCredit(h) |
+                                indianCurrency) : '-' }}</td>
+                              <td class="text-end fw-semibold" [ngClass]="h.running_balance < 0 ? 'text-danger' : ''">
+                                {{ h.running_balance | indianCurrency }}
+                              </td>
+
+                              <td>
+                                <span class="badge status-badge" [ngClass]="getStatusBadgeClass(h.original_status)">
+                                  {{ h.original_status ? h.original_status : '' }}
+                                </span>
+                              </td>
+                              <td>
+                                <span class="badge reconcile-badge"
+                                  [ngClass]="getReconcileBadgeClass(h.reconcile_status)">
+                                  {{ h.reconcile_status ? h.reconcile_status : '' }}
+                                </span>
+                              </td>
+                              <td class="remarks-cell" [title]="h.remarks">{{ h.remarks }}</td>
+                            </tr>
+                            <tr *ngIf="!(filteredHistoryList && filteredHistoryList.length > 0)">
+                              <td colspan="12" class="text-center text-muted py-4">No history found</td>
+                            </tr>
+                          </tbody>
+                          <tfoot *ngIf="filteredHistoryList && filteredHistoryList.length > 0">
+                            <tr class="history-totals">
+                              <td colspan="6" class="text-end fw-bold">Totals</td>
+                              <td class="text-end fw-bold text-danger">{{ getTotalDebit() | indianCurrency }}</td>
+                              <td class="text-end fw-bold text-success">{{ getTotalCredit() | indianCurrency }}</td>
+                              <td class="text-end fw-bold">{{ getClosingBalance() | indianCurrency }}</td>
+                              <td colspan="3"></td>
+                            </tr>
+                          </tfoot>
+                          <tfoot *ngIf="filteredHistoryList && filteredHistoryList.length > 0">
+                            <tr class="history-totals">
+                              <td colspan="8" class="text-end fw-bold">Running Balance</td>
+                              <td class="text-end fw-bold">{{ getLastRunningBalance() | indianCurrency }}</td>
+                              <td colspan="3"></td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+
+                      <div class="row align-items-center mt-2 g-2"
+                        *ngIf="!historyLoading && filteredHistoryList && filteredHistoryList.length > 0">
+                        <div class="col-auto d-flex align-items-center">
+                          <label class="small mb-0 me-2">Rows per page:</label>
+                          <select class="form-select form-select-sm" style="width: 80px;" [(ngModel)]="historyPageSize"
+                            name="historyPageSize" [ngModelOptions]="{standalone: true}"
+                            (change)="onHistoryPageSizeChange()">
+                            <option *ngFor="let size of historyPageSizeOptions" [value]="size">{{ size }}</option>
+                          </select>
+                        </div>
+                        <div class="col-auto ms-auto d-flex align-items-center">
+                          <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="historyPage === 1"
+                            (click)="goToHistoryPage(historyPage - 1)">
+                            <i class="feather icon-chevron-left"></i>
+                          </button>
+                          <span class="mx-2 small">Page {{ historyPage }} of {{ historyTotalPages }}</span>
+                          <button type="button" class="btn btn-sm btn-outline-secondary"
+                            [disabled]="historyPage === historyTotalPages" (click)="goToHistoryPage(historyPage + 1)">
+                            <i class="feather icon-chevron-right"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </ng-template>
+              </li>
+
+              <li class="nav-item" [ngbNavItem]="11" *ngIf="canViewVendorHistoryTab()">
+                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">PO History</a>
+                <ng-template ngbNavContent>
+                  <div class="row col-sm-12 history-wrapper">
+                    <div class="col-sm-12 history-filter-bar">
+                      <div class="row align-items-end g-2">
+                        <div class="col-auto">
+                          <label class="form-label small mb-1">From Date</label>
+                          <input type="date" class="form-control form-control-sm" [(ngModel)]="historyFromDate"
+                            name="vendorHistoryFromDate" (change)="applyHistoryFilter()" />
+                        </div>
+                        <div class="col-auto">
+                          <label class="form-label small mb-1">To Date</label>
+                          <input type="date" class="form-control form-control-sm" [(ngModel)]="historyToDate"
+                            name="vendorHistoryToDate" (change)="applyHistoryFilter()" />
+                        </div>
+                        <div class="col-auto">
+                          <label class="form-label small mb-1">Doc Type</label>
+                          <select class="form-select form-select-sm" [(ngModel)]="historyDocType"
+                            name="vendorHistoryDocType" (change)="applyHistoryFilter()">
+                            <option value="">All Types</option>
+                            <option *ngFor="let t of filteredHistoryDocTypes" [value]="t">{{ t }}</option>
+                          </select>
+                        </div>
+                        <div class="col-auto">
+                          <button type="button" class="btn btn-sm btn-primary" (click)="applyHistoryFilter()">
+                            <i class="feather icon-filter"></i> Apply
+                          </button>
+                        </div>
+                        <div class="col-auto">
+                          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="clearHistoryFilter()">
+                            <i class="feather icon-x"></i> Clear
+                          </button>
+                        </div>
+                        <div class="col-auto ms-auto">
+                          <button type="button" class="btn btn-sm btn-outline-success" (click)="exportHistoryToExcel()">
+                            <i class="feather icon-download"></i> Export to Excel
+                          </button>
+                          <button type="button" class="btn btn-sm btn-outline-primary" (click)="getBpHistory(true)">
+                            <i class="feather icon-refresh-cw"></i> Refresh
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-sm-12">
+                      <div *ngIf="historyLoading" class="text-center p-4 history-loading">
+                        <i class="fa fa-spinner fa-spin fa-fw"></i> Loading history...
+                      </div>
+
+                      <div class="history-table-scroll" *ngIf="!historyLoading">
+                        <table class="table table-sm table-bordered history-table mb-0">
+                          <thead>
+                            <tr>
+                              <th>PO No</th>
+                              <th>Order Date</th>
+                              <th>Due Date</th>
+                              <th>Status</th>
+                              <th class="text-end">Total Amount</th>
+                              <th>Remarks</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr *ngFor="let h of pagedVendorHistoryList">
+                              <td class="fw-semibold">
+                                {{ h.doc_no }}
+                                <button type="button" class="btn btn-link btn-sm p-0 ms-1" title="Edit Document"
+                                  [disabled]="!isHistoryDocEditable(h)" (click)="editHistoryDocument(h)">
+                                  <i class="feather icon-edit"></i>
+                                </button>
+                                <button type="button" class="btn btn-link btn-sm p-0 ms-1" title="View Document"
+                                  (click)="viewHistoryDocument(h)">
+                                  <i class="feather icon-eye"></i>
+                                </button>
+                              </td>
+                              <td>{{ h.document_date | date:'dd/MM/yyyy' }}</td>
+                              <td>{{ h.due_date | date:'dd/MM/yyyy' }}</td>
+                              <td><span class="badge status-badge" [ngClass]="getStatusBadgeClass(h.status)">{{ h.status
+                                  ? h.status : ''
+                                  }}</span></td>
+                              <td class="text-end">{{ h.total_amount | indianCurrency }}</td>
+                              <td class="remarks-cell" [title]="h.remarks">{{ h.remarks }}</td>
+                            </tr>
+                            <tr *ngIf="!(filteredVendorHistoryList && filteredVendorHistoryList.length > 0)">
+                              <td colspan="6" class="text-center text-muted py-4">No purchase orders found</td>
+                            </tr>
+                          </tbody>
+                          <tfoot *ngIf="filteredVendorHistoryList && filteredVendorHistoryList.length > 0">
+                            <tr class="history-totals">
+                              <td colspan="4" class="text-end fw-bold">Total</td>
+                              <td class="text-end fw-bold">{{ getVendorPOTotal() | indianCurrency }}</td>
+                              <td></td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+
+                      <div class="row align-items-center mt-2 g-2"
+                        *ngIf="!historyLoading && filteredVendorHistoryList && filteredVendorHistoryList.length > 0">
+                        <div class="col-auto d-flex align-items-center">
+                          <label class="small mb-0 me-2">Rows per page:</label>
+                          <select class="form-select form-select-sm" style="width: 80px;"
+                            [(ngModel)]="vendorHistoryPageSize" name="vendorHistoryPageSize"
+                            [ngModelOptions]="{standalone: true}" (change)="onVendorHistoryPageSizeChange()">
+                            <option *ngFor="let size of vendorHistoryPageSizeOptions" [value]="size">{{ size }}</option>
+                          </select>
+                        </div>
+                        <div class="col-auto ms-auto d-flex align-items-center">
+                          <button type="button" class="btn btn-sm btn-outline-secondary"
+                            [disabled]="vendorHistoryPage === 1" (click)="goToVendorHistoryPage(vendorHistoryPage - 1)">
+                            <i class="feather icon-chevron-left"></i>
+                          </button>
+                          <span class="mx-2 small">Page {{ vendorHistoryPage }} of {{ vendorHistoryTotalPages }}</span>
+                          <button type="button" class="btn btn-sm btn-outline-secondary"
+                            [disabled]="vendorHistoryPage === vendorHistoryTotalPages"
+                            (click)="goToVendorHistoryPage(vendorHistoryPage + 1)">
+                            <i class="feather icon-chevron-right"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </ng-template>
+              </li>
+
+              <li class="nav-item" [ngbNavItem]="12" *ngIf="canViewSalesOrderHistoryTab()">
+                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Sales Order History</a>
+                <ng-template ngbNavContent>
+                  <div class="row col-sm-12 history-wrapper">
+                    <div class="col-sm-12 history-filter-bar">
+                      <div class="row align-items-end g-2">
+                        <div class="col-auto">
+                          <label class="form-label small mb-1">From Date</label>
+                          <input type="date" class="form-control form-control-sm" [(ngModel)]="historyFromDate"
+                            name="salesOrderHistoryFromDate" (change)="applyHistoryFilter()" />
+                        </div>
+                        <div class="col-auto">
+                          <label class="form-label small mb-1">To Date</label>
+                          <input type="date" class="form-control form-control-sm" [(ngModel)]="historyToDate"
+                            name="salesOrderHistoryToDate" (change)="applyHistoryFilter()" />
+                        </div>
+                        <div class="col-auto">
+                          <button type="button" class="btn btn-sm btn-primary" (click)="applyHistoryFilter()">
+                            <i class="feather icon-filter"></i> Apply
+                          </button>
+                        </div>
+                        <div class="col-auto">
+                          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="clearHistoryFilter()">
+                            <i class="feather icon-x"></i> Clear
+                          </button>
+                        </div>
+                        <div class="col-auto ms-auto">
+                          <button type="button" class="btn btn-sm btn-outline-success" (click)="exportHistoryToExcel()">
+                            <i class="feather icon-download"></i> Export to Excel
+                          </button>
+                          <button type="button" class="btn btn-sm btn-outline-primary" (click)="getBpHistory(true)">
+                            <i class="feather icon-refresh-cw"></i> Refresh
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-sm-12">
+                      <div *ngIf="historyLoading" class="text-center p-4 history-loading">
+                        <i class="fa fa-spinner fa-spin fa-fw"></i> Loading history...
+                      </div>
+
+                      <div class="history-table-scroll" *ngIf="!historyLoading">
+                        <table class="table table-sm table-bordered history-table mb-0">
+                          <thead>
+                            <tr>
+                              <th>SO No</th>
+                              <th>Order Date</th>
+                              <th>Due Date</th>
+                              <th>Status</th>
+                              <th class="text-end">Total Amount</th>
+                              <th class="text-end">Invoice Total Value</th>
+                              <th>Remarks</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr *ngFor="let h of pagedSalesOrderHistoryList">
+                              <td class="fw-semibold">
+                                {{ h.doc_no }}
+                                <button type="button" class="btn btn-link btn-sm p-0 ms-1" title="Edit Document"
+                                  [disabled]="!isHistoryDocEditable(h)" (click)="editHistoryDocument(h)">
+                                  <i class="feather icon-edit"></i>
+                                </button>
+                                <button type="button" class="btn btn-link btn-sm p-0 ms-1" title="View Document"
+                                  (click)="viewHistoryDocument(h)">
+                                  <i class="feather icon-eye"></i>
+                                </button>
+                              </td>
+                              <td>{{ h.document_date | date:'dd/MM/yyyy' }}</td>
+                              <td>{{ h.due_date | date:'dd/MM/yyyy' }}</td>
+                              <td>
+                                <span class="badge status-badge" [ngClass]="getStatusBadgeClass(h.status)">
+                                  {{ h.status ? h.status : '' }}
+                                </span>
+                              </td>
+                              <td class="text-end">{{ h.total_amount | indianCurrency }}</td>
+                              <td class="text-end">{{ getInvoiceTotalForSO(h) | indianCurrency }}</td>
+                              <td class="remarks-cell" [title]="h.remarks">{{ h.remarks }}</td>
+                            </tr>
+                            <tr *ngIf="!(filteredSalesOrderHistoryList && filteredSalesOrderHistoryList.length > 0)">
+                              <td colspan="6" class="text-center text-muted py-4">No sales orders found</td>
+                            </tr>
+                          </tbody>
+                          <tfoot *ngIf="filteredSalesOrderHistoryList && filteredSalesOrderHistoryList.length > 0">
+                            <tr class="history-totals">
+                              <td colspan="4" class="text-end fw-bold">Total</td>
+                              <td class="text-end fw-bold">{{ getSalesOrderTotal() | indianCurrency }}</td>
+                              <td class="text-end fw-bold">{{ getInvoiceGrandTotal() | indianCurrency }}</td>
+                              <td></td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+
+                      <div class="row align-items-center mt-2 g-2"
+                        *ngIf="!historyLoading && filteredSalesOrderHistoryList && filteredSalesOrderHistoryList.length > 0">
+                        <div class="col-auto d-flex align-items-center">
+                          <label class="small mb-0 me-2">Rows per page:</label>
+                          <select class="form-select form-select-sm" style="width: 80px;"
+                            [(ngModel)]="salesOrderHistoryPageSize" name="salesOrderHistoryPageSize"
+                            [ngModelOptions]="{standalone: true}" (change)="onSalesOrderHistoryPageSizeChange()">
+                            <option *ngFor="let size of salesOrderHistoryPageSizeOptions" [value]="size">{{ size }}
+                            </option>
+                          </select>
+                        </div>
+                        <div class="col-auto ms-auto d-flex align-items-center">
+                          <button type="button" class="btn btn-sm btn-outline-secondary"
+                            [disabled]="salesOrderHistoryPage === 1"
+                            (click)="goToSalesOrderHistoryPage(salesOrderHistoryPage - 1)">
+                            <i class="feather icon-chevron-left"></i>
+                          </button>
+                          <span class="mx-2 small">Page {{ salesOrderHistoryPage }} of {{ salesOrderHistoryTotalPages
+                            }}</span>
+                          <button type="button" class="btn btn-sm btn-outline-secondary"
+                            [disabled]="salesOrderHistoryPage === salesOrderHistoryTotalPages"
+                            (click)="goToSalesOrderHistoryPage(salesOrderHistoryPage + 1)">
+                            <i class="feather icon-chevron-right"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </ng-template>
+              </li>
+
+            </ul>
+            <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+          </div>
+
+
+          <div class="form-group row" *ngIf="modelType === 'Card'">
+            <div class="col-sm-2 text-left">
+              <button [disabled]="loading" class="btn btn-sm btn-primary">{{btnName}} <i
+                  class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+              <button type="button" [disabled]="loading" class="btn btn-sm btn-danger" (click)="back()">Cancel <i
+                  class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</ng-template>

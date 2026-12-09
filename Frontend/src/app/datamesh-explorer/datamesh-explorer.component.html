@@ -1,0 +1,133 @@
+<div class="dm-page">
+  <!-- Dataset Header Card -->
+  <div class="dm-header-card">
+    <div class="dm-header-top">
+      <div>
+        <span class="dm-eyebrow">DATASET SCHEMA STRUCTURE</span>
+        <h2 class="dm-title">{{ selectedConnection?.connection_name || 'DataMesh Explorer' }}</h2>
+        <p class="dm-subtitle">
+          Review indexed tables, views, columns, and domains separately for each connected database.
+        </p>
+      </div>
+
+      <div class="dm-actions">
+        <select class="dm-select" [(ngModel)]="selectedConnId" (change)="onConnectionSelect()">
+          <option *ngFor="let c of connections" [ngValue]="c.id">
+            {{ c.connection_name }} ({{ c.db_name }})
+          </option>
+        </select>
+        <button type="button" class="btn-outline" (click)="openChatbotForDb()">
+          <i class="feather icon-message-square"></i>
+          <span>Chat with DB</span>
+        </button>
+        <button type="button" class="btn-primary" (click)="runIndexing()" [disabled]="isIndexing || !selectedConnId">
+          <i class="feather icon-play" *ngIf="!isIndexing"></i>
+          <span>{{ isIndexing ? 'Indexing...' : 'Run Indexing' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="dm-meta-strip" *ngIf="selectedConnection">
+      <div class="meta-cell">
+        <span class="meta-label">DATABASE</span>
+        <span class="meta-val">{{ selectedConnection.db_name }}</span>
+      </div>
+      <div class="meta-cell">
+        <span class="meta-label">SERVER</span>
+        <span class="meta-val">{{ selectedConnection.db_server }}:{{ selectedConnection.db_port || 1433 }}</span>
+      </div>
+      <div class="meta-cell">
+        <span class="meta-label">INDEXED OBJECTS</span>
+        <span class="meta-val">{{ objects.length }}</span>
+      </div>
+      <div class="meta-cell">
+        <span class="meta-label">STATUS</span>
+        <span class="meta-val ok">{{ objects.length > 0 ? 'INDEXED' : 'NOT INDEXED' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Banner -->
+  <div class="dm-banner" *ngIf="statusMessage" [ngClass]="statusType">
+    {{ statusMessage }}
+  </div>
+
+  <!-- Filters + Objects Table -->
+  <div class="dm-table-card">
+    <div class="dm-toolbar">
+      <div class="search-box">
+        <i class="feather icon-search"></i>
+        <input type="text" [(ngModel)]="searchText" placeholder="Search objects, domains, or processes..." />
+      </div>
+
+      <div class="filter-pills">
+        <select class="filter-select" [(ngModel)]="domainFilter">
+          <option value="ALL">All Domains</option>
+          <option *ngFor="let d of domains" [value]="d">{{ d }}</option>
+        </select>
+        <select class="filter-select" [(ngModel)]="typeFilter">
+          <option value="ALL">All Types</option>
+          <option value="TABLE">TABLE</option>
+          <option value="VIEW">VIEW</option>
+        </select>
+        <select class="filter-select" [(ngModel)]="roleFilter">
+          <option value="ALL">All Roles</option>
+          <option value="FACT">FACT</option>
+          <option value="DIMENSION">DIMENSION</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="dm-table">
+        <thead>
+          <tr>
+            <th>OBJECT NAME</th>
+            <th>SCHEMA</th>
+            <th>DOMAIN</th>
+            <th>PROCESS</th>
+            <th>TYPE</th>
+            <th>ROLE</th>
+            <th>COLUMNS</th>
+            <th>INDEXED</th>
+            <th>LAST INDEXED</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let obj of filteredObjects">
+            <tr class="obj-row" [class.expanded]="expandedObjectId === obj.id" (click)="toggleExpand(obj)">
+              <td class="fw-semibold">
+                <i class="feather me-1" [ngClass]="expandedObjectId === obj.id ? 'icon-chevron-down' : 'icon-chevron-right'"></i>
+                {{ obj.object_name }}
+              </td>
+              <td><span class="schema-pill">{{ obj.schema_name }}</span></td>
+              <td>{{ obj.domain }}</td>
+              <td class="text-muted">{{ obj.process }}</td>
+              <td><span class="type-pill">{{ obj.object_type }}</span></td>
+              <td><span class="role-pill" [class.fact]="obj.role === 'FACT'">{{ obj.role }}</span></td>
+              <td>{{ obj.column_count }} cols</td>
+              <td><span class="status-pill">{{ obj.indexed_status }}</span></td>
+              <td class="text-muted">{{ obj.indexed_at | date:'dd-MMM-yyyy HH:mm' }}</td>
+            </tr>
+            <tr *ngIf="expandedObjectId === obj.id" class="cols-detail-row">
+              <td colspan="9">
+                <div class="cols-grid">
+                  <div class="col-chip" *ngFor="let col of obj.columns">
+                    <span class="col-name">{{ col.name }}</span>
+                    <span class="col-type">{{ col.type }}</span>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+
+          <tr *ngIf="!isLoadingObjects && filteredObjects.length === 0">
+            <td colspan="9" class="empty-row">
+              {{ objects.length === 0 ? 'No schema indexed yet for this database. Click "Run Indexing" above to read and store its structure.' : 'No objects match your filter.' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

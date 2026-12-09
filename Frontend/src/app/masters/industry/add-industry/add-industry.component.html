@@ -1,0 +1,82 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+  <div>
+    <div class="container">
+      <div class="form">
+        <form name="form" (ngSubmit)="f.form.valid && saveBranchFormsubmit(f)" #f="ngForm" novalidate>
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !name.valid }">
+            <label for="name" class="col-sm-4 required">Industry Name</label>
+            <div class="col-sm-8 text-left">
+              <input type="text" class="form-control form-control-sm" placeholder="Name" name="name"
+                [(ngModel)]="model.name" #name="ngModel" required />
+              <small *ngIf="f.submitted && !name.valid" class="text-danger">Industry name is required</small>
+            </div>
+          </div>
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !description.valid }">
+            <label for="description" class="col-sm-4">Description</label>
+            <div class="col-sm-8 text-left">
+              <textarea class="form-control form-control-sm" placeholder="Description" name="description"
+                [(ngModel)]="model.description" #description="ngModel"></textarea>
+              <small *ngIf="f.submitted && !description.valid" class="text-danger">Description is required</small>
+            </div>
+          </div>
+
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+            <label for="remarks" class="col-sm-4 ">Status </label>
+            <div class="col-sm-8 text-left">
+              <label for="is_active"><input type="checkbox" id="is_active" name="is_active" class="form-check-input"
+                  [(ngModel)]="model.is_active" #is_active="ngModel" />
+                Active
+              </label>
+
+              <small *ngIf="f.submitted && !is_active.valid" class="text-danger">Status is
+                required</small>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</app-modal>
+
+<!-- 
+<div class="modal-border">
+    <div class="modal-header">
+        <div class="modal-title pull-left"><span>Industry</span></div>
+        <button class="btn btn-sm btn-danger close-button" aria-label="Close" (click)="closeModal()">
+          <span inert>&times;</span>
+        </button>
+      </div>
+        <div class="modal-body">
+
+        <div class="table-responsive" style="padding:5px;">
+          <table class="table table-bordered" [border]="1" [cellPadding]="2" [cellSpacing]="2">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let input of inputs; let i = index">
+                <th scope="row">{{i+1}}</th>
+                <td><input style="border: none;" #inputField type="text" name="name" [(ngModel)]="input.name" [value]="input.name" (input)="onInputChange($event, i, 'name')" (keydown.enter)="addInput(input)"></td>
+                <td><input style="border: none;" #inputCodeField type="text" name="description" [(ngModel)]="input.description" [value]="input.description" (input)="onInputChange($event, i, 'description')" (keydown.enter)="addInput(input)"></td>
+               
+              
+              </tr>
+            
+            </tbody>
+          </table>
+          <div>
+            
+            
+          </div>
+        </div>
+      </div>
+        <div class="modal-footer">
+          <button  class="btn btn-sm btn-default" (click)="closeModal()" >Ok</button>
+          <button   class="btn btn-sm btn-default" (click)="closeModal()">Cancel</button>
+        </div>
+      </div> -->

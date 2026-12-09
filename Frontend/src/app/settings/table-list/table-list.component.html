@@ -1,0 +1,98 @@
+
+    <!-- <div class="text-right"><button type='button' class='btn btn-sm btn-primary' (click)="addNew()">Add New</button>
+        </div> -->
+        <app-card cardTitle="Query " [options]="false" blockClass="p-0" [hidHeader]="false">
+          <div class="container">
+            <div class="form">
+              <!-- <div class="logo"><img src="assets/images/logo6.png" height="77px" width="150px" alt="Logo" /><span> </span></div> -->
+              <h2></h2>
+
+              <form name="form" (ngSubmit)="f.form.valid && gettablevalue()" #f="ngForm" novalidate>
+
+              <div class="row col-sm-12">
+
+                  <div class="form-group row col-sm-4">
+                    <label for="code" class="col-sm-4 ">Table List</label>
+
+                        <div class="col-sm-8 text-left">
+
+                                <select class="form-select" placeholder="Table List" name="Table_id"
+                                [(ngModel)]="settingsData.TableName" #Table_id="ngModel" (ngModelChange)="onOptionChange(settingsData.TableName)">
+
+                                <option *ngFor="let items of  Table_list" [value]="items.TableName">{{ items.TableName }}
+                                </option>
+
+                                 </select>
+                        </div>
+
+                  </div>
+                       <div class="col-sm-8 text-left">
+
+                               <button type="button" class="btn btn-sm btn-outline-info"
+                                (click)="filterColumns()">Filter Column</button>
+                                <button type="button" class="btn btn-sm btn-outline-success"
+                                (click)="showQueryList()">Query List</button>
+                       </div>
+
+
+
+
+                </div>
+              <div class="row col-sm-12">
+                    <div class="form-group row col-sm-4">
+                      <label for="code" class="col-sm-4 ">Query</label>
+                        <div class="col-sm-8 text-left">
+
+                                <textarea class="form-control form-control-sm" placeholder="Query" name="Query"
+                                [(ngModel)]="settingsData.Query" #Query="ngModel" style="width: 600px; height:100px;" ></textarea>
+
+                        </div>
+                    </div>
+
+
+                        <div class="col-sm-8 text-right">
+                            <button [disabled]="loading" class="btn btn-sm btn-primary">Go <i
+                            class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                            <button [disabled]="loading" class="btn btn-sm btn-success" (click)="saveQuery()">Save Query <i
+                              class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                        </div>
+
+                        <div class="col-sm-8 text-right">
+
+                        </div>
+
+
+              </div>
+
+
+
+
+          </form>
+
+
+
+                            <div class="row col-sm-12" *ngIf="!dataFetchError && tableData.length > 0">
+                              <div class="col-sm-12">
+                                  <h5>{{ settingsData.TableName }}  Data:</h5>
+                                  <div class="table-responsive" style="height: 400px; overflow-y: scroll;">
+                                      <table #dataTable class="table table-bordered display responsive nowrap" width="100%">
+                                          <thead>
+                                              <tr>
+                                                  <th *ngFor="let key of tableData[0] | keys">{{ key }}</th>
+                                              </tr>
+                                          </thead>
+                                          <tbody>
+                                              <tr *ngFor="let row of tableData">
+                                                  <td *ngFor="let key of row | keys">{{ row[key] }}</td>
+                                              </tr>
+                                          </tbody>
+                                      </table>
+                                  </div>
+                              </div>
+                          </div>
+            </div>
+
+          </div>
+
+
+     </app-card>

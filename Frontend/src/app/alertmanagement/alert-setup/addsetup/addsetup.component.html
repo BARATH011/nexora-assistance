@@ -1,0 +1,323 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+
+    <div class="row">
+        <div class="col-xl-12">
+
+            <!-- <app-card cardTitle="{{''}}" [options]="false" loadCard="true" [iconButtonConfig]="iconButtonConfig"
+                #contentToDisplay blockClass="p-0"> -->
+
+                <div>
+
+                    <div class="container" #printContent>
+                        <div class="form">
+                            <h2> </h2>
+                            <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+                                <div class="row col-sm-12">
+                                    <div class="form-container">
+                                        <div class="left-column">
+
+
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !name.valid }">
+                                                <label for="name" class="col-sm-4 ">Name</label>
+                                                <div class="col-sm-8 text-left">
+                                                    <input type="text" id="name" name="name"
+                                                        class="form-control form-control-sm" [(ngModel)]="model.name"
+                                                        #name="ngModel" required />
+                                                    <small *ngIf="f.submitted && !name.valid" class="text-danger">Name
+                                                        is
+                                                        required</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !description.valid }">
+                                                <label for="description" class="col-sm-4 ">Description</label>
+                                                <div class="col-sm-8 text-left">
+                                                    <input type="text" id="bill-to" name="bill-to"
+                                                        class="form-control form-control-sm"
+                                                        [(ngModel)]="model.description" #description="ngModel" />
+                                                    <small *ngIf="f.submitted && !description.valid"
+                                                        class="text-danger">Description
+                                                        is required</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !priority.valid }">
+                                                <label for="priority" class="col-sm-4 ">Priority</label>
+                                                <div class="col-sm-8 text-left">
+                                                    <select class="form-select" name="priority"
+                                                        [(ngModel)]="model.priority" #priority="ngModel" required>
+                                                        <option *ngFor="let center of priority_list" [value]="center"
+                                                            [selected]="center === model.priority">
+                                                            {{
+                                                            center
+                                                            }} </option>
+                                                    </select>
+                                                    <small *ngIf="f.submitted && !priority.valid"
+                                                        class="text-danger">Priority
+                                                        is
+                                                        required</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !frequency.valid }">
+                                                <label for="frequency" class="col-sm-4 ">Frequency</label>
+                                                <div class="col-sm-8 text-left">
+                                                    <div class="row">
+                                                        <label class="col-sm-2">Every</label>
+                                                        <div class="col-sm-2"> <input type="text" id="no_of_frequency"
+                                                                name="no_of_frequency" class="form-control form-control-sm"
+                                                                [(ngModel)]="model.no_of_frequency" #no_of_frequency="ngModel"
+                                                                required />
+                                                        </div>
+                                                        <div class="col-sm-4"><select class="form-select"
+                                                                name="frequency"
+                                                                [(ngModel)]="model.frequency" #frequency="ngModel">
+                                                                <option *ngFor="let center of frequency_list"
+                                                                    [value]="center" 
+                                                                    [selected]="center === model.frequency">
+                                                                    {{
+                                                                    center
+                                                                    }} </option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <small *ngIf="f.submitted && !frequency.valid"
+                                                        class="text-danger">Frequency
+                                                        is
+                                                        required</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row" *ngIf="model.frequency == 'Month'"
+                                            [ngClass]="{ 'has-error': f.submitted && !frequency.valid }">
+                                            <label for="frequency" class="col-sm-4 "></label>
+                                            <div class="col-sm-8 text-left">
+                                                <div class="form-group row">
+                                                    <div class="col-sm-4">
+                                                    <select class="form-select"
+                                                    name="frequency_day"
+                                                    [(ngModel)]="model.frequency_day" #frequency_day="ngModel">
+                                                    <option *ngFor="let center of month_days_list"
+                                                        [value]="center" 
+                                                        [selected]="center === model.frequency_day">
+                                                       On {{
+                                                        center
+                                                        }} </option>
+                                                </select>
+                                            </div>
+                                           
+                                                    <label class="col-sm-2">At</label>
+                                                    <div class="col-sm-4"> <input type="time" id="frequency_time"
+                                                            name="frequency_time" class="form-control form-control-sm"
+                                                            [(ngModel)]="model.frequency_time" #frequency_time="ngModel"
+                                                            required />
+                                                    </div>
+                                                    
+                                                </div>
+                                                <small *ngIf="f.submitted && !frequency.valid"
+                                                    class="text-danger">Frequency
+                                                    is
+                                                    required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row" *ngIf="model.frequency == 'Weeks'"
+                                        [ngClass]="{ 'has-error': f.submitted && !frequency.valid }">
+                                        <label for="frequency" class="col-sm-4 "></label>
+                                        <div class="col-sm-8 text-left">
+                                            <div class="form-group row">
+                                                <div class="col-sm-4">
+                                                <select class="form-select"
+                                                name="frequency_day"
+                                                [(ngModel)]="model.frequency_day" #frequency_day="ngModel">
+                                                <option *ngFor="let center of days_list"
+                                                    [value]="center" 
+                                                    [selected]="center === model.frequency_day">
+                                                   On {{
+                                                    center
+                                                    }} </option>
+                                            </select>
+                                        </div>
+                                       
+                                                <label class="col-sm-2">At</label>
+                                                <div class="col-sm-4"> <input type="time" id="frequency_time"
+                                                        name="frequency_time" class="form-control form-control-sm"
+                                                        [(ngModel)]="model.frequency_time" #frequency_time="ngModel"
+                                                        required />
+                                                </div>
+                                                
+                                            </div>
+                                            <small *ngIf="f.submitted && !frequency.valid"
+                                                class="text-danger">Frequency
+                                                is
+                                                required</small>
+                                        </div>
+                                    </div>
+                                            <div class="form-group row" *ngIf="model.frequency == 'Days'"
+                                                [ngClass]="{ 'has-error': f.submitted && !frequency.valid }">
+                                                <label for="frequency" class="col-sm-4 "></label>
+                                                <div class="col-sm-8 text-left">
+                                                    <div class="form-group row">
+                                                        <label class="col-sm-2">At</label>
+                                                        <div class="col-sm-4"> <input type="time" id="frequency_time"
+                                                                name="frequency_time" class="form-control form-control-sm"
+                                                                [(ngModel)]="model.frequency_time" #frequency_time="ngModel"
+                                                                required />
+                                                        </div>
+                                                        
+                                                    </div>
+                                                    <small *ngIf="f.submitted && !frequency.valid"
+                                                        class="text-danger">Frequency
+                                                        is
+                                                        required</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row" [ngClass]="{ 'has-error': f.submitted  }">
+                                                <label for="query_id" class="col-sm-4 ">Query</label>
+                                                <div class="col-sm-8 text-left">
+                                                    <!-- <input type="text" id="query_id" name="query_id"
+                                                        class="form-control form-control-sm" [(ngModel)]="model.query"
+                                                        #query_id="ngModel" required /> -->
+                                                    <div class="input-group">
+                                                        <input #searchInput type="text" placeholder="Search..."
+                                                            class="form-control form-control-sm"
+                                                            (keydown)="onKeyDown($event, 'query')"
+                                                            [value]="model?.query_name" (focus)="toggleSearchIcon(true)"
+                                                            (blur)="toggleSearchIcon(false)">
+                                                        <button type="button"
+                                                            class="btn btn-outline-primary search-icon"
+                                                            [class.active]="searchIconActive"
+                                                            (click)="openAddModal('query')"><i
+                                                                class="feather icon-search"></i></button>
+                                                    </div>
+                                                    <small *ngIf="f.submitted" class="text-danger">Query
+                                                        is
+                                                        required</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+                                                <label for="is_active" class="col-sm-4 ">Status</label>
+                                                <div class="col-sm-8 text-left">
+                                                    <label for="is_active"><input type="checkbox" id="is_active"
+                                                            name="is_active" class="form-check-input"
+                                                            [(ngModel)]="model.is_active" #is_active="ngModel" /> Active
+                                                    </label>
+                                                    <small *ngIf="f.submitted && !is_active.valid"
+                                                        class="text-danger">Status
+                                                        is
+                                                        required</small>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+
+                                    </div>
+                                    <div class="col-sm-12 mb-3">
+
+
+                                        <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+                                            <li class="nav-item" [ngbNavItem]="1">
+                                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                                    aria-selected="true">Users</a>
+                                                <ng-template ngbNavContent>
+                                                    <div class=" col-sm-12 row item_contents">
+                                                        <div class="table-wrapper">
+
+
+                                                            <div class="table-responsive">
+                                                                <table class="table table-bordered">
+                                                                    <tr>
+                                                                        <th>#</th>
+                                                                        <th>To</th>
+                                                                        <!-- <th>Branch</th> -->
+                                                                        <th>Department</th>
+                                                                        <th>Internal</th>
+                                                                        <th>Email</th>
+                                                                        <!-- <th>SMS</th> -->
+                                                                    </tr>
+                                                                    <tr (contextmenu)="onRightClick($event, item)"
+                                                                        *ngFor="let item of model.users; let i = index"
+                                                                        [ngClass]="{ 'table-success': '' }">
+
+                                                                        <th scope="row">{{ i + 1 }}</th>
+                                                                        <td>{{item.name}}</td>
+                                                                        <!-- <td>{{item?.branch_name}}</td> -->
+                                                                        <td>{{item?.department_name}}</td>
+                                                                        <td class="text-center">
+                                                                            <label for="is_internal_{{i}}"> <input
+                                                                                    type="checkbox" id="is_internal_{{i}}"
+                                                                                    name="is_internal_{{i}}"
+                                                                                    class="form-check-input"
+                                                                                    [(ngModel)]="item.is_internal"
+                                                                                    #is_internal="ngModel" />
+                                                                            </label>
+                                                                        </td>
+
+                                                                        <td class="text-center">
+                                                                            <label for="is_email_{{i}}"><input
+                                                                                    type="checkbox" id="is_email_{{i}}"
+                                                                                    name="is_email_{{i}}"
+                                                                                    class="form-check-input"
+                                                                                    [(ngModel)]="item.is_email"
+                                                                                    #is_email="ngModel" /></label>
+                                                                        </td>
+                                                                        <!-- <td class="text-center">
+                                                                            <label for="is_sms_{{i}}"><input
+                                                                                    type="checkbox" id="is_sms_{{i}}"
+                                                                                    name="is_sms_{{i}}"
+                                                                                    class="form-check-input"
+                                                                                    [(ngModel)]="item.is_sms"
+                                                                                    #is_sms="ngModel" /></label>
+                                                                        </td> -->
+
+                                                                    </tr>
+                                                                    <!-- <tr *ngFor="let i of emptyRows; let last = last">
+                                                                        <th>&nbsp;</th>
+                                                                        <td>&nbsp;</td>
+                                                                        <td>&nbsp;</td>
+                                                                    </tr> -->
+
+                                                                </table>
+
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+
+                                                </ng-template>
+                                            </li>
+                                            <li class="nav-item" [ngbNavItem]="2">
+                                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                                    aria-selected="true">Groups</a>
+                                                <ng-template ngbNavContent>
+                                                    
+
+                                                </ng-template>
+                                            </li>
+
+                                        </ul>
+                                        <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <!-- <div class="col-sm-12 text-center">
+                                    <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i
+                                            class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+
+                                </div> -->
+
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            <!-- </app-card> -->
+        </div>
+    </div>
+    <app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>
+
+</app-modal>

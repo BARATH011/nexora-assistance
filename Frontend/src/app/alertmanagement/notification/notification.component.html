@@ -1,0 +1,123 @@
+<div class="dropdown notif-container" ngbDropdown #notifDropdown="ngbDropdown" placement="bottom-end">
+  <a ngbDropdownToggle href="javascript:" class="nav-icon-btn notif-bell-trigger" data-toggle="dropdown" title="Notifications">
+    <i class="feather icon-bell"></i>
+    <span *ngIf="newNotificationCount > 0" class="notification-badge">
+      {{ newNotificationCount > 99 ? '99+' : newNotificationCount }}
+    </span>
+  </a>
+
+  <div ngbDropdownMenu class="dropdown-menu dropdown-menu-end notification notif-dropdown-card">
+
+    <!-- Header Section -->
+    <div class="notification-head notif-header">
+      <div class="notif-header-left">
+        <h6 class="notif-header-title">Notifications</h6>
+        <span *ngIf="newNotificationCount > 0" class="notif-unread-pill">
+          {{ newNotificationCount > 99 ? '99+' : newNotificationCount }}
+        </span>
+      </div>
+      <div class="notif-header-right">
+        <button 
+          type="button" 
+          class="btn-mark-all-read" 
+          (click)="markAsRead()" 
+          [disabled]="newNotificationCount === 0" 
+          title="Mark all notifications as read">
+          <i class="feather icon-check"></i>
+          <span>Mark as read</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section Bar (Seamless & Neat) -->
+    <div class="notif-section-bar" *ngIf="notifications.length > 0">
+      <span class="section-label">RECENT</span>
+      <span class="section-count">{{ notifications.length }} {{ notifications.length === 1 ? 'alert' : 'alerts' }}</span>
+    </div>
+
+    <!-- Notification List -->
+    <div class="notif-list-container" *ngIf="notifications.length > 0">
+      <ul class="notification-body notif-items-list">
+        <li 
+          class="notification notif-card-item" 
+          *ngFor="let notification of notifications" 
+          (click)="openNotification(notification, notifDropdown)"
+          tabindex="0"
+          role="button">
+          
+          <!-- Visual Avatar / Type Icon Badge -->
+          <div class="notif-icon-wrapper">
+            <!-- Stock / Alert -->
+            <div *ngIf="isAlertType(notification)" class="notif-type-icon notif-type-alert" title="Alert">
+              <i class="feather icon-alert-triangle"></i>
+            </div>
+
+            <!-- Approval Request -->
+            <div *ngIf="isApprovalType(notification)" class="notif-type-icon notif-type-approval" title="Approval">
+              <i class="feather icon-check-circle"></i>
+            </div>
+
+            <!-- Assignment -->
+            <div *ngIf="isAssignmentType(notification)" class="notif-type-icon notif-type-assignment" title="Assignment">
+              <i class="feather icon-file-text"></i>
+            </div>
+
+            <!-- General User Monogram Avatar -->
+            <div *ngIf="!isAlertType(notification) && !isApprovalType(notification) && !isAssignmentType(notification)" 
+                 class="notif-type-icon notif-user-avatar"
+                 [style.background-color]="getUserColor(notification.from_user_name)"
+                 [title]="notification.from_user_name || 'System'">
+              <span>{{ getInitials(notification.from_user_name) }}</span>
+            </div>
+          </div>
+
+          <!-- Content Details -->
+          <div class="notif-content-wrapper">
+            <div class="notif-content-top">
+              <span class="notif-item-subject" [title]="notification.subject">
+                {{ notification.subject || 'Notification' }}
+              </span>
+              <span class="notif-unread-dot" title="Unread"></span>
+            </div>
+
+            <!-- Clean Message Preview Snippet -->
+            <p class="notif-item-snippet" *ngIf="getMessageSnippet(notification)" [title]="getMessageSnippet(notification)">
+              {{ getMessageSnippet(notification) }}
+            </p>
+
+            <div class="notif-content-bottom">
+              <span class="notif-sender-name" *ngIf="notification.from_user_name">
+                <i class="feather icon-user"></i>
+                <span>{{ notification.from_user_name }}</span>
+              </span>
+              <span class="notif-bullet" *ngIf="notification.from_user_name">•</span>
+              <span class="notif-time-ago">
+                <i class="feather icon-clock"></i>
+                <span>{{ notification.created_at | relativeTime }}</span>
+              </span>
+            </div>
+          </div>
+
+        </li>
+      </ul>
+    </div>
+
+    <!-- Empty State -->
+    <div class="notif-empty-box" *ngIf="notifications.length === 0">
+      <div class="notif-empty-icon">
+        <i class="feather icon-bell-off"></i>
+      </div>
+      <p class="notif-empty-title">No new notifications</p>
+      <p class="notif-empty-desc">You're all caught up! Check back later.</p>
+    </div>
+
+    <!-- Footer Action -->
+    <div class="notification-footer notif-footer">
+      <a href="javascript:" (click)="changemenu('Inbox', '/messages/inbox', notifDropdown)" class="notif-show-all-btn">
+        <span>View all notifications</span>
+        <i class="feather icon-arrow-right"></i>
+      </a>
+    </div>
+
+  </div>
+</div>

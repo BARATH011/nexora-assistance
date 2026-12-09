@@ -1,0 +1,164 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+    <!-- <app-card
+cardTitle="{{title}}"
+[options]="false"
+#contentToDisplay
+blockClass="p-0"
+> -->
+    <div><!-- <img id="bgImg" src="assets/images/homebg1.jpg"> -->
+        <div class="container">
+            <div class="form">
+                <!-- <div class="logo"><img src="assets/images/logo6.png" height="77px" width="150px" alt="Logo" /><span> </span></div> -->
+                <h2> </h2>
+
+                <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !code.valid }">
+                        <label for="code" class="col-sm-6 required">Payment Term Code</label>
+                        <div class="col-sm-6 text-left">
+                            <input type="text" class="form-control form-control-sm" placeholder="Code" name="code"
+                                [(ngModel)]="model.code" #code="ngModel" required />
+                            <small *ngIf="f.submitted && !code.valid" class="text-danger">Code is required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !name.valid }">
+                        <label for="name" class="col-sm-6 required">Name</label>
+                        <div class="col-sm-6 text-left">
+                            <input type="text" class="form-control form-control-sm" placeholder="Name" name="name"
+                                [(ngModel)]="model.name" #name="ngModel" required />
+                            <small *ngIf="f.submitted && !name.valid" class="text-danger">Name is required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row " [ngClass]="{ 'has-error': f.submitted && !due_date_based_on.valid }">
+                        <label for="due_date_based_on" class="col-sm-6 required">Due Date Based On</label>
+                        <div class="col-sm-6 text-left">
+                            <select class="form-select form-control-sm" placeholder="Due Date Based On"
+                                name="due_date_based_on" [(ngModel)]="model.due_date_based_on"
+                                #due_date_based_on="ngModel" required>
+                                <option value="">--select--</option>
+                                <option *ngFor="let items of duedate_basedon_list" [value]="items.id">{{ items.name }}
+                                </option>
+                            </select>
+                            <small *ngIf="f.submitted && !due_date_based_on.valid" class="text-danger">Due Date Based On
+                                is required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row " [ngClass]="{ 'has-error': f.submitted && !start_from.valid }">
+                        <label for="start_from" class="col-sm-6 ">Start From</label>
+                        <div class="col-sm-6 text-left">
+                            <select class="form-select form-control-sm" placeholder="Start From" name="start_from"
+                                [(ngModel)]="model.start_from" #start_from="ngModel">
+                                <option value="">--select--</option>
+                                <option *ngFor="let items of startfrom_list" [value]="items.id">{{ items.name }}
+                                </option>
+                            </select>
+                            <small *ngIf="f.submitted && !start_from.valid" class="text-danger">Start From is
+                                required</small>
+                        </div>
+                    </div>
+                    <!-- <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !tolerance_days.valid }">
+                    <label for="tolerance_days" class="col-sm-6 ">Tolerance Days</label>
+                    <div class="col-sm-6 text-left">
+                        <input type="text" class="form-control form-control-sm" placeholder="Tolerance Days" name="tolerance_days" [(ngModel)]="model.tolerance_days" #tolerance_days="ngModel"  />
+                    <small *ngIf="f.submitted && !tolerance_days.valid" class="text-danger">Tolerance Days is required</small>
+                    </div>
+                </div>
+                <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !installments_no.valid }">
+                    <label for="installments_no" class="col-sm-6 ">No.of Installments</label>
+                    <div class="col-sm-6 text-left">
+                        <input type="text" class="form-control form-control-sm" placeholder="No.of Installments" name="installments_no" [(ngModel)]="model.installments_no" #installments_no="ngModel"  />
+                    <small *ngIf="f.submitted && !installments_no.valid" class="text-danger">No.of Installments is required</small>
+                    </div>
+                </div>
+                <div class="form-group row " [ngClass]="{ 'has-error': f.submitted && !open_incoming_payment.valid }">
+                    <label for="open_incoming_payment" class="col-sm-6 ">Open Incoming Payment</label>
+                    <div class="col-sm-6 text-left">
+                        <select class="form-select form-control-sm" placeholder="Open Incoming Payment" name="open_incoming_payment" [(ngModel)]="model.open_incoming_payment" #open_incoming_payment="ngModel" >
+                            <option *ngFor="let items of incoming_payment_list" [value]="items.id">{{ items.name }}</option>
+                            </select>
+                    <small *ngIf="f.submitted && !open_incoming_payment.valid" class="text-danger">Open Incoming Payment is required</small>
+                    </div>
+                </div>
+                <div class="form-group row " [ngClass]="{ 'has-error': f.submitted && !cash_discount_id.valid }">
+                    <label for="cash_discount_id" class="col-sm-6 ">Cash Discount Name</label>
+                    <div class="col-sm-6 text-left">
+                        <input type="text" class="form-control form-control-sm" placeholder="Cash Discount Name" name="cash_discount_id" [(ngModel)]="model.cash_discount_id" #cash_discount_id="ngModel" />
+                        
+                    <small *ngIf="f.submitted && !cash_discount_id.valid" class="text-danger">Cash Discount Name is required</small>
+                    </div>
+                </div>
+                <div>BP Fields</div>
+                <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !total_discount_percentage.valid }">
+                    <label for="total_discount_percentage" class="col-sm-6 ">Total Discount %</label>
+                    <div class="col-sm-6 text-left">
+                        <input type="text" class="form-control form-control-sm" placeholder="Total Discount %" name="total_discount_percentage" [(ngModel)]="model.total_discount_percentage" #total_discount_percentage="ngModel"  />
+                    <small *ngIf="f.submitted && !total_discount_percentage.valid" class="text-danger">Total Discount % is required</small>
+                    </div>
+                </div>
+                <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !interest_percentage.valid }">
+                    <label for="interest_percentage" class="col-sm-6 ">Interest % on Receivables</label>
+                    <div class="col-sm-6 text-left">
+                        <input type="text" class="form-control form-control-sm" placeholder="Interest % on Receivables" name="interest_percentage" [(ngModel)]="model.interest_percentage" #interest_percentage="ngModel"  />
+                    <small *ngIf="f.submitted && !interest_percentage.valid" class="text-danger">Interest % on Receivables is required</small>
+                    </div>
+                </div>
+                <div class="form-group row " [ngClass]="{ 'has-error': f.submitted && !price_list_id.valid }">
+                    <label for="price_list_id" class="col-sm-6 ">Price List</label>
+                    <div class="col-sm-6 text-left">
+                        <input type="text" class="form-control form-control-sm" placeholder="Price List" name="price_list_id" [(ngModel)]="model.price_list_id" #price_list_id="ngModel" />
+                        <select class="form-select form-control-sm" placeholder="Price List" name="price_list_id" [(ngModel)]="model.price_list_id" #price_list_id="ngModel" >
+                            <option *ngFor="let items of price_list" [value]="items.id">{{ items.name }}</option>
+                            </select>  
+                    <small *ngIf="f.submitted && !price_list_id.valid" class="text-danger">Price List is required</small>
+                    </div>
+                </div>
+                <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !max_credit.valid }">
+                    <label for="max_credit" class="col-sm-6 ">Max. Credit</label>
+                    <div class="col-sm-6 text-left">
+                        <input type="text" class="form-control form-control-sm" placeholder="Max. Credit" name="max_credit" [(ngModel)]="model.max_credit" #max_credit="ngModel"  />
+                    <small *ngIf="f.submitted && !max_credit.valid" class="text-danger">Max. Credit is required</small>
+                    </div>
+                </div>
+                <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !commitment_limit.valid }">
+                    <label for="commitment_limit" class="col-sm-6 ">Commitment Limit</label>
+                    <div class="col-sm-6 text-left">
+                        <input type="text" class="form-control form-control-sm" placeholder="Commitment Limit" name="commitment_limit" [(ngModel)]="model.commitment_limit" #commitment_limit="ngModel"  />
+                    <small *ngIf="f.submitted && !commitment_limit.valid" class="text-danger">Commitment Limit is required</small>
+                    </div>
+                </div> -->
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !no_of_days.valid }">
+                        <label for="no_of_days" class="col-sm-6">No of Days</label>
+                        <div class="col-sm-6 text-left">
+                            <div class="row">
+                                <div class="col-sm-8">
+                                    <input type="number" id="no_of_days" name="no_of_days"
+                                        class="form-control form-control-sm" [(ngModel)]="model.no_of_days"
+                                        #no_of_days="ngModel" required />
+                                </div>
+                                <div class="col-sm-4 pt-1">
+                                    <small class="text-muted">days</small>
+                                </div>
+                            </div>
+                            <small *ngIf="f.submitted && no_of_days.errors?.['required']" class="text-danger">
+                                No of Days is required
+                            </small>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <!-- <div class="col-sm-12 text-center">
+                      <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                    </div> -->
+                        <!-- <p class="message">Not registered? <a [routerLink]="['/register']" class="btn btn-link">Create an account</a></p>
+                       <p class="message"><a [routerLink]="['/forget-pwd']" class="btn btn-link">Forgot password?</a></p> -->
+                    </div>
+
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- </app-card> -->
+
+</app-modal>

@@ -1,0 +1,125 @@
+<div class="row">
+  <div class="col-xl-12">
+    <app-card [cardTitle]="title" [options]="false" blockClass="p-0">
+      <div class="po-register-container p-3">
+        <!-- Filter Form -->
+        <form name="form" (ngSubmit)="f.form.valid && applyFilters()" #f="ngForm" novalidate>
+          <div class="row g-2 align-items-end filter-toolbar mb-3">
+
+            <!-- From Date -->
+            <div class="col-sm-4 col-md-2" [ngClass]="{ 'has-error': f.submitted && !startDate.valid }">
+              <label for="startDate" class="form-label mb-1">From Date</label>
+              <input id="startDate" type="date" name="startDate" class="form-control form-control-sm"
+                [(ngModel)]="model.startDate" #startDate="ngModel" (change)="validateDates()" required />
+              <small *ngIf="f.submitted && !startDate.valid" class="text-danger" style="font-size:10px;">From Date is required</small>
+            </div>
+
+            <!-- To Date -->
+            <div class="col-sm-4 col-md-2" [ngClass]="{ 'has-error': f.submitted && (!endDate.valid || dateError) }">
+              <label for="endDate" class="form-label mb-1">To Date</label>
+              <input id="endDate" type="date" name="endDate" class="form-control form-control-sm"
+                [(ngModel)]="model.endDate" #endDate="ngModel" (change)="validateDates()" required />
+              <small *ngIf="f.submitted && !endDate.valid" class="text-danger" style="font-size:10px;">To Date is required</small>
+              <small *ngIf="dateError && f.submitted" class="text-danger" style="font-size:10px;">{{ dateError }}</small>
+            </div>
+
+            <!-- Supplier Search -->
+            <div class="col-sm-4 col-md-2">
+              <label class="form-label mb-1">Supplier</label>
+              <div class="input-group input-group-sm">
+                <input type="hidden" name="supplier_id" [(ngModel)]="model.supplier_id">
+                <input #searchInput type="text" placeholder="Search..." class="form-control form-control-sm"
+                  [value]="supplier?.code || ''" readonly (click)="openAddModal('supplier')"
+                  style="cursor:pointer;" />
+                <button type="button" class="btn btn-outline-secondary" *ngIf="supplier?.code"
+                  (click)="clearSupplier(); $event.stopPropagation()" title="Clear">
+                  <i class="feather icon-x"></i>
+                </button>
+                <button type="button" class="btn btn-outline-primary" (click)="openAddModal('supplier')" title="Search Supplier">
+                  <i class="feather icon-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Item No Search -->
+            <div class="col-sm-4 col-md-2">
+              <label class="form-label mb-1">Item No</label>
+              <div class="input-group input-group-sm">
+                <input type="hidden" name="item_id" [(ngModel)]="model.item_id">
+                <input #searchInputItem type="text" placeholder="Search..." class="form-control form-control-sm"
+                  [value]="items?.item_no || ''" readonly (click)="openAddModal('items')"
+                  style="cursor:pointer;" />
+                <button type="button" class="btn btn-outline-secondary" *ngIf="items?.item_no"
+                  (click)="clearItems(); $event.stopPropagation()" title="Clear">
+                  <i class="feather icon-x"></i>
+                </button>
+                <button type="button" class="btn btn-outline-primary" (click)="openAddModal('items')" title="Search Item">
+                  <i class="feather icon-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Type -->
+            <div class="col-sm-4 col-md-2">
+              <label for="type" class="form-label mb-1">Type</label>
+              <select id="type" name="type" class="form-select form-select-sm" [(ngModel)]="model.type">
+                <option value="All" selected>All</option>
+                <option value="Trading">Trading</option>
+                <option value="Service">Service</option>
+                <option value="Internal Purchase">Internal Purchase</option>
+              </select>
+            </div>
+
+            <!-- Project -->
+            <div class="col-sm-4 col-md-2">
+              <label for="bp_project" class="form-label mb-1">Project</label>
+              <select id="bp_project" name="bp_project" class="form-select form-select-sm" [(ngModel)]="model.project_id">
+                <option value="All" selected>All</option>
+                <option *ngFor="let status of project_list" [value]="status.id">{{ status.name }}</option>
+              </select>
+            </div>
+
+            <!-- Action Toolbar -->
+            <div class="col-12 text-end d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2">
+              <div>
+                <span class="text-muted small" *ngIf="enableFlg"><strong>Total Records:</strong> {{ dataList.length }}</span>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <button type="submit" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1"
+                  [disabled]="isLoading">
+                  <i class="feather icon-search" *ngIf="!isLoading"></i>
+                  <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                  {{ isLoading ? 'Loading...' : 'Apply' }}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                  (click)="resetFilters()" title="Reset Filters">
+                  <i class="feather icon-rotate-ccw"></i> Reset
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1"
+                  (click)="exportToExcel()" [disabled]="isLoading || !dataList.length" title="Export to Excel">
+                  <i class="feather icon-file-text"></i> Export Excel
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                  (click)="print()" [disabled]="isLoading || !dataList.length" title="Print Report">
+                  <i class="feather icon-printer"></i> Print
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
+                  (click)="exportToPDF()" [disabled]="isLoading || !dataList.length" title="Export to PDF">
+                  <i class="feather icon-file-text"></i> PDF
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </form>
+
+        <!-- Table -->
+        <div class="mt-2" *ngIf="enableFlg">
+          <app-data-table id="poTable" [headers]="tableHeaders" [tableData]="dataList"
+            [buttonConfig]="rowBtnConfig" [options]="options"></app-data-table>
+        </div>
+
+      </div>
+    </app-card>
+  </div>
+</div>

@@ -1,0 +1,492 @@
+<!-- <ng-container *ngIf="modelType === 'Model'; else cardTemplate">
+
+  <app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+    <div class="row">
+      <div class="col-xl-12">
+        <ng-container *ngTemplateOutlet="sharedContent"></ng-container>
+      </div>
+    </div>
+  </app-modal>
+</ng-container>
+
+<ng-template #cardTemplate>
+  <div class="row">
+    <div class="col-xl-12">
+      <app-card [cardTitle]="title" [options]="false" [iconButtonConfig]="iconButtonConfig" blockClass="p-0">
+        <ng-container *ngTemplateOutlet="sharedContent"></ng-container>
+      </app-card>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #sharedContent>
+  <div class="row">
+    <div class="col-xl-12">
+      <div class="container">
+        <div class="form">
+          <h2> </h2>
+          <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+          
+
+            <div class="row mb-3">
+              <div class="row col-sm-12">
+
+                <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !document_no.valid }">
+                  <label for="document_no" class="col-sm-4 required">No.</label>
+                  <div class="col-sm-8 text-left">
+                    <input type="text" class="form-control form-control-sm" placeholder="Document No" name="document_no"
+                      [(ngModel)]="model.document_no" #document_no="ngModel" required readonly />
+                    <small *ngIf="f.submitted && !document_no.valid" class="text-danger">Document No is required</small>
+                  </div>
+                </div>
+
+                <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !document_date.valid }">
+                  <label for="document_date" class="col-sm-4 required">Document Date</label>
+                  <div class="col-sm-8 text-left">
+                    <input type="date" class="form-control form-control-sm" name="document_date"
+                      [(ngModel)]="model.document_date" #document_date="ngModel"
+                      [max]="model.posting_date" required />
+                    <small *ngIf="f.submitted && !document_date.valid" class="text-danger">Document Date is
+                      required</small>
+                  </div>
+                </div>
+
+
+
+                <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !posting_date.valid }">
+                  <label for="posting_date" class="col-sm-4 required">Posting Date</label>
+                  <div class="col-sm-8 text-left">
+                    <input type="date" class="form-control form-control-sm" name="posting_date"
+                      [(ngModel)]="model.posting_date" #posting_date="ngModel"
+                      [min]="model.document_date" required />
+                    <small *ngIf="f.submitted && !posting_date.valid" class="text-danger">Posting Date is
+                      required</small>
+                  </div>
+                </div>
+                <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !ref_no1.valid }">
+                  <label for="ref_no1" class="col-sm-4">Ref 1.</label>
+                  <div class="col-sm-8 text-left">
+                    <input type="text" class="form-control form-control-sm" placeholder="Reference No" name="ref_no1"
+                      [(ngModel)]="model.ref_no1" #ref_no1="ngModel" />
+                  </div>
+                </div>
+
+                <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !ref_no2.valid }">
+                  <label for="ref_no2" class="col-sm-4">Ref 2.</label>
+                  <div class="col-sm-8 text-left">
+                    <input type="text" class="form-control form-control-sm" placeholder="Reference No" name="ref_no2"
+                      [(ngModel)]="model.ref_no2" #ref_no2="ngModel" />
+                  </div>
+                </div>
+
+<div class="form-group row col-sm-6">
+  <label class="col-sm-4"></label>
+  <div class="col-sm-8 text-left d-flex gap-2">
+    <button type="button" class="btn btn-sm btn-info me-2" (click)="downloadTemplate()">
+      <i class="feather icon-download me-2"></i>Template
+    </button>
+    <button type="button" class="btn btn-sm btn-primary" (click)="uploadItems()" [disabled]="loading">
+      <i class="feather icon-upload me-2"></i>Upload Items
+      <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+    </button>
+    <input type="file" #fileInput style="display: none" (change)="onFileSelected($event)" accept=".xlsx,.xls,.csv" />
+  </div>
+</div>
+              </div>
+            </div>
+
+
+
+            <div class="item_contents">
+              <div class="entries table-responsive">
+                <table class="table table-bordered">
+
+                  <tr>
+                    <th>#</th>
+                    <th>Item No.</th>
+                    <th>Item Description</th>
+                    <th>Whse</th>
+                    <th>Balance</th>
+                    <th>Opening Balance</th>
+                    <th>Unit Price</th>
+                    <th>Total</th>
+                    <th>Account</th>
+                  </tr>
+
+                  <tr *ngFor="let item of model.items; let i = index">
+                    <th scope="row">{{ i + 1 }}</th>
+                    <td>
+                      <div class="input-group">
+                        <input #searchInput type="text" placeholder="Search Item..."
+                          class="form-control form-control-sm" [value]="item.item_no"
+                          (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)"
+                          appSapMultiPaste [pasteRowIndex]="i"
+                          (multiPaste)="onItemsMultiPaste($event)">
+                        <button type="button" class="btn btn-outline-primary search-icon"
+                          [class.active]="searchIconActive" (click)="openAddModal('items', i)">
+                          <i class="feather icon-search"></i>
+                        </button>
+                      </div>
+                    </td>
+                     @if(item.item_id != '')
+                                                            {
+                    <td>
+                      <input type="text" class="form-control form-control-sm" placeholder="Item Description"
+                        style="width: 100%;" [(ngModel)]="item.item_description" name="item_description_{{i}}" readonly>
+                    </td>
+                    <td>
+                      <div class="input-group">
+                        <input #searchInput type="text" placeholder="Search Warehouse..."
+                          class="form-control form-control-sm" [value]="item.warehouse"
+                          appSapMultiPaste [pasteRowIndex]="i"
+                          (multiPaste)="onWarehouseMultiPaste($event)"
+                          (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)">
+                        <button type="button" class="btn btn-outline-primary search-icon"
+                          [class.active]="searchIconActive" (click)="openAddModal('warehouse', i)">
+                          <i class="feather icon-search"></i>
+                        </button>
+                      </div>
+                    </td>
+                    <td class="text-right">
+              
+                      {{item?.stock_available | numberFormat}}
+                    </td>
+                    <td>
+                      <input type="number" class="form-control form-control-sm text-right" min="0" step="0.001"
+                        style="width: 100%;" [(ngModel)]="item.opening_balance" name="opening_balance_{{i}}" appFormatOnBlur
+                                                                    [formatOptions]="{decimalPlaces: 3, useGrouping: false}"
+                        (input)="onInputChange($event, i, 'opening_balance')" (keydown.enter)="addInput(item)">
+                    </td>
+                    <td>
+                      <input type="number" class="form-control form-control-sm text-right" min="0" step="0.01" style="width: 100%;"
+                        [(ngModel)]="item.unit_price" name="unit_price_{{i}}" appFormatOnBlur
+                                                                    [formatOptions]="{decimalPlaces: 3, useGrouping: false}"
+                        (input)="onInputChange($event, i, 'unit_price')" (keydown.enter)="addInput(item)">
+                    </td>
+                    <td class="text-right" style="width:150px">
+                      {{item.total | numberFormat}}
+                    
+                    </td>
+                    <td>
+                      <div class="input-group">
+                        <input #searchInput type="text" placeholder="Search Account..."
+                          class="form-control form-control-sm" [readOnly]="true" [value]="item?.account"
+                          (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)">
+                        <button type="button" class="btn btn-outline-primary search-icon"
+                          [class.active]="searchIconActive" (click)="openAddModal('accounts', i)">
+                          <i class="feather icon-search"></i>
+                        </button>
+                      </div>
+                    </td>
+                  }
+                  @else
+                  {
+                    <td colspan="7" class="text-center"></td>
+                  }
+                  </tr>
+
+
+
+                </table>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-sm-6">
+                <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !remarks.valid }">
+                  <label for="remarks" class="col-sm-2 col-form-label">Remarks</label>
+                  <div class="col-sm-10">
+                    <textarea class="form-control form-control-sm" placeholder="Remarks" name="remarks" rows="2"
+                      [(ngModel)]="model.remarks" #remarks="ngModel"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group row" *ngIf="model.journal_id">
+              <label for="journal_id" class="col-sm-4 ">Journal Entry No. </label>
+              <div class="col-sm-8 text-left">
+                <button  type="button" class="btn btn-sm btn-link-warning btn-eye"
+                  (click)="viewJournal(model.journal_id)"><i class="fas fa-eye text-right"></i></button> {{
+                model.journal_no }}
+              </div>
+            </div>
+          
+            <div class="form-group row" *ngIf="modelType === 'Card'">
+              <div class="col-sm-12 text-center">
+                <button [disabled]="loading" class="btn btn-sm btn-primary">
+                  {{ btnName }} <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template> -->
+
+
+<ng-container *ngIf="modelType === 'Model'; else cardTemplate">
+  <!-- Modal Window -->
+  <app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+    <div class="row">
+      <div class="col-xl-12">
+        <ng-container *ngTemplateOutlet="sharedContent"></ng-container>
+      </div>
+    </div>
+  </app-modal>
+</ng-container>
+
+<!-- Card Template -->
+<ng-template #cardTemplate>
+  <div class="row">
+    <div class="col-xl-12">
+      <app-card [cardTitle]="title" [options]="false" [iconButtonConfig]="iconButtonConfig" blockClass="p-0">
+        <ng-container *ngTemplateOutlet="sharedContent"></ng-container>
+      </app-card>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #sharedContent>
+  <div class="row">
+    <div class="col-xl-12">
+      <div class="container">
+        <div class="form">
+          <h2> </h2>
+          <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+            <!-- Header Section -->
+            <div class="row mb-3">
+              <div class="row col-sm-12">
+                <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !document_no.valid }">
+                  <label for="document_no" class="col-sm-4 required">No.</label>
+                  <div class="col-sm-8 text-left">
+                    <input type="text" class="form-control form-control-sm" placeholder="Document No" name="document_no"
+                      [(ngModel)]="model.document_no" #document_no="ngModel" required readonly />
+                    <small *ngIf="f.submitted && !document_no.valid" class="text-danger">Document No is required</small>
+                  </div>
+                </div>
+
+                <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !document_date.valid }">
+                  <label for="document_date" class="col-sm-4 required">Document Date</label>
+                  <div class="col-sm-8 text-left">
+                    <input type="date" class="form-control form-control-sm" name="document_date"
+                      [(ngModel)]="model.document_date" #document_date="ngModel"
+                      [max]="model.posting_date" required />
+                    <small *ngIf="f.submitted && !document_date.valid" class="text-danger">Document Date is
+                      required</small>
+                  </div>
+                </div>
+
+                <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !posting_date.valid }">
+                  <label for="posting_date" class="col-sm-4 required">Posting Date</label>
+                  <div class="col-sm-8 text-left">
+                    <input type="date" class="form-control form-control-sm" name="posting_date"
+                      [(ngModel)]="model.posting_date" #posting_date="ngModel"
+                      [min]="model.document_date" required />
+                    <small *ngIf="f.submitted && !posting_date.valid" class="text-danger">Posting Date is
+                      required</small>
+                  </div>
+                </div>
+                
+                <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !ref_no1.valid }">
+                  <label for="ref_no1" class="col-sm-4">Ref 1.</label>
+                  <div class="col-sm-8 text-left">
+                    <input type="text" class="form-control form-control-sm" placeholder="Reference No" name="ref_no1"
+                      [(ngModel)]="model.ref_no1" #ref_no1="ngModel" />
+                  </div>
+                </div>
+
+                <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !ref_no2.valid }">
+                  <label for="ref_no2" class="col-sm-4">Ref 2.</label>
+                  <div class="col-sm-8 text-left">
+                    <input type="text" class="form-control form-control-sm" placeholder="Reference No" name="ref_no2"
+                      [(ngModel)]="model.ref_no2" #ref_no2="ngModel" />
+                  </div>
+                </div>
+
+                <!-- Upload Items Button -->
+                <div class="form-group row col-sm-6">
+                  <label class="col-sm-4"></label>
+                  <div class="col-sm-8 text-left d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-info me-2" (click)="downloadTemplate()">
+                      <i class="feather icon-download me-2"></i>Template
+                    </button>
+                    <button type="button" class="btn btn-sm btn-primary" (click)="uploadItems()" [disabled]="loading">
+                      <i class="feather icon-upload me-2"></i>Upload Items
+                      <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+                    </button>
+                    <input type="file" #fileInput style="display: none" (change)="onFileSelected($event)" accept=".xlsx,.xls,.csv" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Items Table -->
+            <div class="item_contents">
+              <div class="entries table-responsive">
+                <table class="table table-bordered table-striped">
+               
+                    <tr>
+                      <th>#</th>
+                      <th>Model No.</th>
+                      <th>Description</th>
+                      <th>Whse</th>
+                      <th>HSN</th>
+                      <th>Brand</th>
+                      <th>Item Group</th>
+                      <th>UOM</th>
+                      <th>Balance</th>
+                      <th>Opening Balance</th>
+                      <th>Unit Price</th>
+                      <th>Total</th>
+                      <th>Batch</th>
+                    </tr>
+                  
+              <tr *ngFor="let item of model.items; let i = index">
+  <th scope="row">{{ i + 1 }}</th>
+  <td>
+    <div class="input-group">
+      <input type="text" placeholder="Search Item..."
+        class="form-control form-control-sm" 
+        appSapMultiPaste [pasteRowIndex]="i"
+        (multiPaste)="onItemsMultiPaste($event)"
+        [(ngModel)]="item.model_no" 
+        name="model_no_{{i}}">
+      <button type="button" class="btn btn-outline-primary search-icon"
+        (click)="openAddModal('items', i)">
+        <i class="feather icon-search"></i>
+      </button>
+    </div>
+  </td>
+  <!-- <td>
+    <div class="input-group">
+      <input type="text" placeholder="Search Item..." class="form-control form-control-sm"
+        [value]="item.model_no || item.item_no || ''" (input)="onItemSearch($event, i)" (blur)="hideDropdown(i)"
+        autocomplete="off" [readonly]="!!item.item_id" name="model_no_{{i}}">
+      <button type="button" class="btn btn-outline-primary search-icon" (click)="openAddModal('items', i)">
+        <i class="feather icon-search"></i>
+      </button>
+    </div>
+  </td> -->
+  <td>
+    <input type="text" class="form-control form-control-sm" placeholder="Description"
+      [(ngModel)]="item.item_description" name="item_description_{{i}}" readonly>
+  </td>
+  <td>
+    <div class="input-group">
+      <input type="text" placeholder="Search Warehouse..."
+        class="form-control form-control-sm" 
+        appSapMultiPaste [pasteRowIndex]="i"
+        (multiPaste)="onWarehouseMultiPaste($event)"
+        [(ngModel)]="item.warehouse"
+        name="warehouse_{{i}}">
+      <button type="button" class="btn btn-outline-primary search-icon"
+        (click)="openAddModal('warehouse', i)">
+        <i class="feather icon-search"></i>
+      </button>
+    </div>
+  </td>
+  <td>
+    <input type="text" class="form-control form-control-sm" placeholder="HSN"
+      [(ngModel)]="item.hsn" name="hsn_{{i}}" readonly>
+  </td>
+  <td>
+    <input type="text" class="form-control form-control-sm" placeholder="Brand"
+      [(ngModel)]="item.brand" name="brand_{{i}}" readonly>
+  </td>
+  <td>
+    <input type="text" class="form-control form-control-sm" placeholder="Item Group"
+      [(ngModel)]="item.item_group" name="item_group_{{i}}" readonly>
+  </td>
+  <td>
+    <input type="text" class="form-control form-control-sm" placeholder="UOM"
+      [(ngModel)]="item.uom" name="uom_{{i}}" readonly>
+  </td>
+  <td class="text-right">
+    {{item.stock_available | numberFormat}}
+  </td>
+ <td class="text-right">
+  <input type="number" class="form-control form-control-sm text-right" min="0" step="0.001"
+    appSapMultiPaste [pasteRowIndex]="i"
+    (multiPaste)="onQuantityMultiPaste($event)"
+    [(ngModel)]="item.opening_balance" name="opening_balance_{{i}}"
+    (input)="calculateTotal(i)">
+</td>
+<td class="text-right">
+  <input type="number" class="form-control form-control-sm text-right" min="0" step="0.01" 
+    appSapMultiPaste [pasteRowIndex]="i"
+    (multiPaste)="onPriceMultiPaste($event)"
+    [(ngModel)]="item.unit_price" name="unit_price_{{i}}"
+    (input)="calculateTotal(i)">
+</td>
+  <td class="text-right">
+    {{item.total | numberFormat}}
+  </td>
+  <td>
+    <input type="text" class="form-control form-control-sm" placeholder="Batch"
+      [(ngModel)]="item.batch" name="batch_{{i}}">
+  </td>
+</tr>
+               
+                </table>
+              </div>
+            </div>
+            
+            <div class="row mb-3">
+              <div class="col-sm-6">
+                <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !remarks.valid }">
+                  <label for="remarks" class="col-sm-2 col-form-label">Remarks</label>
+                  <div class="col-sm-10">
+                    <textarea class="form-control form-control-sm" placeholder="Remarks" name="remarks" rows="2"
+                      [(ngModel)]="model.remarks" #remarks="ngModel"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="form-group row" *ngIf="model.journal_id">
+              <label for="journal_id" class="col-sm-4 ">Journal Entry No. </label>
+              <div class="col-sm-8 text-left">
+                <button type="button" class="btn btn-sm btn-link-warning btn-eye"
+                  (click)="viewJournal(model.journal_id)"><i class="fas fa-eye text-right"></i></button> {{
+                model.journal_no }}
+              </div>
+            </div>
+            
+            <div class="form-group row" *ngIf="modelType === 'Card'">
+              <div class="col-sm-12 text-center">
+                <button [disabled]="loading" class="btn btn-sm btn-primary">
+                  {{ btnName }} <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+                </button>
+              </div>
+            </div>
+
+            <div *ngIf="activeDropdownIndex >= 0 && itemSearchResults[activeDropdownIndex]?.length > 0" [style.position]="'fixed'"
+              [style.top.px]="dropdownPosition.top" [style.left.px]="dropdownPosition.left"
+              [style.width.px]="dropdownPosition.width" [style.z-index]="99999" style="background: #fff; border: 1px solid #dee2e6; border-radius: 4px;
+                                   max-height: 250px; overflow-y: auto;
+                                   box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+            
+              <div style="padding: 4px 12px; font-size: 11px; color: #6c757d;
+                                        border-bottom: 1px solid #eee; background: #f8f9fa;">
+                {{ itemSearchResults[activeDropdownIndex].length }} result(s) found
+              </div>
+            
+              <div *ngFor="let result of itemSearchResults[activeDropdownIndex]" style="padding: 8px 12px; cursor: pointer; font-size: 12px;
+                                       border-bottom: 1px solid #f0f0f0; display: flex; gap: 8px;"
+                (mousedown)="selectItemFromSearch(result, activeDropdownIndex)"
+                (mouseover)="$any($event.currentTarget).style.background='#e8f4ff'"
+                (mouseout)="$any($event.currentTarget).style.background='#fff'">
+                <strong style="min-width: 80px; color: #0066cc;">{{ result.item_no }}</strong>
+                <span style="color: #333;">{{ result.name }}</span>
+              </div>
+            </div>
+
+          </form>
+
+          
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

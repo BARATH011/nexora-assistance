@@ -1,0 +1,114 @@
+<nav>
+  <div class="navbar-wrapper">
+    <app-nav-logo
+      [navCollapsed]="navCollapsed"
+      (NavCollapse)="navCollapse()"
+      class="navbar-brand header-logo"
+    ></app-nav-logo>
+    <app-nav-content
+      (NavCollapsedMob)="navCollapseMob()"
+      class="scroll-div w-100"
+    ></app-nav-content>
+
+    <!-- Left Sidebar Bottom Date & Time Dock -->
+    <div class="sidebar-datetime-bottom notranslate">
+      <!-- Interactive Card -->
+      <div
+        class="sidebar-datetime-card"
+        [class.is-open]="isPopupOpen"
+        (click)="togglePopup($event)"
+        [attr.title]="currentDate + ' — ' + runningIstTime + ' ' + runningIstAmPm + ' IST (Click for calendar)'"
+      >
+        <!-- Expanded View: Big Digital Time, Date & ERP Fiscal Status -->
+        <div class="datetime-expanded-layout">
+          <div class="datetime-primary-row">
+            <span class="digital-time">{{ runningIstTime }}</span>
+            <span class="digital-ampm">{{ runningIstAmPm }}</span>
+            <span class="live-ist-badge">
+              <span class="live-pulse-dot"></span>
+              IST
+            </span>
+          </div>
+
+          <div class="datetime-secondary-row">
+            <i class="feather icon-calendar cal-icon"></i>
+            <span class="date-string">{{ currentDate }}</span>
+          </div>
+
+          <div class="datetime-erp-row">
+            <span class="fy-info">{{ financialYearText }}</span>
+            <span class="erp-sep">·</span>
+            <span class="period-info">{{ periodText }}</span>
+            <span class="status-indicator-pill">
+              <span class="green-indicator-dot"></span>
+              {{ periodStatus }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Collapsed Rail View (Shown when sidebar rail is collapsed to 70px icon mode) -->
+        <div class="datetime-collapsed-layout">
+          <div class="collapsed-clock-icon-wrap">
+            <i class="feather icon-clock collapsed-clock-icon"></i>
+            <span class="collapsed-pulse-dot"></span>
+          </div>
+          <span class="collapsed-time-text">{{ runningIstTime.slice(0, 5) }}</span>
+          <span class="collapsed-ampm-text">{{ runningIstAmPm }}</span>
+        </div>
+      </div>
+
+      <!-- Professional Upward Calendar Popup (Directly docked 8px above the card) -->
+      <div
+        class="datetime-popup-flyout notranslate"
+        *ngIf="isPopupOpen"
+        (click)="$event.stopPropagation()"
+      >
+        <!-- Header: Month Navigation + Today Button -->
+        <div class="popup-calendar-header">
+          <div class="month-nav-group">
+            <button type="button" class="cal-nav-btn" (click)="prevMonth($event)" title="Previous Month">
+              <i class="feather icon-chevron-left"></i>
+            </button>
+            <span class="calendar-month-heading">{{ calendarMonthName }}</span>
+            <button type="button" class="cal-nav-btn" (click)="nextMonth($event)" title="Next Month">
+              <i class="feather icon-chevron-right"></i>
+            </button>
+          </div>
+          <button type="button" class="today-action-btn" (click)="goToToday($event)">
+            Today
+          </button>
+        </div>
+
+        <!-- Weekdays Header Row -->
+        <div class="popup-calendar-weekdays">
+          <span *ngFor="let day of weekDays">{{ day }}</span>
+        </div>
+
+        <!-- Days Grid -->
+        <div class="popup-calendar-days-grid">
+          <span
+            *ngFor="let item of calendarDays"
+            class="popup-day-cell"
+            [class.is-outside-month]="!item.isCurrentMonth"
+            [class.is-current-day]="item.isToday"
+          >
+            {{ item.day }}
+          </span>
+        </div>
+
+        <!-- ERP Fiscal Summary Footer -->
+        <div class="popup-calendar-erp-footer">
+          <div class="footer-fy-group">
+            <span class="footer-fy-title">{{ financialYearText }}</span>
+            <span class="footer-dot">·</span>
+            <span class="footer-period-text">{{ periodText }}</span>
+          </div>
+          <span class="footer-status-tag">
+            <span class="footer-status-dot"></span>
+            {{ periodStatus }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,109 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+    <div class="container">
+        
+        <div class="section item_contents">
+            <h4>Batch Numbers</h4>
+            <div class="table-responsive" height> 
+              <table class="table table-bordered">
+              
+                <tr>
+                  <th>#</th>
+                  <th>Item No.</th>
+                  <th>Item Name</th>
+                  <th>Batch No</th>
+                  <th>Warehouse</th>
+                  <th>Quantity</th>
+                  
+                  <th>Allocated</th>
+                  <th>Batch Attribute 1</th>
+                  <th>Batch Attribute 2</th>
+                  <th>Status</th>
+                  <th>Expiration Date</th>
+                  <th>Mfr Date</th>
+                  <th>Admission Date</th>
+                  
+                  <th>Location</th>
+                  <th>System No</th>
+                  <th>Details</th>
+                   
+                </tr>
+             
+                <tr *ngFor="let sserial of serialNoItems; let i = index"  [ngClass]="{ 'highlight': sserial?.is_selected}" (click)="toggleSelected($event, sserial, i)">
+                  <td>{{ i + 1 }}</td>
+                  <td>{{sserial?.items.item_no}}</td>
+                  <td>{{sserial?.items.item_name}}</td>
+                  <td>{{sserial.batch}}</td>
+                  <td>{{sserial.warehouse?.warehouse_code}}</td>
+                  <td>{{sserial.qty}}</td>
+                  <td></td>
+                  <td>{{sserial.attribute1}}</td>
+                  <td>{{sserial.attribute2}}</td>
+                  <td>{{sserial.status}}</td>
+                  <td>{{sserial.expiration_date}}</td>
+                  <td>{{sserial.mfr_date}}</td>
+                  <td>{{sserial.admission_date}}</td>
+                  <td>{{sserial.location}}</td>
+                  <td></td>
+                  <td>{{sserial.details}}</td>
+                  
+                   
+                </tr>
+              
+            </table>
+          </div>
+          </div>
+        <!-- Rows from Documents Section -->
+        <div class="section item_contents ">
+          <h4>Transaction of Serial Number: {{selectedItems?.batch}}</h4>
+          <div class="table-responsive"> 
+            <table class="table table-bordered">
+         
+            
+                <tr>
+                    <th>#</th>
+                    <th>Doc. No.</th>
+                    <th>Doc. Row</th>
+                    <th>Date</th>
+                    <th>Whse Code</th>
+                    <th>G/L Acct/BP Code</th>
+                    <th>G/L Acct/BP Name</th>
+                    <th>Allocated</th>
+                    <th>Direction</th>
+                   
+                  </tr>
+           
+          
+              <tr >
+                <td>1</td>
+                <td>{{ selectedItems?.doc_no }}</td>
+                <td>{{ selectedItems?.base_id }}</td>
+                <td>{{ selectedItems?.doc_date | date }}</td>
+                <td>{{ selectedItems?.warehouse_code }}</td>
+                <td>{{ selectedItems?.vendor.code }}</td>
+                <td>{{ selectedItems?.vendor.name }}</td>
+                <td>{{ selectedItems?.allocated }}</td>
+                <td>{{ selectedItems?.direction }}</td>
+              </tr>
+            
+          </table>
+          </div>
+        </div>
+      
+        <!-- Created Batches Section -->
+        
+      
+        <!-- Summary Section -->
+        <!-- <div class="summary">
+          <label>Total Created : {{ selectedItems.total_created }}</label>
+          
+        </div> -->
+      
+        <!-- Action Buttons -->
+        <div class="actions">
+          <!-- <button (click)="onOk()">OK</button>
+          <button (click)="onCancel()">Cancel</button> -->
+        </div>
+      </div>
+      
+</app-modal>

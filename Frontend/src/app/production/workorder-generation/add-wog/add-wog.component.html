@@ -1,0 +1,767 @@
+<!-- <app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()"> -->
+<div class="row" >
+    <div class="col-xl-12">
+        <!-- <div class="text-right"><button type='button' class='btn btn-sm btn-primary' (click)="back()">Back</button>
+                </div> -->
+        <app-card cardTitle="{{title}}" [options]="false" loadCard="true" [iconButtonConfig]="iconButtonConfig"
+            #contentToDisplay blockClass="p-0">
+            <div><!-- <img id="bgImg" src="assets/images/homebg1.jpg"> -->
+
+                <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+                    <div class="form">
+                        <!-- <div class="logo"><img src="assets/images/logo6.png" height="77px" width="150px" alt="Logo" /><span> </span></div> -->
+                        <h2> </h2>
+
+                        <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+                            <div class="row col-sm-12">
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !location_id.valid }">
+                                    <label for="location_id" class="col-sm-4 ">Location</label>
+                                    <div class="col-sm-8 text-left">
+                                        <div class="input-group">
+                                            <select class="form-select" placeholder="Location" name="location_id"
+                                                [(ngModel)]="model.location_id" #location_id="ngModel">
+                                                <option *ngFor="let items of  location_list" [value]="items.id">{{
+                                                    items.name }}</option>
+                                            </select>
+                                            <button class="btn btn-outline-primary" type="button"
+                                                (click)="openAddLocationeModal()"><i
+                                                    class="feather icon-plus"></i></button>
+                                        </div>
+
+                                        <small *ngIf="f.submitted && !location_id.valid" class="text-danger">Location is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !wog_no.valid }">
+                                    <label for="wog_no" class="col-sm-4 ">No</label>
+
+                                    <div class="col-sm-8 text-left">
+                                        <input type="text" #findNo class="form-control form-control-sm"
+                                            placeholder=" No" name="wog_no" [(ngModel)]="model.wog_no"
+                                            #wog_no="ngModel" (keydown.enter)="onEnterKeyPressed($event)" required
+                                            [readonly]="isReadOnly" />
+                                        <small *ngIf="f.submitted && !wog_no.valid" class="text-danger">No is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !source_id.valid }">
+                                    <label for="source_id" class="col-sm-4 ">Source</label>
+                                    <div class="col-sm-8 text-left">
+                                        <div class="input-container  input-group">
+                                            <input type="hidden" placeholder="Vendor" name="source_id"
+                                                [(ngModel)]="model.source_id" #source_id="ngModel" >
+                                            <input #searchInput type="text" placeholder="Search..." class="form-control"
+                                            [(ngModel)]="model.item_no" (keydown)="onKeyDown($event, 'items')"
+                                                (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)">
+                                            <button type="button" class="btn btn-outline-primary search-icon"
+                                                [class.active]="searchIconActive" (click)="openAddModal('mainitems')"><i
+                                                    class="feather icon-search"></i></button>
+                                        </div>
+
+
+                                        <small *ngIf="f.submitted && !source_id.valid" class="text-danger">Source is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !document_date.valid }">
+                                    <label for="document_date" class="col-sm-4 ">Document Date</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="date" class="form-control form-control-sm"
+                                            placeholder="Document Date" name="document_date"
+                                            [(ngModel)]="model.document_date" #document_date="ngModel" />
+                                        <small *ngIf="f.submitted && !document_date.valid" class="text-danger">Document
+                                            Date is required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !mrp_scenerio.valid }">
+                                    <label for="mrp_scenerio" class="col-sm-4 ">MRP Scenerio</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="text" class="form-control form-control-sm" placeholder=" MRP Scenerio"
+                                            name="mrp_scenerio" [(ngModel)]="model.mrp_scenerio"
+                                            #mrp_scenerio="ngModel" required />
+                                        <small *ngIf="f.submitted && !mrp_scenerio.valid" class="text-danger"> MRP Scenerio
+                                            is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !status.valid }">
+                                    <label for="status" class="col-sm-4 ">Status</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="text" class="form-control form-control-sm" placeholder="Status"
+                                            name="status" [(ngModel)]="model.status" #status="ngModel" required
+                                            readonly />
+                                        <small *ngIf="f.submitted && !status.valid" class="text-danger">Status is
+                                            required</small>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !wip_tracking.valid }">
+                                    <label for="wip_tracking" class="col-sm-4 ">WIP Tracking?.</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="text" class="form-control form-control-sm" placeholder=" WIP Tracking"
+                                            name="wip_tracking" [(ngModel)]="model.wip_tracking" #wip_tracking="ngModel" required />
+                                        <small *ngIf="f.submitted && !wip_tracking.valid" class="text-danger"> WIP Tracking is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !wo_date.valid }">
+                                    <label for="wo_date" class="col-sm-4 ">Work Ord.Dt</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="date" class="form-control form-control-sm" placeholder=" Work Ord.Dt"
+                                            name="wo_date" [(ngModel)]="model.wo_date" #wo_date="ngModel" required />
+                                        <small *ngIf="f.submitted && !wo_date.valid" class="text-danger"> Work Ord.Dt is
+                                            required</small>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !consumption_type.valid }">
+                                    <label for="consumption_type" class="col-sm-4 col-form-label">
+                                        Indent/<br>Consumption Type
+                                    </label>                                    <div class="col-sm-8 text-left">
+                                        <input type="text" class="form-control form-control-sm" placeholder=" Indent/Consumption Type"
+                                            name="consumption_type" [(ngModel)]="model.consumption_type" #consumption_type="ngModel" required />
+                                        <small *ngIf="f.submitted && !consumption_type.valid" class="text-danger"> Indent/Consumption Type is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !start_date.valid }">
+                                    <label for="start_date" class="col-sm-4 ">Start Date</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="date" class="form-control form-control-sm" placeholder=" Start Date"
+                                            name="start_date" [(ngModel)]="model.start_date" #start_date="ngModel" required />
+                                        <small *ngIf="f.submitted && !start_date.valid" class="text-danger"> Start Date is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !committed_date.valid }">
+                                    <label for="committed_date" class="col-sm-4 ">Committed Date</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="date" class="form-control form-control-sm"
+                                            placeholder="Committed Date" name="committed_date"
+                                            [(ngModel)]="model.committed_date" #committed_date="ngModel" />
+                                        <small *ngIf="f.submitted && !committed_date.valid" class="text-danger">Committed
+                                            Date is required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !end_date.valid }">
+                                    <label for="end_date" class="col-sm-4 ">End Date</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="date" class="form-control form-control-sm"
+                                            placeholder="End Date" name="end_date"
+                                            [(ngModel)]="model.end_date" #end_date="ngModel" />
+                                        <small *ngIf="f.submitted && !end_date.valid" class="text-danger">End
+                                            Date is required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !due_date.valid }">
+                                    <label for="due_date" class="col-sm-4 ">Due Date</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="date" class="form-control form-control-sm"
+                                            placeholder="Due Date" name="due_date"
+                                            [(ngModel)]="model.due_date" #due_date="ngModel" />
+                                        <small *ngIf="f.submitted && !due_date.valid" class="text-danger">Due
+                                            Date is required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !wo_status.valid }">
+                                    <label for="wo_status" class="col-sm-4 ">WO Status</label>
+                                    <div class="col-sm-8 text-left">
+                                        <div class="input-group">
+                                            <input type="text" class="form-control form-control-sm"
+                                            placeholder="Invoice Date" name="wo_status"
+                                            [(ngModel)]="model.wo_status" #wo_status="ngModel" />
+                                            <!-- <select class="form-select" placeholder="WO Status"
+                                                name="wo_status" [(ngModel)]="model.wo_status"
+                                                #wo_status="ngModel">
+                                                <option *ngFor="let items of  model.vendor?.contactPersons"
+                                                    [value]="items.id">{{ items.contact_id }}</option>
+                                            </select> -->
+                                            <!-- <button class="btn btn-outline-primary" type="button" (click)="openAddLocationeModal()"><i class="feather icon-plus"></i></button> -->
+                                        </div>
+
+                                        <small *ngIf="f.submitted && !wo_status.valid"
+                                            class="text-danger">WO Status is required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !order_type.valid }">
+                                    <label for="order_type" class="col-sm-4 ">Order Type</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="text" class="form-control form-control-sm"
+                                            placeholder="Order Type" name="order_type"
+                                            [(ngModel)]="model.order_type" #order_type="ngModel" />
+                                        <small *ngIf="f.submitted && !order_type.valid" class="text-danger">Order Type
+                                             is required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !wo_series.valid }">
+                                    <label for="wo_series" class="col-sm-4 ">WO Series</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="text" class="form-control form-control-sm"
+                                            placeholder="WO Series" name="wo_series"
+                                            [(ngModel)]="model.wo_series" #wo_series="ngModel" />
+                                        <small *ngIf="f.submitted && !wo_series.valid" class="text-danger">WO Series is required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted  }">
+                                    <label for="show_wo_rej_qty" class="col-sm-6 ">
+                                        <input type="checkbox" id="show_wo_rej_qty"> Show Work Order Rej.Qty</label>
+                                    <label for="show_all_location_items" class="col-sm-6 ">
+                                        <input type="checkbox" id="show_all_location_items"> Show All Location
+                                        Items</label>
+
+                                    <!-- <small *ngIf="f.submitted  " class="text-danger">Delivery
+                                        Date is required</small> -->
+
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !posting_method.valid }">
+                                    <label for="posting_method" class="col-sm-4 ">Posting Method</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="text" class="form-control form-control-sm"
+                                            placeholder="Posting Method" name="posting_method"
+                                            [(ngModel)]="model.posting_method" #posting_method="ngModel" />
+                                        <small *ngIf="f.submitted && !posting_method.valid" class="text-danger">Vendor
+                                            Ref No is required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6">
+
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !make_order_stock.valid }">
+                                    <label for="make_order_stock" class="col-sm-4 ">Make To Order/Stock</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="text" class="form-control form-control-sm"
+                                            placeholder="Make To Order/Stock" name="make_order_stock"
+                                            [(ngModel)]="model.make_order_stock" #make_order_stock="ngModel" />
+                                        <small *ngIf="f.submitted && !make_order_stock.valid" class="text-danger">Vendor
+                                            Ref No is required</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 mb-3">
+
+
+                                <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+                                    <li class="nav-item" [ngbNavItem]="1">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Order Details</a>
+                                        <ng-template ngbNavContent>
+
+                                            <div class=" col-sm-12 row item_contents">
+
+
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <tr>
+                                                             <th>#</th>
+            <th>Order No</th>
+            <th>Status</th>
+            <th>Order Date</th>
+            <th>Valid Until</th>
+            <th>Customer Name</th>
+            <th>Sub Total</th>
+            <th>Discount</th>
+            <th>Tax</th>
+            <th>Total</th>
+            <th>Remarks</th>
+            <th>Sales Type</th>
+            <th>Action</th>
+
+
+                                                        </tr>
+
+
+                                                        <tr *ngFor="let order of model.items; let i = index">
+                                                             <th scope="row">{{ i + 1 }}</th>
+            <td>
+                <div class="input-group">
+                    <input #searchInput type="text" placeholder="Search..." class="form-control form-control-sm"
+                        (keydown)="onKeyDown($event, 'order_details', i)" [value]="order.order_no"
+                        (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)">
+                    <button type="button" class="btn btn-outline-primary search-icon" [class.active]="searchIconActive"
+                        (click)="openAddModal('salesorder', i)">
+                        <i class="feather icon-search"></i>
+                    </button>
+                </div>
+            </td>
+            <td>{{ order.status }}</td>
+            <td>{{ order.order_date | date }}</td>
+            <td>{{ order.valid_until | date }}</td>
+            <td>{{ order.name }}</td>
+            <td>{{ order.sub_total | number: '1.2-2' }}</td>
+            <td>{{ order.discount | number: '1.2-2' }}</td>
+            <td>{{ order.tax | number: '1.2-2' }}</td>
+            <td>{{ order.total | number: '1.2-2' }}</td>
+            <td>{{ order.remarks }}</td>
+            <td>{{ order.sales_type }}</td>
+            <td>
+                <!-- <button type="button" class="btn btn-sm btn-link-danger" 
+                    *ngIf="model.order_details.length != (i+1)" 
+                    (click)="deleteOrder(order, i)">
+                    <i class="fas fa-trash-alt"></i>
+                </button> -->
+            </td>
+                                                        </tr>
+                                                        <tr *ngFor="let i of emptyRows; let last = last">
+                                                            <th>&nbsp;</th>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                           
+                                           
+                                                       
+                                                          
+                                                        </tr>
+
+                                                    </table>
+
+                                                </div>
+
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                    <!-- <li class="nav-item" [ngbNavItem]="2">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Note</a>
+                                        <ng-template ngbNavContent>
+                                            <div class="row col-sm-12">
+                                                <div class="form-group row col-sm-12"
+                                                    [ngClass]="{ 'has-error': f.submitted && !remarks.valid }">
+                                                    <label for="remarks" class="col-sm-4 ">Notes</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <textarea class="form-control form-control-sm"
+                                                            placeholder="Remarks" name="pr_bom_type"
+                                                            [(ngModel)]="model.remarks" #remarks="ngModel"
+                                                            required></textarea>
+                                                        <small *ngIf="f.submitted && !remarks.valid"
+                                                            class="text-danger">Remarks is required</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+
+                                    <li class="nav-item" [ngbNavItem]="3">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Attachments</a>
+                                        <ng-template ngbNavContent>
+                                            <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+                                                [attachData]="model.attachments_list"></app-attachments>
+
+                                        </ng-template>
+                                    </li> -->
+                                    <li class="nav-item" [ngbNavItem]="4">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Summary</a>
+                                        <ng-template ngbNavContent>
+                                            <div class=" col-sm-12 row item_contents">
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <tr>
+
+
+                                                            <th>#</th>
+                                                            <th>Selected</th>
+                                                            <th>Item code</th>
+                                                            <th>Item Name</th>
+                                                            <th>UOM</th>
+                                                            <th>ThickNess</th>
+                                                            <th>Length</th>
+                                                            <th>Width</th>
+                                                            <th>No of Sheet</th>
+                                                            <th>Total Mtrs</th>
+                                                            <th>GSM</th>
+                                                            <th>MPa</th>
+                                                            <th>ThickNess Bottom</th>
+                                                            <th>ThickNess Top</th>
+                                                            <th>UOM Code</th>
+                                                            <th>Drawing No</th>
+                                                            <th>WO Qty</th>
+                                                            <th>MTO Qty</th>
+                                                            <th>MTS Qty</th>
+                                                            <th>Alternate BOMNo</th>
+                                                            <th>Location</th>
+                                                            <th>WIP Tracking?</th>
+                                                            <th>Indent/Consumption Type.</th>
+                                                            <th>Order Type</th>
+                                                            <th>WhsCode</th>
+                                                            <th>Work Ord.Dt</th>
+                                                            <th>Committed Date</th>
+                                                            <th>Due Date</th>
+                                                            <th>Start Date</th>
+                                                            <th>End Date</th>
+                                                            <th>WO Status</th>
+                                                            <th>Project*</th>
+                                                            <th>PrjName*</th>
+                                                            <th>Dimensions1*</th>
+                                                            <th>Dimensions1*</th>
+                                                            <th>Dimensions2*</th>
+                                                            <th>Dimensions2*</th>
+                                                            <th>Dimensions3*</th>
+                                                            <th>Dimensions3*</th>
+                                                            <th>Dimensions4*</th>
+                                                            <th>Dimensions4*</th>
+                                                            <th>Dimensions5*</th>
+                                                            <th>Dimensions5*</th>
+                                                            <th>Remarks</th>
+                                                            <th>SAP WONo</th>
+                                                            <th>SAP WOEntry</th>
+                                                            <th>WONo</th>
+                                                            <th>WOEntry</th>
+
+
+
+
+                                                        </tr>
+                                                        <tr *ngFor="let i of emptyRows; let last = last">
+                                                            <th>&nbsp;</th>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                        </tr>
+
+                                                    </table>
+                                                    <!-- <app-data-table 
+                                                   
+                                                    
+                                                    [headers]="tableMachineHeaders"  
+                                                     [tableData]="model.bom_details" 
+                                                     
+                                                     ></app-data-table> -->
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                    <li class="nav-item" [ngbNavItem]="5">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Input Details</a>
+                                        <ng-template ngbNavContent>
+                                            <div class=" col-sm-12 row item_contents">
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <tr>
+
+                                                            <th>#</th>
+                                                            <th>ChildNum</th>
+                                                            <th>Referene ID</th>
+                                                            <th>Selected</th>
+                                                            <th>ItemCode *</th>
+                                                            <th>ItemName</th>
+                                                            <th>UOM</th>
+                                                            <th>BOM Qty</th>
+                                                            <th>BaseQty</th>
+                                                            <th>PlanQty *</th>
+                                                            <th>WhsCode*</th>
+                                                            <th>IssWhs*</th>
+                                                            <th>Scrap Item</th>
+                                                            <th>Scrap Qty</th>
+                                                            <th>Scrap UOM</th>
+                                                            <th>Remarks</th>
+
+
+
+
+                                                        </tr>
+                                                        <tr *ngFor="let i of emptyRows; let last = last">
+                                                            <th>&nbsp;</th>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                        </tr>
+
+                                                    </table>
+
+                                                </div>
+                                            </div>
+                                            <!-- <div class="table-responsive">
+                                                    <app-data-table [headers]="tableToolsHeaders"
+                                                        [tableData]="model.bom_details"></app-data-table>
+                                                </div> -->
+                                        </ng-template>
+                                    </li>
+                                    <li class="nav-item" [ngbNavItem]="6    ">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Batch Allocations</a>
+                                        <ng-template ngbNavContent>
+                                            <div class=" col-sm-12 row item_contents">
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <tr>
+
+                                                            <th>#</th>
+                                                            <th>Selected</th>
+                                                            <th>ItemCode *</th>
+                                                            <th>ItemName</th>
+                                                            <th>Serial/BatchNo</th>
+                                                            <th>WhsCode</th>
+                                                            <th>Mfr SerialNo</th>
+                                                            <th>Lot Number</th>
+                                                            <th>Stock</th>
+                                                            <th>Quantity</th>
+                                                            <th>No of Sheet</th>
+                                                            <th>Total Mtrs</th>
+                                                            <th>Expiration Date</th>
+                                                            <th>Mnfr Date</th>
+                                                            <th>Admission Date</th>
+                                                            <th>Mfr Warranty Start</th>
+                                                            <th>Mfr Warranty End</th>
+                                                            <th>Weight</th>
+                                                            <th>Length</th>
+                                                            <th>Width</th>
+                                                            <th>Height</th>
+                                                            <th>Density</th>
+                                                            <th>ID</th>
+                                                            <th>OD</th>
+                                                            <th>ThickNess</th>
+                                                            <th>GSM</th>
+                                                            <th>MPa</th>
+                                                            <th>ThickNess (Bottom)</th>
+                                                            <th>ThickNess (Top)</th>
+                                                            <th>Details</th>
+
+
+
+
+                                                        </tr>
+                                                        <tr *ngFor="let i of emptyRows; let last = last">
+                                                            <th>&nbsp;</th>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+
+                                                        </tr>
+
+                                                    </table>
+
+                                                </div>
+                                            </div>
+                                            <!-- <div class="table-responsive">
+                                                    <app-data-table [headers]="tableBomHeaders"
+                                                        [tableData]="model.bom_details"></app-data-table>
+                                                </div> -->
+                                        </ng-template>
+                                    </li>
+                                    <!-- <li class="nav-item" [ngbNavItem]="2">
+                                            <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                                aria-selected="true">By-Product Details</a>
+                                            <ng-template ngbNavContent>
+                                            </ng-template>
+                                        </li> -->
+                                </ul>
+                                <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                            </div>
+
+                            <div class="form-group col-sm-12  row">
+
+
+
+                                <div class="row col-sm-6">
+                                    <div class="form-group row"
+                                        [ngClass]="{ 'has-error': f.submitted && !prepared_by.valid }">
+                                        <label for="prepared_by" class="col-sm-6 ">Prepared By</label>
+                                        <div class="col-sm-6 text-left">
+                                            <input type="text" class="form-control form-control-sm text-right"
+                                                placeholder="Prepared By" name="prepared_by" [(ngModel)]="model.prepared_by"
+                                                #prepared_by="ngModel" readonly />
+                                            <small *ngIf="f.submitted && !prepared_by.valid" class="text-danger"> Prepared By is required</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row "
+                                        [ngClass]="{ 'has-error': f.submitted && !remarks .valid }">
+                                        <label for="remarks " class="col-sm-6 ">Remarks</label>
+
+                                        <div class="col-sm-6 text-left">
+                                            <input type="text" class="form-control form-control-sm text-right"
+                                                placeholder="Remarks " name="remarks " [(ngModel)]="model.remarks "
+                                                #remarks="ngModel" readonly />
+                                            <small *ngIf="f.submitted && !remarks .valid" class="text-danger">Remarks
+                                                is required</small>
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class=" row col-sm-6">
+                                    <div class="form-group row  " [ngClass]="{ 'has-error': f.submitted }">
+                                        <label for="show_items" class="col-sm-6 "><input type="checkbox"
+                                                id="show_items"> Show Items</label>
+
+                                    </div>
+                                    <div class="form-group row  " [ngClass]="{ 'has-error': f.submitted  }">
+                                        <label for="show_wo" class="col-sm-6 "><input type="checkbox"
+                                                id="show_wo"> Show WO Details</label>
+
+                                    </div>
+                                    <div class="form-group row  " [ngClass]="{ 'has-error': f.submitted  }">
+                                        <label for="show_base" class="col-sm-6 "><input type="checkbox"
+                                                id="show_base"> Show Base Details</label>
+
+                                    </div>
+                                    <div class="form-group row  " [ngClass]="{ 'has-error': f.submitted  }">
+                                        <label for="show_dimension" class="col-sm-6 "><input type="checkbox"
+                                                id="show_dimension"> Show Dimension</label>
+
+                                    </div>
+                                    <div class="form-group row  " [ngClass]="{ 'has-error': f.submitted  }">
+                                        <label for="select_all" class="col-sm-6 "><input type="checkbox"
+                                                id="select_all"> Select All</label>
+
+                                    </div>
+                                </div>
+
+
+
+                            </div>
+                            <div class="form-group row">
+                                <div class="col-sm-2 text-left">
+                                    <button [disabled]="loading" class="btn btn-sm btn-primary">{{btnName}} <i
+                                            class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                                    <button type="button" [disabled]="loading" class="btn btn-sm btn-danger">Cancel <i
+                                            class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                                </div>
+                                <div class="col-sm-10 text-right">
+                                    <button type="button" [disabled]="loading" class="btn btn-sm btn-primary">Input Items<i class="fa fa-spinner fa-spin fa-fw"
+                                            *ngIf="loading"></i></button>
+                                    <button type="button" [disabled]="loading" class="btn btn-sm btn-primary">Item Details<i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                                    <button type="button" [disabled]="loading" class="btn btn-sm btn-primary"
+                                        (click)="openAddModal('machine')">Selection Window <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                                   
+                                    <!-- <div class="btn-group mb-2 me-2" ngbDropdown [placement]="'bottom-left'">
+                                            <button class="btn btn-sm btn-warning" ngbDropdownToggle type="button"
+                                                [disabled]="!model.vendor_id">
+                                                Copy From
+                                            </button>
+                                            <div ngbDropdownMenu>
+    
+                                                <a class="dropdown-item" href="javascript:"
+                                                    (click)="openAddModal('orders')">Purchase Orders</a>
+                                                <a class="dropdown-item" href="javascript:"
+                                                    (click)="openAddModal('receipt')">Purchase Receipt</a>
+                                            </div>
+                                        </div> -->
+                                </div>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+
+        </app-card>
+    </div>
+</div>
+<!-- </app-modal> -->
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

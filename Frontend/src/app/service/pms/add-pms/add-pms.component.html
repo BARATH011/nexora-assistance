@@ -1,0 +1,693 @@
+<!-- <div class="row">
+  <div class="col-xl-12">
+    <app-card [cardTitle]="title" [options]="false" [iconButtonConfig]="iconButtonConfig" #contentToDisplay
+      blockClass="p-0">
+      <div>
+        <div class="container" #printContent (contextmenu)="onMainRightClick($event)"> -->
+<ng-container [ngTemplateOutlet]="viewMode ? modalTemplate : pageTemplate"></ng-container>
+
+<ng-template #modalTemplate>
+  <app-modal [modalHeader]="title" [loading]="loading" [footer]="false" (onSubmitForm)="back()">
+    <div class="container" #printContent>
+      <ng-container *ngTemplateOutlet="contentTemplate"></ng-container>
+    </div>
+  </app-modal>
+</ng-template>
+
+<ng-template #pageTemplate>
+  <div class="row">
+    <div class="col-xl-12">
+      <app-card [cardTitle]="title" [options]="false" [iconButtonConfig]="iconButtonConfig" blockClass="p-0">
+        <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+          <ng-container *ngTemplateOutlet="contentTemplate"></ng-container>
+        </div>
+      </app-card>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #contentTemplate>
+  <div class="form">
+    <h2></h2>
+    <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+
+      <div class="row col-sm-12">
+        <!-- Left Column -->
+        <div class="col-sm-6">
+          <!-- Customer Code -->
+
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !customer_id.valid }">
+            <label for="customer_id" class="col-sm-4 required">Customer Code</label>
+            <div class="col-sm-8 text-left">
+              <div class="input-container input-group">
+                <input type="hidden" placeholder="Customer" name="customer_id" [(ngModel)]="model.customer_id"
+                  #customer_id="ngModel" required>
+
+                <!-- Customer Code with eye icon near value -->
+                <div class="customer-code-box form-control form-control-sm">
+                  <span>{{ model.customer?.code }}</span>
+                  <i *ngIf="model.customer_id" class="fas fa-eye customer-eye-icon" title="View Customer"
+                    (click)="viewCustomerDetails()"></i>
+                </div>
+
+                <button type="button" class="btn btn-outline-primary search-icon" [class.active]="searchIconActive"
+                  (click)="openAddModal('customer')" [disabled]="is_disabled">
+                  <i class="feather icon-search"></i>
+                </button>
+              </div>
+
+              <small *ngIf="f.submitted && !customer_id.valid" class="text-danger">
+                Customer is required
+              </small>
+
+              <input type="hidden" placeholder="tax_applicable" name="tax_applicable" [(ngModel)]="model.tax_applicable"
+                #tax_applicable="ngModel" readonly>
+            </div>
+          </div>
+
+          <!-- Customer Name -->
+          <div class="form-group row">
+            <label for="customer_name" class="col-sm-4">Customer Name</label>
+            <div class="col-sm-8 text-left">
+              <input type="text" class="form-control form-control-sm" placeholder="Customer Name" name="customer_name"
+                [(ngModel)]="model.customer_name" [readonly]="copiedFromDocument || !canEdit" />
+            </div>
+          </div>
+
+          <!-- Contact Person -->
+          <div class="form-group row">
+            <label for="contact_person" class="col-sm-4">Contact Person</label>
+            <div class="col-sm-8 text-left">
+              <input type="text" class="form-control form-control-sm" placeholder="Contact Person" name="contact_person"
+                [(ngModel)]="model.contact_person" [readonly]="copiedFromDocument || !canEdit" />
+            </div>
+          </div>
+
+          <!-- Mobile Num -->
+          <div class="form-group row">
+            <label for="mobile_num" class="col-sm-4">Mobile Num</label>
+            <div class="col-sm-8 text-left">
+              <input type="text" class="form-control form-control-sm" placeholder="Mobile Number" name="mobile_num"
+                [(ngModel)]="model.mobile_num" [readonly]="copiedFromDocument || !canEdit" />
+            </div>
+          </div>
+
+          <!-- Email ID -->
+          <div class="form-group row">
+            <label for="email_id" class="col-sm-4">Email ID</label>
+            <div class="col-sm-8 text-left">
+              <input type="email" class="form-control form-control-sm" placeholder="Email ID" name="email_id"
+                [(ngModel)]="model.email_id" [readonly]="copiedFromDocument || !canEdit" />
+            </div>
+          </div>
+          <div class="form-group row">
+            <label for="visits_allowed" class="col-sm-4">Visits Allowed</label>
+            <div class="col-sm-8 text-left">
+              <input type="number" class="form-control form-control-sm" name="visits_allowed"
+                [(ngModel)]="model.visits_allowed" (ngModelChange)="populateVisitRows()" min="0" [readonly]="visitsAllowedLocked" />
+            </div>
+          </div>
+          <!-- Branch / Location -->
+          <div class="form-group row">
+            <label for="branch_location" class="col-sm-4">Branch / Location</label>
+            <div class="col-sm-8 text-left">
+              <textarea class="form-control form-control-sm" rows="2" placeholder="Branch / Location"
+                name="branch_location" [(ngModel)]="model.branch_location" [readonly]="copiedFromDocument || !canEdit"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-sm-6">
+          <!-- Contract No -->
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !pms_no.valid }">
+            <label for="pms_no" class="col-sm-4 required">PMS No</label>
+            <div class="col-sm-8 text-left">
+              <input type="text" #findNo class="form-control form-control-sm" placeholder="Contract No" name="pms_no"
+                [(ngModel)]="model.pms_no" #pms_no="ngModel" (keydown.enter)="onEnterKeyPressed($event)"
+                [readonly]="isReadOnly || viewMode" required />
+              <small *ngIf="f.submitted && !pms_no.valid" class="text-danger">Contract No is
+                required</small>
+            </div>
+          </div>
+
+          <!-- Contract Date -->
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !document_date.valid }">
+            <label for="document_date" class="col-sm-4 required">Document Date</label>
+            <div class="col-sm-8 text-left">
+              <input type="date" class="form-control form-control-sm" name="document_date"
+                [(ngModel)]="model.document_date" #document_date="ngModel" required [max]="model.posting_date"
+                [readonly]="!canEdit" />
+              <small *ngIf="f.submitted && !document_date.valid" class="text-danger">Document Date is
+                required</small>
+            </div>
+          </div>
+
+          <!--posting Date-->
+          <div class="form-group row" [ngClass]="{'has-error': f.submitted && !posting_date.valid}">
+            <label for="posting_date" class="col-sm-4 required">Posting Date</label>
+            <div class="col-sm-8 text-left">
+              <input type="date" class="form-control form-control-sm" placeholder="Posting Date" name="posting_date"
+                [(ngModel)]="model.posting_date" #posting_date="ngModel" [min]="model.document_date"
+                [readonly]="!canEdit" />
+              <small *ngIf="f.submitted && !posting_date.valid" class="text-danger">Posting Date is
+                required</small>
+            </div>
+          </div>
+
+          <!-- Contract Type -->
+          <!-- <div class="form-group row">
+                    <label for="contract_type" class="col-sm-4">Contract Type</label>
+                    <div class="col-sm-8 text-left">
+                      <select class="form-select form-control-sm" name="contract_type"
+                        [(ngModel)]="model.contract_type">
+                        <option *ngFor="let item of contract_type_list" [value]="item.id">{{item.name}}</option>
+                      </select>
+                    </div>
+                  </div> -->
+
+          <!-- Service Type -->
+          <!-- <div class="form-group row">
+                    <label for="service_type" class="col-sm-4">Service Type</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="text" class="form-control form-control-sm" placeholder="Service Type" 
+                        name="service_type" [(ngModel)]="model.service_type" />
+                    </div>
+                  </div> -->
+
+          <!-- Contract Period From -->
+          <div class="form-group row">
+            <label for="start_date" class="col-sm-4">Contract Period From</label>
+            <div class="col-sm-8 text-left">
+              <input type="date" class="form-control form-control-sm" name="start_date" [(ngModel)]="model.start_date" (ngModelChange)="populateVisitRows()"
+                [readonly]="!canEdit" />
+            </div>
+          </div>
+
+          <!-- Contract Period To -->
+          <div class="form-group row">
+            <label for="end_date" class="col-sm-4">Contract Period To</label>
+            <div class="col-sm-8 text-left">
+              <input type="date" class="form-control form-control-sm" name="end_date" [(ngModel)]="model.end_date"
+                [readonly]="!canEdit" />
+            </div>
+          </div>
+
+          <!-- Contract Status -->
+          <div class="form-group row">
+            <label for="status" class="col-sm-4"> Status</label>
+            <div class="col-sm-8 text-left">
+              <input type="text" class="form-control form-control-sm" placeholder="Contract Status" name="status"
+                [(ngModel)]="model.status" readonly />
+            </div>
+          </div>
+          <div class="form-group row">
+  <label for="invoice_no" class="col-sm-4">Invoice No.</label>
+  <div class="col-sm-8 text-left">
+    <input type="text" class="form-control form-control-sm" placeholder="Invoice Number" name="invoice_no"
+      [(ngModel)]="model.invoice_no" [readonly]="invoiceLocked" />
+  </div>
+</div>
+<div class="form-group row">
+  <label for="invoice_date" class="col-sm-4">Invoice Date</label>
+  <div class="col-sm-8 text-left">
+    <input type="date" class="form-control form-control-sm" name="invoice_date"
+      [(ngModel)]="model.invoice_date" (ngModelChange)="onInvoiceDateChange()"
+      [max]="MAX_INVOICE_DATE"
+      [readonly]="invoiceLocked" />
+  </div>
+</div>
+        </div>
+      </div>
+
+      <!-- Tabs Section -->
+      <!-- Tabs Section -->
+      <div class="col-sm-12 mb-3">
+        <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+          <!-- Customer Details Tab (SAME fields but now under customer_details object) -->
+          <!-- Items / Equipment Information Tab -->
+          <li class="nav-item" [ngbNavItem]="0">
+            <a class="nav-link" ngbNavLink>Items</a>
+            <ng-template ngbNavContent>
+              <div class="col-sm-12 row item_contents">
+                <div class="table-responsive">
+                  <table class="table table-bordered">
+                    <tr>
+                      <th rowspan="3">S.No</th>
+                      <th rowspan="3">Item No</th>
+                      <th rowspan="3">Item Name</th>
+                      <th rowspan="3">UOM</th>
+                      <th rowspan="3">Qty</th>
+                      <th colspan="4">Warranty Period</th>
+                      <th rowspan="3">Remarks</th>
+                      <th rowspan="3"></th>
+                    </tr>
+                    <tr>
+                      <th colspan="2" class="table-header-sticky-row2">Motor</th>
+                      <th colspan="2" class="table-header-sticky-row2">Other Parts</th>
+                    </tr>
+                    <tr>
+                      <th>Start Date</th>
+                      <th>End Date</th>
+                      <th>Start Date</th>
+                      <th>End Date</th>
+                    </tr>
+                    <tr *ngFor="let item of model.equipment_info; let i = index; trackBy: trackById">
+                      <th scope="row">{{ i + 1 }}</th>
+                      <td>
+                        <div class="input-group w-7">
+                          <input #searchInput type="text" placeholder="Item No" class="form-control form-control-sm"
+                            (keydown)="onKeyDown($event, 'items', i)" [value]="item.item_no || ''"
+                            (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)" readonly>
+                          <button type="button" class="btn btn-outline-primary search-icon" *ngIf="canEdit"
+                            [class.active]="searchIconActive" (click)="openAddModal('items', i)">
+                            <i class="feather icon-search"></i>
+                          </button>
+                        </div>
+                      </td>
+                      <td>{{ item.item_name }}</td>
+                      <td>{{ item.uom_name || item.uom }}</td>
+                      <td>
+                        <input type="number" class="border_none text-right form-control-sm" min="0"
+                          [(ngModel)]="item.qty" name="qty_{{i}}" placeholder="" [readonly]="!canEdit">
+                      </td>
+                      <td>{{(item.motor_warranty_period_start_date | dateFormat) ||
+                        'N/A'}}</td>
+                      <td>{{(item.motor_warranty_period_end_date | dateFormat) ||
+                        'N/A'}}</td>
+                      <td>{{(item.other_parts_warranty_period_start_date |
+                        dateFormat) || 'N/A'}}</td>
+                      <td>{{(item.other_parts_warranty_period_end_date |
+                        dateFormat) || 'N/A'}}</td>
+
+                      <td>
+                        <input type="text" class="border_none form-control-sm" [(ngModel)]="item.remarks"
+                          style="width: 100%;" name="item_remarks_{{i}}" placeholder="" [readonly]="!canEdit">
+                      </td>
+                      <td>
+                        <button type="button" class="btn btn-sm btn-link-danger" *ngIf="canEdit && item.item_no != ''"
+                          (click)="deleteItem(item, i)" [disabled]="is_disabled">
+                          <i class="fas fa-trash-alt"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </div>
+            </ng-template>
+          </li>
+
+          <!-- Service Coverage Details Tab -->
+          <!-- Service Coverage Details Tab -->
+          <li class="nav-item" [ngbNavItem]="2">
+            <a class="nav-link" ngbNavLink>Service Coverage Details</a>
+            <ng-template ngbNavContent>
+              <div class="col-sm-12 row">
+
+                <div class="form-group row col-sm-6">
+                  <label class="col-sm-4">No of Visits</label>
+                  <div class="col-sm-8">
+                    <input type="number" class="form-control form-control-sm" name="no_of_visits_count"
+                      [value]="visitCount" readonly />
+                  </div>
+                </div>
+
+                <!-- <div class="col-sm-12 mb-2" *ngIf="canEdit">
+                  <button type="button" class="btn btn-sm btn-primary" (click)="addVisitRow()"
+                    [disabled]="!canAddVisit">
+                    <i class="feather icon-plus"></i> Add Visit
+                  </button>
+                </div> -->
+
+                <div class="col-sm-12 table-responsive">
+                  <table class="table table-bordered">
+                    <tr>
+                      <th style="width:60px;">S.No</th>
+                      <th>Planned Visit Date</th>
+                      <th>Actual Visit Date</th>
+                      <th>Engineer</th>
+                      <th>Remarks</th>
+                      <th style="width:120px;">Status</th>
+                      <th style="width:60px;"></th>
+                    </tr>
+                    <tr *ngFor="let v of model.visit_details; let i = index; trackBy: trackById">
+                      <th scope="row">{{ i + 1 }}</th>
+                      <td>
+                        <input type="date" class="form-control form-control-sm" name="visit_planned_{{i}}"
+                          [(ngModel)]="v.planned_date" (ngModelChange)="onVisitDateChange(v)"
+                          [readonly]="!canEdit || isVisitLocked(v)" />
+                      </td>
+                      <td>
+                        <input type="date" class="form-control form-control-sm" name="visit_actual_{{i}}"
+                          [(ngModel)]="v.actual_date" (ngModelChange)="onVisitDateChange(v)"
+                          [readonly]="!canEdit || isVisitLocked(v) || !v.planned_date" />
+                      </td>
+                      <td>
+                        <div class="input-group w-7">
+                          <input type="text" class="form-control form-control-sm" placeholder="Choose Engineer"
+                            [value]="v.engineer_name || ''" readonly />
+                          <button type="button" class="btn btn-outline-primary search-icon"
+                            *ngIf="canEdit && !isVisitLocked(v)" (click)="openAddModal('visit_engineer', i)">
+                            <i class="feather icon-search"></i>
+                          </button>
+                        </div>
+                      </td>
+                      <td>
+                        <input type="text" class="form-control form-control-sm" name="visit_remarks_{{i}}"
+                          [(ngModel)]="v.remarks" [readonly]="!canEdit || isVisitLocked(v)" />
+                      </td>
+                      <td>
+                        <span class="badge" [ngClass]="{
+        'bg-success': getVisitStatus(v) === 'On Time',
+        'bg-info': getVisitStatus(v) === 'Prior',
+        'bg-danger': getVisitStatus(v) === 'Delay'
+      }">{{ getVisitStatus(v) }}</span>
+                      </td>
+                      <td>
+                        <button type="button" class="btn btn-sm btn-link-danger" *ngIf="canEdit && !isVisitLocked(v)"
+                          (click)="deleteVisit(v, i)">
+                          <i class="fas fa-trash-alt"></i>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr *ngIf="!model.visit_details?.length">
+                      <td colspan="7" class="text-center">No visits added yet</td>
+                    </tr>
+                  </table>
+                </div>
+
+              </div>
+            </ng-template>
+          </li>
+
+          <!-- Spare & Billing Terms Tab -->
+          <!-- <li class="nav-item" [ngbNavItem]="3">
+                    <a class="nav-link" ngbNavLink>Spare & Billing Terms</a>
+                    <ng-template ngbNavContent>
+                      <div class="col-sm-12 row">
+                        <div class="form-group row col-sm-6">
+                          <label class="col-sm-4">Spares Included</label>
+                          <div class="col-sm-8">
+                            <select class="form-select form-control-sm" name="spare_billing.spares_included"
+                              [(ngModel)]="model.spare_billing.spares_included">
+                              <option *ngFor="let item of yes_no_list" [value]="item">{{item}}</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div class="form-group row col-sm-6">
+                          <label class="col-sm-4">Spares Discount %</label>
+                          <div class="col-sm-8">
+                            <input type="number" class="form-control form-control-sm"
+                              name="spare_billing.spares_discount_percentage"
+                              [(ngModel)]="model.spare_billing.spares_discount_percentage" min="0" max="100"
+                              step="0.01" />
+                          </div>
+                        </div>
+
+                        <div class="form-group row col-sm-6">
+                          <label class="col-sm-4">Consumables Included</label>
+                          <div class="col-sm-8">
+                            <select class="form-select form-control-sm" name="spare_billing.consumables_included"
+                              [(ngModel)]="model.spare_billing.consumables_included">
+                              <option *ngFor="let item of yes_no_list" [value]="item">{{item}}</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div class="form-group row col-sm-6">
+                          <label class="col-sm-4">Labour Charges Included</label>
+                          <div class="col-sm-8">
+                            <select class="form-select form-control-sm" name="spare_billing.labour_charges_included"
+                              [(ngModel)]="model.spare_billing.labour_charges_included">
+                              <option *ngFor="let item of yes_no_list" [value]="item">{{item}}</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div class="form-group row col-sm-6">
+                          <label class="col-sm-4">Travel Charges Included</label>
+                          <div class="col-sm-8">
+                            <select class="form-select form-control-sm" name="spare_billing.travel_charges_included"
+                              [(ngModel)]="model.spare_billing.travel_charges_included">
+                              <option *ngFor="let item of yes_no_list" [value]="item">{{item}}</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-template>
+                  </li> -->
+
+          <!-- Commercial Payment Details Tab -->
+          <!-- <li class="nav-item" [ngbNavItem]="4">
+                    <a class="nav-link" ngbNavLink>Commercial Payment Details</a>
+                    <ng-template ngbNavContent>
+                      <div class="col-sm-12 row">
+                        <div class="form-group row col-sm-6">
+                          <label class="col-sm-4">Contract Value</label>
+                          <div class="col-sm-8">
+                            <input type="number" class="form-control form-control-sm"
+                              name="commercial_payment.contract_value"
+                              [(ngModel)]="model.commercial_payment.contract_value" min="0" step="0.01"
+                              (change)="calculateTotalAmount()" />
+                          </div>
+                        </div>
+
+                        <div class="form-group row col-sm-6">
+                          <label class="col-sm-4">GST %</label>
+                          <div class="col-sm-8">
+                            <input type="number" class="form-control form-control-sm"
+                              name="commercial_payment.gst_percentage"
+                              [(ngModel)]="model.commercial_payment.gst_percentage" min="0" max="100" step="0.01"
+                              (change)="calculateTotalAmount()" />
+                          </div>
+                        </div>
+
+                        <div class="form-group row col-sm-6">
+                          <label class="col-sm-4">Total Contract Amount</label>
+                          <div class="col-sm-8">
+                            <input type="text" class="form-control form-control-sm"
+                              name="commercial_payment.total_contract_amount"
+                              [(ngModel)]="model.commercial_payment.total_contract_amount" readonly />
+                          </div>
+                        </div>
+
+                        <div class="form-group row col-sm-6">
+                          <label class="col-sm-4">Billing Frequency</label>
+                          <div class="col-sm-8">
+                            <select class="form-select form-control-sm" name="commercial_payment.billing_frequency"
+                              [(ngModel)]="model.commercial_payment.billing_frequency">
+                              <option *ngFor="let item of billing_frequency_list" [value]="item">{{item}}</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div class="form-group row col-sm-12">
+                          <label class="col-sm-2">Payment Terms</label>
+                          <div class="col-sm-10">
+                            <textarea class="form-control form-control-sm" rows="2"
+                              name="commercial_payment.payment_terms"
+                              [(ngModel)]="model.commercial_payment.payment_terms"></textarea>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-template>
+                  </li> -->
+
+          <!-- SLA, Penalty & Exclusions Tab -->
+          <!-- <li class="nav-item" [ngbNavItem]="5">
+      <a class="nav-link" ngbNavLink>SLA, Penalty & Exclusions</a>
+      <ng-template ngbNavContent>
+        <div class="col-sm-12 row">
+          <div class="form-group row col-sm-6">
+            <label class="col-sm-4">SLA Applicable</label>
+            <div class="col-sm-8">
+              <select class="form-select form-control-sm" 
+                name="sla_penalty.sla_applicable" 
+                [(ngModel)]="model.sla_penalty.sla_applicable">
+                <option *ngFor="let item of yes_no_list" [value]="item">{{item}}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group row col-sm-6">
+            <label class="col-sm-4">Penalty Applicable</label>
+            <div class="col-sm-8">
+              <select class="form-select form-control-sm" 
+                name="sla_penalty.penalty_applicable" 
+                [(ngModel)]="model.sla_penalty.penalty_applicable">
+                <option *ngFor="let item of yes_no_list" [value]="item">{{item}}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group row col-sm-6">
+            <label class="col-sm-4">Penalty % or Amount</label>
+            <div class="col-sm-8">
+              <input type="text" class="form-control form-control-sm" 
+                name="sla_penalty.penalty_percentage_or_amount" 
+                [(ngModel)]="model.sla_penalty.penalty_percentage_or_amount" />
+            </div>
+          </div>
+
+          <div class="form-group row col-sm-12">
+            <label class="col-sm-2">Service Exclusions</label>
+            <div class="col-sm-10">
+              <textarea class="form-control form-control-sm" rows="3" 
+                name="sla_penalty.service_exclusions" 
+                [(ngModel)]="model.sla_penalty.service_exclusions"></textarea>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </li> -->
+
+          <!-- Internal Controls Tab -->
+          <!-- <li class="nav-item" [ngbNavItem]="6">
+                    <a class="nav-link" ngbNavLink>Assigned Engineers</a>
+                    <ng-template ngbNavContent>
+                      <div class="col-sm-12 row">
+                        <div class="form-group row col-sm-6">
+                          <label class="col-sm-4">Assigned Service Manager</label>
+                          <div class="col-sm-8">
+                            <div class="input-container input-group">
+                              <input type="text" placeholder="Choose From List" class="form-control form-control-sm"
+                                (keydown)="onKeyDown($event, 'service_manager')"
+                                [value]="model.internal_controls.assigned_service_manager?.name"
+                                (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)" readonly>
+                              <button type="button" class="btn btn-outline-primary search-icon"
+                                [class.active]="searchIconActive" (click)="openAddModal('service_manager')">
+                                <i class="feather icon-search"></i>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="form-group row col-sm-6">
+                          <label class="col-sm-4">Assigned Service Technician</label>
+                          <div class="col-sm-8">
+                            <div class="input-container input-group">
+                              <input type="text" placeholder="Choose From List" class="form-control form-control-sm"
+                                (keydown)="onKeyDown($event, 'service_technician')"
+                                [value]="model.internal_controls.assigned_service_technician?.name"
+                                (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)" readonly>
+                              <button type="button" class="btn btn-outline-primary search-icon"
+                                [class.active]="searchIconActive" (click)="openAddModal('service_technician')">
+                                <i class="feather icon-search"></i>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-template>
+                  </li> -->
+          <!-- <li class="nav-item" [ngbNavItem]="1">
+            <a class="nav-link" ngbNavLink>Engineer History</a>
+            <ng-template ngbNavContent>
+              <div class="col-sm-12 row item_contents">
+                <div class="table-responsive">
+                  <table class="table table-bordered">
+                    <tr>
+                      <th>S.No</th>
+                      <th>Service Call No</th>
+                      <th>Service Call Date</th>
+                      <th>Assigned Engineer</th>
+                      <!-- <th>Call Type</th>
+            <th>Call Status</th> -->
+                    <!-- </tr>
+                    <tr *ngFor="let call of service_engineer_history; let i = index">
+                      <td>{{ i + 1 }}</td>
+                      <td>{{ call.service_call_num }}</td>
+                      <td>{{ call.service_call_date | dateFormat }}</td>
+                      <td>{{ call.assigned_engineer_name }}</td> -->
+                      <!-- <td>{{ call.call_type }}</td>
+                    </tr>
+                    <tr *ngIf="!service_engineer_history?.length">
+                      <td colspan="6" class="text-center">No service calls recorded for this contract yet</td>
+                    </tr>
+                  </table>
+                </div>
+              </div>
+            </ng-template>
+          </li> -->
+          <!-- Remarks & Attachments Tab -->
+          <li class="nav-item" [ngbNavItem]="7">
+            <a class="nav-link" ngbNavLink>Remarks & Attachments</a>
+            <ng-template ngbNavContent>
+              <div class="col-sm-12 row">
+                <div class="form-group row col-sm-12">
+                  <label class="col-sm-2">Internal Remarks</label>
+                  <div class="col-sm-10">
+                    <textarea class="form-control form-control-sm" rows="2" name="remarks_attachments.internal_remarks"
+                      [(ngModel)]="model.remarks_attachments.internal_remarks" [readonly]="!canEdit"></textarea>
+                  </div>
+                </div>
+
+                <div class="form-group row col-sm-12" *ngIf="model.status === 'Cancelled' && model.cancel_reason">
+                  <label class="col-sm-2" style="color: #dc3545;">Cancellation Reason</label>
+                  <div class="col-sm-10 text-left">
+                    <span style="color: #dc3545; font-weight: 600;" title="{{model.cancel_reason}}">{{model.cancel_reason}}</span>
+                  </div>
+                </div>
+
+                <!-- <div class="form-group row col-sm-12">
+            <label class="col-sm-2">Customer Remarks</label>
+            <div class="col-sm-10">
+              <textarea class="form-control form-control-sm" rows="2" 
+                name="remarks_attachments.customer_remarks" 
+                [(ngModel)]="model.remarks_attachments.customer_remarks"></textarea>
+            </div>
+          </div> -->
+
+                <!-- Attachments Component -->
+                <div class="col-sm-12">
+                  <app-attachments [id]="model.id" [type]="types" [edit]="editMode && canEdit"
+                    [attachData]="model.remarks_attachments.attachments_list"
+                    (attachmentsChanged)="updateAttachments($event)"></app-attachments>
+                </div>
+              </div>
+            </ng-template>
+          </li>
+        </ul>
+        <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="form-group row">
+        <div class="col-sm-12 text-center">
+          <button *ngIf="canEdit" [disabled]="loading" class="btn btn-sm btn-primary">
+            {{btnName}}
+            <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+          </button>
+          <button type="button" [disabled]="loading" class="btn btn-sm btn-danger" (click)="back()">
+            {{ viewMode ? 'Close' : 'Cancel' }}
+            <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+          </button>
+          <div *ngIf="canEdit" class="btn-group mb-2 me-2" ngbDropdown [placement]="'bottom-left'">
+            <button class="btn btn-sm btn-warning" ngbDropdownToggle type="button" [disabled]="!model.customer_id">
+              Copy From
+            </button>
+            <div ngbDropdownMenu>
+              <!-- <a class="dropdown-item" href="javascript:"
+                                                (click)="openAddModal('delivery')">Sales Delivery</a> -->
+              <a class="dropdown-item" href="javascript:" (click)="openAddModal('install_cmpl')">Installation
+                Completion</a>
+              <!-- <a class="dropdown-item" href="javascript:" (click)="openAddModal('service_invoice')">Service Invoice</a> -->
+              <!-- <a class="dropdown-item" href="javascript:" (click)="openAddModal('return')">Sales Return</a> -->
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </form>
+  </div>
+  <!-- </div>
+      </div>
+    </app-card>
+  </div>
+</div> -->
+</ng-template>
+
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

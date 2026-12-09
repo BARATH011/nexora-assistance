@@ -1,0 +1,312 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="viewReport()">
+  <div class="row">
+    <div class="col-xl-12">
+      <div>
+        <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+          <div class="form">
+            <!-- Main Form Fields - Two Column Layout -->
+            <div class="row col-sm-12">
+              <!-- Left Column -->
+              <div class="col-sm-6">
+                <!-- Service Call Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Service Call Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.service_call?.service_call_num || model.service_call_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Job Card Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Job Card Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.job_card?.job_card_num || model.job_card_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Customer Code -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Customer Code</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.customer?.code || model.customer_code || '-' }}
+                  </div>
+                </div>
+
+                <!-- Customer Name -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Customer Name</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.customer_name || model.customer?.name || '-' }}
+                  </div>
+                </div>
+
+                <!-- Branch / Location -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Branch / Location</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.branch_location || '-' }}
+                  </div>
+                </div>
+
+                <!-- Contact Person -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Contact Person</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.contact_person || '-' }}
+                  </div>
+                </div>
+
+                <!-- Mobile Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Mobile Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.mobile_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Email ID -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Email ID</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.email_id || '-' }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column -->
+              <div class="col-sm-6">
+                <!-- Completion Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Completion Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.completion_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Completion Date -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Completion Date</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.completion_date | dateFormat }}
+                  </div>
+                </div>
+
+                <!-- Service Type -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Service Type</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.service_type || '-' }}
+                  </div>
+                </div>
+
+                <!-- Service Status -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Service Status</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.service_status || '-' }}
+                  </div>
+                </div>
+
+                <!-- Customer Confirmation -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Customer Confirmation</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.customer_feedback?.customer_confirmation || '-' }}
+                  </div>
+                </div>
+
+                <!-- Customer Feedback -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Customer Feedback</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.customer_feedback?.customer_feedback || '-' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabs Section -->
+            <div class="col-sm-12 mb-3 mt-3">
+              <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+                
+                <!-- Work Details Tab -->
+                <li class="nav-item" [ngbNavItem]="1">
+                  <a class="nav-link" ngbNavLink>Work Details</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row">
+                      <div class="form-group row col-sm-12">
+                        <label class="col-sm-2">Work Performed</label>
+                        <div class="col-sm-10 text-left">
+                          {{ getWorkDetail('work_performed') }}
+                        </div>
+                      </div>
+
+                      <div class="form-group row col-sm-12">
+                        <label class="col-sm-2">Spare Parts Used</label>
+                        <div class="col-sm-10 text-left">
+                          {{ getWorkDetail('spare_parts_used') }}
+                        </div>
+                      </div>
+
+                      <div class="form-group row col-sm-12">
+                        <label class="col-sm-2">Technician Notes</label>
+                        <div class="col-sm-10 text-left">
+                          {{ getWorkDetail('technician_notes') }}
+                        </div>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+
+                <!-- Completion Items Tab -->
+                <li class="nav-item" [ngbNavItem]="2">
+                  <a class="nav-link" ngbNavLink>Completion Items</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12">
+                      <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                          <thead>
+                            <tr>
+                              <th>Sr No</th>
+                              <th>Description</th>
+                              <th class="text-right">Quantity</th>
+                              <th>Unit</th>
+                              <th>Remarks</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr *ngFor="let item of model.completion_items; let i = index">
+                              <td>{{ i + 1 }}</td>
+                              <td>{{ item.description || '-' }}</td>
+                              <td class="text-right">{{ item.quantity | numberFormat }}</td>
+                              <td>{{ item.unit || '-' }}</td>
+                              <td>{{ item.remarks || '-' }}</td>
+                            </tr>
+                            <tr *ngIf="!model.completion_items || model.completion_items.length === 0">
+                              <td colspan="5" class="text-center">No completion items found</td>
+                            </tr>
+                          </tbody>
+                          <tfoot *ngIf="model.completion_items && model.completion_items.length > 0">
+                            <tr class="font-weight-bold">
+                              <td colspan="2" class="text-right">Total Items:</td>
+                              <td class="text-right">{{ getTotalItems() }}</td>
+                              <td colspan="2"></td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+
+                <!-- Customer Feedback Tab -->
+                <li class="nav-item" [ngbNavItem]="3">
+                  <a class="nav-link" ngbNavLink>Customer Feedback</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row">
+                      <div class="col-sm-6">
+                        <div class="form-group row">
+                          <label class="col-sm-4">Customer Confirmation</label>
+                          <div class="col-sm-8 text-left">
+                            {{ getFeedbackValue('customer_confirmation') }}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6">
+                        <div class="form-group row">
+                          <label class="col-sm-4">Customer Feedback</label>
+                          <div class="col-sm-8 text-left">
+                            {{ getFeedbackValue('customer_feedback') }}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-sm-12">
+                        <app-attachments [id]="model.id" [type]="feedbackTypes" [edit]="false"
+                          [attachData]="model.customer_feedback?.attachments_list"></app-attachments>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+
+                <!-- Remarks & Attachments Tab -->
+                <li class="nav-item" [ngbNavItem]="4">
+                  <a class="nav-link" ngbNavLink>Remarks & Attachments</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row">
+                      <div class="form-group row col-sm-12">
+                        <label class="col-sm-2">Internal Remarks</label>
+                        <div class="col-sm-10 text-left">
+                          {{ getRemarksValue('internal_remarks') }}
+                        </div>
+                      </div>
+
+                      <div class="form-group row col-sm-12">
+                        <label class="col-sm-2">Customer Remarks</label>
+                        <div class="col-sm-10 text-left">
+                          {{ getRemarksValue('customer_remarks') }}
+                        </div>
+                      </div>
+
+                      <!-- Attachments Component -->
+                      <div class="col-sm-12 mt-3">
+                        <app-attachments [id]="model.id" [type]="types" [edit]="false"
+                          [attachData]="model.remarks_attachments?.attachments_list"></app-attachments>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+              </ul>
+              <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+            </div>
+
+            <!-- Footer Information -->
+            <div class="form-group col-sm-12 row mt-4">
+              <div class="form-group row col-sm-6">
+                <div class="form-group row">
+                  <label class="col-sm-6">Created By</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.created_by?.name || model.created_by_name || '-' }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Created Date</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.created_at | dateFormat }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Updated By</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.updated_by?.name || model.updated_by_name || '-' }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Updated Date</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.updated_at | dateFormat }}
+                  </div>
+                </div>
+              </div>
+              <div class="form-group row col-sm-6">
+                <div class="form-group row">
+                  <label class="col-sm-6">Remarks</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.remarks || '-' }}
+                  </div>
+                </div>
+                <div class="form-group row" *ngIf="model.status === 'Cancelled' && model.cancel_reason">
+                  <label class="col-sm-6" style="color: #dc3545;">Cancellation Reason</label>
+                  <div class="col-sm-6 text-left">
+                    <span style="color: #dc3545; font-weight: 600;" title="{{model.cancel_reason}}">{{model.cancel_reason}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</app-modal>
+
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

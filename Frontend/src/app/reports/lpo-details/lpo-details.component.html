@@ -1,0 +1,149 @@
+<div class="row" >
+    <div class="col-xl-12">
+
+        <app-card [cardTitle]="title" [options]="false" blockClass="p-0">
+
+
+            <div class="po-register-container">
+                <div class="container" style="padding-left:50px;margin-top: 20px;">
+
+
+                    <form name="form" (ngSubmit)="f.form.valid && applyFilters()" #f="ngForm" novalidate>
+                        <div class=" row">
+                            <!-- <div class="form-group  col-sm-2">
+                            <label for="search_based_on">Search Based On</label>
+                            <select id="search_based_on" class="form-select form-control-sm" formControlName="search_based_on" (change)="onBasedChange($event)">
+
+                            <option *ngFor="let status of based_list" [value]="status.value">{{ status.label }}</option>
+                            </select>
+                            </div> -->
+                            <!-- <div class="form-group  col-sm-2" >
+                                <label for="search">Search</label>
+                                <input id="search" class="form-control form-control-sm" formControlName="search" placeholder="Search" />
+                            </div> -->
+
+                            <div class="form-group  col-sm-2"
+                                [ngClass]="{ 'has-error': f.submitted && (!startDate.valid ) }">
+                                <label for="startDate">From Date</label>
+                                <input id="startDate" type="date" name="startDate" class="form-control form-control-sm"
+                                    [(ngModel)]="model.startDate" #startDate="ngModel" (change)="validateDates()" />
+                                <small *ngIf="f.submitted && !startDate.valid" class="text-danger">From Date
+                                    is required</small>
+                            </div>
+                            <div class="form-group  col-sm-2"
+                                [ngClass]="{ 'has-error': f.submitted && (!endDate.valid || dateError ) }">
+                                <label for="endDate">To Date</label>
+                                <input id="endDate" type="date" name="endDate" class="form-control form-control-sm"
+                                    [(ngModel)]="model.endDate" #endDate="ngModel" (change)="validateDates()" />
+                                <small *ngIf="f.submitted && !endDate.valid" class="text-danger">To Date
+                                    is required</small>
+                                <small *ngIf="dateError && f.submitted" class="text-danger">
+                                    {{ dateError }}
+                                </small>
+                            </div>
+                            <div class="form-group col-sm-2">
+                                <label for="wo_id" class="">Supplier</label>
+                                <div class="input-container input-group">
+                                    <input type="hidden" placeholder="supplier_id" name="supplier_id"
+                                    [(ngModel)]="model.supplier_id"   >
+                                    <input #searchInput type="text" placeholder="Search..." class="form-control"
+                                        [value]="supplier?.code"  (blur)="changeItems(supplier?.code)" />
+                                    <button type="button" class="btn btn-outline-primary search-icon"
+                                        (click)="openAddModal('supplier')">
+                                        <i class="feather icon-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group  col-sm-2">
+                                <label for="location_id">Location</label>
+                                <select id="location_id" name="location_id" class="form-select form-control-sm"
+                                     [(ngModel)]="model.location_id">
+                                    <option value="All" selected>All</option>
+                                    <option *ngFor="let status of location_list" [value]="status.id">{{ status.name
+                                        }}</option>
+                                </select>
+                            </div>
+                           <div class="form-group  col-sm-2">
+                                <label for="project_id">Project</label>
+                                <select name="project_id" class="form-select form-control-sm"
+                                [(ngModel)]="model.project_id" >
+                                <option value="All" selected>All</option>
+                                <option *ngFor="let status of project_list" [value]="status.id">{{ status.name }}</option>
+                            </select>
+                            </div>
+                            <!--  <div class="form-group  col-sm-2">
+                                <label for="endDate">Cost Center</label>
+                                <select id="cost_center" class="form-select form-control-sm" formControlName="cost_center"
+                                 >
+                                <option value="All">All</option>
+                                <option *ngFor="let status of statusList" [value]="status.value">{{ status.label }}</option>
+                            </select>
+                            </div> -->
+                            <div class="form-group  col-sm-2">
+                                <div for="status" class="col-sm-12">&nbsp;</div>
+                                <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+
+                <div class="table-responsive" style="margin:10px;" *ngIf="enableFlg">
+                    <div class="actions">
+                        <button (click)="exportToExcel()" class="btn btn-primary btn-sm">Export to Excel</button>
+                        <button (click)="printPreview()" class="btn btn-primary btn-sm">Print</button>
+                        <button (click)="exportToPDF()" class="btn btn-info btn-sm">PDF</button>
+                    </div>
+
+                    <app-data-table id="poTable" [headers]="tableHeaders" [tableData]="dataList"
+            [buttonConfig]="rowBtnConfig"></app-data-table>
+
+                </div>
+
+            </div>
+        </app-card>
+    </div>
+</div>
+
+
+<div>
+    <div id="printSection" class="hide">
+        <div class="header">
+            <!-- <img [src]="imageUrl" alt="Header Image" class="header-image" /> -->
+            <h2>{{title}} </h2>
+        </div>
+
+        <table class="report-table" [border]="1">
+            <thead>
+                <tr>
+                    <th>Sl.No</th>
+                    <th *ngFor="let header of tableHeaders">{{ header.display }}</th>
+                </tr>
+            </thead>
+            <tbody *ngFor="let group of groupedLPOData;let i = index;">
+                <tr *ngFor="let item of group.items;  ">
+                    <td>
+                        <div>{{i+1}}</div>
+                    </td>
+                    <td *ngFor="let header of tableHeaders">
+                        <ng-container *ngIf="header.format === 'number'; else normalCell">
+                            <div class="text-right">{{item[header.key] | number: '1.3-3' }}</div>
+                        </ng-container>
+
+                        <ng-template #normalCell>
+                            {{ item[header.key] }}
+                        </ng-template>
+
+
+                    </td>
+                </tr>
+                <!-- Subtotal Row -->
+                <tr>
+                    <td colspan="10" class="text-center"><strong><b>Total</b> </strong></td>
+                    <td class="text-right"><strong><b>{{ group.total | number: '1.3-3' }}</b></strong></td>
+                </tr>
+            </tbody>
+
+        </table>
+    </div>
+</div>

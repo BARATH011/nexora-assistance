@@ -1,0 +1,97 @@
+:host {
+  display: inline-block;
+  line-height: 1;
+}
+
+.nx-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &__mark {
+    position: relative;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  // the breathing animation
+  &__img {
+    object-fit: contain;
+    animation: nx-logo-breathe 2.6s ease-in-out infinite;
+  }
+
+  &__wordmark {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    // both lines flush to the same left edge so "Enterprise..." starts under the "N"
+    align-items: flex-start;
+  }
+
+  &__nexora {
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: 0.15em;
+    white-space: nowrap;
+  }
+
+  &__enterprise {
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #f97316;
+    display: flex;
+    align-items: center;
+    // clear the reserved reveal width so the row never reflows mid-animation
+    min-height: 1em;
+  }
+
+  &__typing {
+    display: inline-block;
+    overflow: hidden;
+    white-space: nowrap;
+    vertical-align: bottom;
+    width: var(--nx-typing-width, 0);
+    animation: nx-enterprise-typing 30s ease-in-out infinite;
+  }
+}
+
+@keyframes nx-logo-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+// full type -> hold -> erase -> loop
+@keyframes nx-enterprise-typing {
+  0%,
+  5% {
+    width: 0;
+  }
+  45%,
+  60% {
+    width: var(--nx-typing-width, 100%);
+  }
+  95%,
+  100% {
+    width: 0;
+  }
+}
+
+// respect reduced-motion preferences
+@media (prefers-reduced-motion: reduce) {
+  .nx-logo__img {
+    animation: none;
+  }
+  .nx-logo__typing {
+    animation: none;
+    width: var(--nx-typing-width, auto);
+  }
+}

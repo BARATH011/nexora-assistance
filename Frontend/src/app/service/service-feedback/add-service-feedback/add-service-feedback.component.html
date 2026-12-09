@@ -1,0 +1,310 @@
+<div class="row">
+  <div class="col-xl-12">
+    <app-card [cardTitle]="title" [options]="false" [iconButtonConfig]="iconButtonConfig" #contentToDisplay blockClass="p-0">
+      <div>
+        <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+          <div class="form">
+            <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+              
+       <div class="row col-sm-12">
+  <!-- Left Column -->
+  <div class="col-sm-6">
+  <!-- Service Call Num -->
+<div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !model.service_call_id }">
+  <label for="service_call_num" class="col-sm-4 ">Service Call Num</label>
+  <div class="col-sm-8 text-left">
+    <div class="input-container input-group">
+      <input type="hidden" name="service_call_id" [(ngModel)]="model.service_call_id" #service_call_id="ngModel">
+      <input #serviceCallSearchInput type="text" placeholder="Service Call Num" class="form-control form-control-sm"
+        (keydown)="onServiceCallKeyDown($event)" [value]="model.service_call?.service_call_num || model.service_call_num"
+        (focus)="toggleServiceCallSearchIcon(true)" (blur)="toggleServiceCallSearchIcon(false)" readonly>
+      <!-- <button type="button" class="btn btn-outline-primary search-icon"
+        [class.active]="serviceCallSearchIconActive" (click)="openAddModal('service_call')">
+        <i class="feather icon-search"></i>
+      </button> -->
+    </div>
+    <small *ngIf="f.submitted && !model.service_call_id" class="text-danger">Service Call is required</small>
+  </div>
+</div>
+
+<!-- Service Completion Num -->
+<div class="form-group row">
+  <label for="service_completion_num" class="col-sm-4">Service Completion Num</label>
+  <div class="col-sm-8 text-left">
+    <div class="input-container input-group">
+      <input type="hidden" name="service_completion_id" [(ngModel)]="model.service_completion_id">
+      <input #serviceCompletionSearchInput type="text" placeholder="Choose From List" class="form-control form-control-sm"
+        (keydown)="onServiceCompletionKeyDown($event)" [value]="model.service_completion?.completion_num || model.service_completion_num"
+        (focus)="toggleServiceCompletionSearchIcon(true)" (blur)="toggleServiceCompletionSearchIcon(false)" readonly>
+      <button type="button" class="btn btn-outline-primary search-icon"
+        [class.active]="serviceCompletionSearchIconActive" (click)="openAddModal('service_completion')">
+        <i class="feather icon-search"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+    <!-- Customer Code -->
+    <div class="form-group row">
+      <label for="customer_code" class="col-sm-4">Customer Code</label>
+      <div class="col-sm-8 text-left">
+        <div class="input-container input-group">
+          <input type="hidden" name="customer_id" [(ngModel)]="model.customer_id">
+          <input #searchInput type="text" placeholder="Customer Code" class="form-control form-control-sm"
+            (keydown)="onKeyDown($event, 'customer')" [value]="model.customer?.code"
+            (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)" readonly>
+          <button type="button" class="btn btn-outline-primary search-icon"
+            [class.active]="searchIconActive" (click)="openAddModal('customer')">
+            <i class="feather icon-search"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customer Name -->
+    <div class="form-group row">
+      <label for="customer_name" class="col-sm-4">Customer Name</label>
+      <div class="col-sm-8 text-left">
+        <input type="text" class="form-control form-control-sm" placeholder="Customer Name" 
+          name="customer_name" [(ngModel)]="model.customer_name" readonly/>
+      </div>
+    </div>
+
+    <!-- Branch / Location -->
+    <div class="form-group row">
+      <label for="branch_location" class="col-sm-4">Branch / Location</label>
+      <div class="col-sm-8 text-left">
+        <input type="text" class="form-control form-control-sm" placeholder="Branch / Location" 
+          name="branch_location" [(ngModel)]="model.branch_location" readonly/>
+      </div>
+    </div>
+
+    <!-- Contact Person -->
+    <div class="form-group row">
+      <label for="contact_person" class="col-sm-4">Contact Person</label>
+      <div class="col-sm-8 text-left">
+        <input type="text" class="form-control form-control-sm" placeholder="Contact Person" 
+          name="contact_person" [(ngModel)]="model.contact_person" readonly/>
+      </div>
+    </div>
+
+    <!-- Mobile Num -->
+    <div class="form-group row">
+      <label for="mobile_num" class="col-sm-4">Mobile Num</label>
+      <div class="col-sm-8 text-left">
+        <input type="text" class="form-control form-control-sm" placeholder="Mobile Num" 
+          name="mobile_num" [(ngModel)]="model.mobile_num" readonly/>
+      </div>
+    </div>
+
+    <!-- Email ID -->
+    <div class="form-group row">
+      <label for="email_id" class="col-sm-4">Email ID</label>
+      <div class="col-sm-8 text-left">
+        <input type="email" class="form-control form-control-sm" placeholder="Email ID" 
+          name="email_id" [(ngModel)]="model.email_id" readonly/>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column -->
+  <div class="col-sm-6">
+    <!-- Feedback Num -->
+    <div class="form-group row">
+      <label for="feedback_num" class="col-sm-4">Feedback Num</label>
+      <div class="col-sm-8 text-left">
+        <input type="text" #findNo class="form-control form-control-sm" placeholder="Feedback Num" 
+          name="feedback_num" [(ngModel)]="model.feedback_num" 
+          (keydown.enter)="onEnterKeyPressed($event)" [readonly]="isReadOnly" />
+      </div>
+    </div>
+
+    <!-- Feedback Date -->
+    <div class="form-group row">
+      <label for="feedback_date" class="col-sm-4">Feedback Date</label>
+      <div class="col-sm-8 text-left">
+        <input type="date" class="form-control form-control-sm" 
+          name="feedback_date" [(ngModel)]="model.feedback_date" readonly />
+      </div>
+    </div>
+
+    <!-- Overall Satisfaction -->
+    <div class="form-group row">
+      <label for="overall_satisfaction" class="col-sm-4">Overall Satisfaction</label>
+      <div class="col-sm-8 text-left">
+        <select class="form-select form-control-sm" name="overall_satisfaction" [(ngModel)]="model.overall_satisfaction">
+          <option value="">Select Overall Satisfaction</option>
+          <option *ngFor="let item of feedback_rating_list" [value]="item">{{item}}</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Engineer Behaviour -->
+    <div class="form-group row">
+      <label for="engineer_behaviour" class="col-sm-4">Engineer Behaviour</label>
+      <div class="col-sm-8 text-left">
+        <select class="form-select form-control-sm" name="engineer_behaviour" [(ngModel)]="model.engineer_behaviour">
+          <option value="">Select Engineer Behaviour</option>
+          <option *ngFor="let item of feedback_rating_list" [value]="item">{{item}}</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Technical Knowledge -->
+    <div class="form-group row">
+      <label for="technical_knowledge" class="col-sm-4">Technical Knowledge</label>
+      <div class="col-sm-8 text-left">
+        <select class="form-select form-control-sm" name="technical_knowledge" [(ngModel)]="model.technical_knowledge">
+          <option value="">Select Technical Knowledge</option>
+          <option *ngFor="let item of feedback_rating_list" [value]="item">{{item}}</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Timeliness -->
+    <div class="form-group row">
+      <label for="timeliness" class="col-sm-4">Timeliness</label>
+      <div class="col-sm-8 text-left">
+        <select class="form-select form-control-sm" name="timeliness" [(ngModel)]="model.timeliness">
+          <option value="">Select Timeliness</option>
+          <option *ngFor="let item of feedback_rating_list" [value]="item">{{item}}</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Remarks -->
+    <div class="form-group row">
+      <label for="remarks" class="col-sm-4">Remarks</label>
+      <div class="col-sm-8 text-left">
+        <textarea class="form-control form-control-sm" rows="2" placeholder="Remarks"
+          name="remarks" [(ngModel)]="model.remarks"></textarea>
+      </div>
+    </div>
+
+    <!-- Cancellation Reason -->
+    <div class="form-group row" *ngIf="model.status === 'Cancelled' && model.cancel_reason">
+      <label class="col-sm-4" style="color: #dc3545;">Cancellation Reason</label>
+      <div class="col-sm-8 text-left">
+        <span style="color: #dc3545; font-weight: 600;" title="{{model.cancel_reason}}">{{model.cancel_reason}}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+              <!-- Tabs Section -->
+              <!-- <div class="col-sm-12 mb-3">
+                <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav"> -->
+                  
+                  <!-- Feedback Details Tab -->
+                  <!-- <li class="nav-item" [ngbNavItem]="1">
+                    <a class="nav-link" ngbNavLink>Feedback Details</a>
+                    <ng-template ngbNavContent>
+                      <div class="col-sm-12 row">
+                     
+                        <div class="col-sm-6">
+                       
+                          <div class="form-group row">
+                            <label for="overall_satisfaction" class="col-sm-4">Overall Satisfaction</label>
+                            <div class="col-sm-8 text-left">
+                              <select class="form-select form-control-sm" name="overall_satisfaction" [(ngModel)]="model.overall_satisfaction">
+                                <option value="">Select</option>
+                                <option *ngFor="let item of feedback_rating_list" [value]="item">{{item}}</option>
+                              </select>
+                            </div>
+                          </div>
+
+                    
+                          <div class="form-group row">
+                            <label for="engineer_behaviour" class="col-sm-4">Engineer Behaviour</label>
+                            <div class="col-sm-8 text-left">
+                              <select class="form-select form-control-sm" name="engineer_behaviour" [(ngModel)]="model.engineer_behaviour">
+                                <option value="">Select</option>
+                                <option *ngFor="let item of feedback_rating_list" [value]="item">{{item}}</option>
+                              </select>
+                            </div>
+                          </div>
+
+                          <div class="form-group row">
+                            <label for="technical_knowledge" class="col-sm-4">Technical Knowledge</label>
+                            <div class="col-sm-8 text-left">
+                              <select class="form-select form-control-sm" name="technical_knowledge" [(ngModel)]="model.technical_knowledge">
+                                <option value="">Select</option>
+                                <option *ngFor="let item of feedback_rating_list" [value]="item">{{item}}</option>
+                              </select>
+                            </div>
+                          </div>
+
+                          <div class="form-group row">
+                            <label for="timeliness" class="col-sm-4">Timeliness</label>
+                            <div class="col-sm-8 text-left">
+                              <select class="form-select form-control-sm" name="timeliness" [(ngModel)]="model.timeliness">
+                                <option value="">Select</option>
+                                <option *ngFor="let item of feedback_rating_list" [value]="item">{{item}}</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+
+                  
+                        <div class="col-sm-6">
+                          <div class="form-group row col-sm-12">
+                            <label for="remarks" class="col-sm-3">Remarks</label>
+                            <div class="col-sm-9 text-left">
+                              <textarea class="form-control form-control-sm" rows="5" placeholder="Additional feedback remarks..." 
+                                name="remarks" [(ngModel)]="model.remarks"></textarea>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-template>
+                  </li> -->
+
+                  <!-- Remarks & Attachments Tab -->
+                  <!-- <li class="nav-item" [ngbNavItem]="2">
+                    <a class="nav-link" ngbNavLink>Attachments</a>
+                    <ng-template ngbNavContent>
+                      <div class="col-sm-12 row">
+                        <div class="form-group row col-sm-12">
+                          <label for="internal_remarks" class="col-sm-2">Internal Remarks</label>
+                          <div class="col-sm-10 text-left">
+                            <textarea class="form-control form-control-sm" rows="2" placeholder="Internal remarks..." 
+                              name="internal_remarks" [(ngModel)]="model.internal_remarks"></textarea>
+                          </div>
+                        </div>
+
+                  
+                        <div class="col-sm-12">
+                          <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+                            [attachData]="model.attachments_list"
+                            (attachmentsChanged)="updateAttachments($event)"></app-attachments>
+                        </div>
+                      </div>
+                    </ng-template>
+                  </li> -->
+                <!-- </ul>
+                <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+              </div> -->
+
+              <!-- Buttons -->
+              <div class="form-group row">
+                <div class="col-sm-12 text-center">
+                  <button [disabled]="loading" class="btn btn-sm btn-primary">
+                    {{btnName}}
+                    <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+                  </button>
+                  <button type="button" [disabled]="loading" class="btn btn-sm btn-danger" (click)="back()">
+                    Cancel
+                    <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+                  </button>
+                </div>
+              </div>
+
+            </form>
+          </div>
+        </div>
+      </div>
+    </app-card>
+  </div>
+</div>
+
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

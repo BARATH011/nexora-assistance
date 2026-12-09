@@ -1,0 +1,53 @@
+<div class="contact-person-list">
+  <div class="row">
+    <div class="col-sm-6">
+      <h5>Contact Persons</h5>
+    </div>
+    <div class="col-sm-6 text-right"><button type="button" class="btn btn-primary btn-sm" (click)="openaddModel()">Add
+        Contact Person</button></div>
+  </div>
+
+  <table class="table ">
+    <tr>
+      <th>#</th>
+      <th>Contact Id</th>
+      <th>Name</th>
+      <th>Default</th>
+      <th>Action</th>
+    </tr>
+    <tr *ngFor="let list of contactPersons; let i = index">
+      <th scope="row">{{i+1}}</th>
+      <td>{{list.contact_id}}</td>
+      <td>{{list.first_name}} {{list.last_name}}</td>
+      <!-- <td>{{list.is_default}}</td> -->
+      <td> <input type="checkbox" name="is_default" [checked]="list.is_default" [value]="list.is_default"
+          (change)="toggleDefault($event, list)"></td>
+      <td>
+        <button type="button" (click)="editContactPerson(list)" class="btn btn-link-primary btn-sm"><i
+          class="fas fa-edit"></i></button> 
+           <button type="button" (click)="removeContactPerson(list.id, i)" class="btn btn-link-danger btn-sm"><i
+            class="fas fa-trash-alt"></i></button> </td>
+    </tr>
+    <tr *ngIf="!(contactPersons && contactPersons.length > 0)">
+      <td colspan="3" class="text-center">No data available</td>
+    </tr>
+  </table>
+  <!-- <ul>
+      <li *ngFor="let person of contactPersons">
+        <span>{{ person.name }}</span>
+        <span>{{ person.email }}</span>
+        <span>{{ person.phone }}</span>
+        <button (click)="removeContactPerson(person.id)">Remove</button>
+      </li>
+    </ul> -->
+
+  <!-- <div class="add-contact-person">
+      <h3>Add Contact Person</h3>
+      <form (ngSubmit)="addContactPerson(newContactPerson)">
+        <input [(ngModel)]="newContactPerson.name" name="name" placeholder="Name" required>
+        <input [(ngModel)]="newContactPerson.email" name="email" placeholder="Email" required>
+        <input [(ngModel)]="newContactPerson.phone" name="phone" placeholder="Phone" required>
+        <button type="submit">Add</button>
+      </form>
+    </div> -->
+</div>

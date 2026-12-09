@@ -1,0 +1,704 @@
+<!-- <app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()"> -->
+<div class="row">
+    <div class="col-xl-12">
+
+        <app-card cardTitle="{{title}}" [options]="false" loadCard="true" [iconButtonConfig]="iconButtonConfig"
+            #contentToDisplay blockClass="p-0">
+            <div>
+
+                <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+                    <div class="form">
+                        <!-- <div class="logo"><img src="assets/images/logo6.png" height="77px" width="150px" alt="Logo" /><span> </span></div> -->
+                        <h2> </h2>
+                        <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+                            <div class="row col-sm-12">
+
+
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !location_id.valid }">
+                                    <label for="location_id" class="col-sm-4 required">Location</label>
+                                    <div class="col-sm-8 text-left">
+                                        <div class="input-group">
+                                            <select class="form-select" placeholder="Location" name="location_id"
+                                                [(ngModel)]="model.location_id" #location_id="ngModel" required
+                                                (change)="changeLocation(model.location_id)" [disabled]="is_disabled">
+                                                <option *ngFor="let items of  location_list" [value]="items.id">{{
+                                                    items.name }}</option>
+                                            </select>
+                                            <button class="btn btn-outline-primary" type="button"
+                                                (click)="openAddLocationeModal()" [disabled]="is_disabled"><i
+                                                    class="feather icon-plus"></i></button>
+                                            <input type="hidden" name="warehouse_name"
+                                                [(ngModel)]="model.warehouse_name" readonly>
+                                        </div>
+
+                                        <small *ngIf="f.submitted && !location_id.valid" class="text-danger">Location is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !indent_no.valid }">
+                                    <label for="indent_no" class="col-sm-4 required">Indent No</label>
+
+                                    <div class="col-sm-8 text-left">
+                                        <input type="text" #findNo class="form-control form-control-sm"
+                                            placeholder=" No" name="indent_no" [(ngModel)]="model.indent_no"
+                                            #indent_no="ngModel" (keydown.enter)="onEnterKeyPressed($event)" required
+                                            [readonly]="isReadOnly" [disabled]="is_disabled" />
+                                        <small *ngIf="f.submitted && !indent_no.valid" class="text-danger">No is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !supplier_id.valid }">
+                                    <label for="supplier_id" class="col-sm-4 ">Supplier Code</label>
+                                    <div class="col-sm-8 text-left">
+                                        <div class="input-container  input-group">
+                                            <input type="hidden" placeholder="Supplier" name="supplier_id"
+                                                [(ngModel)]="model.supplier_id" #supplier_id="ngModel">
+                                            <input #searchInput type="text" placeholder="Search..." class="form-control"
+                                                (keydown)="onKeyDown($event, 'vendor')" [value]="model.supplier?.code"
+                                                (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)"
+                                                [disabled]="editSupplier || is_disabled" readonly>
+                                            <button type="button" class="btn btn-outline-primary search-icon"
+                                                [class.active]="searchIconActive" (click)="openAddModal('vendor')"
+                                                [disabled]="editSupplier || is_disabled"><i
+                                                    class="feather icon-search"></i></button>
+                                        </div>
+
+
+                                        <small *ngIf="f.submitted && !supplier_id.valid" class="text-danger">Supplier
+                                            is required</small>
+
+                                             <input type="hidden" placeholder="tax_applicable" name="tax_applicable"
+                                                [(ngModel)]="model.tax_applicable" #tax_applicable="ngModel" readonly>
+                                    </div>
+                                </div> -->
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !status.valid }">
+                                    <label for="status" class="col-sm-4 required">Status</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="text" class="form-control form-control-sm" placeholder="Status"
+                                            name="status" [(ngModel)]="model.status" #status="ngModel" required
+                                            [disabled]="is_disabled" readonly />
+                                        <small *ngIf="f.submitted && !status.valid" class="text-danger">Status is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted  }">
+                                    <label for="name" class="col-sm-4 ">Supplier Name</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="text" class="form-control form-control-sm" placeholder=" Name"
+                                            name="name" [(ngModel)]="model.name" #name="ngModel"
+                                            [disabled]="editSupplier || is_disabled" readonly/>
+                                       
+                                    </div>
+                                </div> -->
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !document_date.valid }">
+                                    <label for="document_date" class="col-sm-4 required">Document Date</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="date" class="form-control form-control-sm"
+                                            placeholder="dd-MMM-yyyy" name="document_date"
+                                            [(ngModel)]="model.document_date" #document_date="ngModel"
+                                            [max]="model.posting_date"
+                                            [disabled]="is_disabled" (change)="onDocumentDateChange()" />
+                                        <small *ngIf="f.submitted && !document_date.valid" class="text-danger">Document
+                                            Date is required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !indent_for.valid }">
+                                    <label for="indent_for" class="col-sm-4 ">Indent For</label>
+                                    <div class="col-sm-8 text-left">
+                                        <div class="input-group">
+                                            <select class="form-select" placeholder="Contact Person" name="indent_for"
+                                                [(ngModel)]="model.indent_for" #indent_for="ngModel"
+                                                (change)="changeIndentfor(model.indent_for)" [disabled]="is_disabled"
+                                                [disabled]="true">
+                                                <option value="">-select-</option>
+                                                <option *ngFor="let items of  indentfor_list" [value]="items.id">{{
+                                                    items.name }}</option>
+                                            </select>
+                                            <!-- <button class="btn btn-outline-primary" type="button" (click)="openAddLocationeModal()"><i class="feather icon-plus"></i></button> -->
+                                        </div>
+
+                                        <small *ngIf="f.submitted && !indent_for.valid" class="text-danger">Indent
+                                            For is required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !department_id.valid }">
+                                    <label for="department_id" class="col-sm-4 ">Department</label>
+                                    <div class="col-sm-8 text-left">
+                                        <div class="input-group">
+                                            <select class="form-select" placeholder="Department" name="department_id"
+                                                [(ngModel)]="model.department_id" #department_id="ngModel"
+                                                [disabled]="is_disabled">
+                                                <option value="">-select-</option>
+                                                <option *ngFor="let items of  department_list" [value]="items.id">{{
+                                                    items.name }}</option>
+                                            </select>
+                                            <!-- <button class="btn btn-outline-primary" type="button" (click)="openAddLocationeModal()"><i class="feather icon-plus"></i></button> -->
+                                        </div>
+
+                                        <small *ngIf="f.submitted && !department_id.valid"
+                                            class="text-danger">Department is required</small>
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !purchase_type.valid }">
+                                    <label for="purchase_type" class="col-sm-4 required">Purchase Type</label>
+                                    <div class="col-sm-8 text-left">
+                                        <div class="input-group">
+                                            <select class="form-select" [ngClass]="{'readonly-select':isPurchaseTypeDisabled}" placeholder="Purchase Type" name="purchase_type"
+                                                [(ngModel)]="model.purchase_type" #purchase_type="ngModel" required
+                                                [disabled]="is_disabled"
+                                                (change)="changePurchasetype(model.purchase_type)">
+                                                <option value="">-select-</option>
+                                                <option *ngFor="let items of  purchase_type_list" [value]="items">{{
+                                                    items }}</option>
+                                            </select>
+                                        </div>
+
+                                        <small *ngIf="f.submitted && !purchase_type.valid" class="text-danger">Purchase
+                                            Type is required</small>
+                                    </div>
+                                </div> -->
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !payment_term_id.valid }">
+                                    <label for="payment_term_id" class="col-sm-4 ">Payment Terms</label>
+                                    <div class="col-sm-8 text-left">
+                                        <div class="input-group">
+                                            <select class="form-select" placeholder="Payment Terms"
+                                                name="payment_term_id" [(ngModel)]="model.payment_term_id"
+                                                #payment_term_id="ngModel" [disabled]="is_disabled"
+                                                (ngModelChange)="onPaymentTermChange()">
+                                                <option *ngFor="let items of  payment_terms_list" [value]="items.id">{{
+                                                    items.name }}</option>
+                                            </select>
+                                            <button class="btn btn-outline-primary" type="button"
+                                                (click)="openAddModal('payment_terms')" [disabled]="is_disabled"><i
+                                                    class="feather icon-plus"></i></button>
+                                        </div>
+
+                                        <small *ngIf="f.submitted && !payment_term_id.valid" class="text-danger">Payment
+                                            Terms by is required</small>
+                                    </div>
+                                </div>
+
+                                <!-- <div class="form-group row col-sm-6"
+     [ngClass]="{ 'has-error': f.submitted && !purchase_type.valid }">
+    <label for="sales_type" class="col-sm-4 required">Purchase Type</label>
+    <div class="col-sm-8 text-left">
+        <div class="input-group">
+            <select class="form-select" placeholder="Type" name="purchase_type"
+                    [(ngModel)]="model.purchase_type" #purchase_type="ngModel"
+                    [disabled]="is_disabled" required>
+
+                <option *ngFor="let item of type_list" [value]="item.id">
+                    {{ item.value }}
+                </option>
+            </select>
+        </div>
+
+        <small *ngIf="f.submitted && !purchase_type.valid" class="text-danger">
+           Purchase Type is required
+        </small>
+    </div>
+</div> -->
+                                <!-- <div class="form-group row col-sm-6" *ngIf="model.indent_for == 'Sales'"
+                                    [ngClass]="{ 'has-error': f.submitted  }">
+                                    <label for="bp_project_id" class="col-sm-4 ">Sales Order No</label>
+                                    <div class="col-sm-8 text-left">
+                                        <div class="input-group">
+                                            <input #searchInput type="text" placeholder="Search..."
+                                                class="form-control form-control-sm"
+                                                (keydown)="onKeyDown($event, 'sales_order')"
+                                                [value]="model?.sales_order?.order_no" (focus)="toggleSearchIcon(true)"
+                                                (blur)="toggleSearchIcon(false)">
+                                            <button class="btn btn-outline-primary" type="button"
+                                                (click)="openAddModal('sales_order')"><i
+                                                    class="feather icon-search"></i></button>
+                                        </div>
+
+                                        <small *ngIf="f.submitted && !bp_project_id.valid" class="text-danger">Location by is required</small>
+                                    </div>
+                                </div> -->
+                                <!-- <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted  }">
+                                    <label for="bp_project_id" class="col-sm-4 ">Project Code</label>
+                                    <div class="col-sm-8 text-left">
+                                        <div class="input-group">
+                                            <input #searchInput type="text" placeholder="Search..."
+                                                class="form-control form-control-sm"
+                                                (keydown)="onKeyDown($event, 'bp_project')"
+                                                [value]="model.bp_project?.code" (focus)="toggleSearchIcon(true)"
+                                                (blur)="toggleSearchIcon(false)" [disabled]="is_disabled" readonly>
+                                            <button class="btn btn-outline-primary" type="button"
+                                                (click)="openAddModal('bp_project')" [disabled]="is_disabled"><i
+                                                    class="feather icon-search"></i></button>
+                                        </div>
+
+                                    </div>
+                                </div> -->
+                                <!-- <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted  }">
+                                    <label for="bp_project_id" class="col-sm-4 ">Project Name</label>
+                                    <div class="col-sm-8 text-left">
+                                        <div class="input-group">
+                                            <input type="text" placeholder="Project Name"
+                                                class="form-control form-control-sm"
+                                                (keydown)="onKeyDown($event, 'bp_project')"
+                                                [value]="model.bp_project?.name" (focus)="toggleSearchIcon(true)"
+                                                (blur)="toggleSearchIcon(false)" [disabled]="is_disabled" readonly>
+
+                                        </div>
+
+                                    </div>
+                                </div> -->
+
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !branch_id.valid }">
+                                    <label for="branch_id" class="col-sm-4 required">Company</label>
+                                    <div class="col-sm-8 text-left">
+
+                                        <select class="form-select" placeholder="branch_id" name="branch_id"
+                                            [(ngModel)]="model.branch_id" #branch_id="ngModel" required
+                                            [disabled]="is_disabled">
+                                            <option *ngFor="let items of  userbranch_list" [value]="items.id">{{
+                                                items.name }}</option>
+                                        </select>
+
+
+                                        <small *ngIf="f.submitted && !branch_id.valid" class="text-danger">Company is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !narration.valid }">
+                                    <label for="narration" class="col-sm-4 ">Comments</label>
+                                    <div class="col-sm-8 text-left">
+
+                                        <input class="form-control form-control-sm" placeholder="Comments"
+                                            name="narration" [(ngModel)]="model.narration" #narration="ngModel"
+                                            [disabled]="is_disabled">
+
+
+
+                                        <small *ngIf="f.submitted && !narration.valid" class="text-danger">Comments is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !posting_date.valid }">
+                                    <label for="posting_date" class="col-sm-4 required">Posting Date</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="date" class="form-control form-control-sm"
+                                            placeholder="Posting Date" name="posting_date"
+                                            [(ngModel)]="model.posting_date" #posting_date="ngModel"
+                                            [min]="model.document_date" readonly />
+                                        <small *ngIf="f.submitted && !posting_date.valid" class="text-danger">Posting
+                                            Date is required</small>
+                                    </div>
+                                </div>
+                                <!-- Due Date field -->
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !due_date.valid }">
+                                    <label for="due_date" class="col-sm-4 ">Due Date</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="date" class="form-control form-control-sm" placeholder="Due Date"
+                                            name="due_date" [(ngModel)]="model.due_date" #due_date="ngModel" />
+                                        <!-- <small *ngIf="f.submitted && !due_date.valid" class="text-danger">
+            Due Date is required
+        </small> -->
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !mrs_no.valid }">
+                                    <label for="mrs_no" class="col-sm-4 ">MRS Ref</label>
+                                    <div class="col-sm-8 text-left">
+
+                                        <input class="form-control form-control-sm" placeholder="MRS Ref" name="mrs_no"
+                                            [(ngModel)]="model.mrs_no" #mrs_no="ngModel" [disabled]="is_disabled">
+
+
+
+
+                                    </div>
+                                </div> -->
+                                <!-- <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !mrs_date.valid }">
+                                    <label for="mrs_date" class="col-sm-4 ">MRS Date</label>
+                                    <div class="col-sm-8 text-left">
+
+                                        <input type="date" class="form-control form-control-sm"
+                                            placeholder="dd-MMM-yyyy" name="mrs_date" [(ngModel)]="model.mrs_date"
+                                            #mrs_date="ngModel" [disabled]="is_disabled">
+
+
+
+
+                                    </div>
+                                </div> -->
+                            </div>
+                            <div class="col-sm-12 mb-3">
+
+
+                                <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+                                    <li class="nav-item" [ngbNavItem]="1">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Contents</a>
+                                        <ng-template ngbNavContent>
+
+                                            <div class=" col-sm-12 row item_contents">
+
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th class="required">Item No.</th>
+                                                            <th class="required">Name</th>
+                                                            <th class="required">Quantity</th>
+                                                            <th class="required">UOM Code</th>
+                                                            <th>Required Date</th>
+                                                            <th>Commitment Date</th>
+                                                            <th>RFQ</th>
+                                                            <!-- <th>Cash Purchase</th> -->
+                                                            <th>Purhcase Order</th>
+                                                            <th class="required">Warehouse</th>
+                                                            <th>Cost Center Code</th>
+                                                            <th>Cost Center Name</th>
+                                                            <th>Remarks</th>
+                                                            <th></th>
+                                                        </tr>
+                                                        <tr *ngFor="let item of model.items; let i = index"
+                                                            (contextmenu)="onRightClick($event, item)">
+                                                            <th scope="row">{{ i + 1 }}</th>
+                                                            <td style="width: 100%; min-width: 250px;">
+                                                                @if(!is_disabled && item.item_no == ''){
+
+                                                                <div class="input-group w-100">
+                                                                    <input #searchInput type="text"
+                                                                        placeholder="Search..."
+                                                                        class="form-control form-control-sm"
+                                                                        (keydown)="onKeyDown($event, 'items', i)"
+                                                                        [value]="item.item_no"
+                                                                        (focus)="toggleSearchIcon(true)"
+                                                                        (blur)="toggleSearchIcon(false)"
+                                                                        [disabled]="is_disabled">
+                                                                    <button type="button"
+                                                                        class="btn btn-outline-primary search-icon"
+                                                                        [class.active]="searchIconActive"
+                                                                        (click)="openAddModal('items', i)"
+                                                                        [disabled]="is_disabled">
+                                                                        <i class="feather icon-search"></i>
+                                                                    </button>
+                                                                </div>
+                                                                }
+                                                                @else{
+
+                                                                <div class="input-group w-7">
+                                                                    {{item.item_no}}
+                                                                </div>
+                                                                }
+                                                            </td>
+                                                            <td>{{item.item_name}}</td>
+                                                            @if(item.item_no != ''){
+                                                            <td><input type="number" class="border_none " min="1"
+                                                                    name="quantity_{{i}}" [value]="item.quantity"
+                                                                    (input)="onInputChange($event, i, 'quantity')"
+                                                                    (keypress)="preventNegative($event)"
+                                                                    (blur)="checkQuantity(item, i, quantityInput)"
+                                                                    #quantityInput (keydown)="restrictArrowKeys($event)"
+                                                                    (keydown.enter)="addInput(item)" required
+                                                                    [disabled]="is_disabled"></td>
+                                                            <td>
+                                                                <select class="form-select" name="uom_code_{{i}}"
+                                                                    [(ngModel)]="item.uom_code"
+                                                                    [disabled]="is_disabled">
+                                                                    <option *ngFor="let center of uom_group_list"
+                                                                        [value]="center.id"
+                                                                        [selected]="center.id === item.uom_code">{{
+                                                                        center.name }}</option>
+                                                                </select>
+
+                                                            </td>
+                                                            <td><input type="date" class="border_none "
+                                                                    [value]="item.required_date"
+                                                                    (input)="onInputChange($event, i, 'required_date')"
+                                                                    (keydown.enter)="addInput(item)" required
+                                                                    [disabled]="is_disabled"></td>
+                                                            <td><input type="date" class="border_none "
+                                                                    [value]="item.commitment_date"
+                                                                    (input)="onInputChange($event, i, 'commitment_date')"
+                                                                    (keydown.enter)="addInput(item)"
+                                                                    [disabled]="is_disabled"></td>
+                                                            <td><input type="checkbox" class="border_none "
+                                                                    [checked]="item.rfq" [value]="item.rfq"
+                                                                    (input)="onInputChange($event, i, 'rfq')"
+                                                                    (keydown.enter)="addInput(item)"
+                                                                    [disabled]="is_disabled"></td>
+                                                            <!-- <td><input type="checkbox" class="border_none "
+                                                                    [checked]="item.cash_purchase"
+                                                                    [value]="item.cash_purchase"
+                                                                    (input)="onInputChange($event, i, 'cash_purchase')"
+                                                                    (keydown.enter)="addInput(item)"  [disabled]="is_disabled"></td> -->
+                                                            <td><input type="checkbox" class="border_none "
+                                                                    [checked]="item.purchase_order"
+                                                                    [value]="item.purchase_order"
+                                                                    (input)="onInputChange($event, i, 'purchase_order')"
+                                                                    (keydown.enter)="addInput(item)"
+                                                                    [disabled]="is_disabled"></td>
+                                                            <td>
+                                                                <select class="form-select" name="whse_id_{{i}}"
+                                                                    [(ngModel)]="item.warehouse_id"
+                                                                    [disabled]="is_disabled">
+                                                                    <option *ngFor="let center of warehouse_list"
+                                                                        [value]="center.id"
+                                                                        [selected]="center.id === item.warehouse_id">{{
+                                                                        center.name }} - {{center.code}}</option>
+                                                                </select>
+
+                                                            </td>
+                                                            <td>
+                                                                <div class="input-group w-7">
+
+                                                                    <input #searchInput type="text"
+                                                                        placeholder="Search..."
+                                                                        class="form-control form-control-sm"
+                                                                        (keydown)="onKeyDown($event, 'cost_center', i)"
+                                                                        [value]="item.cost_center_code"
+                                                                        (focus)="toggleSearchIcon(true)"
+                                                                        (blur)="toggleSearchIcon(false)"
+                                                                        [disabled]="is_disabled">
+                                                                    <button type="button"
+                                                                        class="btn btn-outline-primary search-icon"
+                                                                        [class.active]="searchIconActive"
+                                                                        (click)="openAddModal('cost_center', i)"
+                                                                        [disabled]="is_disabled"><i
+                                                                            class="feather icon-search"></i></button>
+
+                                                                </div>
+
+
+                                                            </td>
+                                                            <td>{{item.cost_center_name}}</td>
+                                                            <td><input type="text" class="border_none "
+                                                                    [value]="item?.remarks"
+                                                                    (input)="onInputChange($event, i, 'remarks')"
+                                                                    (keydown.enter)="addInput(item)"
+                                                                    [disabled]="is_disabled"></td>
+                                                            <!-- <td><button type="button" class="btn btn-sm btn-link-danger"
+                                                                    *ngIf=" item.item_id !== '' "
+                                                                    (click)="deleteItem(item, i)"
+                                                                    [disabled]="is_disabled"><i
+                                                                        class="fas fa-trash-alt"></i></button></td> -->
+                                                            <td>
+                                                                <button type="button" class="btn btn-sm btn-link-danger"
+                                                                    *ngIf="item.item_id != '' && !item.is_deleted"
+                                                                    (click)="markForDeletion(item, i)"
+                                                                    [disabled]="is_disabled">
+                                                                    <i class="fas fa-trash-alt"></i>
+                                                                </button>
+                                                                <button type="button"
+                                                                    class="btn btn-sm btn-link-success"
+                                                                    *ngIf="item.is_deleted" (click)="restoreItem(item)"
+                                                                    [disabled]="is_disabled">
+                                                                    <i class="fas fa-undo"></i>
+                                                                </button>
+                                                            </td>
+                                                            }
+                                                            @else{
+                                                            <td> </td>
+                                                            <td> </td>
+                                                            <td> </td>
+                                                            <td> </td>
+                                                            <td> </td>
+                                                            <td> </td>
+                                                            <td> </td>
+                                                            <td> </td>
+                                                            <td> </td>
+                                                            <td> </td>
+                                                            <td> </td>
+                                                            }
+                                                        </tr>
+
+
+                                                    </table>
+
+                                                </div>
+
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                    <li class="nav-item" [ngbNavItem]="2">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Attachments</a>
+                                        <ng-template ngbNavContent>
+                                            <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+                                                [attachData]="model.attachments_list"
+                                                (attachmentsChanged)="updateAttachments($event)"></app-attachments>
+
+                                        </ng-template>
+                                    </li>
+                                </ul>
+                                <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                            </div>
+
+                            <div class="form-group col-sm-12  row">
+
+
+                                <div class="form-group row col-sm-7" style="height: fit-content;">
+                                    <div class="form-group row "
+                                        [ngClass]="{ 'has-error': f.submitted && !prefered_by.valid }">
+                                        <label for="prefered_by" class="col-sm-4 required">Prepared By</label>
+                                        <div class="col-sm-8 text-left">
+
+                                            <div class="input-group ">
+                                                <input type="hidden" name="prefered_by" [(ngModel)]="model.prefered_by"
+                                                    #prefered_by="ngModel" required />
+                                                <input #searchInput type="text" placeholder="Search..."
+                                                    class="form-control form-control-sm"
+                                                    (keydown)="onKeyDown($event, 'preferedBy')"
+                                                    [value]="model.preferedBy?.last_name +' '+ model.preferedBy?.first_name"
+                                                    (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)"
+                                                    [disabled]="is_disabled">
+                                                <button type="button" class="btn btn-outline-primary search-icon"
+                                                    [class.active]="searchIconActive"
+                                                    (click)="openAddModal('preferedBy')" [disabled]="is_disabled"><i
+                                                        class="feather icon-search"></i></button>
+                                                <!-- <select class="form-select " placeholder="Prefered By"
+                                                    name="prefered_by" [(ngModel)]="model.prefered_by"
+                                                    #prefered_by="ngModel" required>
+                                                    <option *ngFor="let items of sales_emp_list" [value]="items.id">{{
+                                                        items.name }}</option>
+                                                </select>
+                                                <button class="btn btn-outline-primary" type="button"
+                                                    (click)="openAddModal('sales_emp')"><i
+                                                        class="feather icon-plus"></i></button> -->
+                                            </div>
+                                            <small *ngIf="f.submitted && !prefered_by.valid"
+                                                class="text-danger">Prepared By is required</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row " [ngClass]="{ 'has-error': f.submitted   }">
+                                        <label for="requested_by" class="col-sm-4">Requested by</label>
+                                        <div class="col-sm-8 text-left">
+                                            <div class="input-group">
+                                                <input type="hidden" name="requested_by"
+                                                    [(ngModel)]="model.requested_by" #requested_by="ngModel" />
+                                                <input #searchInput type="text" placeholder="Search..."
+                                                    class="form-control form-control-sm"
+                                                    (keydown)="onKeyDown($event, 'requestedBy')"
+                                                    [value]="model.requestedBy?.last_name +' '+ model.requestedBy?.first_name"
+                                                    (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)"
+                                                    [disabled]="is_disabled">
+                                                <button type="button" class="btn btn-outline-primary search-icon"
+                                                    [class.active]="searchIconActive"
+                                                    (click)="openAddModal('requestedBy')" [disabled]="is_disabled"><i
+                                                        class="feather icon-search"></i></button>
+
+                                                <!-- <select class="form-select" placeholder="owner_id" name="owner_id" [(ngModel)]="model.owner_id" #owner_id="ngModel" >
+                                <option *ngFor="let items of  location_list" [value]="items.id">{{ items.name }}</option>
+                            </select>
+                            <button class="btn btn-outline-primary" type="button" (click)="openAddModal('owner')"><i class="feather icon-plus"></i></button> -->
+                                            </div>
+
+                                            <small *ngIf="f.submitted && !requested_by.valid"
+                                                class="text-danger">Requested by is required</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row "
+                                        [ngClass]="{ 'has-error': f.submitted && !remarks.valid }">
+                                        <label for="remarks" class="col-sm-4 ">Remarks</label>
+                                        <div class="col-sm-8 text-left">
+                                            <textarea rows="5" class="form-control form-control-sm"
+                                                placeholder="Remarks" name="pr_bom_type" [(ngModel)]="model.remarks"
+                                                #remarks="ngModel" [disabled]="is_disabled"></textarea>
+                                            <small *ngIf="f.submitted && !remarks.valid" class="text-danger">Remarks is
+                                                required</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-5">
+                                    <!-- <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !sub_total.valid }">
+                    <label for="sub_total" class="col-sm-6 ">Total Before Discount</label>
+                    <div class="col-sm-6 text-left">
+                        <input type="text" class="form-control form-control-sm text-right" placeholder="Sub Total" name="sub_total" [(ngModel)]="model.sub_total" #sub_total="ngModel" readonly />
+                    <small *ngIf="f.submitted && !sub_total.valid" class="text-danger">Total Before Discount is required</small>
+                    </div>
+                </div>
+                <div class="form-group row " [ngClass]="{ 'has-error': f.submitted && !discount .valid }">
+                    <label for="discount " class="col-sm-3 ">Discount</label>
+                    <div class="col-sm-3"><input type="text" class="form-control form-control-sm text-right" placeholder="discount %" name="discount_percent" [(ngModel)]="model.discount_percent" #discount_percent="ngModel" (input)="updateGrandTotal()" /></div>
+                    <div class="col-sm-6 text-left">
+                        <input type="text" class="form-control form-control-sm text-right" placeholder="discount " name="discount " [(ngModel)]="model.discount " #discount ="ngModel" readonly />
+                    <small *ngIf="f.submitted && !discount .valid" class="text-danger">Discount  is required</small>
+                    </div>
+                </div>
+            <div class="form-group row  " [ngClass]="{ 'has-error': f.submitted && !tax.valid }">
+                <label for="tax  " class="col-sm-6 ">Tax</label>
+                <div class="col-sm-6 text-left">
+                    <input type="text" class="form-control form-control-sm text-right" placeholder="tax " name="tax " [(ngModel)]="model.tax " #tax ="ngModel" />
+                <small *ngIf="f.submitted && !tax.valid" class="text-danger">Tax   is required</small>
+                </div>
+            </div>
+            <div class="form-group row  " [ngClass]="{ 'has-error': f.submitted && !round_off.valid }">
+                <label for="round_off  " class="col-sm-6 ">Round Off</label>
+                <div class="col-sm-6 text-left">
+                    <input type="text" class="form-control form-control-sm text-right" placeholder="Round off " name="round_off " [(ngModel)]="model.round_off " #round_off ="ngModel" (blur)="setNumberFormat(model.round_off, 'round_off')" (input)="updateGrandTotal()"/>
+                <small *ngIf="f.submitted && !round_off.valid" class="text-danger">Round off is required</small>
+                </div>
+            </div>
+            <div class="form-group row  " [ngClass]="{ 'has-error': f.submitted && !total.valid }">
+                <label for="total " class="col-sm-6 ">Total</label>
+                <div class="col-sm-6 text-left">
+                    <input type="text" class="form-control form-control-sm text-right" placeholder="total " name="total " [(ngModel)]="model.total " #total ="ngModel" readonly />
+                <small *ngIf="f.submitted && !total.valid" class="text-danger">Total  is required</small>
+                </div>
+            </div> -->
+                                </div>
+
+
+
+                            </div>
+                            <div class="form-group row">
+                                <div class="col-sm-12 text-center">
+                                    <button [disabled]="loading || is_disabled"
+                                        class="btn btn-sm btn-primary">{{btnName}} <i
+                                            class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                                    <button type="button" [disabled]="loading" class="btn btn-sm btn-danger"
+                                        (click)="back()">Cancel
+                                        <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                                    <!-- <button type="button" [disabled]="model.indent_for != 'Sales' || is_disabled"
+                                        class="btn btn-sm btn-primary" (click)="openAddModal('sales_order')">Order
+                                        Details <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                                    <button type="button" [disabled]="model.purchase_type == 'Direct' || is_disabled"
+                                        class="btn btn-sm btn-primary" (click)="openAddModal('item_details')">Item
+                                        Details <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button> -->
+                                    <!-- <div class="btn-group mb-2 me-2" ngbDropdown [placement]="'bottom-left'">
+                            <button class="btn btn-sm btn-warning" ngbDropdownToggle type="button"  >
+                                Copy From
+                              </button>
+                            <div ngbDropdownMenu>
+
+                              <a class="dropdown-item" href="javascript:" (click)="openAddModal('sales_enquiry')">Sales Enquiry</a>
+                            </div>
+                          </div> -->
+                                </div>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+
+        </app-card>
+    </div>
+</div>
+<!-- </app-modal> -->
+
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

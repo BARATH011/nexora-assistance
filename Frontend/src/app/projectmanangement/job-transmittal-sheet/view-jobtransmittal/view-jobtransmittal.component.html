@@ -1,0 +1,409 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="closeModal()">
+    <div>
+        <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+            <div class="form">
+                <div class="row col-sm-12 mb-3">
+                    <div class="col-sm-6">
+                        <div class="form-group row">
+                            <label for="location_id" class="col-sm-6 required">Location</label>
+                            <div class="col-sm-6 text-left">
+                                {{ getLocationName(model.location_id) }}
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="job_id" class="col-sm-6 required">Project Code</label>
+                            <div class="col-sm-6 text-left">
+                                {{model.job_code }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="job_name" class="col-sm-6 required">Project Name</label>
+                            <div class="col-sm-6 text-left">
+                                {{ model.job_name }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="client_id" class="col-sm-6 required">Customer Name</label>
+                            <div class="col-sm-6 text-left">
+                                {{model.client_name }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="department_id" class="col-sm-6 ">Department</label>
+                            <div class="col-sm-6 text-left">
+                                {{ model.department_id }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="main_contractor_id" class="col-sm-6 ">Main Contractor</label>
+                            <div class="col-sm-6 text-left">
+                                {{model.main_contractor_name }}
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="main_contact_person_id" class="col-sm-6 ">Contact Person</label>
+                            <div class="col-sm-6 text-left">
+                                {{model.main_contact_person_id }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="consultant_id" class="col-sm-6 ">Consultant</label>
+                            <div class="col-sm-6 text-left">
+                                {{ model.consultant?.name }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="consultant_contact_person" class="col-sm-6 ">Contact Person</label>
+                            <div class="col-sm-6 text-left">
+                                {{model.consultant_contact_person }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="enquiry_no" class="col-sm-6 ">Enquiry No</label>
+                            <div class="col-sm-6 text-left">
+                                {{ model.enquiry_no }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="estimate_no" class="col-sm-6 ">Estimate No</label>
+                            <div class="col-sm-6 text-left">
+                                {{ model.estimate_no }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="estimate_value" class="col-sm-6 ">Estimate Value</label>
+                            <div class="col-sm-6 text-left">
+                                {{ model.estimate_value }}
+                            </div>
+                        </div>
+                        <!-- <div class="form-group row"
+                                        [ngClass]="{ 'has-error': f.submitted && !estimate_id.valid }">
+                                        <label for="estimate_id" class="col-sm-6 ">Estimate No</label>
+                                        <div class="col-sm-6 text-left">
+                                            <div class="input-container  input-group">
+                                                <input type="hidden" placeholder="Estimate No" name="estimate_id"
+                                                    [(ngModel)]="model.estimate_id" #estimate_id="ngModel">
+                                                <input #searchInput type="text" placeholder="Search..."
+                                                    class="form-control" [value]="model.estimate_no"
+                                                    (keydown)="onKeyDown($event, 'jobestimate')"
+                                                    [disabled]="is_disabled" (focus)="toggleSearchIcon(true)"
+                                                    (blur)="toggleSearchIcon(false)">
+                                                <button type="button" class="btn btn-outline-primary search-icon"
+                                                    [class.active]="searchIconActive"
+                                                    (click)="openAddModal('jobestimate')" [disabled]="is_disabled"><i
+                                                        class="feather icon-search"></i></button>
+                                            </div>
+
+
+                                            <small *ngIf="f.submitted && !estimate_id.valid"
+                                                class="text-danger">Estimated No is
+                                                required</small>
+                                        </div>
+                                    </div> -->
+                        <!-- <div class="form-group row">
+                            <label for="proposal_ref" class="col-sm-6 ">Proposal Ref.</label>
+                            <div class="col-sm-6 text-left">
+                                {{ model.proposal_ref }}
+                            </div>
+                        </div> -->
+                        <div class="form-group row">
+                            <label for="estimated_by" class="col-sm-6 required">Estimated By</label>
+                            <div class="col-sm-6 text-left">
+                                {{ model.estimatedBy?.name }}
+
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="payment_terms_id" class="col-sm-6 required">Payment Terms</label>
+                            <div class="col-sm-6 text-left">
+                                {{ getPaymenttermName(model.payment_terms_id)}}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="form-group row ">
+                            <label for="jts_no" class="col-sm-6 required">No</label>
+
+                            <div class="col-sm-6 text-left">
+                                {{ model.jts_no }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="document_date" class="col-sm-6 required">Document Date</label>
+                            <div class="col-sm-6 text-left">
+                                {{ model.document_date | dateFormat }}
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="project_manager_id" class="col-sm-6 required">Project
+                                Manager</label>
+                            <div class="col-sm-6 text-left">
+                                {{model.project_manager?.name }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="other_dept_involved" class="col-sm-6 ">Other Dept.Involved</label>
+                            <div class="col-sm-6 text-left">
+                                {{model.other_dept_involved }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="contract_ref" class="col-sm-5 ">Sales Order Ref.</label>
+                            <label class="col-sm-1"><button *ngIf="model?.sales_order_id" type="button"
+                                    class="btn btn-sm btn-link-warning btn-eye"
+                                    (click)="ViewDocument('Sales Orders', model?.sales_order_id)"><i
+                                        class="fas fa-eye text-right" title="View"></i></button></label>
+                            <div class="col-sm-6 text-left">
+                                {{model.sales_order?.order_no }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="contract_value" class="col-sm-6 required">Contract Value in
+                                OMR</label>
+                            <div class="col-sm-6 text-left">
+                                {{ model.contract_value }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="status" class="col-sm-6 required">Contract Status</label>
+                            <div class="col-sm-6 text-left">
+                                {{ model.status }}
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="start_date" class="col-sm-6 ">Start Date</label>
+                            <div class="col-sm-6 text-left">
+                                {{ model.start_date | dateFormat}}
+                            </div>
+
+                        </div>
+                        <div class="form-group row">
+                            <label for="end_date" class="col-sm-6 ">End Date</label>
+
+                            <div class="col-sm-6 text-left">
+                                {{ model.end_date | dateFormat}}
+                            </div>
+
+                        </div>
+                        <div class="form-group row">
+                            <label for="contract_duration" class="col-sm-6 ">Contract Duration</label>
+                            <div class="col-sm-6 text-left">
+                                {{model.contract_duration }}
+                            </div>
+
+
+                        </div>
+                        <div class="form-group row">
+                            <label for="finialized_by" class="col-sm-6 ">To Be Finialized By</label>
+                            <div class="col-sm-6 text-left">
+                                {{model.finialized_by}}
+
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="planned_engineer_id" class="col-sm-6 required">Planned
+                                Enginner</label>
+                            <div class="col-sm-6 text-left">
+
+                                {{ model.planned_engineer?.name }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="branch_id" class="col-sm-6 required">Branch</label>
+                            <div class="col-sm-6 text-left">
+                                {{model.branch?.name }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-sm-12 mb-3">
+
+
+                    <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+                        <li class="nav-item" [ngbNavItem]="1">
+                            <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Details
+                                of Jobs & Sub-Jobs</a>
+                            <ng-template ngbNavContent>
+
+
+
+                                <div class=" col-sm-12 row item_contents">
+
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <tr>
+                                                <th>#</th>
+                                                <th class="required">Division Code</th>
+                                                <th class="required">Division Name</th>
+                                                <th>Department</th>
+                                                <th class="required">Contract Value</th>
+                                                <th>Estimate Value</th>
+                                                <th>Remarks</th>
+                                                <th>Prev. Revised Amount</th>
+
+                                            </tr>
+
+
+                                            <tr *ngFor="let item of model.job_details; let i = index">
+                                                <th scope="row">{{ i + 1 }}</th>
+                                                <td>
+                                                    <div class="input-group">
+                                                        {{ item.division_code }}
+                                                    </div>
+
+                                                </td>
+                                                <td>{{item.division_name}}</td>
+                                                <td>
+                                                    {{ getDepartmentName(item.department_id) }}
+                                                </td>
+
+                                                <td class="text-right">
+                                                    {{item.contract_value | numberFormat}}
+                                                </td>
+                                                <td class="text-right">
+                                                    {{ item.estimate_value | numberFormat }}
+                                                </td>
+                                                <td>
+                                                    {{item.remarks}}
+                                                </td>
+                                                <td class="text-right">
+                                                    {{(item?.revised_contract_value ||0) | numberFormat}}
+                                                </td>
+
+                                            </tr>
+                                            <tr *ngFor="let i of emptyRows; let last = last">
+                                                <th>&nbsp;</th>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="3">Total</td>
+                                                <td>&nbsp;</td>
+                                                <td class="text-right">{{model.total_contract_value | numberFormat}}
+                                                </td>
+                                                <td class="text-right">{{model.total_estimate_value | numberFormat}}
+                                                </td>
+                                                <td></td>
+                                                
+                                                <td>&nbsp;</td>
+                                            </tr>
+                                        </table>
+
+                                    </div>
+
+                                </div>
+                            </ng-template>
+                        </li>
+                        <li class="nav-item" [ngbNavItem]="2">
+                            <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">For
+                                Terms and Condition</a>
+                            <ng-template ngbNavContent>
+                                <div class="row col-sm-12">
+                                    <div class="form-group row col-sm-12">
+                                        <label for="terms_conditions" class="col-sm-6 ">Terms and
+                                            Condition</label>
+                                        <div class="col-sm-6 text-left">
+                                            {{ model.terms_condition }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </ng-template>
+                        </li>
+
+                        <!--                                        
+                                        <li class="nav-item" [ngbNavItem]="3">
+                                            <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                                aria-selected="true">Attachments</a>
+                                            <ng-template ngbNavContent>
+                                                <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+                                                    [attachData]="model.attachments_list"></app-attachments>
+    
+                                            </ng-template>
+                                        </li> -->
+
+
+
+                    </ul>
+                    <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                </div>
+
+                <div class="form-group col-sm-12  row mb-3">
+
+                    <div class="form-group row">
+                        <label for="scope_of_work" class="col-sm-4 required">Scope of Work</label>
+                        <div class="col-sm-6 text-left">
+                            {{model.scope_of_work }}
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label for="special_conditions" class="col-sm-4 ">Special Conditions</label>
+                        <div class="col-sm-6 text-left">
+                            {{ model.special_conditions }}
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label for="remarks" class="col-sm-4 ">Remarks</label>
+                        <div class="col-sm-6 text-left">
+                            {{ model.remarks }}
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+
+                        <div class="form-group row">
+                            <label for="prepared_by" class="col-sm-6 required">Prepared By</label>
+                            <div class="col-sm-6 text-left">
+                                {{model.preparedBy?.name }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="noted_by" class="col-sm-6 ">Noted By</label>
+                            <div class="col-sm-6 text-left">
+                                {{model.notedBy?.name }}
+                            </div>
+                        </div>
+
+
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group row">
+                            <label for="approved_by" class="col-sm-6 ">Approved By</label>
+                            <div class="col-sm-6 text-left">
+                                {{ model.approvedBy?.name }}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="approved_status" class="col-sm-6 ">Approval Status</label>
+                            <div class="col-sm-6 text-left">
+                                {{ model.approved_status }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <!-- </app-card>
+    </div>
+</div> -->
+</app-modal>

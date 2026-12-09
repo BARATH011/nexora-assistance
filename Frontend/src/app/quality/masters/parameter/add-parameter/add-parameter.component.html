@@ -1,0 +1,84 @@
+
+
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" [hideMaximize]="true" (onSubmitForm)="send()">
+  <div>
+    <div class="container">
+      <div class="form">
+        <form name="form" (ngSubmit)="f.form.valid && saveFormSubmit(f)" #f="ngForm" autocomplete="off" novalidate>
+
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !code.valid }">
+            <label for="code" class="col-sm-4 required">Parameter Code</label>
+            <div class="col-sm-8 text-left">
+              <input type="text" class="form-control form-control-sm" placeholder="Parameter Code" name="code" [(ngModel)]="model.code" #code="ngModel"  [readonly]="true" required />
+              <small *ngIf="f.submitted && !code.valid" class="text-danger">Parameter Code is required</small>
+            </div>
+          </div>
+
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !parameter_type.valid }">
+            <label for="parameter_type" class="col-sm-4 required">Parameter Type</label>
+            <div class="col-sm-8 text-left">
+              <select name="parameter_type" [(ngModel)]="model.parameter_type" #parameter_type="ngModel" class="form-select " required>
+                <option value="">Select</option>
+                <option *ngFor="let pt of parameterTypeList" [value]="pt.id">{{ pt.name }}</option>
+              </select>
+              <small *ngIf="f.submitted && !parameter_type.valid" class="text-danger">Parameter Type is required</small>
+            </div>
+          </div>
+
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !category.valid }">
+            <label for="category" class="col-sm-4 required">General/Special</label>
+            <div class="col-sm-8 text-left">
+              <select name="category" [(ngModel)]="model.category" #category="ngModel" class="form-select" required>
+                <option value="">Select</option>
+                <option value="General">General</option>
+                <option value="Special">Special</option>
+              </select>
+              <small *ngIf="f.submitted && !category.valid" class="text-danger">Category is required</small>
+            </div>
+          </div>
+
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !parameter_name.valid }">
+            <label for="parameter_name" class="col-sm-4 required">Parameter Name</label>
+            <div class="col-sm-8 text-left">
+              <input type="text" class="form-control form-control-sm" placeholder="Parameter Name" name="parameter_name" [(ngModel)]="model.parameter_name" #parameter_name="ngModel" required />
+              <small *ngIf="f.submitted && !parameter_name.valid" class="text-danger">Parameter Name is required</small>
+            </div>
+          </div>
+
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !uom.valid }">
+            <label for="uom" class="col-sm-4 required">UOM</label>
+            <div class="col-sm-8 text-left">
+              <select name="uom" [(ngModel)]="model.uom_id" #uom="ngModel" class="form-control form-control-sm" required>
+                <option value="">Select</option>
+               <option *ngFor="let uomItem of uomList" [value]="uomItem.id">
+                {{ uomItem.name }}
+            </option>
+              </select>
+              <small *ngIf="f.submitted && !uom.valid" class="text-danger">UOM is required</small>
+              
+            </div>
+          </div>
+
+          <div class="form-group row">
+            <label for="remarks" class="col-sm-4">Remarks</label>
+            <div class="col-sm-8 text-left">
+              <textarea class="form-control form-control-sm" placeholder="Remarks" name="remarks" [(ngModel)]="model.remarks"></textarea>
+            </div>
+          </div>
+
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+            <label for="is_active" class="col-sm-4">Status</label>
+            <div class="col-sm-8 text-left">
+              <label for="is_active">
+                <input type="checkbox" id="is_active" name="is_active" 
+                       class="form-check-input" [(ngModel)]="model.is_active" #is_active="ngModel" />
+                Active
+              </label>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</app-modal>

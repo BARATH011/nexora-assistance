@@ -1,0 +1,241 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="closeModal()">
+    <div class="row">
+        <div class="col-xl-12">
+            <div>
+                <div class="container" #printContent>
+                    <div class="form">
+
+                        <div class="row col-sm-12 mb-3">
+                            <div class="col-sm-4">
+
+
+                                <div class="form-group row">
+                                    <label for="fuel_type" class="col-sm-6 required">Fuel Type</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{model.fuel_type}}
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="wo_id" class="col-sm-6 required">Item No</label>
+                                    <div class="col-sm-6 text-left">
+
+                                        {{model.item_no}}
+
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="fuel_distribute_date" class="col-sm-6 required">Fuel Distributed On
+                                    </label>
+                                    <div class="col-sm-6 text-left">
+                                        {{model.fuel_distribute_date |  dateFormat}}
+                                    </div>
+                                </div>
+
+
+                            </div>
+                            <div class="col-sm-4">
+
+                                <div class="form-group row">
+                                    <label for="location_id" class="col-sm-6 required">Location</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{getLocationName(model.location_id)}}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="warehouse_id" class="col-sm-6 required">Warehouse</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{getWarehouseName(model.warehouse_id) }}
+                                    </div>
+                                </div>
+                                <div class="form-group row ">
+                                    <label for="stock_qty" class="col-sm-6 ">Stock Qty</label>
+
+                                    <div class="col-sm-6 text-left">
+                                        {{model.stock_qty}}
+                                    </div>
+                                </div>
+
+
+
+
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="form-group row ">
+                                    <label for="document_no" class="col-sm-6 ">No</label>
+
+                                    <div class="col-sm-6 text-left">
+                                        {{model.document_no}}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="status" class="col-sm-6 required">Status</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.status }}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="document_date" class="col-sm-6 required">Document
+                                        Date</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.document_date | date:'shortDate' }}
+                                    </div>
+                                </div>
+
+
+
+
+                            </div>
+
+
+                            <div class="col-sm-12 mb-3">
+
+
+
+                                <div class=" col-sm-12 row item_contents">
+
+                                    <div class="table-responsive">
+
+                                        <table class="table table-bordered">
+                                            <tr>
+                                                <th># </th>
+                                                <th class="required">Tanker Fleet No</th>
+                                                <th class="required">Fleet Name</th>
+                                                <th>Registration No</th>
+                                                <th>Driver/Operator</th>
+                                                <th>Warehouse</th>
+                                                <th class="required">Quantity in Ltr</th>
+                                                <th>Remarks</th>
+
+                                            </tr>
+
+
+                                            <tr *ngFor="let item of model.items; let i = index"
+                                                [ngClass]="{ 'highlight': item.is_selected}">
+                                                <th scope="row">{{ i + 1 }}</th>
+                                                <td>
+
+
+                                                    {{ item?.item_no }}
+
+                                                </td>
+
+
+
+
+                                                <td>{{item.vehicle_name}}</td>
+                                                <td>{{item.registration_no}}</td>
+                                                <td>{{item.driver_name}}</td>
+                                                <td>
+                                                    {{getWarehouseName(item.warehouse_id) }}
+                                                </td>
+
+
+                                                <td class="text-center">
+                                                    {{item.quantity }}
+                                                </td>
+                                                <td>
+                                                    {{ item.remarks }}
+                                                </td>
+
+                                            </tr>
+                                            <tr *ngFor="let i of emptyRows; let last = last">
+                                                <th>&nbsp;
+                                                </th>
+
+                                                <td>&nbsp;
+                                                </td>
+                                                <td>&nbsp;
+                                                </td>
+                                                <td>&nbsp;
+                                                </td>
+                                                <td>&nbsp;
+                                                </td>
+                                                <td>&nbsp;
+                                                </td>
+                                                <td>&nbsp;
+                                                </td>
+                                                <td>&nbsp;
+                                                </td>
+
+
+                                            </tr>
+
+                                        </table>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="form-group col-sm-12  row mb-3">
+
+                                <div class="form-group row col-sm-6">
+                                    <label for="prepared_by" class="col-sm-6 required">Prepared By</label>
+                                    <div class="col-sm-6 text-left">
+
+                                        {{model.preparedBy?.name}}
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6">
+                                    <label for="total_qty" class="col-sm-6 ">Total Qty</label>
+
+                                    <div class="col-sm-6 text-right">
+                                        {{ model.total_qty }}
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6">
+                                    <label for="approved_by" class="col-sm-6  ">Approved By</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{model.approvedBy?.name }}
+                                    </div>
+
+                                </div>
+                                <div class="form-group row col-sm-6">
+                                    <label for="remaining_qty" class="col-sm-6 ">Remaining Qty</label>
+
+                                    <div class="col-sm-6 text-right">
+                                        {{model.remaining_qty }}
+                                    </div>
+                                </div>
+
+                                <div class="form-group row col-sm-6">
+                                    <label for="approved_status" class="col-sm-6">Stock Posting Approved
+                                        Status</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{model.approved_status }}
+
+                                    </div>
+                                </div>
+
+                                <div class="form-group row col-sm-6">
+                                    <label for="material_issue_no" class="col-sm-6 ">Material Transfer No
+                                        <button *ngIf="model.material_issue_id" type="button"
+                                            class="btn btn-sm btn-link-warning btn-eye"
+                                            (click)="viewDocument(model.material_issue_id)"><i
+                                                class="fas fa-eye text-right"></i></button>
+                                    </label>
+
+                                    <div class="col-sm-6 text-left">
+                                        {{model.material_transfer_no }}
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-12">
+                                    <label for="remarks" class="col-sm-4 ">
+                                        Remarks</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{model.remarks}}
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</app-modal>

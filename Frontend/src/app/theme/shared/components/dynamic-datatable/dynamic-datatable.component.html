@@ -1,0 +1,326 @@
+<div class="dt-wrap">
+
+  <!-- ═══ Toolbar ═══ -->
+  <div class="dt-toolbar" role="toolbar" aria-label="Table controls">
+
+    <!-- Search -->
+    <div class="dt-search" *ngIf="isQuickSearchVisible" [class.is-active]="searchActive">
+      <i class="fas fa-search dt-search__icon" aria-hidden="true"></i>
+      <input #searchData type="text" role="searchbox" class="dt-search__input" placeholder="Search this view…"
+        [(ngModel)]="searchTerm" (input)="onSearchInput()" (keydown.escape)="clearSearch()" aria-label="Search table"
+        aria-describedby="dtSearchStatus">
+      <button *ngIf="searchActive" type="button" class="dt-search__clear" (click)="clearSearch()" title="Clear search"
+        aria-label="Clear search">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+    <span id="dtSearchStatus" class="dt-sr-only" aria-live="polite" *ngIf="isQuickSearchVisible">
+      <ng-container *ngIf="searchActive">{{ filteredData.length }} matching {{ filteredData.length === 1 ? 'row' :
+        'rows' }}</ng-container>
+    </span>
+
+    <span class="dt-toolbar__spacer"></span>
+
+    <!-- Filters toggle -->
+    <button *ngIf="enablefilter" type="button" class="dt-btn" [class.is-on]="filterPanelOpen"
+      (click)="toggleFilterPanel()" [attr.aria-expanded]="filterPanelOpen" aria-controls="dtFilterPanel"
+      [attr.aria-label]="activeFilterCount ? 'Filters, ' + activeFilterCount + ' active' : 'Filters'"
+      title="Show or hide filters">
+      <i class="fas fa-filter" aria-hidden="true"></i>
+      <span class="dt-btn__label">Filters</span>
+      <span *ngIf="activeFilterCount" class="dt-count" aria-hidden="true">{{ activeFilterCount }}</span>
+    </button>
+
+    <!-- Column visibility -->
+    <div class="dt-menu-wrap" *ngIf="headers?.length" (focusout)="onMenuFocusOut($event, 'columns')">
+      <button #columnsBtn type="button" class="dt-btn" [class.is-on]="columnMenuOpen" (click)="toggleColumnMenu()"
+        aria-haspopup="true" [attr.aria-expanded]="columnMenuOpen" aria-label="Columns" title="Show or hide columns">
+        <i class="fas fa-columns" aria-hidden="true"></i>
+        <span class="dt-btn__label">Columns</span>
+      </button>
+      <div #colMenu class="dt-menu" *ngIf="columnMenuOpen" role="group" aria-label="Show columns"
+        (keydown.escape)="closeMenusReturnFocus(columnsBtn)">
+        <div class="dt-menu__head">
+          <span>Show columns</span>
+          <button type="button" class="dt-link" (click)="resetColumns()">Reset</button>
+        </div>
+        <label class="dt-menu__item dt-menu__item--check" *ngFor="let h of headers; trackBy: trackHeader">
+          <input type="checkbox" [checked]="isColumnVisible(h.key)" (change)="toggleColumn(h.key)">
+          <span>{{ h.display }}</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Export -->
+    <div class="dt-menu-wrap" *ngIf="showExport" (focusout)="onMenuFocusOut($event, 'export')">
+      <button #exportBtn type="button" class="dt-btn" [class.is-on]="exportMenuOpen" (click)="toggleExportMenu()"
+        aria-haspopup="true" [attr.aria-expanded]="exportMenuOpen" aria-label="Export" title="Export data">
+        <i class="fas fa-download" aria-hidden="true"></i>
+        <span class="dt-btn__label">Export</span>
+      </button>
+      <div #exportMenu class="dt-menu dt-menu--end" *ngIf="exportMenuOpen" role="group" aria-label="Export options"
+        (keydown.escape)="closeMenusReturnFocus(exportBtn)">
+        <button *ngIf="enableCsvExport" type="button" class="dt-menu__item" (click)="exportToExcel()"
+          [disabled]="isExportingExcel">
+          <i class="fas" [ngClass]="isExportingExcel ? 'fa-spinner fa-spin' : 'fa-file-excel'" aria-hidden="true"></i>
+          {{ isExportingExcel ? 'Exporting…' : 'Export to Excel' }}
+        </button>
+        <button *ngIf="enablePdfDownload" type="button" class="dt-menu__item" (click)="exportPdf()"
+          [disabled]="isExportingPdf">
+          <i class="fas" [ngClass]="isExportingPdf ? 'fa-spinner fa-spin' : 'fa-file-pdf'" aria-hidden="true"></i>
+          {{ isExportingPdf ? 'Exporting…' : 'Export to PDF' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Print -->
+    <button *ngIf="enablePrint" type="button" class="dt-btn" (click)="printTable()" title="Print" aria-label="Print">
+      <i class="fas fa-print" aria-hidden="true"></i>
+      <span class="dt-btn__label">Print</span>
+    </button>
+
+  </div>
+
+  <!-- Collapsible filter panel -->
+  <div class="dt-filter-panel" id="dtFilterPanel" *ngIf="enablefilter && filterPanelOpen" role="region"
+    aria-label="Filters">
+    <app-common-filter #commonFilterRef [filterData]="filterData" [showTypeField]="showTypeField"
+      [showSourceFilter]="showSourceFilter" [sourceList]="sourceList" [statusList]="statusList"
+      (filterChanged)="onFilterChanged($event)"></app-common-filter>
+    <div class="dt-filter-panel__foot">
+      <button type="button" class="dt-link dt-link--danger" (click)="clearAllFilters()">
+        <i class="fas fa-undo" aria-hidden="true"></i> Clear filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Active-filter chips -->
+  <div class="dt-chips" *ngIf="hasActiveFilters" role="group" aria-label="Active filters">
+    <span class="dt-chips__label" aria-hidden="true">Active filters:</span>
+    <span class="dt-chip" *ngFor="let chip of activeFilterChips">
+      {{ chip.label }}
+      <button type="button" class="dt-chip__x" (click)="removeFilterChip(chip.key)"
+        [attr.aria-label]="'Remove filter: ' + chip.label">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+    </span>
+    <button type="button" class="dt-link" (click)="clearAllFilters()" aria-label="Clear all filters">Clear all</button>
+  </div>
+</div>
+
+<div class="table-container">
+  <div class="dt-grid-frame">
+    <div class="single-table-container" [class.dt-is-busy]="showBusyOverlay" [attr.aria-busy]="loading ? 'true' : null">
+      <table class="table table-hover table-bordered" [attr.aria-rowcount]="totalRecords || null">
+        <caption class="dt-sr-only">{{ caption || 'Data records' }}<ng-container *ngIf="totalRecords">, {{ totalRecords
+            }} rows total</ng-container></caption>
+        <thead>
+          <tr>
+            <th *ngIf="type !== 'multiSelect'" class="dt-th dt-th--plain dt-th--rownum" scope="col">#</th>
+            <th *ngIf="hasActionsColumn" class="dt-th dt-th--plain dt-th--actions" scope="col">Actions</th>
+            <th *ngIf="type === 'multiSelect'" class="dt-th dt-th--plain dt-th--center" scope="col">Choose</th>
+            <th *ngFor="let header of visibleHeaders; trackBy: trackHeader" scope="col" class="dt-th dt-th--sortable"
+              [class.dt-th--sorted]="sortBy === header.key" [class.dt-th--num]="header.format === 'numberFormat'"
+              [class.dt-th--center]="header.key === 'status'"
+              [attr.aria-sort]="sortBy === header.key ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+              <button type="button" class="dt-th__btn" (click)="sortData(header.key)"
+                [attr.title]="'Sort by ' + header.display" [attr.aria-label]="header.display + (sortBy === header.key
+                  ? (sortDirection === 'asc' ? ', sorted ascending, activate to sort descending' : ', sorted descending, activate to sort ascending')
+                  : ', not sorted, activate to sort ascending')">
+                <span class="dt-th__label">{{ header.display }}</span>
+                <i class="dt-th__sort fas"
+                  [ngClass]="sortBy === header.key ? (sortDirection === 'asc' ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort'"
+                  aria-hidden="true"></i>
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <!-- ── Error state ────────────────────────────────────────────── -->
+          <tr *ngIf="error" class="dt-state-row">
+            <td [attr.colspan]="emptyColspan">
+              <div class="dt-state dt-state--error" role="alert">
+                <i class="fas fa-exclamation-triangle dt-state__icon" aria-hidden="true"></i>
+                <p class="dt-state__title">{{ errorMessage }}</p>
+                <p class="dt-state__hint">Please check your connection and try again.</p>
+                <button type="button" class="dt-state__btn" (click)="retryLoad()">
+                  <i class="fas fa-redo" aria-hidden="true"></i> Retry
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- ── Loading skeleton (first load, no data yet) ─────────────── -->
+          <ng-container *ngIf="showSkeleton">
+            <tr *ngFor="let s of skeletonRows; trackBy: trackIndex" class="dt-skel-row" aria-hidden="true">
+              <td class="dt-cell" *ngFor="let c of skeletonCols; trackBy: trackIndex"><span class="dt-skel"></span></td>
+            </tr>
+          </ng-container>
+
+          <!-- ── Data rows ─────────────────────────────────────────────── -->
+          <ng-container *ngIf="showRows">
+            <tr *ngFor="let item of pagedData; let i = index; trackBy: trackRow" class="dt-row"
+              [class.dt-row--checked]="item?.selected" [ngClass]="{'highlight': selectedRow === item}"
+              (contextmenu)="onRightClick($event, item)" (click)="onRowClick(item)">
+              <td *ngIf="type !== 'multiSelect'" class="dt-cell dt-cell--rownum text-center">{{ (currentPage - 1) *
+                itemsPerPage + i + 1 }}</td>
+
+              <td *ngIf="hasActionsColumn" class="dt-cell dt-cell--actions">
+                <div class="dt-actions" *ngIf="hasButtons(item)">
+
+                  <button *ngFor="let button of buttonConfig" (click)="button.onclick(item)"
+                    class="btn btn-sm dt-action-btn d-flex align-items-center justify-content-center" type="button"
+                    [ngClass]="button.class" [disabled]="button.disabled && button.disabled(item)"
+                    [attr.title]="button.name"
+                    [attr.aria-label]="button.name + ', row ' + ((currentPage - 1) * itemsPerPage + i + 1)">
+                    <i [ngClass]="getButtonIcon(button.name)" class="me-1" aria-hidden="true"></i>
+                  </button>
+
+                  <button *ngFor="let button of getButtonConfig(item)" (click)="button.onclick(item)"
+                    class="btn btn-sm dt-action-btn d-flex align-items-center justify-content-center" type="button"
+                    [ngClass]="button.class" [disabled]="button.disabled && button.disabled(item)"
+                    [attr.title]="button.name"
+                    [attr.aria-label]="button.name + ', row ' + ((currentPage - 1) * itemsPerPage + i + 1)">
+                    <i [ngClass]="getButtonIcon(button.name)" class="me-1" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </td>
+
+              <td *ngIf="type === 'multiSelect'" class="dt-cell dt-cell--check text-center">
+                <input type="checkbox" class="dt-check" [(ngModel)]="item.selected" (change)="toggleCheckbox(item)"
+                  [attr.aria-label]="'Select row ' + ((currentPage - 1) * itemsPerPage + i + 1)">
+              </td>
+
+              <td *ngFor="let header of visibleHeaders; trackBy: trackHeader" class="dt-cell"
+                [class.text-center]="header.key === 'status'" [class.dt-cell--status]="header.key === 'status'"
+                [ngClass]="getCellClass(item, header)">
+                <ng-container *ngIf="header.key === 'status'; else otherCell">
+                  {{ getDisplayValue(item, header) }}
+                </ng-container>
+                <ng-template #otherCell>
+                  <ng-container *ngIf="header.format === 'dateFormat'; else checkNumberFormat">
+                    {{ getDisplayValue(item, header) | dateFormat }}
+                  </ng-container>
+
+                  <ng-template #checkNumberFormat>
+                    <ng-container *ngIf="header.format === 'numberFormat'; else viewCell">
+                      <div class="text-right"> {{ getDisplayValue(item, header) | numberFormat }}</div>
+                      <!-- 3 decimal places -->
+                    </ng-container>
+                  </ng-template>
+
+                  <ng-template #viewCell>
+                    <ng-container *ngIf="header.format === 'view'; else checkIconView">
+                      {{ getDisplayValue(item, header) }} <button *ngIf="item.document_id != null" type="button"
+                        class="btn btn-sm btn-link-warning btn-eye" (click)="header.onclick(item)"
+                        aria-label="View details"><i class="fas fa-eye text-right" aria-hidden="true"></i></button>
+                    </ng-container>
+                  </ng-template>
+
+                  <!-- iconView format (merged in from file 2) -->
+                  <ng-template #checkIconView>
+                    <ng-container *ngIf="header.format === 'iconView'; else checkCodeIconName">
+                      {{ getDisplayValue(item, header) }} <button *ngIf="getDisplayValue(item, header)" type="button"
+                        class="btn btn-sm btn-link-warning btn-eye" (click)="header.onclick && header.onclick(item)"
+                        aria-label="View details"><i class="fas fa-eye text-right" aria-hidden="true"></i></button>
+                    </ng-container>
+                  </ng-template>
+                  
+                  <!-- codeIconName format: "CODE [eye icon] - Name". Icon only shown when a code exists. -->
+                  <ng-template #checkCodeIconName>
+                    <ng-container *ngIf="header.format === 'codeIconName'; else normalCell">
+                      <ng-container *ngIf="header.getCode(item) as code; else nameOnly">
+                        {{ code }}
+                        <button type="button" class="btn btn-sm btn-link-warning btn-eye" (click)="header.onclick && header.onclick(item)"
+                          aria-label="View details">
+                          <i class="fas fa-eye text-right" aria-hidden="true"></i>
+                        </button>
+                        - {{ header.getName(item) }}
+                      </ng-container>
+                      <ng-template #nameOnly>{{ header.getName(item) }}</ng-template>
+                    </ng-container>
+                  </ng-template>
+                </ng-template>
+
+                <ng-template #normalCell>
+                  <span class="dt-truncate" [attr.title]="getDisplayValue(item, header)">{{ getDisplayValue(item,
+                    header) }}</span>
+                </ng-template>
+              </td>
+            </tr>
+
+            <!-- ── Empty state ───────────────────────────────────────────── -->
+            <tr *ngIf="showEmpty" class="dt-state-row">
+              <td [attr.colspan]="emptyColspan">
+                <div class="dt-state" role="status">
+                  <i class="fas dt-state__icon" aria-hidden="true"
+                    [ngClass]="emptyIsFiltered ? 'fa-search-minus' : 'fa-inbox'"></i>
+                  <p class="dt-state__title">
+                    {{ emptyIsFiltered ? 'No records match your search or filters' : 'No records found' }}
+                  </p>
+                  <div class="dt-state__actions" *ngIf="emptyIsFiltered">
+                    <button *ngIf="searchActive" type="button" class="dt-state__btn" (click)="clearSearch()">
+                      Clear search
+                    </button>
+                    <button *ngIf="hasActiveFilters" type="button" class="dt-state__btn" (click)="clearAllFilters()">
+                      Clear filters
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Busy overlay (refetch while rows are already shown) ────────── -->
+    <div class="dt-busy-overlay" *ngIf="showBusyOverlay" aria-hidden="true">
+      <span class="dt-busy-spinner"></span>
+      <span class="dt-busy-text">Loading…</span>
+    </div>
+  </div>
+
+  <!-- ── Pagination footer ─────────────────────────────────────────── -->
+  <div class="dt-footer">
+
+    <div class="dt-footer__size">
+      <label for="dtPageSize">Rows per page</label>
+      <select id="dtPageSize" class="dt-select" [(ngModel)]="itemsPerPage" (change)="changePageSize($event)"
+        aria-label="Rows per page">
+        <option *ngFor="let option of itemsPerPageOptions" [value]="option">{{ option }}</option>
+      </select>
+    </div>
+
+    <div class="dt-footer__count" *ngIf="rangeEnd"
+      [attr.aria-label]="'Showing rows ' + rangeStart + ' to ' + rangeEnd + (totalRecords ? ' of ' + totalRecords : '')">
+      <strong aria-hidden="true">{{ rangeStart | number }}&ndash;{{ rangeEnd | number }}</strong>
+      <span aria-hidden="true" *ngIf="totalRecords"> of {{ totalRecords | number }}</span>
+    </div>
+
+    <nav class="dt-pager" aria-label="Pagination" *ngIf="totalPages">
+      <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="firstPage()"
+        [disabled]="currentPage === 1" title="First page" aria-label="First page">
+        <i class="fas fa-angle-double-left" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="prevPage()"
+        [disabled]="currentPage === 1" title="Previous page" aria-label="Previous page">
+        <i class="fas fa-angle-left" aria-hidden="true"></i>
+      </button>
+      <span class="dt-pager__status" aria-live="polite">
+        Page <strong>{{ currentPage }}</strong> of {{ totalPages }}
+      </span>
+      <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="nextPage()"
+        [disabled]="totalPages == 0 || currentPage === totalPages" title="Next page" aria-label="Next page">
+        <i class="fas fa-angle-right" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="lastPage()"
+        [disabled]="totalPages == 0 || currentPage === totalPages" title="Last page" aria-label="Last page">
+        <i class="fas fa-angle-double-right" aria-hidden="true"></i>
+      </button>
+    </nav>
+  </div>
+</div>
+
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

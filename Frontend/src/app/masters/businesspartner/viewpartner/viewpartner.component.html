@@ -1,0 +1,628 @@
+<app-modal [modalHeader]="'View Business Partner'" [loading]="loading" [footer]="false">
+    <div class="row">
+        <div class="col-xl-12">
+            <div class="container partner-view">
+                <div class="form">
+
+                    <!-- Top Details (mirrors Add page top block) -->
+                    <div class="row col-sm-12">
+                        <div class="form-group row col-sm-6">
+                            <label class="col-sm-4">Code</label>
+                            <div class="col-sm-8 text-left">{{ displayValue(model.code) }}</div>
+                        </div>
+                        <div class="form-group row col-sm-6">
+                            <label class="col-sm-4">Name</label>
+                            <div class="col-sm-8 text-left">
+                                {{ displayValue(model.salutation) }} {{ displayValue(model.name) }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row col-sm-12" *ngIf="model.partner_type === 'Supplier'">
+                        <div class="form-group row col-sm-6">
+                            <label class="col-sm-4">Country</label>
+                            <div class="col-sm-8 text-left">{{ getCountryName(model.country_id) }}</div>
+                        </div>
+                    </div>
+
+                    <div class="row col-sm-12">
+                        <div class="form-group row col-sm-6">
+                            <label class="col-sm-4">Group</label>
+                            <div class="col-sm-8 text-left">
+                                {{ getGroupName(model.selected_level1_id || model.group_id) }}
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6" *ngIf="model.selected_level5_id">
+                            <label class="col-sm-4">Level 5 Group</label>
+                            <div class="col-sm-8 text-left">{{ getGroupName(model.selected_level5_id) }}</div>
+                        </div>
+                    </div>
+
+                    <div class="row col-sm-12">
+                        <div class="form-group row col-sm-6">
+                            <label class="col-sm-4">Currency</label>
+                            <div class="col-sm-8 text-left">{{ getCurrencyName(model.currency_id) }}</div>
+                        </div>
+                        <div class="form-group row col-sm-6">
+                            <label class="col-sm-4">Account Balance</label>
+                            <div class="col-sm-8 text-left">{{ model.account_balance != null && model.account_balance
+                                !== '' ? (model.account_balance | indianCurrency) : '-' }}</div>
+                        </div>
+                    </div>
+
+                    <div class="row col-sm-12">
+                        <div class="form-group row col-sm-6">
+                            <label class="col-sm-4">Ordering No</label>
+                            <div class="col-sm-8 text-left">{{ displayValue(model.ordering_no) }}</div>
+                        </div>
+                        <div class="form-group row col-sm-6">
+                            <label class="col-sm-4">Partner Type</label>
+                            <div class="col-sm-8 text-left">{{ displayValue(model.partner_type) }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Tabs (mirrors Add page tab set) -->
+                    <div class="col-sm-12 mb-3">
+                        <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav" [(activeId)]="activeNavId"
+                            (navChange)="onNavChange($event)">
+
+                            <!-- General -->
+                            <li class="nav-item" [ngbNavItem]="1">
+                                <a class="nav-link" ngbNavLink>General</a>
+                                <ng-template ngbNavContent>
+                                    <div class="row col-sm-12">
+                                        <div class="form-group row col-sm-6">
+                                            <label class="col-sm-4">Mobile</label>
+                                            <div class="col-sm-8 text-left">{{ displayValue(model.mobile) }}</div>
+                                        </div>
+                                        <div class="form-group row col-sm-6">
+                                            <label class="col-sm-4">Telephone</label>
+                                            <div class="col-sm-8 text-left">{{ displayValue(model.telephone) }}</div>
+                                        </div>
+                                        <div class="form-group row col-sm-6">
+                                            <label class="col-sm-4">Email</label>
+                                            <div class="col-sm-8 text-left">{{ displayValue(model.email) }}</div>
+                                        </div>
+                                        <div class="form-group row col-sm-6">
+                                            <label class="col-sm-4">Sales Employee</label>
+                                            <div class="col-sm-8 text-left">{{ displayValue(model.sales_emp?.name) }}
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-6">
+                                            <label class="col-sm-4">Branch</label>
+                                            <div class="col-sm-8 text-left">{{ getBranchName(model.branch_showroom_id)
+                                                }}</div>
+                                        </div>
+                                        <div class="form-group row col-sm-6">
+                                            <label class="col-sm-4">Status</label>
+                                            <div class="col-sm-8 text-left">{{ getStatusText(model.is_active) }}</div>
+                                        </div>
+                                        <div class="form-group row col-sm-12">
+                                            <label class="col-sm-2">Remarks</label>
+                                            <div class="col-sm-10 text-left">{{ displayValue(model.remarks) }}</div>
+                                        </div>
+                                    </div>
+                                </ng-template>
+                            </li>
+
+                            <!-- Contact Person (unchanged logic) -->
+                            <li class="nav-item" [ngbNavItem]="2">
+                                <a class="nav-link" ngbNavLink>Contact Person</a>
+                                <ng-template ngbNavContent>
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Name</th>
+                                                    <th>Position</th>
+                                                    <th>Mobile</th>
+                                                    <th>Telephone</th>
+                                                    <th>Email</th>
+                                                    <th>Gender</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr *ngFor="let person of model.contactPersons; let i = index">
+                                                    <td>{{ i + 1 }}</td>
+                                                    <td>{{ displayValue(person.name) }}</td>
+                                                    <td>{{ displayValue(person.position) }}</td>
+                                                    <td>{{ displayValue(person.mobile) }}</td>
+                                                    <td>{{ displayValue(person.telephone) }}</td>
+                                                    <td>{{ displayValue(person.email) }}</td>
+                                                    <td>{{ displayValue(person.gender) }}</td>
+                                                </tr>
+                                                <tr *ngIf="!model.contactPersons || model.contactPersons.length === 0">
+                                                    <td colspan="7" class="text-center">No contact person found</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </ng-template>
+                            </li>
+
+                            <!-- Addresses (unchanged logic) -->
+                            <li class="nav-item" [ngbNavItem]="3">
+                                <a class="nav-link" ngbNavLink>Addresses</a>
+                                <ng-template ngbNavContent>
+                                    <h6>Billing Address</h6>
+                                    <div class="table-responsive mb-3">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Address</th>
+                                                    <th>City</th>
+                                                    <th>State</th>
+                                                    <th>Country</th>
+                                                    <th>Zip Code</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr *ngFor="let addr of model.billing_addresses; let i = index">
+                                                    <td>{{ i + 1 }}</td>
+                                                    <td>{{ displayValue(addr.address || addr.address1) }}</td>
+                                                    <td>{{ getAddressCity(addr) }}</td>
+                                                    <td>{{ displayValue(addr.state_name || addr.state) }}</td>
+                                                    <td>{{ displayValue(addr.country_name || addr.country) }}</td>
+                                                    <td>{{ displayValue(addr.zip_code || addr.pincode) }}</td>
+                                                </tr>
+                                                <tr
+                                                    *ngIf="!model.billing_addresses || model.billing_addresses.length === 0">
+                                                    <td colspan="6" class="text-center">No billing address found</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <h6>Shipping Address</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Address</th>
+                                                    <th>City</th>
+                                                    <th>State</th>
+                                                    <th>Country</th>
+                                                    <th>Zip Code</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr *ngFor="let addr of model.shipping_addresses; let i = index">
+                                                    <td>{{ i + 1 }}</td>
+                                                    <td>{{ displayValue(addr.address || addr.address1) }}</td>
+                                                    <td>{{ getAddressCity(addr) }}</td>
+                                                    <td>{{ displayValue(addr.state_name || addr.state) }}</td>
+                                                    <td>{{ displayValue(addr.country_name || addr.country) }}</td>
+                                                    <td>{{ displayValue(addr.zip_code || addr.pincode) }}</td>
+                                                </tr>
+                                                <tr
+                                                    *ngIf="!model.shipping_addresses || model.shipping_addresses.length === 0">
+                                                    <td colspan="6" class="text-center">No shipping address found</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </ng-template>
+                            </li>
+
+                            <!-- Payment Terms: Supplier only, same condition intent as Add page -->
+                            <li class="nav-item" [ngbNavItem]="4" *ngIf="model.partner_type === 'Supplier'">
+                                <a class="nav-link" ngbNavLink>Payment Terms</a>
+                                <ng-template ngbNavContent>
+                                    <div class="row col-sm-12">
+                                        <div class="col-sm-6">
+                                            <div class="form-group row col-sm-12">
+                                                <label class="col-sm-4">Payment Terms</label>
+                                                <div class="col-sm-8 text-left">{{
+                                                    getPaymentTermName(model.payment_terms_id) }}</div>
+                                            </div>
+                                            <div class="form-group row col-sm-12">
+                                                <label class="col-sm-4">Price List</label>
+                                                <div class="col-sm-8 text-left">{{ getPriceListName(model.price_list_id)
+                                                    }}</div>
+                                            </div>
+                                            <div class="form-group row col-sm-12">
+                                                <label class="col-sm-4">Credit Limit</label>
+                                                <div class="col-sm-8 text-left">{{ displayValue(model.credit_limit) }}
+                                                </div>
+                                            </div>
+                                            <div class="fw-bold mt-2 mb-2">Business Partner Bank</div>
+                                            <div class="form-group row col-sm-12">
+                                                <label class="col-sm-4">Bank Country</label>
+                                                <div class="col-sm-8 text-left">{{ displayValue(model.bank_country_id)
+                                                    }}</div>
+                                            </div>
+                                            <div class="form-group row col-sm-12">
+                                                <label class="col-sm-4">Bank Name</label>
+                                                <div class="col-sm-8 text-left">{{ displayValue(model.bank_name) }}
+                                                </div>
+                                            </div>
+                                            <div class="form-group row col-sm-12">
+                                                <label class="col-sm-4">Bank Code</label>
+                                                <div class="col-sm-8 text-left">{{ displayValue(model.bank_code) }}
+                                                </div>
+                                            </div>
+                                            <div class="form-group row col-sm-12">
+                                                <label class="col-sm-4">Account</label>
+                                                <div class="col-sm-8 text-left">{{ displayValue(model.account) }}</div>
+                                            </div>
+                                            <div class="form-group row col-sm-12">
+                                                <label class="col-sm-4">IFSC/SWIFT Code</label>
+                                                <div class="col-sm-8 text-left">{{ displayValue(model.swift_code) }}
+                                                </div>
+                                            </div>
+                                            <div class="form-group row col-sm-12">
+                                                <label class="col-sm-4">Bank Account Name</label>
+                                                <div class="col-sm-8 text-left">{{ displayValue(model.bank_account_name)
+                                                    }}</div>
+                                            </div>
+                                            <div class="form-group row col-sm-12">
+                                                <label class="col-sm-4">Branch</label>
+                                                <div class="col-sm-8 text-left">{{ displayValue(model.branch) }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ng-template>
+                            </li>
+
+                            <!-- Accounting -->
+                            <li class="nav-item" [ngbNavItem]="5">
+                                <a class="nav-link" ngbNavLink>Accounting</a>
+                                <ng-template ngbNavContent>
+                                    <div class="row col-sm-12">
+                                        <div class="form-group row col-sm-6">
+                                            <label class="col-sm-4">TAX Applicable</label>
+                                            <div class="col-sm-8 text-left">{{ displayValue(model.tax_applicable) }}
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-6">
+                                            <label class="col-sm-4">GST No</label>
+                                            <div class="col-sm-8 text-left">{{ displayValue(model.vat_no) }}</div>
+                                        </div>
+                                        <div class="form-group row col-sm-6">
+                                            <label class="col-sm-4">
+                                                {{ model.partner_type === 'Supplier' ? 'Accounts Payable' : 'Accounts
+                                                Receivable' }}
+                                            </label>
+                                            <div class="col-sm-8 text-left">
+                                                {{ displayValue(model.accounts_receivable_no) }}
+                                                <span *ngIf="model.accounts_receivable_name"> - {{
+                                                    model.accounts_receivable_name }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-6">
+                                            <label class="col-sm-4">Down Payment Clearing Account</label>
+                                            <div class="col-sm-8 text-left">
+                                                {{ displayValue(model.accounts_downpayment_no) }}
+                                                <span *ngIf="model.accounts_downpayment_name"> - {{
+                                                    model.accounts_downpayment_name }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ng-template>
+                            </li>
+
+                            <!-- Attachments -->
+                            <li class="nav-item" [ngbNavItem]="6">
+                                <a class="nav-link" ngbNavLink>Attachments</a>
+                                <ng-template ngbNavContent>
+                                    <app-attachments [id]="model.id" [type]="types" [edit]="false"
+                                        [attachData]="model.attachments_list"></app-attachments>
+                                </ng-template>
+                            </li>
+
+                            <!-- History -->
+                            <li class="nav-item" [ngbNavItem]="7">
+                                <a class="nav-link" ngbNavLink>History</a>
+                                <ng-template ngbNavContent>
+                                    <div class="row col-sm-12 history-wrapper">
+
+                                        <!-- Filter bar -->
+                                        <div class="col-sm-12 history-filter-bar">
+                                            <div class="row align-items-end g-2">
+                                                <div class="col-auto">
+                                                    <label class="form-label small mb-1">From Date</label>
+                                                    <input type="date" class="form-control form-control-sm"
+                                                        [(ngModel)]="historyFromDate" name="historyFromDate"
+                                                        (change)="applyHistoryFilter()" />
+                                                </div>
+                                                <div class="col-auto">
+                                                    <label class="form-label small mb-1">To Date</label>
+                                                    <input type="date" class="form-control form-control-sm"
+                                                        [(ngModel)]="historyToDate" name="historyToDate"
+                                                        (change)="applyHistoryFilter()" />
+                                                </div>
+                                                <div class="col-auto">
+                                                    <label class="form-label small mb-1">Doc Type</label>
+                                                    <select class="form-select form-select-sm"
+                                                        [(ngModel)]="historyDocType" name="historyDocType"
+                                                        (change)="applyHistoryFilter()">
+                                                        <option value="">All Types</option>
+                                                        <option *ngFor="let t of historyDocTypes" [value]="t">{{ t }}
+                                                        </option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <button type="button" class="btn btn-sm btn-primary"
+                                                        (click)="applyHistoryFilter()">
+                                                        <i class="feather icon-filter"></i> Apply
+                                                    </button>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                        (click)="clearHistoryFilter()">
+                                                        <i class="feather icon-x"></i> Clear
+                                                    </button>
+                                                </div>
+                                                <div class="col-auto ms-auto">
+                                                    <button type="button" class="btn btn-sm btn-outline-success"
+                                                        (click)="exportHistoryToExcel()">
+                                                        <i class="feather icon-download"></i> Export to Excel
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-primary"
+                                                        (click)="getBpHistory(true)">
+                                                        <i class="feather icon-refresh-cw"></i> Refresh
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-12">
+                                            <div *ngIf="historyLoading" class="text-center p-4 history-loading">
+                                                <i class="fa fa-spinner fa-spin fa-fw"></i> Loading history...
+                                            </div>
+
+                                            <div class="history-table-scroll" *ngIf="!historyLoading">
+                                                <table class="table table-sm table-bordered history-table mb-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Doc Type</th>
+                                                            <th>Doc No</th>
+                                                            <th>Customer Order No</th>
+                                                            <th>Document Date</th>
+                                                            <th>Posting Date</th>
+                                                            <th>GL/Account Name</th>
+                                                            <th class="text-end">Debit</th>
+                                                            <th class="text-end">Credit</th>
+                                                            <th class="text-end">Running Balance</th>
+                                                            <th>Status</th>
+                                                            <th>Reconcile Status</th>
+                                                            <th>Remarks</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr *ngFor="let h of pagedHistoryList">
+                                                            <td>
+                                                                <span class="badge doc-badge"
+                                                                    [ngClass]="getDocBadgeClass(h.doc_type)">
+                                                                    {{ h.doc_type }}
+                                                                </span>
+                                                            </td>
+                                                            <td class="fw-semibold">{{ h.doc_no }}</td>
+                                                            <td class="fw-semibold">{{ h.customer_order_no }}</td>
+                                                            <td>{{ h.document_date | date:'dd/MM/yyyy' }}</td>
+                                                            <td>{{ h.posting_date | date:'dd/MM/yyyy' }}</td>
+                                                            <td>{{ h.gl_account_name }}</td>
+                                                            <td class="text-end text-danger">
+                                                                {{ getDisplayDebit(h) ? (getDisplayDebit(h) |
+                                                                indianCurrency) : '-' }}
+                                                            </td>
+                                                            <td class="text-end text-success">
+                                                                {{ getDisplayCredit(h) ? (getDisplayCredit(h) |
+                                                                indianCurrency) : '-' }}
+                                                            </td>
+                                                            <td class="text-end fw-semibold"
+                                                                [ngClass]="h.running_balance < 0 ? 'text-danger' : 'text-dark'">
+                                                                {{ h.running_balance | indianCurrency }}
+                                                            </td>
+                                                            <td>
+                                                                <span class="badge status-badge"
+                                                                    [ngClass]="getStatusBadgeClass(h.status)">
+                                                                    {{ h.status ? h.status : '' }}
+                                                                </span>
+                                                            </td>
+                                                            <td>
+                                                                <span class="badge reconcile-badge"
+                                                                    [ngClass]="getReconcileBadgeClass(h.reconcile_status)">
+                                                                    {{ h.reconcile_status ? h.reconcile_status : '' }}
+                                                                </span>
+                                                            </td>
+                                                            <td class="remarks-cell" [title]="h.remarks">{{ h.remarks
+                                                                }}</td>
+                                                        </tr>
+                                                        <tr
+                                                            *ngIf="!(filteredHistoryList && filteredHistoryList.length > 0)">
+                                                            <td colspan="12" class="text-center text-muted py-4">No
+                                                                history found</td>
+                                                        </tr>
+                                                    </tbody>
+                                                    <tfoot
+                                                        *ngIf="filteredHistoryList && filteredHistoryList.length > 0">
+                                                        <tr class="history-totals">
+                                                            <td colspan="6" class="text-end fw-bold">Totals</td>
+                                                            <td class="text-end fw-bold text-danger">{{ getTotalDebit()
+                                                                | indianCurrency }}</td>
+                                                            <td class="text-end fw-bold text-success">{{
+                                                                getTotalCredit() | indianCurrency }}</td>
+                                                            <td class="text-end fw-bold">{{ getClosingBalance() |
+                                                                indianCurrency }}</td>
+                                                            <td colspan="3"></td>
+                                                        </tr>
+                                                    </tfoot>
+                                                </table>
+                                            </div>
+                                            <div class="row align-items-center mt-2 g-2"
+                                                *ngIf="!historyLoading && filteredHistoryList && filteredHistoryList.length > 0">
+                                                <div class="col-auto d-flex align-items-center">
+                                                    <label class="small mb-0 me-2">Rows per page:</label>
+                                                    <select class="form-select form-select-sm" style="width: 80px;"
+                                                        [(ngModel)]="historyPageSize" name="historyPageSize"
+                                                        [ngModelOptions]="{standalone: true}"
+                                                        (change)="onHistoryPageSizeChange()">
+                                                        <option *ngFor="let size of historyPageSizeOptions"
+                                                            [value]="size">{{ size }}
+                                                        </option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-auto ms-auto d-flex align-items-center">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                        [disabled]="historyPage === 1"
+                                                        (click)="goToHistoryPage(historyPage - 1)">
+                                                        <i class="feather icon-chevron-left"></i>
+                                                    </button>
+                                                    <span class="mx-2 small">Page {{ historyPage }} of {{
+                                                        historyTotalPages }}</span>
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                        [disabled]="historyPage === historyTotalPages"
+                                                        (click)="goToHistoryPage(historyPage + 1)">
+                                                        <i class="feather icon-chevron-right"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ng-template>
+                            </li>
+
+                            <!-- Sales Order History (Customer only, mirrors Add page) -->
+                            <li class="nav-item" [ngbNavItem]="8" *ngIf="canViewSalesOrderHistoryTab()">
+                                <a class="nav-link" ngbNavLink>Sales Order History</a>
+                                <ng-template ngbNavContent>
+                                    <div class="row col-sm-12 history-wrapper">
+
+                                        <div class="col-sm-12 history-filter-bar">
+                                            <div class="row align-items-end g-2">
+                                                <div class="col-auto">
+                                                    <label class="form-label small mb-1">From Date</label>
+                                                    <input type="date" class="form-control form-control-sm"
+                                                        [(ngModel)]="historyFromDate" name="salesOrderHistoryFromDate"
+                                                        (change)="applyHistoryFilter()" />
+                                                </div>
+                                                <div class="col-auto">
+                                                    <label class="form-label small mb-1">To Date</label>
+                                                    <input type="date" class="form-control form-control-sm"
+                                                        [(ngModel)]="historyToDate" name="salesOrderHistoryToDate"
+                                                        (change)="applyHistoryFilter()" />
+                                                </div>
+                                                <div class="col-auto">
+                                                    <button type="button" class="btn btn-sm btn-primary"
+                                                        (click)="applyHistoryFilter()">
+                                                        <i class="feather icon-filter"></i> Apply
+                                                    </button>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                        (click)="clearHistoryFilter()">
+                                                        <i class="feather icon-x"></i> Clear
+                                                    </button>
+                                                </div>
+                                                <div class="col-auto ms-auto">
+                                                    <button type="button" class="btn btn-sm btn-outline-primary"
+                                                        (click)="getBpHistory(true)">
+                                                        <i class="feather icon-refresh-cw"></i> Refresh
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-12">
+                                            <div *ngIf="historyLoading" class="text-center p-4 history-loading">
+                                                <i class="fa fa-spinner fa-spin fa-fw"></i> Loading history...
+                                            </div>
+
+                                            <div class="history-table-scroll" *ngIf="!historyLoading">
+                                                <table class="table table-sm table-bordered history-table mb-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>SO No</th>
+                                                            <th>Order Date</th>
+                                                            <th>Due Date</th>
+                                                            <th>Status</th>
+                                                            <th class="text-end">Total Amount</th>
+                                                            <th class="text-end">Invoice Total Value</th>
+                                                            <th>Remarks</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr *ngFor="let h of pagedSalesOrderHistoryList">
+                                                            <td class="fw-semibold">{{ h.doc_no }}</td>
+                                                            <td>{{ h.document_date | date:'dd/MM/yyyy' }}</td>
+                                                            <td>{{ h.due_date | date:'dd/MM/yyyy' }}</td>
+                                                            <td>
+                                                                <span class="badge status-badge"
+                                                                    [ngClass]="getStatusBadgeClass(h.status)">
+                                                                    {{ h.status ? h.status : '' }}
+                                                                </span>
+                                                            </td>
+                                                            <td class="text-end">{{ h.total_amount | indianCurrency }}
+                                                            </td>
+                                                            <td class="text-end">{{ getInvoiceTotalForSO(h) |
+                                                                indianCurrency }}</td>
+                                                            <td class="remarks-cell" [title]="h.remarks">{{ h.remarks }}
+                                                            </td>
+                                                        </tr>
+                                                        <tr
+                                                            *ngIf="!(filteredSalesOrderHistoryList && filteredSalesOrderHistoryList.length > 0)">
+                                                            <td colspan="7" class="text-center text-muted py-4">No sales
+                                                                orders found</td>
+                                                        </tr>
+                                                    </tbody>
+                                                    <tfoot
+                                                        *ngIf="filteredSalesOrderHistoryList && filteredSalesOrderHistoryList.length > 0">
+                                                        <tr class="history-totals">
+                                                            <td colspan="4" class="text-end fw-bold">Total</td>
+                                                            <td class="text-end fw-bold">{{ getSalesOrderTotal() |
+                                                                indianCurrency }}</td>
+                                                            <td class="text-end fw-bold">{{ getInvoiceGrandTotal() |
+                                                                indianCurrency }}</td>
+                                                            <td></td>
+                                                        </tr>
+                                                    </tfoot>
+                                                </table>
+                                            </div>
+
+                                            <div class="row align-items-center mt-2 g-2"
+                                                *ngIf="!historyLoading && filteredSalesOrderHistoryList && filteredSalesOrderHistoryList.length > 0">
+                                                <div class="col-auto d-flex align-items-center">
+                                                    <label class="small mb-0 me-2">Rows per page:</label>
+                                                    <select class="form-select form-select-sm" style="width: 80px;"
+                                                        [(ngModel)]="salesOrderHistoryPageSize"
+                                                        name="salesOrderHistoryPageSize"
+                                                        [ngModelOptions]="{standalone: true}"
+                                                        (change)="onSalesOrderHistoryPageSizeChange()">
+                                                        <option *ngFor="let size of salesOrderHistoryPageSizeOptions"
+                                                            [value]="size">{{ size }}
+                                                        </option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-auto ms-auto d-flex align-items-center">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                        [disabled]="salesOrderHistoryPage === 1"
+                                                        (click)="goToSalesOrderHistoryPage(salesOrderHistoryPage - 1)">
+                                                        <i class="feather icon-chevron-left"></i>
+                                                    </button>
+                                                    <span class="mx-2 small">Page {{ salesOrderHistoryPage }} of {{
+                                                        salesOrderHistoryTotalPages
+                                                        }}</span>
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                        [disabled]="salesOrderHistoryPage === salesOrderHistoryTotalPages"
+                                                        (click)="goToSalesOrderHistoryPage(salesOrderHistoryPage + 1)">
+                                                        <i class="feather icon-chevron-right"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ng-template>
+                            </li>
+
+                        </ul>
+                        <!-- Important: this shows tab content -->
+                        <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</app-modal>

@@ -1,0 +1,1486 @@
+@if (false) {
+<div class="dashboard-top-nav-bar d-flex align-items-center justify-content-between mb-3 mt-1 flex-wrap gap-3">
+  <!-- Left Side: Simple small welcome & date -->
+  <div class="welcome-user-section">
+    <h3 class="welcome-user-greeting mb-0">Welcome Back {{ loggedInUserName || 'Admin' }} !</h3>
+    <div class="welcome-user-date">
+      <i class="feather icon-calendar me-1"></i>{{ currentFormattedDate }}
+    </div>
+  </div>
+
+  <!-- Right Side: Filter Dropdowns Toolbar + FY Pill + Refresh Button -->
+  <div class="dashboard-filters-toolbar d-flex align-items-center gap-2 flex-wrap">
+
+    <!-- Custom Year Dropdown -->
+    <div class="custom-filter-dropdown" [class.dropdown-active]="isYearDropdownOpen">
+      <button type="button" class="filter-trigger-btn" (click)="toggleYearDropdown($event)">
+        <div class="filter-icon-pill icon-pill-indigo">
+          <i class="feather icon-calendar"></i>
+        </div>
+        <div class="filter-btn-content">
+          <span class="filter-btn-label">Year</span>
+          <span class="filter-btn-value">{{ selectedYear || 'Select' }}</span>
+        </div>
+        <i class="feather icon-chevron-down chevron-icon" [class.chevron-rotate]="isYearDropdownOpen"></i>
+      </button>
+
+      @if (isYearDropdownOpen) {
+      <div class="custom-dropdown-panel year-panel" (click)="$event.stopPropagation()">
+        <div class="dropdown-panel-header">
+          <span class="panel-title"><i class="feather icon-calendar me-1"></i> Select Financial Year</span>
+        </div>
+        <div class="dropdown-options-list">
+          @for (year of years; track year) {
+          <div class="dropdown-option-item" [class.selected]="year === selectedYear" (click)="selectYear(year, $event)">
+            <div class="option-content">
+              <span class="option-label fw-bold">{{ year }}</span>
+              <span class="option-sublabel">FY {{ year }}-{{ year + 1 }}</span>
+            </div>
+            @if (year === selectedYear) {
+            <i class="feather icon-check check-indicator"></i>
+            }
+          </div>
+          }
+        </div>
+      </div>
+      }
+    </div>
+
+    <!-- Custom Month Dropdown -->
+    <div class="custom-filter-dropdown" [class.dropdown-active]="isMonthDropdownOpen">
+      <button type="button" class="filter-trigger-btn" (click)="toggleMonthDropdown($event)">
+        <div class="filter-icon-pill icon-pill-teal">
+          <i class="feather icon-clock"></i>
+        </div>
+        <div class="filter-btn-content">
+          <span class="filter-btn-label">Month</span>
+          <span class="filter-btn-value">{{ getSelectedMonthName() }}</span>
+        </div>
+        <i class="feather icon-chevron-down chevron-icon" [class.chevron-rotate]="isMonthDropdownOpen"></i>
+      </button>
+
+      @if (isMonthDropdownOpen) {
+      <div class="custom-dropdown-panel month-panel" (click)="$event.stopPropagation()">
+        <div class="dropdown-panel-header">
+          <span class="panel-title"><i class="feather icon-clock me-1"></i> Select Month</span>
+        </div>
+        <div class="dropdown-options-grid">
+          <div class="dropdown-option-chip" [class.selected]="selectedMonth === 'All'"
+            (click)="selectMonth('All', $event)">
+            <span class="chip-text">All Months</span>
+            @if (selectedMonth === 'All') { <i class="feather icon-check check-indicator"></i> }
+          </div>
+          @for (month of monthList; track month.id) {
+          <div class="dropdown-option-chip" [class.selected]="isMonthSelected(month.id)"
+            (click)="selectMonth(month.id, $event)">
+            <span class="chip-text">{{ month.name }}</span>
+            @if (isMonthSelected(month.id)) { <i class="feather icon-check check-indicator"></i> }
+          </div>
+          }
+        </div>
+      </div>
+      }
+    </div>
+
+    <!-- Financial Year Pill -->
+    <span class="welcome-fy-pill">{{ selectedFYLabel }}</span>
+
+    <!-- Refresh Button -->
+    <button type="button" class="btn-welcome-refresh" (click)="triggerApi()" title="Refresh Dashboard Data">
+      <i class="feather icon-refresh-cw"></i>
+    </button>
+
+  </div>
+</div>
+}
+
+<!-- ── Nexora AI Insights Section (Light Theme) ────────────────────────── -->
+<app-enterprise-insights class="d-block mb-3"></app-enterprise-insights>
+
+@if (false) {
+<!-- ── Modern Two-Sided Executive Dashboard Layout ──────────────────────── -->
+<div class="row g-3 executive-dashboard-row mb-3">
+
+  <!-- LEFT SIDE: COMPLETE SALES DETAILS -->
+  <div [ngClass]="hasCompleteDashboardAccess ? 'col-12 col-xl-6' : 'col-12'">
+    <div class="executive-panel-card">
+      <!-- Panel Header -->
+      <div class="panel-header">
+        <div class="panel-header-left">
+          <div class="panel-icon-badge">
+            <i class="feather icon-trending-up"></i>
+          </div>
+          <div>
+            <h5 class="panel-title">Sales Overview</h5>
+            <span class="panel-subtitle">Complete Enquiry, Quotation, Order & Sales Overview</span>
+          </div>
+        </div>
+        <div class="panel-header-actions">
+          <span class="badge-fy-pill">{{ selectedFYLabel }}</span>
+        </div>
+      </div>
+
+      <!-- Panel Body -->
+      <div class="panel-body">
+
+        <!-- 1. SALES ENQUIRY -->
+        <div class="section-block">
+          <div class="section-row-header">
+            <div class="section-title-wrap">
+              <span class="section-bullet"></span>
+              <span class="section-title">Sales Enquiry</span>
+              <span class="section-tag">Pipeline</span>
+            </div>
+            <button type="button" class="btn-detail-link" *ngIf="canViewCardDetails('enquiry')"
+              (click)="$event.stopPropagation(); openCardByType('enquiry')" title="View Records & Details">
+              <span>View Details</span>
+              <i class="feather icon-arrow-up-right"></i>
+            </button>
+          </div>
+          <div class="row g-2">
+            <!-- Yearly Total -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-yearly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-yearly">Yearly</span>
+                  <span class="stat-pill-type">Total</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(yearlyTotalEnquiryValue)">
+                  {{ formatCurrency(yearlyTotalEnquiryValue) }}
+                </span>
+                <span class="stat-pill-sub">{{ yearlyTotalEnquiryCount }} Total Records</span>
+              </div>
+            </div>
+            <!-- Yearly Closed -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-yearly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-yearly">Yearly</span>
+                  <span class="stat-pill-type">Closed</span>
+                </div>
+                <span class="stat-pill-val text-success" [title]="formatCurrency(yearlyClosedEnquiryValue)">
+                  {{ formatCurrency(yearlyClosedEnquiryValue) }}
+                </span>
+                <span class="stat-pill-sub">
+                  {{ yearlyClosedEnquiryCount }} Closed <span class="badge-sub-green">{{ getEnquiryRatio('yearly')
+                    }}%</span>
+                </span>
+              </div>
+            </div>
+            <!-- Month Total -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-monthly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-month">{{ currentMonthBadgeText }}</span>
+                  <span class="stat-pill-type">Total</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(monthlyTotalEnquiryValue)">
+                  {{ formatCurrency(monthlyTotalEnquiryValue) }}
+                </span>
+                <span class="stat-pill-sub">{{ monthlyTotalEnquiryCount }} Records</span>
+              </div>
+            </div>
+            <!-- Month Closed -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-monthly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-month">{{ currentMonthBadgeText }}</span>
+                  <span class="stat-pill-type">Closed</span>
+                </div>
+                <span class="stat-pill-val text-success" [title]="formatCurrency(monthlyClosedEnquiryValue)">
+                  {{ formatCurrency(monthlyClosedEnquiryValue) }}
+                </span>
+                <span class="stat-pill-sub">
+                  {{ monthlyClosedEnquiryCount }} Closed <span class="badge-sub-green">{{ getEnquiryRatio('monthly')
+                    }}%</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. SALES QUOTATION -->
+        <div class="section-block">
+          <div class="section-row-header">
+            <div class="section-title-wrap">
+              <span class="section-bullet"></span>
+              <span class="section-title">Sales Quotation</span>
+              <span class="section-tag">Conversion</span>
+            </div>
+            <button type="button" class="btn-detail-link" *ngIf="canViewCardDetails('quotation')"
+              (click)="$event.stopPropagation(); openCardByType('quotation')" title="View Records & Details">
+              <span>View Details</span>
+              <i class="feather icon-arrow-up-right"></i>
+            </button>
+          </div>
+          <div class="row g-2">
+            <!-- Yearly Total -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-yearly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-yearly">Yearly</span>
+                  <span class="stat-pill-type">Total</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(yearlyTotalQuotationValue)">
+                  {{ formatCurrency(yearlyTotalQuotationValue) }}
+                </span>
+                <span class="stat-pill-sub">{{ yearlyTotalQuotationCount }} Total Records</span>
+              </div>
+            </div>
+            <!-- Yearly Closed -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-yearly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-yearly">Yearly</span>
+                  <span class="stat-pill-type">Closed</span>
+                </div>
+                <span class="stat-pill-val text-success" [title]="formatCurrency(yearlyClosedQuotationValue)">
+                  {{ formatCurrency(yearlyClosedQuotationValue) }}
+                </span>
+                <span class="stat-pill-sub">
+                  {{ yearlyClosedQuotationCount }} Closed <span class="badge-sub-green">{{ getQuotationRatio('yearly')
+                    }}%</span>
+                </span>
+              </div>
+            </div>
+            <!-- Month Total -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-monthly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-month">{{ currentMonthBadgeText }}</span>
+                  <span class="stat-pill-type">Total</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(monthlyTotalQuotationValue)">
+                  {{ formatCurrency(monthlyTotalQuotationValue) }}
+                </span>
+                <span class="stat-pill-sub">{{ monthlyTotalQuotationCount }} Records</span>
+              </div>
+            </div>
+            <!-- Month Closed -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-monthly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-month">{{ currentMonthBadgeText }}</span>
+                  <span class="stat-pill-type">Closed</span>
+                </div>
+                <span class="stat-pill-val text-success" [title]="formatCurrency(monthlyClosedQuotationValue)">
+                  {{ formatCurrency(monthlyClosedQuotationValue) }}
+                </span>
+                <span class="stat-pill-sub">
+                  {{ monthlyClosedQuotationCount }} Closed <span class="badge-sub-green">{{ getQuotationRatio('monthly')
+                    }}%</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. SALES ORDER -->
+        <div class="section-block">
+          <div class="section-row-header">
+            <div class="section-title-wrap">
+              <span class="section-bullet"></span>
+              <span class="section-title">Sales Order</span>
+              <span class="section-tag">Execution</span>
+            </div>
+            <button type="button" class="btn-detail-link" *ngIf="canViewCardDetails('order')"
+              (click)="$event.stopPropagation(); openCardByType('order')" title="View Records & Details">
+              <span>View Details</span>
+              <i class="feather icon-arrow-up-right"></i>
+            </button>
+          </div>
+          <div class="row g-2">
+            <!-- Yearly Total -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-yearly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-yearly">Yearly</span>
+                  <span class="stat-pill-type">Total</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(yearlyTotalOrderValue)">
+                  {{ formatCurrency(yearlyTotalOrderValue) }}
+                </span>
+                <span class="stat-pill-sub">{{ yearlyTotalOrderCount }} Total Records</span>
+              </div>
+            </div>
+            <!-- Yearly Closed -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-yearly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-yearly">Yearly</span>
+                  <span class="stat-pill-type">Closed</span>
+                </div>
+                <span class="stat-pill-val text-success" [title]="formatCurrency(yearlyClosedOrderValue)">
+                  {{ formatCurrency(yearlyClosedOrderValue) }}
+                </span>
+                <span class="stat-pill-sub">
+                  {{ yearlyClosedOrderCount }} Closed <span class="badge-sub-green">{{ getOrderRatio('yearly')
+                    }}%</span>
+                </span>
+              </div>
+            </div>
+            <!-- Month Total -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-monthly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-month">{{ currentMonthBadgeText }}</span>
+                  <span class="stat-pill-type">Total</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(monthlyTotalOrderValue)">
+                  {{ formatCurrency(monthlyTotalOrderValue) }}
+                </span>
+                <span class="stat-pill-sub">{{ monthlyTotalOrderCount }} Records</span>
+              </div>
+            </div>
+            <!-- Month Closed -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-monthly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-month">{{ currentMonthBadgeText }}</span>
+                  <span class="stat-pill-type">Closed</span>
+                </div>
+                <span class="stat-pill-val text-success" [title]="formatCurrency(monthlyClosedOrderValue)">
+                  {{ formatCurrency(monthlyClosedOrderValue) }}
+                </span>
+                <span class="stat-pill-sub">
+                  {{ monthlyClosedOrderCount }} Closed <span class="badge-sub-green">{{ getOrderRatio('monthly')
+                    }}%</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. REVENUE TARGET VS ACHIEVED -->
+        <div class="section-block">
+          <div class="section-row-header">
+            <div class="section-title-wrap">
+              <span class="section-bullet"></span>
+              <span class="section-title">Sales Target vs Achieved</span>
+              <span class="section-tag">{{ hasCompleteDashboardAccess ? 'Revenue Goal' : 'Employee Target' }}</span>
+            </div>
+            <button type="button" class="btn-detail-link" *ngIf="canViewCardDetails('sales')"
+              (click)="$event.stopPropagation(); openCardByType('sales')" title="View Records & Details">
+              <span>View Details</span>
+              <i class="feather icon-arrow-up-right"></i>
+            </button>
+          </div>
+          <div class="row g-2">
+            <!-- Yearly Target -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-yearly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-yearly">Yearly</span>
+                  <span class="stat-pill-type">Target</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(yearlyTotalTarget)">
+                  {{ formatCurrency(yearlyTotalTarget) }}
+                </span>
+                <span class="stat-pill-sub">Revenue Sales Goal</span>
+              </div>
+            </div>
+            <!-- Yearly Achieved -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-yearly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-yearly">Yearly</span>
+                  <span class="stat-pill-type">Achieved</span>
+                </div>
+                <span class="stat-pill-val" [ngClass]="isYearlyTargetAchieved ? 'text-success' : 'text-primary'"
+                  [title]="formatCurrency(yearlyTargetAchieved)">
+                  {{ formatCurrency(yearlyTargetAchieved) }}
+                </span>
+                <span class="stat-pill-sub">
+                  <span class="badge-sub-green">{{ yearlyAchievementPercentage }} Achieved</span>
+                </span>
+              </div>
+            </div>
+            <!-- Month Target -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-monthly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-month">{{ currentMonthBadgeText }}</span>
+                  <span class="stat-pill-type">Target</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(currentMonthTarget)">
+                  {{ formatCurrency(currentMonthTarget) }}
+                </span>
+                <span class="stat-pill-sub">{{ monthTargetLabel }}</span>
+              </div>
+            </div>
+            <!-- Month Achieved -->
+            <div class="col-6 col-sm-3">
+              <div class="stat-pill-box stat-pill-monthly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-month">{{ currentMonthBadgeText }}</span>
+                  <span class="stat-pill-type">Achieved</span>
+                </div>
+                <span class="stat-pill-val" [ngClass]="isCurrentMonthTargetAchieved ? 'text-success' : 'text-primary'"
+                  [title]="formatCurrency(currentMonthAchieved)">
+                  {{ formatCurrency(currentMonthAchieved) }}
+                </span>
+                <span class="stat-pill-sub">
+                  <span class="badge-sub-green">{{ currentMonthAchievementPercentage }} Achieved</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDE: PURCHASE EXPENSE, DIRECT EXPENSE & INDIRECT EXPENSE (Restricted to full access) -->
+  <div class="col-12 col-xl-6" *ngIf="hasCompleteDashboardAccess">
+    <div class="executive-panel-card">
+      <!-- Panel Header -->
+      <div class="panel-header">
+        <div class="panel-header-left">
+          <div class="panel-icon-badge">
+            <i class="feather icon-pie-chart"></i>
+          </div>
+          <div>
+            <h5 class="panel-title">Expense Overview</h5>
+            <span class="panel-subtitle">Purchase Expense, Direct Expense & Indirect Expense</span>
+          </div>
+        </div>
+        <div class="panel-header-actions">
+          <span class="badge-fy-pill">{{ selectedFYLabel }}</span>
+        </div>
+      </div>
+
+      <!-- Panel Body -->
+      <div class="panel-body">
+
+        <!-- 1. PURCHASE EXPENSE -->
+        <div class="section-block">
+          <div class="section-row-header">
+            <div class="section-title-wrap">
+              <span class="section-bullet"></span>
+              <span class="section-title">Purchase Expense</span>
+              <span class="section-tag">Procurement</span>
+            </div>
+            <button type="button" class="btn-detail-link" (click)="$event.stopPropagation(); openCardByType('purchase')"
+              title="View Records & Details">
+              <span>View Details</span>
+              <i class="feather icon-arrow-up-right"></i>
+            </button>
+          </div>
+          <div class="row g-2">
+            <!-- Yearly Purchase -->
+            <div class="col-6">
+              <div class="stat-pill-box stat-pill-yearly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-yearly">Yearly</span>
+                  <span class="stat-pill-type">Purchase</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(yearlyPurchaseExpense)">
+                  {{ formatCurrency(yearlyPurchaseExpense) }}
+                </span>
+                <span class="stat-pill-sub">Consolidated Purchase</span>
+              </div>
+            </div>
+            <!-- Month Purchase -->
+            <div class="col-6">
+              <div class="stat-pill-box stat-pill-monthly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-month">{{ currentMonthBadgeText }}</span>
+                  <span class="stat-pill-type">Purchase</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(monthlyPurchaseExpense)">
+                  {{ formatCurrency(monthlyPurchaseExpense) }}
+                </span>
+                <span class="stat-pill-sub">{{ currentMonthBadgeText }} Spend</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. DIRECT EXPENSE -->
+        <div class="section-block">
+          <div class="section-row-header">
+            <div class="section-title-wrap">
+              <span class="section-bullet"></span>
+              <span class="section-title">Direct Expense</span>
+              <span class="section-tag">Direct OPEX</span>
+            </div>
+            <button type="button" class="btn-detail-link" (click)="$event.stopPropagation(); openCardByType('purchase')"
+              title="View Records & Details">
+              <span>View Details</span>
+              <i class="feather icon-arrow-up-right"></i>
+            </button>
+          </div>
+          <div class="row g-2">
+            <!-- Yearly Direct -->
+            <div class="col-6">
+              <div class="stat-pill-box stat-pill-yearly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-yearly">Yearly</span>
+                  <span class="stat-pill-type">Direct</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(yearlyDirectExpense)">
+                  {{ formatCurrency(yearlyDirectExpense) }}
+                </span>
+                <span class="stat-pill-sub">Total Direct Expenses</span>
+              </div>
+            </div>
+            <!-- Month Direct -->
+            <div class="col-6">
+              <div class="stat-pill-box stat-pill-monthly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-month">{{ currentMonthBadgeText }}</span>
+                  <span class="stat-pill-type">Direct</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(monthlyDirectExpense)">
+                  {{ formatCurrency(monthlyDirectExpense) }}
+                </span>
+                <span class="stat-pill-sub">{{ currentMonthBadgeText }} Direct Spend</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. INDIRECT EXPENSE -->
+        <div class="section-block">
+          <div class="section-row-header">
+            <div class="section-title-wrap">
+              <span class="section-bullet"></span>
+              <span class="section-title">Indirect Expense</span>
+              <span class="section-tag">Overhead OPEX</span>
+            </div>
+            <button type="button" class="btn-detail-link" (click)="$event.stopPropagation(); openCardByType('expense')"
+              title="View Records & Details">
+              <span>View Details</span>
+              <i class="feather icon-arrow-up-right"></i>
+            </button>
+          </div>
+          <div class="row g-2">
+            <!-- Yearly Indirect -->
+            <div class="col-6">
+              <div class="stat-pill-box stat-pill-yearly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-yearly">Yearly</span>
+                  <span class="stat-pill-type">Indirect</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(yearlyIndirectExpense)">
+                  {{ formatCurrency(yearlyIndirectExpense) }}
+                </span>
+                <span class="stat-pill-sub">Annual Operating Overhead</span>
+              </div>
+            </div>
+            <!-- Month Indirect -->
+            <div class="col-6">
+              <div class="stat-pill-box stat-pill-monthly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-month">{{ currentMonthBadgeText }}</span>
+                  <span class="stat-pill-type">Indirect</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(monthlyIndirectExpense)">
+                  {{ formatCurrency(monthlyIndirectExpense) }}
+                </span>
+                <span class="stat-pill-sub">{{ currentMonthBadgeText }} Overhead</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. TOTAL EXPENDITURE -->
+        <div class="section-block">
+          <div class="section-row-header">
+            <div class="section-title-wrap">
+              <span class="section-bullet section-bullet-total"></span>
+              <span class="section-title">Total Expenditure</span>
+              <span class="section-tag">Consolidated</span>
+            </div>
+            <button type="button" class="btn-detail-link" (click)="$event.stopPropagation(); openCardByType('purchase')"
+              title="View Expenditure Summary">
+              <span>View Details</span>
+              <i class="feather icon-arrow-up-right"></i>
+            </button>
+          </div>
+          <div class="row g-2">
+            <!-- Yearly Grand Total -->
+            <div class="col-6">
+              <div class="stat-pill-box stat-pill-yearly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-yearly">Yearly</span>
+                  <span class="stat-pill-type">Total Spend</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(yearlyTotalExpenditure)">
+                  {{ formatCurrency(yearlyTotalExpenditure) }}
+                </span>
+                <span class="stat-pill-sub">Consolidated Grand Total</span>
+              </div>
+            </div>
+            <!-- Month Grand Total -->
+            <div class="col-6">
+              <div class="stat-pill-box stat-pill-monthly">
+                <div class="stat-pill-header">
+                  <span class="period-badge badge-month">{{ currentMonthBadgeText }}</span>
+                  <span class="stat-pill-type">Total Spend</span>
+                </div>
+                <span class="stat-pill-val" [title]="formatCurrency(monthlyTotalExpenditure)">
+                  {{ formatCurrency(monthlyTotalExpenditure) }}
+                </span>
+                <span class="stat-pill-sub">{{ currentMonthBadgeText }} Total Spend</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- <div class="col-md-12">
+  <app-card cardTitle="Top 10 Supplier By Purhcase Amount" [options]="false">
+    <apx-chart
+    [series]="piechartOptions.series"
+    [chart]="piechartOptions.chart"
+    [labels]="piechartOptions.labels"
+    [responsive]="piechartOptions.responsive"
+    ></apx-chart>
+  </app-card>
+</div> -->
+
+<div class="row">
+
+  <!-- Top 10 Supplier By Purchase Amount (Commented out as requested)
+    <div class="col-md-6">
+      <app-card cardTitle="Top 10 Supplier By Purchase Amount" [options]="false">
+        <ng-container *ngIf="piechartOptions && piechartOptions.series && !showNoDataMessagePieChart; else noDataPieChart">
+          <apx-chart [series]="piechartOptions.series" [chart]="piechartOptions.chart" [labels]="piechartOptions.labels"
+            [responsive]="piechartOptions.responsive"></apx-chart>
+        </ng-container>
+        <ng-template #noDataPieChart>
+          <div class="text-center">
+            <p>No Data Found </p>
+          </div>
+        </ng-template>
+      </app-card>
+    </div>
+    -->
+
+  <!-- Top 10 Suppliers (Commented out as requested)
+    <div class="col-md-6">
+      <app-card cardTitle="Top 10 Suppliers" [options]="false">
+        <div *ngIf="topSuppliers.length === 0; else suppliersList">
+          <p>No data found</p>
+        </div>
+        <ng-template #suppliersList>
+          <div class="table-responsive">
+            <table class="table table-bordered table-sm">
+              <thead>
+                <tr>
+                  <th>S.No</th>
+                  <th>Vendor Name</th>
+                  <th>Total Amount</th>
+                  <th>Percentage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let supplier of topSuppliers; let i = index">
+                  <td>{{ i + 1 }} </td>
+                  <td>{{ supplier.name }}</td>
+                  <td style="text-align: right;">{{ supplier.total | numberFormat }}</td>
+                  <td style="text-align: right;">{{ supplier.percentage | numberFormat }}%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </ng-template>
+      </app-card>
+    </div>
+    -->
+
+  <!-- <div class="col-md-6">
+  <app-card cardTitle="Customer Due Information" [options]="false">
+    <div *ngIf="customerDueInfo.length === 0; else customerDueList">
+      <p class="text-center">No Due Information Found</p>
+    </div>
+    <ng-template #customerDueList>
+      <div class="table-container-vertical">
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm">
+            <thead>
+              <tr>
+                <th>S.No</th>
+                <th>Customer Name</th>
+                <th>SO No</th>
+                <th>SO Date</th>
+                <th>Delivery Date</th>
+                <th>Status</th>
+                <th>Total Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let customerDue of customerDueInfo; let i = index" 
+                  [class]="getRowClass(customerDue.delivery_date)">
+                <td>{{ i + 1 }}</td>
+                <td>{{ customerDue.customer_name }}</td>
+                <td>{{ customerDue.so_no }}</td>
+                <td>{{ customerDue.so_date | date: 'dd/MM/yyyy' }}</td>
+                <td>{{ customerDue.delivery_date | date: 'dd/MM/yyyy' }}</td>
+                <td>
+                  <span *ngIf="isOverdue(customerDue.delivery_date)" class="badge bg-danger">
+                    Overdue
+                  </span>
+                  <span *ngIf="!isOverdue(customerDue.delivery_date)" class="badge bg-success">
+                    Upcoming
+                  </span>
+                </td>
+                <td style="text-align: right;">{{ customerDue.total | numberFormat }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </ng-template>
+  </app-card>
+</div> -->
+  <div class="col-md-12">
+    <app-card cardTitle="Customer Outstanding" [options]="false">
+      <!-- <div class="mb-2" style="max-width: 320px;">
+        <label class="form-label mb-1">Sales Employee</label>
+        <div class="input-group input-group-sm">
+          <input type="text" class="form-control form-control-sm" placeholder="Search Employee..."
+            [value]="selectedCustomerSalesEmployee === 'All' ? '' : selectedCustomerSalesEmployee"
+            (click)="openCustomerSalesEmployeeModal()" readonly style="cursor: pointer;" />
+          <button type="button" class="btn btn-outline-danger" *ngIf="selectedCustomerSalesEmployee !== 'All'"
+            (click)="clearCustomerSalesEmployee(); $event.stopPropagation()" title="Clear">
+            <i class="feather icon-x"></i>
+          </button>
+          <button type="button" class="btn btn-outline-primary" (click)="openCustomerSalesEmployeeModal()"
+            title="Search Employee">
+            <i class="feather icon-search"></i>
+          </button>
+        </div>
+      </div> -->
+      <div
+        *ngIf="customerOutstandingTableData.length === 0 && selectedCustomerSalesEmployee === 'All'; else customerOutstandingList">
+        <p class="text-center py-4 text-muted">
+          <i class="feather icon-inbox f-24 d-block mb-1"></i>
+          No Customer Outstanding Records Found
+        </p>
+      </div>
+      <ng-template #customerOutstandingList>
+        <div class="table-responsive">
+          <app-data-table [headers]="customerOutstandingHeaders" [tableData]="customerOutstandingTableData"
+            [options]="{excel: true}">
+            <div dtToolbarExtra class="position-relative ms-2" style="width: 240px;">
+              <input type="text" class="form-control form-control-sm" placeholder="Search Sales Employee..."
+                [value]="selectedCustomerSalesEmployee === 'All' ? '' : selectedCustomerSalesEmployee"
+                (click)="openCustomerSalesEmployeeModal()" readonly style="cursor: pointer; padding-right: 44px;" />
+              <i class="feather icon-x" *ngIf="selectedCustomerSalesEmployee !== 'All'"
+                (click)="clearCustomerSalesEmployee(); $event.stopPropagation()" title="Clear"
+                style="position: absolute; right: 26px; top: 50%; transform: translateY(-50%); font-size: 12px; cursor: pointer; color: #dc3545;"></i>
+              <i class="feather icon-search" (click)="openCustomerSalesEmployeeModal()" title="Search Employee"
+                style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; cursor: pointer; color: #6c757d;"></i>
+            </div>
+          </app-data-table>
+        </div>
+      </ng-template>
+    </app-card>
+  </div>
+
+  <!-- Vendor Outstanding Table (Visible exclusively for complete dashboard access: IDs 1, 21, 34, 35) -->
+  <div class="col-md-12" *ngIf="hasCompleteDashboardAccess" style="margin-top: 15px;">
+    <app-card cardTitle="Vendor Outstanding" [options]="false">
+      <div *ngIf="vendorOutstandingTableData.length === 0; else vendorOutstandingList">
+        <p class="text-center py-4 text-muted">
+          <i class="feather icon-inbox f-24 d-block mb-1"></i>
+          No Vendor Outstanding Records Found
+        </p>
+      </div>
+      <ng-template #vendorOutstandingList>
+        <div class="table-responsive">
+          <app-data-table [headers]="vendorOutstandingHeaders" [tableData]="vendorOutstandingTableData"
+            [options]="{excel: true}">
+          </app-data-table>
+        </div>
+      </ng-template>
+    </app-card>
+  </div>
+
+</div>
+<!-- Production Reports (Commented out as requested)
+  <div class="row">
+    <div class="col-md-6">
+      <app-card cardTitle="Daily Production - Item Wise" [options]="false">
+        <ng-container *ngIf="!showNoDataMessageItemWiseChart; else noDataItemWise">
+          <apx-chart [series]="itemWiseChartOptions.series" [chart]="itemWiseChartOptions.chart" 
+                     [xaxis]="itemWiseChartOptions.xaxis" [stroke]="itemWiseChartOptions.stroke"
+                     [dataLabels]="itemWiseChartOptions.dataLabels" [markers]="itemWiseChartOptions.markers"
+                     [tooltip]="itemWiseChartOptions.tooltip" [legend]="itemWiseChartOptions.legend"></apx-chart>
+        </ng-container>
+        <ng-template #noDataItemWise>
+          <div class="text-center">
+            <h5>No Data Found</h5>
+          </div>
+        </ng-template>
+      </app-card>
+    </div>
+
+    <div class="col-md-6">
+      <app-card cardTitle="Daily Production" [options]="false">
+        <ng-container *ngIf="!showNoDataMessageDailyChart; else noDataDaily">
+          <apx-chart [series]="dailyChartOptions.series" [chart]="dailyChartOptions.chart" 
+                     [xaxis]="dailyChartOptions.xaxis" [stroke]="dailyChartOptions.stroke"
+                     [dataLabels]="dailyChartOptions.dataLabels" [markers]="dailyChartOptions.markers"
+                     [tooltip]="dailyChartOptions.tooltip" [legend]="dailyChartOptions.legend"></apx-chart>
+        </ng-container>
+        <ng-template #noDataDaily>
+          <div class="text-center">
+            <h5>No Data Found</h5>
+          </div>
+        </ng-template>
+      </app-card>
+    </div>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-md-6">
+      <app-card cardTitle="Work in Progress" [options]="false">
+        <ng-container *ngIf="!showNoDataMessageWIPChart; else noDataWIP">
+          <apx-chart [series]="wipChartOptions.series" [chart]="wipChartOptions.chart" 
+                     [xaxis]="wipChartOptions.xaxis" [stroke]="wipChartOptions.stroke"
+                     [dataLabels]="wipChartOptions.dataLabels" [markers]="wipChartOptions.markers"
+                     [tooltip]="wipChartOptions.tooltip" [legend]="wipChartOptions.legend"
+                     [plotOptions]="wipChartOptions.plotOptions" [colors]="wipChartOptions.colors"></apx-chart>
+        </ng-container>
+        <ng-template #noDataWIP>
+          <div class="text-center">
+            <h5>No Data Found</h5>
+          </div>
+        </ng-template>
+      </app-card>
+    </div>
+
+    <div class="col-md-6">
+      <app-card cardTitle="Monthly Orders vs Finished Products" [options]="false">
+        <ng-container *ngIf="!showNoDataMessageMonthlyChart; else noDataMonthly">
+          <apx-chart [series]="monthlyChartOptions.series" [chart]="monthlyChartOptions.chart" 
+                     [xaxis]="monthlyChartOptions.xaxis" [stroke]="monthlyChartOptions.stroke"
+                     [dataLabels]="monthlyChartOptions.dataLabels" [markers]="monthlyChartOptions.markers"
+                     [tooltip]="monthlyChartOptions.tooltip" [legend]="monthlyChartOptions.legend"
+                     [plotOptions]="monthlyChartOptions.plotOptions" [colors]="monthlyChartOptions.colors"></apx-chart>
+        </ng-container>
+        <ng-template #noDataMonthly>
+          <div class="text-center">
+            <h5>No Data Found</h5>
+          </div>
+        </ng-template>
+      </app-card>
+    </div>
+  </div>
+  -->
+
+<!-- ======================================================== -->
+<!-- Executive Tabbed Detail Modal Popup                      -->
+<!-- ======================================================== -->
+<div *ngIf="isDetailModalOpen" class="dashboard-modal-backdrop" (click)="closeCardDetailModal()">
+  <div class="dashboard-modal-container" (click)="$event.stopPropagation()">
+
+    <!-- Modal Header -->
+    <div class="dashboard-modal-header" [ngClass]="'header-' + selectedCardDetail?.type">
+      <div class="d-flex align-items-center gap-2">
+        <div class="modal-header-icon">
+          <i class="feather" [ngClass]="{
+              'icon-help-circle': selectedCardDetail?.type === 'enquiry',
+              'icon-file-text': selectedCardDetail?.type === 'quotation',
+              'icon-check-circle': selectedCardDetail?.type === 'order',
+              'icon-target': selectedCardDetail?.type === 'sales',
+              'icon-shopping-cart': selectedCardDetail?.type === 'purchase',
+              'icon-pie-chart': selectedCardDetail?.type === 'expense'
+            }"></i>
+        </div>
+        <div>
+          <h4 class="modal-title mb-0">{{ selectedCardDetail?.title }}</h4>
+          <span class="modal-subtitle">Detailed Performance & Live Register</span>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-white text-dark shadow-xs px-2 py-1 rounded-pill border">{{ selectedFYLabel }}</span>
+        <span class="badge bg-white text-primary shadow-xs px-2 py-1 rounded-pill border">{{ currentMonthBadgeText
+          }}</span>
+        <button type="button" class="btn-close-modal" (click)="closeCardDetailModal()" title="Close">
+          <i class="feather icon-x"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Tabs Nav -->
+    <div class="dashboard-modal-nav">
+      <button class="modal-nav-tab" [class.active]="activeModalTab === 'analytics'" (click)="setModalTab('analytics')">
+        <i class="feather icon-bar-chart-2 me-2"></i>Executive Analytics Breakdown
+      </button>
+      <button class="modal-nav-tab" [class.active]="activeModalTab === 'records'" (click)="setModalTab('records')">
+        <i class="feather icon-list me-2"></i>Document Records Register
+        <span class="badge bg-primary text-white ms-2 rounded-pill px-2 py-0" style="font-size: 11px;">
+          {{ modalRecords.length }}
+        </span>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="dashboard-modal-body">
+
+      <!-- ================= TAB 1: ANALYTICS BREAKDOWN ================= -->
+      <div *ngIf="activeModalTab === 'analytics'" class="analytics-tab-content">
+
+        <!-- Condition for Enquiry / Quotation / Order -->
+        <ng-container
+          *ngIf="selectedCardDetail?.type === 'enquiry' || selectedCardDetail?.type === 'quotation' || selectedCardDetail?.type === 'order'">
+          <!-- 4 KPI Cards -->
+          <div class="row g-3 mb-4">
+            <!-- KPI 1: Yearly Total -->
+            <div class="col-md-3">
+              <div class="kpi-card kpi-blue">
+                <span class="kpi-label"><i class="feather icon-award me-1"></i>Yearly Total</span>
+                <span class="kpi-value">
+                  {{ formatCurrency(selectedCardDetail?.type === 'enquiry' ? yearlyTotalEnquiryValue :
+                  (selectedCardDetail?.type === 'quotation' ? yearlyTotalQuotationValue : yearlyTotalOrderValue)) }}
+                </span>
+                <span class="kpi-sub">
+                  <strong>{{ selectedCardDetail?.type === 'enquiry' ? yearlyTotalEnquiryCount :
+                    (selectedCardDetail?.type === 'quotation' ? yearlyTotalQuotationCount : yearlyTotalOrderCount)
+                    }}</strong> Total Records
+                </span>
+              </div>
+            </div>
+
+            <!-- KPI 2: Yearly Closed -->
+            <div class="col-md-3">
+              <div class="kpi-card kpi-green">
+                <span class="kpi-label"><i class="feather icon-check-circle me-1"></i>Yearly Closed</span>
+                <span class="kpi-value text-success">
+                  {{ formatCurrency(selectedCardDetail?.type === 'enquiry' ? yearlyClosedEnquiryValue :
+                  (selectedCardDetail?.type === 'quotation' ? yearlyClosedQuotationValue : yearlyClosedOrderValue)) }}
+                </span>
+                <span class="kpi-sub">
+                  <strong>{{ selectedCardDetail?.type === 'enquiry' ? yearlyClosedEnquiryCount :
+                    (selectedCardDetail?.type === 'quotation' ? yearlyClosedQuotationCount : yearlyClosedOrderCount)
+                    }}</strong> Closed ({{ getYearlyRatioPercentage() }}%)
+                </span>
+              </div>
+            </div>
+
+            <!-- KPI 3: Monthly Total -->
+            <div class="col-md-3">
+              <div class="kpi-card kpi-purple">
+                <span class="kpi-label"><i class="feather icon-calendar me-1"></i>{{ currentMonthBadgeText }}
+                  Total</span>
+                <span class="kpi-value">
+                  {{ formatCurrency(selectedCardDetail?.type === 'enquiry' ? monthlyTotalEnquiryValue :
+                  (selectedCardDetail?.type === 'quotation' ? monthlyTotalQuotationValue : monthlyTotalOrderValue)) }}
+                </span>
+                <span class="kpi-sub">
+                  <strong>{{ selectedCardDetail?.type === 'enquiry' ? monthlyTotalEnquiryCount :
+                    (selectedCardDetail?.type === 'quotation' ? monthlyTotalQuotationCount : monthlyTotalOrderCount)
+                    }}</strong> Records this month
+                </span>
+              </div>
+            </div>
+
+            <!-- KPI 4: Monthly Closed -->
+            <div class="col-md-3">
+              <div class="kpi-card kpi-cyan">
+                <span class="kpi-label"><i class="feather icon-trending-up me-1"></i>{{ currentMonthBadgeText }}
+                  Closed</span>
+                <span class="kpi-value text-success">
+                  {{ formatCurrency(selectedCardDetail?.type === 'enquiry' ? monthlyClosedEnquiryValue :
+                  (selectedCardDetail?.type === 'quotation' ? monthlyClosedQuotationValue : monthlyClosedOrderValue))
+                  }}
+                </span>
+                <span class="kpi-sub">
+                  <strong>{{ selectedCardDetail?.type === 'enquiry' ? monthlyClosedEnquiryCount :
+                    (selectedCardDetail?.type === 'quotation' ? monthlyClosedQuotationCount : monthlyClosedOrderCount)
+                    }}</strong> Closed ({{ getMonthlyRatioPercentage() }}%)
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Breakdown & Progress Visual Cards -->
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="breakdown-card">
+                <div class="breakdown-header">
+                  <h6>Yearly Conversion Ratio</h6>
+                  <span class="badge border" style="background: var(--page-background); color: var(--text-primary);">{{
+                    getYearlyRatioPercentage() }}% Closed</span>
+                </div>
+                <div class="progress mb-3" style="height: 12px; border-radius: 6px;">
+                  <div class="progress-bar bg-success" [style.width.%]="getYearlyRatioPercentage()"></div>
+                  <div class="progress-bar bg-warning" [style.width.%]="100 - getYearlyRatioPercentage()"></div>
+                </div>
+                <div class="d-flex justify-content-between text-muted" style="font-size: 12px;">
+                  <span><i class="feather icon-disc text-success me-1"></i>Closed: {{ selectedCardDetail?.type ===
+                    'enquiry' ? yearlyClosedEnquiryCount : (selectedCardDetail?.type === 'quotation' ?
+                    yearlyClosedQuotationCount : yearlyClosedOrderCount) }}</span>
+                  <span><i class="feather icon-disc text-warning me-1"></i>Open/Pending: {{ (selectedCardDetail?.type
+                    === 'enquiry' ? (yearlyTotalEnquiryCount - yearlyClosedEnquiryCount) : (selectedCardDetail?.type
+                    === 'quotation' ? (yearlyTotalQuotationCount - yearlyClosedQuotationCount) :
+                    (yearlyTotalOrderCount - yearlyClosedOrderCount))) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="breakdown-card">
+                <div class="breakdown-header">
+                  <h6>Monthly ({{ currentMonthBadgeText }}) Conversion Ratio</h6>
+                  <span class="badge border" style="background: var(--page-background); color: var(--text-primary);">{{
+                    getMonthlyRatioPercentage() }}% Closed</span>
+                </div>
+                <div class="progress mb-3" style="height: 12px; border-radius: 6px;">
+                  <div class="progress-bar bg-success" [style.width.%]="getMonthlyRatioPercentage()"></div>
+                  <div class="progress-bar bg-warning" [style.width.%]="100 - getMonthlyRatioPercentage()"></div>
+                </div>
+                <div class="d-flex justify-content-between text-muted" style="font-size: 12px;">
+                  <span><i class="feather icon-disc text-success me-1"></i>Closed: {{ selectedCardDetail?.type ===
+                    'enquiry' ? monthlyClosedEnquiryCount : (selectedCardDetail?.type === 'quotation' ?
+                    monthlyClosedQuotationCount : monthlyClosedOrderCount) }}</span>
+                  <span><i class="feather icon-disc text-warning me-1"></i>Open/Pending: {{ (selectedCardDetail?.type
+                    === 'enquiry' ? (monthlyTotalEnquiryCount - monthlyClosedEnquiryCount) : (selectedCardDetail?.type
+                    === 'quotation' ? (monthlyTotalQuotationCount - monthlyClosedQuotationCount) :
+                    (monthlyTotalOrderCount - monthlyClosedOrderCount))) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Condition for Sales Overview -->
+        <ng-container *ngIf="selectedCardDetail?.type === 'sales'">
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <div class="kpi-card kpi-blue">
+                <span class="kpi-label"><i class="feather icon-award me-1"></i>Yearly Sales Goal</span>
+                <div class="d-flex justify-content-between mt-2">
+                  <div>
+                    <small class="text-muted d-block">Target</small>
+                    <span class="kpi-value">{{ formatCurrency(yearlyTotalTarget) }}</span>
+                  </div>
+                  <div>
+                    <small class="text-muted d-block">Achieved</small>
+                    <span class="kpi-value" [ngClass]="isYearlyTargetAchieved ? 'text-success' : 'text-danger'">{{
+                      formatCurrency(yearlyTargetAchieved) }}</span>
+                  </div>
+                </div>
+                <div class="progress mt-3" style="height: 10px;">
+                  <div class="progress-bar" [ngClass]="isYearlyTargetAchieved ? 'bg-success' : 'bg-primary'"
+                    [style.width.%]="getYearlyRatioPercentage()"></div>
+                </div>
+                <span class="kpi-sub mt-2">Achievement: <strong>{{ yearlyAchievementPercentage }}</strong></span>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="kpi-card kpi-green">
+                <span class="kpi-label"><i class="feather icon-calendar me-1"></i>{{ currentMonthBadgeText }} Sales
+                  Goal</span>
+                <div class="d-flex justify-content-between mt-2">
+                  <div>
+                    <small class="text-muted d-block">Target</small>
+                    <span class="kpi-value">{{ formatCurrency(currentMonthTarget) }}</span>
+                  </div>
+                  <div>
+                    <small class="text-muted d-block">Achieved</small>
+                    <span class="kpi-value" [ngClass]="isCurrentMonthTargetAchieved ? 'text-success' : 'text-danger'">{{
+                      formatCurrency(currentMonthAchieved) }}</span>
+                  </div>
+                </div>
+                <div class="progress mt-3" style="height: 10px;">
+                  <div class="progress-bar" [ngClass]="isCurrentMonthTargetAchieved ? 'bg-success' : 'bg-primary'"
+                    [style.width.%]="getMonthlyRatioPercentage()"></div>
+                </div>
+                <span class="kpi-sub mt-2">Achievement: <strong>{{ currentMonthAchievementPercentage
+                    }}</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Employee Target vs Achieved Breakdown Table -->
+          <div class="card mt-3 border-0 shadow-sm"
+            *ngIf="employeeTargetAchievedList && employeeTargetAchievedList.length > 0">
+            <div class="card-header d-flex justify-content-between align-items-center py-2 px-3 border-0">
+              <h6 class="mb-0 fw-bold"><i class="feather icon-users me-1 text-primary"></i>Employee Target vs Achieved
+                Breakdown</h6>
+              <span class="badge bg-primary">{{ employeeTargetAchievedList.length }} {{
+                employeeTargetAchievedList.length === 1 ? 'Record' : 'Records' }}</span>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0 align-middle">
+                  <thead>
+                    <tr>
+                      <th class="ps-3">#</th>
+                      <th>Employee Name</th>
+                      <th>Branch</th>
+                      <th class="text-end">Yearly Target</th>
+                      <th class="text-end">Yearly Achieved</th>
+                      <th class="text-center">Yearly %</th>
+                      <th class="text-end">{{ currentMonthBadgeText }} Target</th>
+                      <th class="text-end">{{ currentMonthBadgeText }} Achieved</th>
+                      <th class="text-center pe-3">{{ currentMonthBadgeText }} %</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let emp of employeeTargetAchievedList; let i = index">
+                      <td class="ps-3">{{ i + 1 }}</td>
+                      <td>
+                        <span class="fw-bold">{{ emp.employee_name }}</span>
+                        <small class="text-muted d-block" *ngIf="emp.emp_no">{{ emp.emp_no }}</small>
+                      </td>
+                      <td>{{ emp.branch_name || '-' }}</td>
+                      <td class="text-end fw-semibold">{{ formatCurrency(emp.yearly_target) }}</td>
+                      <td class="text-end fw-bold"
+                        [ngClass]="emp.yearly_achieved >= emp.yearly_target ? 'text-success' : 'text-primary'">
+                        {{ formatCurrency(emp.yearly_achieved) }}
+                      </td>
+                      <td class="text-center">
+                        <span class="badge"
+                          [ngClass]="emp.yearly_achieved >= emp.yearly_target ? 'bg-success' : 'bg-primary'">
+                          {{ emp.yearly_pct }}%
+                        </span>
+                      </td>
+                      <td class="text-end fw-semibold">{{ formatCurrency(emp.month_target) }}</td>
+                      <td class="text-end fw-bold"
+                        [ngClass]="emp.month_achieved >= emp.month_target ? 'text-success' : 'text-primary'">
+                        {{ formatCurrency(emp.month_achieved) }}
+                      </td>
+                      <td class="text-center pe-3">
+                        <span class="badge"
+                          [ngClass]="emp.month_achieved >= emp.month_target ? 'bg-success' : 'bg-primary'">
+                          {{ emp.month_pct }}%
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Condition for Purchase Overview (Purchase & Direct Expenses) -->
+        <ng-container *ngIf="selectedCardDetail?.type === 'purchase'">
+          <div class="row g-3 mb-3">
+            <!-- KPI 1: Yearly Consolidated Purchase -->
+            <div class="col-md-3">
+              <div class="kpi-card kpi-purple">
+                <span class="kpi-label"><i class="feather icon-award me-1"></i>Yearly Purchase</span>
+                <span class="kpi-value text-danger">{{ formatCurrency(yearlyNetPurchase) }}</span>
+                <span class="kpi-sub">Total Invoices: <strong>{{ yearlyInvoiceCount }} Invoices</strong></span>
+              </div>
+            </div>
+            <!-- KPI 2: Yearly Direct Expenses -->
+            <div class="col-md-3">
+              <div class="kpi-card kpi-blue">
+                <span class="kpi-label"><i class="feather icon-zap me-1"></i>Yearly Direct Expenses</span>
+                <span class="kpi-value text-primary">{{ formatCurrency(yearlyDirectExpense) }}</span>
+                <span class="kpi-sub">Mat: <strong>{{ formatCurrency(yearlyMaterialExpense) }}</strong> | JC: <strong>{{
+                    formatCurrency(yearlyJobcardCost) }}</strong></span>
+              </div>
+            </div>
+            <!-- KPI 3: Monthly Purchase -->
+            <div class="col-md-3">
+              <div class="kpi-card kpi-cyan">
+                <span class="kpi-label"><i class="feather icon-calendar me-1"></i>{{ currentMonthBadgeText }}
+                  Purchase</span>
+                <span class="kpi-value text-danger">{{ formatCurrency(monthlyNetPurchase) }}</span>
+                <span class="kpi-sub">Total Invoices: <strong>{{ monthlyInvoiceCount }} Invoices</strong></span>
+              </div>
+            </div>
+            <!-- KPI 4: Monthly Direct Expenses -->
+            <div class="col-md-3">
+              <div class="kpi-card kpi-green">
+                <span class="kpi-label"><i class="feather icon-clock me-1"></i>{{ currentMonthBadgeText }} Direct</span>
+                <span class="kpi-value text-info">{{ formatCurrency(monthlyDirectExpense) }}</span>
+                <span class="kpi-sub">Mat: <strong>{{ formatCurrency(monthlyMaterialExpense) }}</strong> | JC:
+                  <strong>{{ formatCurrency(monthlyJobcardCost) }}</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Breakdown Visual Cards: Purchase vs Direct Ratio -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <div class="breakdown-card">
+                <div class="breakdown-header">
+                  <h6>Yearly Purchase vs. Direct Ratio</h6>
+                  <span class="badge border" style="background: var(--page-background); color: var(--text-primary);">
+                    Purchase: {{ getPurchaseDirectRatio('yearly') }}% | Direct: {{ 100 -
+                    getPurchaseDirectRatio('yearly') }}%
+                  </span>
+                </div>
+                <div class="progress mb-2" style="height: 10px; border-radius: 5px;">
+                  <div class="progress-bar bg-danger" [style.width.%]="getPurchaseDirectRatio('yearly')"
+                    title="Purchase: {{ getPurchaseDirectRatio('yearly') }}%"></div>
+                  <div class="progress-bar bg-primary" [style.width.%]="100 - getPurchaseDirectRatio('yearly')"
+                    title="Direct: {{ 100 - getPurchaseDirectRatio('yearly') }}%"></div>
+                </div>
+                <div class="d-flex justify-content-between text-muted" style="font-size: 12px;">
+                  <span><i class="feather icon-disc text-danger me-1"></i>Purchase: {{ formatCurrency(yearlyNetPurchase)
+                    }}</span>
+                  <span><i class="feather icon-disc text-primary me-1"></i>Direct: {{
+                    formatCurrency(yearlyDirectExpense) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="breakdown-card">
+                <div class="breakdown-header">
+                  <h6>{{ currentMonthBadgeText }} Purchase vs. Direct Ratio</h6>
+                  <span class="badge border" style="background: var(--page-background); color: var(--text-primary);">
+                    Purchase: {{ getPurchaseDirectRatio('monthly') }}% | Direct: {{ 100 -
+                    getPurchaseDirectRatio('monthly') }}%
+                  </span>
+                </div>
+                <div class="progress mb-2" style="height: 10px; border-radius: 5px;">
+                  <div class="progress-bar bg-danger" [style.width.%]="getPurchaseDirectRatio('monthly')"
+                    title="Purchase: {{ getPurchaseDirectRatio('monthly') }}%"></div>
+                  <div class="progress-bar bg-info" [style.width.%]="100 - getPurchaseDirectRatio('monthly')"
+                    title="Direct: {{ 100 - getPurchaseDirectRatio('monthly') }}%"></div>
+                </div>
+                <div class="d-flex justify-content-between text-muted" style="font-size: 12px;">
+                  <span><i class="feather icon-disc text-danger me-1"></i>Month Purchase: {{
+                    formatCurrency(monthlyNetPurchase) }}</span>
+                  <span><i class="feather icon-disc text-info me-1"></i>Month Direct: {{
+                    formatCurrency(monthlyDirectExpense) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Condition for Expense Overview (Indirect Operating Expenses) -->
+        <ng-container *ngIf="selectedCardDetail?.type === 'expense'">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <div class="kpi-card kpi-amber">
+                <span class="kpi-label"><i class="feather icon-pie-chart me-1"></i>Yearly Indirect Expenses</span>
+                <div class="d-flex justify-content-between align-items-baseline mt-2">
+                  <div>
+                    <small class="text-muted d-block">Indirect Total</small>
+                    <span class="kpi-value text-warning">{{ formatCurrency(yearlyIndirectExpense) }}</span>
+                  </div>
+                  <div class="text-end">
+                    <small class="text-muted d-block">Monthly Average Run-Rate</small>
+                    <span class="kpi-value text-info">{{ formatCurrency(yearlyIndirectExpense / 12) }}</span>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                  <span class="kpi-sub mt-0">
+                    <i class="feather icon-layers me-1 text-warning"></i>Monthly Run-Rate: <strong>{{
+                      formatCurrency(yearlyIndirectExpense / 12) }}</strong>
+                  </span>
+                  <span class="badge border"
+                    style="background: var(--page-background); color: var(--text-primary); font-size: 11px;">
+                    Annual Operating Overhead
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="kpi-card kpi-green">
+                <span class="kpi-label"><i class="feather icon-calendar me-1"></i>{{ currentMonthBadgeText }} Indirect
+                  Expenses</span>
+                <div class="d-flex justify-content-between align-items-baseline mt-2">
+                  <div>
+                    <small class="text-muted d-block">Current Month Indirect</small>
+                    <span class="kpi-value text-success">{{ formatCurrency(monthlyIndirectExpense) }}</span>
+                  </div>
+                  <div class="text-end">
+                    <small class="text-muted d-block">Annual Overhead</small>
+                    <span class="kpi-value text-info">{{ formatCurrency(yearlyIndirectExpense) }}</span>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                  <span class="kpi-sub mt-0">
+                    <i class="feather icon-activity me-1 text-success"></i>Monthly Overhead: <strong>{{
+                      formatCurrency(monthlyIndirectExpense) }}</strong>
+                  </span>
+                  <span class="badge border"
+                    style="background: var(--page-background); color: var(--text-primary); font-size: 11px;">
+                    {{ currentMonthBadgeText }} Spend
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Breakdown Visual Card: Operating Expense Structure -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-12">
+              <div class="breakdown-card">
+                <div class="breakdown-header">
+                  <h6>Indirect Operating Expenditure Summary</h6>
+                  <span class="badge border" style="background: var(--page-background); color: var(--text-primary);">
+                    Yearly: {{ formatCurrency(yearlyIndirectExpense) }} | Monthly: {{
+                    formatCurrency(monthlyIndirectExpense) }}
+                  </span>
+                </div>
+                <div class="d-flex justify-content-between text-muted mb-2" style="font-size: 12px;">
+                  <span><i class="feather icon-disc text-warning me-1"></i>Yearly Indirect Total: <strong>{{
+                      formatCurrency(yearlyIndirectExpense) }}</strong> (Avg {{ formatCurrency(yearlyIndirectExpense /
+                    12) }}/mo)</span>
+                  <span><i class="feather icon-disc text-success me-1"></i>{{ currentMonthBadgeText }} Indirect Total:
+                    <strong>{{ formatCurrency(monthlyIndirectExpense) }}</strong></span>
+                </div>
+                <div class="progress" style="height: 10px; border-radius: 5px;">
+                  <div class="progress-bar bg-warning" [style.width.%]="getIndirectShareNumeric('yearly')"
+                    title="Indirect Share: {{ getIndirectExpenseShare('yearly') }}"></div>
+                  <div class="progress-bar bg-secondary" [style.width.%]="100 - getIndirectShareNumeric('yearly')"
+                    title="Other Expenditure" style="opacity: 0.35;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Quick Navigate Action -->
+        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+          <span class="text-muted" style="font-size: 13px;">
+            Want to see individual transactions? Switch to the <strong>Document Records</strong> tab or open the full
+            module.
+          </span>
+          <!-- <button *ngIf="getModalModuleRoute()" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1" (click)="navigateToModule(getModalModuleRoute())">
+              <span>Open Module</span>
+              <i class="feather icon-external-link"></i>
+            </button> -->
+        </div>
+      </div>
+
+      <!-- ================= TAB 2: DOCUMENT RECORDS ================= -->
+      <div *ngIf="activeModalTab === 'records'" class="records-tab-content">
+        <!-- Search & Filter Controls -->
+        <div class="row g-2 align-items-center mb-3">
+          <div class="col-md-6">
+            <div class="input-group input-group-sm">
+              <span class="input-group-text"><i class="feather icon-search"></i></span>
+              <input type="text" class="form-control" [(ngModel)]="modalSearchTerm" (ngModelChange)="modalPage = 1"
+                placeholder="Search by Document No, Code, Name, Executive...">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select form-select-sm" [(ngModel)]="modalStatusFilter" (ngModelChange)="modalPage = 1">
+              <option value="All">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+          <div class="col-md-3 text-end text-muted" style="font-size: 12px;">
+            Showing {{ paginatedModalRecords.length }} of {{ filteredModalRecords.length }} records
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive modal-table-container">
+          <table class="custom-register-table align-middle">
+            <thead>
+              <tr>
+                <th style="width: 45px; text-align: center;">#</th>
+                <th>{{ getModalDocNoHeader() }}</th>
+                <th>Document Date</th>
+                <th>{{ getModalPartyCodeHeader() }}</th>
+                <th>{{ getModalPartyNameHeader() }}</th>
+                <th *ngIf="hasExecutiveColumn()">Executive Name</th>
+                <th class="text-end" style="width: 130px;">Amount</th>
+                <th style="width: 90px; text-align: center;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="modalRecordsLoading">
+                <td [attr.colspan]="hasExecutiveColumn() ? 8 : 7" class="text-center py-4">
+                  <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                  <span>Loading live records...</span>
+                </td>
+              </tr>
+              <tr *ngIf="!modalRecordsLoading && paginatedModalRecords.length === 0">
+                <td [attr.colspan]="hasExecutiveColumn() ? 8 : 7" class="text-center py-4 text-muted">
+                  <i class="feather icon-inbox f-24 d-block mb-1"></i>
+                  No documents found for the selected filter.
+                </td>
+              </tr>
+              <tr *ngFor="let row of paginatedModalRecords; let idx = index">
+                <td class="text-center text-muted" style="font-size: 12px;">{{ (modalPage - 1) * modalPageSize + idx +
+                  1 }}</td>
+                <td class="text-nowrap fw-semibold">{{ row.doc_no }}</td>
+                <td class="text-nowrap text-secondary">{{ row.doc_date | date: 'dd-MMM-yyyy' }}</td>
+                <td class="text-nowrap fw-medium">{{ row.customer_code || '—' }}</td>
+                <td>
+                  <span class="fw-medium text-truncate d-inline-block" style="max-width: 220px;"
+                    [title]="row.customer_name || row.party_name">
+                    {{ row.customer_name || row.party_name || 'N/A' }}
+                  </span>
+                </td>
+                <td *ngIf="hasExecutiveColumn()">
+                  <span class="text-secondary" [class.text-muted]="!row.executive_name || row.executive_name === 'N/A'">
+                    {{ row.executive_name && row.executive_name !== 'N/A' ? row.executive_name : '—' }}
+                  </span>
+                </td>
+                <td class="text-end fw-bold text-nowrap">{{ formatCurrency(row.amount) }}</td>
+                <td class="text-center">
+                  <span class="status-pill" [ngClass]="row.status === 'Closed' ? 'status-closed' : 'status-open'">
+                    {{ row.status || 'Active' }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination footer -->
+        <div class="dt-footer">
+          <div class="dt-footer__size">
+            <label for="modalPageSize">Rows per page</label>
+            <select id="modalPageSize" class="dt-select" [(ngModel)]="modalPageSize"
+              (change)="onModalPageSizeChange($event)" aria-label="Rows per page">
+              <option *ngFor="let option of modalPageSizeOptions" [value]="option">{{ option }}</option>
+            </select>
+          </div>
+
+          <div class="dt-footer__count">
+            <strong aria-hidden="true">{{ modalRangeStart | number }}&ndash;{{ modalRangeEnd | number }}</strong>
+            <span aria-hidden="true" *ngIf="filteredModalRecords.length"> of {{ filteredModalRecords.length | number
+              }}</span>
+          </div>
+
+          <nav class="dt-pager" aria-label="Pagination">
+            <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="firstModalPage()"
+              [disabled]="modalPage === 1" title="First page" aria-label="First page">
+              <i class="fas fa-angle-double-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="prevModalPage()"
+              [disabled]="modalPage === 1" title="Previous page" aria-label="Previous page">
+              <i class="fas fa-angle-left" aria-hidden="true"></i>
+            </button>
+            <span class="dt-pager__status" aria-live="polite">
+              Page <strong>{{ modalPage }}</strong> of {{ totalModalPages }}
+            </span>
+            <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="nextModalPage()"
+              [disabled]="totalModalPages == 0 || modalPage === totalModalPages" title="Next page"
+              aria-label="Next page">
+              <i class="fas fa-angle-right" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="dt-pager__btn dt-pager__btn--icon" (click)="lastModalPage()"
+              [disabled]="totalModalPages == 0 || modalPage === totalModalPages" title="Last page"
+              aria-label="Last page">
+              <i class="fas fa-angle-double-right" aria-hidden="true"></i>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+}

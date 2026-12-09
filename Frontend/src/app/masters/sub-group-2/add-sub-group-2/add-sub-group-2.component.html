@@ -1,0 +1,59 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+  <div class="container">
+    <div class="form">
+      <form name="form" (ngSubmit)="f.form.valid && saveFormSubmit(f)" #f="ngForm" novalidate>
+
+        <!-- Step 1: Select Item Group (for cascading only, not saved) -->
+        <!-- <div class="form-group row">
+          <label for="sel_item_group" class="col-sm-4 ">Item Group</label>
+          <div class="col-sm-8 text-left">
+            <select class="form-select" name="sel_item_group"
+              [(ngModel)]="selected_item_group_id"
+              (ngModelChange)="onItemGroupChange($event)"
+              >
+              <option value="">-- Select Item Group --</option>
+              <option *ngFor="let grp of item_groups_list" [value]="grp.id">{{ grp.name }}</option>
+            </select>
+          </div>
+        </div> -->
+
+        <!-- Step 2: Sub Group 1 (filtered by item group) -->
+        <!-- <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !sub_group_1_id.valid }">
+          <label for="sub_group_1_id" class="col-sm-4 ">Sub Group 1</label>
+          <div class="col-sm-8 text-left">
+            <select class="form-select" name="sub_group_1_id"
+              [(ngModel)]="model.sub_group_1_id" #sub_group_1_id="ngModel"
+               [disabled]="!selected_item_group_id">
+              <option value="">-- Select Sub Group 1 --</option>
+              <option *ngFor="let sg1 of sub_group_1_list" [value]="sg1.id">{{ sg1.name }}</option>
+            </select>
+            <small *ngIf="f.submitted && !sub_group_1_id.valid" class="text-danger">Sub Group 1 is required</small>
+          </div>
+        </div> -->
+
+        <!-- Sub Group 2 Name -->
+        <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !name.valid }">
+          <label for="name" class="col-sm-4 required">Sub Group 2 Name</label>
+          <div class="col-sm-8 text-left">
+            <input type="text" class="form-control form-control-sm" placeholder="Name"
+              name="name" [(ngModel)]="model.name" #name="ngModel" required />
+            <small *ngIf="f.submitted && !name.valid" class="text-danger">Sub Group 2 name is required</small>
+          </div>
+        </div>
+
+        <!-- Status -->
+        <div class="form-group row">
+          <label class="col-sm-4">Status</label>
+          <div class="col-sm-8 text-left">
+            <label>
+              <input type="checkbox" name="is_active" class="form-check-input"
+                [(ngModel)]="model.is_active" />
+              Active
+            </label>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</app-modal>

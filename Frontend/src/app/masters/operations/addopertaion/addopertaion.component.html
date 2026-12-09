@@ -1,0 +1,198 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+    <!-- <app-card
+    cardTitle="{{title}}"
+    [options]="false"
+    #contentToDisplay
+    blockClass="p-0"
+    > -->
+    <div><!-- <img id="bgImg" src="assets/images/homebg1.jpg"> -->
+        <div class="container">
+            <div class="form">
+                <!-- <div class="logo"><img src="assets/images/logo6.png" height="77px" width="150px" alt="Logo" /><span> </span></div> -->
+                <h2> </h2>
+
+                <form name="form" (ngSubmit)="f.form.valid && saveBranchFormsubmit(f)" #f="ngForm" novalidate>
+
+                    <!--<div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !type.valid }">
+                        <label for="type" class="col-sm-4 ">Type</label>
+                        <div class="col-sm-8 text-left">
+                            <select class="form-select" placeholder="uom_group" name="type" [(ngModel)]="model.type"
+                                #type="ngModel" required>
+                                <option *ngFor="let items of  type_list" [value]="items">{{ items }}
+                                </option>
+                            </select>
+                            <small *ngIf="f.submitted && !type.valid" class="text-danger">Type is
+                                required</small>
+                        </div>
+                    </div>-->
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !item_id.valid }">
+                        <label for="item_id" class="col-sm-4 ">Operation Code</label>
+                        <div class="col-sm-8 text-left">
+                            <div class="input-group">
+                                <input type="hidden" name="item_id" [(ngModel)]="model.item_id" #item_id="ngModel"
+                                    required>
+                                <input #searchInput type="text" placeholder="Search..."
+                                    class="form-control form-control-sm" (keydown)="onKeyDown($event, 'operations')"
+                                    [value]="model.item_no" (focus)="toggleSearchIcon(true)"
+                                    (blur)="toggleSearchIcon(false)">
+                                <button type="button" class="btn btn-outline-primary search-icon"
+                                    [class.active]="searchIconActive" (click)="openAddModal('operations')"><i
+                                        class="feather icon-search"></i></button>
+                            </div>
+                            <small *ngIf="f.submitted && !item_id.valid" class="text-danger">Item No is
+                                required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !description.valid }">
+                        <label for="description" class="col-sm-4 ">Operation Name</label>
+                        <div class="col-sm-8 text-left">
+                            <input type="text" class="form-control form-control-sm" placeholder="Description"
+                                name="description" [(ngModel)]="model.description" #description="ngModel" required />
+                            <small *ngIf="f.submitted && !description.valid" class="text-danger">Description is
+                                required</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_daily_plan.valid }">
+                        <label for="is_daily_plan" class="col-sm-4 "> </label>
+                        <div class="col-sm-8 text-left">
+                            <label for="is_daily_plan"><input type="checkbox" id="is_daily_plan" name="is_daily_plan"
+                                    class="form-check-input" [(ngModel)]="model.is_daily_plan"
+                                    #is_daily_plan="ngModel" /> Show
+                                In Daily Plan
+                            </label>
+
+                            <small *ngIf="f.submitted && !is_daily_plan.valid" class="text-danger">Show In Daily Plan is
+                                required</small>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-12">
+
+
+                        <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+                            <li class="nav-item" [ngbNavItem]="1">
+                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                    aria-selected="true">Machine/Equipment</a>
+                                <ng-template ngbNavContent>
+                                    <div class=" col-sm-12 row item_contents">
+                                        <div class="table-wrapper">
+
+
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered">
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Machine ID</th>
+                                                        <th>Machine Name</th>
+                                                        <th>Type</th>
+                                                        <th>Remarks</th>
+                                                    </tr>
+                                                    <tr *ngFor="let item of model.machines; let i = index"
+                                                        [ngClass]="{ 'table-success': '' }">
+
+                                                        <th scope="row">{{ i + 1 }}</th>
+                                                        <td>
+
+
+                                                            <div class="input-group">
+                                                                <input #searchInput type="text" placeholder="Search..."
+                                                                    class="form-control form-control-sm"
+                                                                    (keydown)="onKeyDown($event, 'machines', i)"
+                                                                    [value]="item.machine_no"
+                                                                    (focus)="toggleSearchIcon(true)"
+                                                                    (blur)="toggleSearchIcon(false)">
+                                                                <button type="button"
+                                                                    class="btn btn-outline-primary search-icon"
+                                                                    [class.active]="searchIconActive"
+                                                                    (click)="openAddModal('machines', i)"><i
+                                                                        class="feather icon-search"></i></button>
+                                                            </div>
+                                                        </td>
+
+                                                        <td>
+                                                            {{item.machine_name}}
+                                                        </td>
+                                                        <td>
+                                                            {{item.machine_type}}
+                                                        </td>
+                                                        <td>
+                                                            <input type="text" class="border_none "
+                                                                [value]="item?.remarks"
+                                                                (input)="onInputChange($event, i, 'remarks')"
+                                                                (keydown.enter)="addInput(item)">
+                                                        </td>
+
+
+                                                    </tr>
+                                                    <tr *ngFor="let i of emptyRows; let last = last">
+                                                        <th>&nbsp;</th>
+                                                        <td>&nbsp;</td>
+                                                        <td>&nbsp;</td>
+                                                        <td>&nbsp;</td>
+                                                        <td>&nbsp;</td>
+                                                    </tr>
+
+                                                </table>
+
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </ng-template>
+                            </li>
+                            <li class="nav-item" [ngbNavItem]="2">
+                                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Notes</a>
+                                <ng-template ngbNavContent>
+                                    <div class="row col-sm-12">
+                                        <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !remarks.valid }">
+                                            <label for="remarks" class="col-sm-4 ">Notes</label>
+                                            <div class="col-sm-8 text-left">
+                                                <textarea class="form-control form-control-sm" placeholder="Notes"
+                                                    name="pr_bom_type" [(ngModel)]="model.remarks"
+                                                    #remarks="ngModel"></textarea>
+                                                <small *ngIf="f.submitted && !remarks.valid" class="text-danger">Notes
+                                                    is required</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ng-template>
+                            </li>
+                            <li class="nav-item" [ngbNavItem]="3">
+                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                    aria-selected="true">Attachments</a>
+                                <ng-template ngbNavContent>
+                                  <!-- <ng-container *ngIf="model.id"> -->
+                                    <app-attachments [id]="model.id" [type]="types" [edit]="true"
+                                        [attachData]="model.attachments_list"
+                                        (attachmentsChanged)="updateAttachments($event)"></app-attachments>
+                                      <!-- </ng-container> -->
+                                </ng-template>
+                            </li>
+                            <!-- <li class="nav-item" [ngbNavItem]="3">
+                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                    aria-selected="true">Attachments</a>
+                                <ng-template ngbNavContent>
+                                    <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+                                        [attachData]="model.attachments_list"></app-attachments>
+
+                                </ng-template>
+                            </li> -->
+                        </ul>
+                        <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                    </div>
+                    <!-- <div class="form-group row">
+                        <div class="col-sm-12 text-center">
+                          <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                        </div>
+
+                      </div> -->
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- </app-card> -->
+</app-modal>

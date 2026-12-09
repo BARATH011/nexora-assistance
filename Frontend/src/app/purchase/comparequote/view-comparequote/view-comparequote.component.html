@@ -1,0 +1,542 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="send()">
+    <div class="row">
+        <div class="col-xl-12">
+
+
+            <div><!-- <img id="bgImg" src="assets/images/homebg1.jpg"> -->
+
+                <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+                    <div class="form">
+                        <!-- <div class="logo"><img src="assets/images/logo6.png" height="77px" width="150px" alt="Logo" /><span> </span></div> -->
+                        <h2> </h2>
+
+
+                        <div class="row col-sm-12">
+
+
+                            <div class="form-group row col-sm-6">
+                                <label for="location_id" class="col-sm-6 required">Location</label>
+                                <div class="col-sm-6 text-left">
+                                    {{getLocationName(model.location_id)}}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="comparequote_no" class="col-sm-6 required">Compare Quotation No</label>
+
+                                <div class="col-sm-6 text-left">
+                                    {{ model.comparequote_no }}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="request_id" class="col-sm-6 required">Enquiry No</label>
+                                <div class="col-sm-6 text-left">
+
+                                    {{ model.enquiry?.enquiry_no }}
+
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="status" class="col-sm-6 required">Status</label>
+                                <div class="col-sm-6 text-left">
+                                    {{ model.status }}
+                                </div>
+                            </div>
+
+                            <div class="form-group row col-sm-6">
+                                <label for="enquiry_date" class="col-sm-6 ">Enquiry Date</label>
+                                <div class="col-sm-6 text-left">
+                                    {{ model.enquiry_date | dateFormat }}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="document_date" class="col-sm-6 required">Document Date</label>
+                                <div class="col-sm-6 text-left">
+                                    {{ model.document_date | dateFormat}}
+                                </div>
+                            </div>
+
+                            <div class="form-group row col-sm-6">
+                                <label for="document_date" class="col-sm-6 required">Currency</label>
+                                <div class="col-sm-6 text-left">
+                                    {{ getCurrencyName(model.currency_id) }}
+                                </div>
+                            </div>
+
+
+
+
+
+                            <!-- <div class="form-group row col-sm-6" >
+                                    <label for="currency_id" class="col-sm-6 required">Currency</label>
+                                    <div class="col-sm-6 text-left">
+                                         {{model.currency_id }}
+                                    </div>
+                                </div> -->
+                            <div class="form-group row col-sm-6">
+                                <label for="document_date" class="col-sm-6 required">Branch</label>
+                                <div class="col-sm-6 text-left">
+                                    {{getCompanyName(model.branch_id)}}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="vendor_ref_no" class="col-sm-6 ">Purchase Type</label>
+                                <div class="col-sm-6 text-left">
+                                    {{getPurchaseTypeDisplay(model.purchase_type)}}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="posting_date" class="col-sm-6 required">Posting Date</label>
+                                <div class="col-sm-6 text-left">
+                                    {{ model.posting_date | dateFormat}}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="exchange_rate" class="col-sm-6 ">Exchange Rate</label>
+                                <div class="col-sm-6 text-left">
+
+                                    {{ model.exchange_rate }}
+
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="mrs_no" class="col-sm-6 ">MRS Ref</label>
+                                <div class="col-sm-6 text-left">
+
+                                    {{ model.mrs_no }}
+
+                                </div>
+                            </div>
+
+                            <!-- Due Date field -->
+
+
+
+                            <div class="form-group row col-sm-6">
+                                <label for="mrs_date" class="col-sm-6 ">MRS Date</label>
+                                <div class="col-sm-6 text-left">
+                                    {{ model.mrs_date }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-12 mb-3">
+
+
+                            <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+                                <li class="nav-item" [ngbNavItem]="1">
+                                    <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                        aria-selected="true">Quotation Details</a>
+                                    <ng-template ngbNavContent>
+
+                                        <div class=" col-sm-12 row item_contents">
+                                            <div class="table-wrapper">
+                                                <div class="frozen-column">
+                                                    <table class="table table-bordered">
+                                                        <thead>
+                                                            <tr>
+                                                                <th colspan="5">Enquiry / Supplier Details</th>
+                                                            </tr>
+                                                            <!-- <tr>
+                                                                <th colspan="5">Payment Terms</th>
+                                                            </tr> -->
+                                                            <!-- <tr>
+                                  <th colspan="5" class="text-center;bold-font">Delivery</th>
+                                </tr> -->
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th class="sticky-column">Item No</th>
+                                                                <th class="sticky-column">Item Name</th>
+                                                                <th class="sticky-column">UOM</th>
+                                                                <th class="sticky-column">Qty</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr *ngFor="let item of model.items; let i = index"
+                                                                [ngClass]="{ 'table-success': item.purchase_order_id }">
+                                                                <td>{{ i + 1 }}</td>
+                                                                <td class="sticky-column">{{ item.item_no }}</td>
+                                                                <td class="sticky-column">{{ item.item_name }}</td>
+                                                                <td class="sticky-column">{{ item.uom_name }}</td>
+                                                                <td class="sticky-column">{{ item.quantity |
+                                                                    numberFormat }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td colspan="5" class="text-center;bold-font">TOTAL
+                                                                    VALUE (DOCUMENT CURRENCY):</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td colspan="5" class="text-center;bold-font">
+                                                                    Transportation/Freight( OMR):</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td colspan="5" class="text-center;bold-font">Other
+                                                                    Expenses (OMR):</td>
+                                                            </tr>
+
+                                                            <!-- <tr>
+                                  <td colspan="5" class="text-center;bold-font">VAT (%)(OMR):</td>
+                                </tr> -->
+                                                            <tr>
+                                                                <td colspan="5" class="text-center;bold-font">TOTAL
+                                                                    VALUE (OMR)</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td colspan="5" class="text-center;bold-font">VAT
+                                                                    Applicability</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td colspan="5" class="text-center;bold-font">Inco Terms
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td colspan="5" class="text-center;bold-font">Payment
+                                                                    Terms</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td colspan="5" class="text-center;bold-font">Delivery
+                                                                </td>
+                                                            </tr>
+                                                            <!-- <tr>
+                                  <td colspan="5" class="text-center;bold-font">Make / Brand</td>
+                                </tr> -->
+                                                            <tr *ngIf="model.items.length === 0">
+                                                                <td colspan="5">&nbsp;</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                                <div class="scrollable-content">
+
+                                                    <table class="table table-bordered">
+                                                        <thead>
+
+                                                            <tr>
+                                                                <!-- First header row: Vendor names -->
+
+                                                                <ng-container
+                                                                    *ngFor="let quote of model.enquiryQuotation">
+                                                                    <th colspan="4" class="text-center">{{ quote.name }}
+                                                                    </th>
+                                                                </ng-container>
+                                                            </tr>
+                                                            <!-- <tr>
+                                 
+
+                                  <ng-container *ngFor="let quote of model.enquiryQuotation">
+                                    <th colspan="4" class="text-center">{{ quote.payment_term_name }}&nbsp;</th>
+                                  </ng-container>
+                                </tr> -->
+                                                            <!-- <tr>
+                                  <ng-container *ngFor="let quote of model.enquiryQuotation">
+                                    <th colspan="4" class="text-center"> {{ (quote.delivery_period ?? '--') + ' Days' }}
+                                    </th>
+                                  </ng-container>
+                                </tr> -->
+                                                            <tr>
+                                                                <!-- Third header row: Column headers for each vendor -->
+
+                                                                <ng-container
+                                                                    *ngFor="let quote of model.enquiryQuotation">
+                                                                    <!-- <th>Qty</th> -->
+                                                                    <!-- <th>Make</th>
+                                     <th>Brand</th>
+                                     <th>Warranty</th>
+                                     <th >Inco Terms</th> -->
+                                                                    <th>Currency</th>
+                                                                    <th>Unit Price</th>
+                                                                    <th>Total</th>
+                                                                    <th class="text-center"><input type="radio"
+                                                                            name="selectAllSuppliers"
+                                                                            [checked]="isSupplierFullySelected(quote.id)"
+                                                                            (change)="selectAllForSupplier(quote.id)"
+                                                                            [disabled]="true">
+                                                                    </th>
+                                                                </ng-container>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <!-- Assuming all quotes have the same items in the same order -->
+                                                            <!-- <tr *ngFor="let item of getCommonItems(); let i = index">
+                                  <ng-container *ngFor="let quote of model.enquiryQuotation">
+                                    <td class="text-right"
+                                      [ngClass]="{'highlight': getItemInQuote(quote, item)?.is_lowest_price === 'Yes'}">
+                                      {{ getItemInQuote(quote, item)?.unit_price | numberFormat }}
+                                    </td>
+                                    <td class="text-right">
+                                      {{ getItemInQuote(quote, item)?.total | numberFormat }}
+                                    </td>
+                                    <td>
+                                      <input type="radio" name="item_{{item.item_id}}"
+                                        id="item_{{item.item_id}}_{{item.base_line_id}}"
+                                        [checked]="getItemInQuote(quote, item)?.is_approved"
+                                        [disabled]="!getItemInQuote(quote, item)?.unit_price"
+                                        (change)="onQuoteApprovalChange(item.item_id, item.base_line_id, quote.id, $event)">
+
+                                    </td>
+                                  </ng-container>
+                                </tr> -->
+                                                            <tr *ngFor="let item of getCommonItems(); let i = index">
+
+                                                                <ng-container
+                                                                    *ngFor="let quote of model.enquiryQuotation;  let j = index">
+                                                                    <!-- <td> {{quote.items[i]?.make  }}</td>
+                                     <td>{{ quote.items[i]?.brand  }}</td>
+                                     <td> {{quote.items[i]?.warranty  }}</td>
+                                    <td class="inco-td">{{getIncommName(quote.items[i]?.inco_terms)}}
+
+                                      </td> -->
+                                                                    <td class="text-center">{{ quote?.currency_code
+                                                                        }}/{{ quote?.exchange_rate }}</td>
+                                                                    <td class="text-right"
+                                                                        [ngClass]="{'highlight': quote.items[i]?.is_lowest_price === 'Yes'}">
+                                                                        {{ quote.items[i].unit_price | numberFormat }}
+                                                                    </td>
+                                                                    <td class="text-right">{{ quote.items[i]?.total |
+                                                                        numberFormat }}</td>
+                                                                    <td> <input type="radio"
+                                                                            name="item_{{item.item_id}}"
+                                                                            id="item_{{item.item_id}}_{{item.base_line_id}}_{{quote.id}}"
+                                                                            [checked]="quote.items[i]?.is_approved"
+                                                                            [disabled]="true">
+                                                                        <!-- {{quote.items[i]?.is_approved }}-{{item.base_line_id}}- {{quote.id}} -->
+                                                                    </td>
+                                                                </ng-container>
+                                                            </tr>
+                                                            <tr>
+                                                                <ng-container
+                                                                    *ngFor="let quote of model.enquiryQuotation">
+                                                                    <!-- <td></td> -->
+                                                                    <!-- <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td> -->
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                    <td class="text-right">{{ quote.gross_amount |
+                                                                        numberFormat }}</td>
+                                                                    <td></td>
+                                                                </ng-container>
+                                                            </tr>
+                                                            <tr>
+                                                                <ng-container
+                                                                    *ngFor="let quote of model.enquiryQuotation">
+                                                                    <!-- <td></td> -->
+                                                                    <!-- <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td> -->
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                    <td class="text-right">{{ quote?.transportation_charges |
+                                                                        numberFormat}}</td>
+                                                                    <td></td>
+                                                                </ng-container>
+                                                            </tr>
+                                                            <tr>
+                                                                <ng-container
+                                                                    *ngFor="let quote of model.enquiryQuotation">
+                                                                    <!-- <td></td> -->
+                                                                    <!-- <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td> -->
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                    <td class="text-right">{{ (quote?.other_charges ||
+                                                                        0) | numberFormat}}</td>
+                                                                    <td></td>
+                                                                </ng-container>
+                                                            </tr>
+                                                            <tr>
+                                                                <ng-container
+                                                                    *ngFor="let quote of model.enquiryQuotation">
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                    <td class="text-right">{{ quote.total |
+                                                                        numberFormat}}</td>
+                                                                    <td></td>
+                                                                </ng-container>
+                                                            </tr>
+                                                            <tr>
+                                                                <ng-container
+                                                                    *ngFor="let quote of model.enquiryQuotation">
+
+                                                                    <td colspan="4" class="text-center">{{
+                                                                        quote?.tax_applicable || '-'}} ({{quote?.tax}})</td>
+
+                                                                </ng-container>
+                                                            </tr>
+                                                            <tr>
+                                                                <ng-container
+                                                                    *ngFor="let quote of model.enquiryQuotation">
+
+                                                                    <td colspan="4" class="text-center">{{
+                                                                        quote.inco_terms || '-' }}</td>
+
+                                                                </ng-container>
+                                                            </tr>
+                                                            <!-- <tr>
+                                  <ng-container *ngFor="let quote of model.enquiryQuotation">
+                                    <td></td>  
+                                     <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td> 
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-right">{{ quote.tax | numberFormat}}</td>
+                                    <td></td>
+                                  </ng-container>
+                                </tr> -->
+
+
+                                                            <tr>
+                                                                <ng-container
+                                                                    *ngFor="let quote of model.enquiryQuotation">
+
+                                                                    <td colspan="4" class="text-center">{{
+                                                                        quote.payment_term_name }}</td>
+
+                                                                </ng-container>
+                                                            </tr>
+                                                            <tr>
+                                                                <ng-container
+                                                                    *ngFor="let quote of model.enquiryQuotation">
+                                                                    <td colspan="4" class="text-center"> {{
+                                                                        (quote.delivery_period ?? '--') + ' Days' }}
+                                                                    </td>
+                                                                </ng-container>
+                                                            </tr>
+                                                            <!-- <tr>
+                                  <ng-container *ngFor="let quote of model.enquiryQuotation">
+                                    
+                                    <td colspan="4" class="text-center" ><div [innerHtml]="quote?.make_brand"></div></td>
+                                    
+                                  </ng-container>
+                                </tr> -->
+                                                            <tr>
+                                                                <ng-container
+                                                                    *ngFor="let quote of model.enquiryQuotation">
+                                                                    <!-- <td></td> -->
+
+                                                                    <td colspan="4" class="text-right">
+                                                                        <button *ngIf="quote.purchase_order_no"
+                                                                            type="button"
+                                                                            class="btn btn-sm btn-link-warning btn-eye"
+                                                                            (click)="viewOrder(quote.purchase_order_id)"><i
+                                                                                class="fas fa-eye text-right"></i></button>{{quote.purchase_order_no}}
+                                                                    </td>
+
+                                                                </ng-container>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </ng-template>
+                                </li>
+                                <li class="nav-item" [ngbNavItem]="2">
+                                    <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                        aria-selected="true">Attachments</a>
+                                    <ng-template ngbNavContent>
+                                        <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+                                            [attachData]="model.attachments_list"></app-attachments>
+
+                                    </ng-template>
+                                </li>
+                            </ul>
+                            <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                        </div>
+
+                        <div class="form-group col-sm-12  row">
+
+
+                            <div class="form-group row col-sm-7">
+                                <div class="form-group row ">
+                                    <label for="sales_emp_id" class="col-sm-6 ">Preapred By</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{model.buyer?.name }}
+
+                                    </div>
+                                </div>
+                                <div class="form-group row ">
+                                    <label for="sales_emp_id" class="col-sm-6 ">Requested By</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{model.requestedBy?.name }}
+
+                                    </div>
+                                </div>
+
+                                <div class="form-group row ">
+                                    <label for="remarks" class="col-sm-6 ">Remarks</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.remarks }}
+                                    </div>
+                                </div>
+                                <div class="form-group row" *ngIf="model.purchase_order_id != null">
+                                    <label for="material_issue_no" class="col-sm-6 ">Journal Entry Ref
+                                        <button *ngIf="model.purchase_order_id" type="button"
+                                            class="btn btn-sm btn-link-warning btn-eye"
+                                            (click)="viewDocument(model.purchase_order_id)"><i
+                                                class="fas fa-eye text-right"></i></button>
+                                    </label>
+
+                                    <div class="col-sm-6 text-left">
+                                        {{model.purchase_order_no }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-5">
+                                <!-- <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !sub_total.valid }">
+                    <label for="sub_total" class="col-sm-6 ">Total Before Discount</label>
+                    <div class="col-sm-6 text-left">
+                        <input type="text" class="form-control form-control-sm text-right" placeholder="Sub Total" name="sub_total" [(ngModel)]="model.sub_total" #sub_total="ngModel" readonly />
+                    <small *ngIf="f.submitted && !sub_total.valid" class="text-danger">Total Before Discount is required</small>
+                    </div>
+                </div>
+                <div class="form-group row " [ngClass]="{ 'has-error': f.submitted && !discount .valid }">
+                    <label for="discount " class="col-sm-3 ">Discount</label>
+                    <div class="col-sm-3"><input type="text" class="form-control form-control-sm text-right" placeholder="discount %" name="discount_percent" [(ngModel)]="model.discount_percent" #discount_percent="ngModel" (input)="updateGrandTotal()" /></div>
+                    <div class="col-sm-6 text-left">
+                        <input type="text" class="form-control form-control-sm text-right" placeholder="discount " name="discount " [(ngModel)]="model.discount " #discount ="ngModel" readonly />
+                    <small *ngIf="f.submitted && !discount .valid" class="text-danger">Discount  is required</small>
+                    </div>
+                </div>
+            <div class="form-group row  " [ngClass]="{ 'has-error': f.submitted && !tax.valid }">
+                <label for="tax  " class="col-sm-6 ">Tax</label>
+                <div class="col-sm-6 text-left">
+                    <input type="text" class="form-control form-control-sm text-right" placeholder="tax " name="tax " [(ngModel)]="model.tax " #tax ="ngModel" />
+                <small *ngIf="f.submitted && !tax.valid" class="text-danger">Tax   is required</small>
+                </div>
+            </div>
+            <div class="form-group row  " [ngClass]="{ 'has-error': f.submitted && !round_off.valid }">
+                <label for="round_off  " class="col-sm-6 ">Round Off</label>
+                <div class="col-sm-6 text-left">
+                    <input type="text" class="form-control form-control-sm text-right" placeholder="Round off " name="round_off " [(ngModel)]="model.round_off " #round_off ="ngModel" (blur)="setNumberFormat(model.round_off, 'round_off')" (input)="updateGrandTotal()"/>
+                <small *ngIf="f.submitted && !round_off.valid" class="text-danger">Round off is required</small>
+                </div>
+            </div>
+            <div class="form-group row  " [ngClass]="{ 'has-error': f.submitted && !total.valid }">
+                <label for="total " class="col-sm-6 ">Total</label>
+                <div class="col-sm-6 text-left">
+                    <input type="text" class="form-control form-control-sm text-right" placeholder="total " name="total " [(ngModel)]="model.total " #total ="ngModel" readonly />
+                <small *ngIf="f.submitted && !total.valid" class="text-danger">Total  is required</small>
+                </div>
+            </div> -->
+                            </div>
+
+
+
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</app-modal>
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

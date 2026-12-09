@@ -1,0 +1,41 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+  <div>
+    <div class="container">
+      <div class="form">
+        <form name="form" (ngSubmit)="f.form.valid && saveBranchFormsubmit(f)" #f="ngForm" novalidate>
+
+
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !name.valid }">
+            <label for="name" class="col-sm-6 required">Department Name</label>
+            <div class="col-sm-6 text-left">
+              <input type="text" class="form-control form-control-sm" placeholder="Name" name="name"
+                [(ngModel)]="model.name" #name="ngModel" required />
+              <small *ngIf="f.submitted && !name.valid" class="text-danger">Department name is required</small>
+            </div>
+          </div>
+
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+            <label for="remarks" class="col-sm-6 ">Status </label>
+            <div class="col-sm-6 text-left">
+              <label for="is_active"><input type="checkbox" id="is_active" name="is_active" class="form-check-input"
+                  [(ngModel)]="model.is_active" #is_active="ngModel" />
+                Active
+              </label>
+
+              <small *ngIf="f.submitted && !is_active.valid" class="text-danger">Status is
+                required</small>
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-sm-12 text-center">
+              <!-- <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button> -->
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</app-modal>

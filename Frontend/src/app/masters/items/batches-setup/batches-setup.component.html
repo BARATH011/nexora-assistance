@@ -1,0 +1,102 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+    <div class="container">
+        
+    
+        <!-- Rows from Documents Section -->
+        <div class="section item_contents ">
+          <h4>Rows from Documents</h4>
+          <div class="table-responsive"> 
+            <table class="table table-bordered">
+         
+            
+              <tr>
+                <th>#</th>
+                <th>Doc. No.</th>
+                <th>Item Number</th>
+                <th>Item Description</th>
+                <th>Whse Code</th>
+                <th>Whse Name</th>
+                <th>Total Needed</th>
+                <th>Total Created</th>
+                <th>Open Qty</th>
+              </tr>
+           
+          
+              <tr *ngFor="let row of documentRows; let i = index" [ngClass]="{ 'highlight': row?.is_selected}" (click)="toggleSelected($event, row, i)">
+                <td>{{ i + 1 }}</td>
+                <td>{{ row.doc_no }}</td>
+                <td>{{ row.item_no }}</td>
+                <td>{{ row.item_name }}</td>
+                <td>{{ row.warehouse_code }}</td>
+                <td>{{ row.warehouse_name }}</td>
+                <td>{{ row.total_needed }}</td>
+                <td>{{ row.total_created }}</td>
+                <td>{{ row.remaining_created }}</td>
+              </tr>
+              <tfoot>
+                <tr style="font-weight: bold; background-color: #f8f9fa;">
+                  <td colspan="6" class="text-end">TOTAL:</td>
+                  <td>{{ totalNeededSum }}</td>
+                  <td>{{ totalCreatedSum }}</td>
+                  <td>{{ openQtySum }}</td>
+                </tr>
+              </tfoot>
+            
+          </table>
+          </div>
+        </div>
+       
+        <!-- Created Batches Section -->
+        <div class="section item_contents">
+          <h4>Created Batches</h4>
+          <div class="table-responsive"> 
+            <table class="table table-bordered">
+            
+              <tr>
+                <th>#</th>
+                <th>Batch</th>
+                <th>Qty</th>
+                <th>Batch Attribute 1</th>
+                <th>Batch Attribute 2</th>
+                <th>Expiration Date</th>
+                <th>Mfr Date</th>
+                <th>Admission Date</th>
+                <th>Location</th>
+                <th>Details</th>
+                <th>Unit Cost</th>
+              </tr>
+           
+              <tr *ngFor="let batch of selectedItems.createdBatches; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td><input type="text" class="form-control border_none" [(ngModel)]="batch.batch" (keydown.enter)="addInput(batch)"  (ngModelChange)="updateBatch(batch, i, 'batch', $event)" placeholder="Batch"></td>
+                <td><input type="number" class="form-control border_none" [(ngModel)]="batch.qty" (keydown.enter)="addInput(batch)" (ngModelChange)="updateBatch(batch, i, 'qty', $event)" placeholder="Quantity"></td>
+                <td><input type="text" class="form-control border_none" [(ngModel)]="batch.attribute1" (ngModelChange)="updateBatch(batch, i, 'attribute1', $event)" placeholder="Attribute 1"></td>
+                <td><input type="text" class="form-control border_none" [(ngModel)]="batch.attribute2" (ngModelChange)="updateBatch(batch, i, 'attribute2', $event)" placeholder="Attribute 2"></td>
+                <td><input type="date" class="form-control border_none" [(ngModel)]="batch.expiration_date" (ngModelChange)="updateBatch(batch, i, 'expiration_date', $event)" placeholder="Expiration Date"></td>
+                <td><input type="date" class="form-control border_none" [(ngModel)]="batch.mfr_date" (ngModelChange)="updateBatch(batch, i, 'mfr_date', $event)" placeholder="Manufacture Date"></td>
+                <td><input type="date" class="form-control border_none" [(ngModel)]="batch.admission_date" (ngModelChange)="updateBatch(batch, i, 'admission_date', $event)" placeholder="Admission Date"></td>
+                <td><input type="text" class="form-control border_none" [(ngModel)]="batch.location" (ngModelChange)="updateBatch(batch, i, 'location', $event)" placeholder="Location"></td>
+                <td><input type="text" class="form-control border_none" [(ngModel)]="batch.details" (ngModelChange)="updateBatch(batch, i, 'details', $event)" placeholder="Details"></td>
+                <td>{{batch.unit_cost}}</td>
+                 
+              </tr>
+            
+          </table>
+        </div>
+        </div>
+      
+        <!-- Summary Section -->
+        <div class="summary">
+          <label>Created Batches: {{ selectedItems.createdBatches.length }}</label>
+          <label>Created Qty: {{ getTotalCreatedQty() }}</label>
+        </div>
+      
+        <!-- Action Buttons -->
+        <div class="actions">
+          <!-- <button (click)="onOk()">OK</button>
+          <button (click)="onCancel()">Cancel</button> -->
+        </div>
+      </div>
+      
+</app-modal>

@@ -1,0 +1,181 @@
+<div class="row">
+  <div class="col-xl-12">
+    <app-card cardTitle="Contra Report" [options]="false" blockClass="p-0">
+      <div class="contra-report-container p-3">
+
+        <!-- Filters -->
+        <div class="row g-2 align-items-end filter-toolbar mb-3">
+          <div class="col-sm-6 col-md-3 col-lg-2">
+            <label class="form-label mb-1">From Date</label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="filter.from_date" name="from_date" />
+          </div>
+
+          <div class="col-sm-6 col-md-3 col-lg-2">
+            <label class="form-label mb-1">To Date</label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="filter.to_date" name="to_date" />
+          </div>
+
+          <div class="col-sm-12 col-md-6 col-lg-4">
+            <label class="form-label mb-1">Account</label>
+            <div class="input-group input-group-sm">
+              <select class="form-select form-select-sm" [(ngModel)]="filter.account_id" name="account_id">
+                <option [ngValue]="null">All Accounts</option>
+                <option *ngFor="let acc of accountList" [ngValue]="acc.id">
+                  {{ acc.account_no }} - {{ acc.account_name }}
+                </option>
+              </select>
+              <button *ngIf="filter.account_id" type="button" class="btn btn-outline-danger" (click)="clearAccount()" title="Clear Account">
+                <i class="feather icon-x"></i>
+              </button>
+              <button type="button" class="btn btn-outline-primary" (click)="openAccountModal()" title="Search Account">
+                <i class="feather icon-search"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Action Buttons Row -->
+          <div class="col-12 d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
+            <div>
+              <button type="button" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-1" (click)="showGuide = !showGuide">
+                <i class="feather icon-info"></i>
+                {{ showGuide ? 'Hide report guide' : 'Show report guide' }}
+              </button>
+            </div>
+            <div class="d-flex justify-content-end gap-2 ms-auto">
+              <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" [disabled]="loading" (click)="getContraReport()">
+                <i class="feather icon-search" *ngIf="!loading"></i>
+                <span *ngIf="loading" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                {{ loading ? 'Loading...' : 'Search' }}
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" (click)="resetFilters()" title="Reset Filters">
+                <i class="feather icon-refresh-cw"></i> Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Report guide -->
+        <div class="alert alert-info" *ngIf="showGuide">
+          <h6 class="mb-2">How to read this report</h6>
+          <p class="mb-2">
+            Each row is one Contra entry (a transfer between two accounts, e.g. Cash to Bank). Only entries
+            with a Posting Date between the selected From Date and To Date are shown.
+          </p>
+          <table class="table table-sm table-bordered bg-white mb-2">
+            <thead>
+              <tr>
+                <th style="width:20%">Column</th>
+                <th>What it means / where it comes from</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>#</td>
+                <td>Running serial number of the row. Not stored anywhere.</td>
+              </tr>
+              <tr>
+                <td>Document No</td>
+                <td>The Contra document number generated when the entry was saved.</td>
+              </tr>
+              <tr>
+                <td>Document Date</td>
+                <td>The date on the original paper or voucher, as entered on the Contra screen.</td>
+              </tr>
+              <tr>
+                <td>Posting Date</td>
+                <td>The date the entry is booked in the accounts. The date filter uses this date.</td>
+              </tr>
+              <tr>
+                <td>From Account</td>
+                <td>Account number of the <b>Credit</b> line of the Contra, the account the money goes out of.</td>
+              </tr>
+              <tr>
+                <td>From Account Name</td>
+                <td>Name of that Credit account.</td>
+              </tr>
+              <tr>
+                <td>To Account No</td>
+                <td>Account number of the <b>Debit</b> line, the account that receives the money.</td>
+              </tr>
+              <tr>
+                <td>To Account Name</td>
+                <td>Name of that Debit account.</td>
+              </tr>
+              <tr>
+                <td>Total Amount</td>
+                <td>Total of the Debit side of the entry. Debit and Credit are always equal, because an unbalanced Contra
+                  cannot be saved.</td>
+              </tr>
+            </tbody>
+          </table>
+          <small>
+            If a Contra has more than one Debit or Credit line, the accounts are shown together in the same cell,
+            separated by commas. The Total row at the bottom adds up all Total Amounts shown.
+            Click the eye icon next to Document No to view the full Contra document.
+            Click the eye icon next to an account code to open that account's ledger.
+          </small>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive contra-report-scroll">
+          <table class="table table-bordered table-sm">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Document No</th>
+                <th>Document Date</th>
+                <th>Posting Date</th>
+                <th>From Account</th>
+                <th>From Account Name</th>
+                <th>To Account No</th>
+                <th>To Account Name</th>
+                <th class="text-right">Total Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of rows; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>
+                  {{ r.document_no }}
+                  <button *ngIf="r.document_no" type="button" class="btn btn-sm btn-link-warning btn-eye"
+                    (click)="viewDocument(r); $event.stopPropagation()" title="View Contra Document">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                </td>
+                <td>{{ r.document_date | date:'dd-MM-yyyy' }}</td>
+                <td>{{ r.posting_date | date:'dd-MM-yyyy' }}</td>
+                <td>
+                  <span *ngFor="let a of r.from_accounts; let last = last">
+                    {{ a.account_no }}
+                    <button *ngIf="a.type === 'gl'" type="button" class="btn btn-sm btn-link-warning btn-eye"
+                      (click)="openAccountLedger(a)"><i class="fas fa-eye"></i></button><span *ngIf="!last">, </span>
+                  </span>
+                </td>
+                <td>{{ r.from_account_name }}</td>
+                <td>
+                  <span *ngFor="let a of r.to_accounts; let last = last">
+                    {{ a.account_no }}
+                    <button *ngIf="a.type === 'gl'" type="button" class="btn btn-sm btn-link-warning btn-eye"
+                      (click)="openAccountLedger(a)"><i class="fas fa-eye"></i></button><span *ngIf="!last">, </span>
+                  </span>
+                </td>
+                <td>{{ r.to_account_name }}</td>
+                <td class="text-right">{{ r.total_amount | indianCurrency:2:2 }}</td>
+              </tr>
+              <tr *ngIf="!loading && rows.length === 0">
+                <td colspan="9" class="text-center">No records found</td>
+              </tr>
+            </tbody>
+            <tfoot *ngIf="rows.length > 0">
+              <tr>
+                <td colspan="8" class="text-right"><b>Total</b></td>
+                <td class="text-right"><b>{{ grandTotal | indianCurrency:2:2 }}</b></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+      </div>
+    </app-card>
+  </div>
+</div>

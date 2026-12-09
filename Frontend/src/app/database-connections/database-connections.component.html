@@ -1,0 +1,130 @@
+<div class="db-page">
+  <div class="db-header-card">
+    <div>
+      <span class="db-eyebrow">DATA FOUNDATION</span>
+      <h2 class="db-title">Databases</h2>
+      <p class="db-subtitle">
+        {{ connections.length }} connected database(s) &bull; Select a database below to query it from Nexora Assistance.
+      </p>
+    </div>
+
+    <div class="db-header-actions">
+      <button type="button" class="btn-outline" (click)="openChatbot()">
+        <i class="feather icon-message-square"></i>
+        <span>Open Nexora Assistance</span>
+      </button>
+      <button type="button" class="btn-primary" (click)="showAddForm = !showAddForm">
+        <i class="feather icon-plus"></i>
+        <span>{{ showAddForm ? 'Close Form' : 'Connect Database' }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Status Banner -->
+  <div class="db-banner" *ngIf="statusMessage" [ngClass]="statusType">
+    {{ statusMessage }}
+  </div>
+
+  <!-- Add Connection Form -->
+  <div class="db-form-card" *ngIf="showAddForm">
+    <h5>New SQL Server Database Connection</h5>
+    <div class="db-form-grid">
+      <div class="form-field">
+        <label>Connection Name</label>
+        <input type="text" [(ngModel)]="newConn.connection_name" placeholder="e.g. EFS Live DB" />
+      </div>
+      <div class="form-field">
+        <label>Server / Host</label>
+        <input type="text" [(ngModel)]="newConn.db_server" placeholder="localhost\SQLEXPRESS" />
+      </div>
+      <div class="form-field">
+        <label>Port</label>
+        <input type="number" [(ngModel)]="newConn.db_port" placeholder="1433" />
+      </div>
+      <div class="form-field">
+        <label>Database Name</label>
+        <input type="text" [(ngModel)]="newConn.db_name" placeholder="e.g. efs_live_db" />
+      </div>
+      <div class="form-field">
+        <label>DB Username</label>
+        <input type="text" [(ngModel)]="newConn.db_user" placeholder="sa" />
+      </div>
+      <div class="form-field">
+        <label>DB Password</label>
+        <input type="password" [(ngModel)]="newConn.db_password" placeholder="Leave blank to use server default" />
+      </div>
+    </div>
+    <div class="db-form-footer">
+      <label class="checkbox-inline">
+        <input type="checkbox" [(ngModel)]="newConn.is_default" />
+        <span>Set as default chatbot database</span>
+      </label>
+      <button type="button" class="btn-primary" (click)="saveConnection()" [disabled]="isSaving">
+        {{ isSaving ? 'Saving...' : 'Save Connection' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Search & Table Card -->
+  <div class="db-table-card">
+    <div class="db-toolbar">
+      <div class="search-box">
+        <i class="feather icon-search"></i>
+        <input type="text" [(ngModel)]="searchText" placeholder="Search by connection name, database, or server..." />
+      </div>
+      <button type="button" class="btn-outline" (click)="loadConnections()" [disabled]="isLoading">
+        <i class="feather icon-refresh-cw"></i>
+        <span>Refresh</span>
+      </button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="db-table">
+        <thead>
+          <tr>
+            <th>CONNECTION NAME</th>
+            <th>DATABASE</th>
+            <th>SERVER</th>
+            <th>DOMAIN</th>
+            <th>STATUS</th>
+            <th>ACTIVE FOR CHATBOT</th>
+            <th class="text-end">ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let conn of filteredConnections" [class.selected-row]="conn.id === selectedConnectionId"
+            (click)="selectConnection(conn)">
+            <td class="fw-semibold">{{ conn.connection_name }}</td>
+            <td><span class="db-code-pill">{{ conn.db_name }}</span></td>
+            <td class="text-muted">{{ conn.db_server }}:{{ conn.db_port || 1433 }}</td>
+            <td>{{ conn.domain_pack === 'energy-fitness' || !conn.domain_pack ? 'ERP / SQL Server' : conn.domain_pack }}</td>
+            <td><span class="status-pill">&bull; ACTIVE</span></td>
+            <td>
+              <button type="button" class="active-badge" *ngIf="conn.id === selectedConnectionId"
+                (click)="$event.stopPropagation(); selectConnection(conn)" title="Click to switch back to nexora_assistance_db">
+                Selected &times;
+              </button>
+              <button type="button" class="btn-select" *ngIf="conn.id !== selectedConnectionId"
+                (click)="$event.stopPropagation(); selectConnection(conn)">
+                Use in Chatbot
+              </button>
+            </td>
+            <td class="text-end actions-cell" (click)="$event.stopPropagation()">
+              <button type="button" class="icon-btn" title="Test Connection" (click)="testConnection(conn)">
+                <i class="feather icon-zap"></i>
+              </button>
+              <button type="button" class="icon-btn danger" title="Remove Connection" (click)="deleteConnection(conn)">
+                <i class="feather icon-trash-2"></i>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!isLoading && filteredConnections.length === 0">
+            <td colspan="7" class="empty-row">
+              No database connections found. Click <strong>Connect Database</strong> to add one.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

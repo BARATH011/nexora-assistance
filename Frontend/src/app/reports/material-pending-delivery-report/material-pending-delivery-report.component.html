@@ -1,0 +1,124 @@
+<div class="row" >
+    <div class="col-xl-12">
+
+        <app-card [cardTitle]="title" [options]="false" blockClass="p-0">
+
+
+            <div class="po-register-container">
+                <div class="container" style="padding-left:50px;margin-top: 20px;">
+
+
+                  <form name="form" (ngSubmit)="f.form.valid && applyFilters()" #f="ngForm" novalidate>
+                        <div class="row">
+
+                          <div class="form-group  col-sm-2"
+                          [ngClass]="{ 'has-error': f.submitted && (!startDate.valid ) }">
+                          <label for="startDate">From Date</label>
+                          <input id="startDate" type="date" name="startDate" class="form-control form-control-sm"
+                              [(ngModel)]="model.startDate" #startDate="ngModel" (change)="validateDates()" />
+                          <small *ngIf="f.submitted && !startDate.valid" class="text-danger">From Date
+                              is required</small>
+                      </div>
+                      <div class="form-group  col-sm-2"
+                          [ngClass]="{ 'has-error': f.submitted && (!endDate.valid || dateError ) }">
+                          <label for="endDate">To Date</label>
+                          <input id="endDate" type="date" name="endDate" class="form-control form-control-sm"
+                              [(ngModel)]="model.endDate" #endDate="ngModel" (change)="validateDates()" />
+                          <small *ngIf="f.submitted && !endDate.valid" class="text-danger">To Date
+                              is required</small>
+                          <small *ngIf="dateError && f.submitted" class="text-danger">
+                              {{ dateError }}
+                          </small>
+                      </div>
+
+                            <!-- Tanker Fleet No -->
+                            <div class="form-group col-sm-2">
+                                <label for="wo_id" class="required">Item No</label>
+                                <div class="input-container input-group">
+                                    <input type="hidden" placeholder="vehicle_id" name="item_id"
+                                        formControlName="item_id" required>
+                                    <input #searchInput type="text" placeholder="Search..." class="form-control"
+                                        [value]="items?.item_no" (blur)="changeItems(items?.item_no)" />
+                                    <button type="button" class="btn btn-outline-primary search-icon"
+                                        (click)="openAddModal('items')">
+                                        <i class="feather icon-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-2">
+                                <label for="wo_id" class="required">Supllier</label>
+                                <div class="input-container input-group">
+                                    <input type="hidden" placeholder="supplier_id" name="supplier_id"
+                                        formControlName="supplier_id" required>
+                                    <input #searchInput type="text" placeholder="Search..." class="form-control"
+                                        [value]="supplier?.code" (blur)="changeSupplier(supplier?.code)" />
+                                    <button type="button" class="btn btn-outline-primary search-icon"
+                                        (click)="openAddModal('supplier')">
+                                        <i class="feather icon-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group  col-sm-2">
+                                <div >&nbsp; </div>
+                                <button type="submit" class="btn btn-sm btn-primary">Apply Filters</button>
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+
+                <div class="table-responsive" style="margin:10px;" *ngIf="enableFlg">
+                    <div class="actions">
+                        <button (click)="exportToExcel()" class="btn btn-primary btn-sm">Export to Excel</button>
+                        <button (click)="printPreview()" class="btn btn-primary btn-sm">Print</button>
+                        <button (click)="exportToPDF()" class="btn btn-info btn-sm">PDF</button>
+                    </div>
+
+                    <app-data-table id="poTable" [headers]="tableHeaders" [tableData]="dataList"
+                    [buttonConfig]="rowBtnConfig"></app-data-table>
+                </div>
+
+            </div>
+        </app-card>
+    </div>
+</div>
+
+
+
+<div>
+    <div id="printSection" class="hide">
+        <div class="header">
+            <!-- <img [src]="imageUrl" alt="Header Image" class="header-image" /> -->
+            <h2>{{title}}  {{ startDate | dateFormat }} -
+              {{endDate | dateFormat }}</h2>
+        </div>
+
+        <table class="report-table" [border]="1">
+            <thead>
+                <tr>
+                    <th>Sl.No</th>
+                    <th *ngFor="let header of tableHeaders">{{ header.display }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let vehicle of dataList; let i = index;">
+                    <td>
+                        <div *ngIf="i< dataList.length-1">{{i+1}}</div>
+                    </td>
+                    <td *ngFor="let header of tableHeaders">
+
+                        <ng-container *ngIf="header.format === 'dateFormat'; else normalCell">
+                            <div class="text-right">{{vehicle[header.key] | date: 'shortDate' }}</div>
+                        </ng-container>
+
+                        <ng-template #normalCell>
+                            {{ vehicle[header.key] }}
+                        </ng-template>
+
+
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

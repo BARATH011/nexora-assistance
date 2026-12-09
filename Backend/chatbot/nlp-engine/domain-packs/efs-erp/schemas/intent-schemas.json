@@ -1,0 +1,344 @@
+{
+  "GET_ACCOUNT_BALANCE": {
+    "displayName": "Customer Account Balance Inquiry",
+    "action": "GET_BALANCE",
+    "metric": "OUTSTANDING_AMOUNT",
+    "scope": "CUSTOMER",
+    "isSupported": true,
+    "mandatorySlots": ["customer"],
+    "optionalSlots": ["date", "amount", "comparison"],
+    "allowedEntityTypes": ["CUSTOMER"],
+    "clarificationBehavior": {
+      "customer": {
+        "promptCode": "MISSING_CUSTOMER",
+        "promptText": {
+          "en": "Please specify the customer name or code (e.g., C8604 or Skale Fitness) to check balance.",
+          "ta": "வாடிக்கையாளர் பெயர் அல்லது குறியீட்டை குறிப்பிடவும்."
+        }
+      }
+    },
+    "handlerRef": "sp_GetAccountBalance"
+  },
+  "GET_VENDOR_BALANCE": {
+    "displayName": "Vendor Account Balance Inquiry",
+    "action": "GET_BALANCE",
+    "metric": "OUTSTANDING_AMOUNT",
+    "scope": "VENDOR",
+    "isSupported": true,
+    "mandatorySlots": ["vendor"],
+    "optionalSlots": ["date", "amount", "comparison"],
+    "allowedEntityTypes": ["VENDOR"],
+    "clarificationBehavior": {
+      "vendor": {
+        "promptCode": "MISSING_VENDOR",
+        "promptText": {
+          "en": "Please specify the vendor or supplier name or code to check balance.",
+          "ta": "விற்பனையாளர் அல்லது சப்ளையர் பெயரை குறிப்பிடவும்."
+        }
+      }
+    },
+    "handlerRef": "vendorBalanceHandler"
+  },
+  "GET_CUSTOMER_AGING": {
+    "displayName": "Customer Accounts Receivable Aging Analysis",
+    "action": "GET_AGING",
+    "metric": "RECEIVABLE_AGING",
+    "scope": "CUSTOMER",
+    "isSupported": true,
+    "mandatorySlots": ["customer"],
+    "optionalSlots": ["dateRange", "comparison"],
+    "allowedEntityTypes": ["CUSTOMER"],
+    "clarificationBehavior": {
+      "customer": {
+        "promptCode": "MISSING_CUSTOMER",
+        "promptText": {
+          "en": "Please specify the customer to check receivable aging.",
+          "ta": "வயது பகுப்பாய்வை சரிபார்க்க வாடிக்கையாளரை குறிப்பிடவும்."
+        }
+      }
+    },
+    "handlerRef": "customerAgingHandler"
+  },
+  "GET_LEDGER": {
+    "displayName": "Customer or Vendor General Ledger",
+    "action": "GET_LEDGER",
+    "metric": "GENERAL_LEDGER",
+    "scope": "CUSTOMER",
+    "isSupported": true,
+    "mandatorySlots": ["customer"],
+    "optionalSlots": ["dateRange", "vendor"],
+    "allowedEntityTypes": ["CUSTOMER", "VENDOR"],
+    "clarificationBehavior": {
+      "customer": {
+        "promptCode": "MISSING_CUSTOMER",
+        "promptText": {
+          "en": "Please specify the customer or vendor name to check ledger statement.",
+          "ta": "பேரேடு அறிக்கையை பார்க்க வாடிக்கையாளர் அல்லது சப்ளையர் பெயரை குறிப்பிடவும்."
+        }
+      }
+    },
+    "handlerRef": "ledgerHandler"
+  },
+  "GET_OUTSTANDING_SUMMARY": {
+    "displayName": "Outstanding Balances Summary Report",
+    "action": "GET_SUMMARY",
+    "metric": "OUTSTANDING_AMOUNT",
+    "scope": "CUSTOMER",
+    "isSupported": true,
+    "mandatorySlots": [],
+    "optionalSlots": ["amount", "comparison"],
+    "allowedEntityTypes": ["CUSTOMER"],
+    "handlerRef": "outstandingSummaryHandler"
+  },
+  "GET_TOP_CUSTOMERS_BY_SALES": {
+    "displayName": "Top Customers Ranked by Sales",
+    "action": "TOP_RECORDS",
+    "metric": "SALES_TURNOVER",
+    "scope": "CUSTOMER",
+    "isSupported": true,
+    "mandatorySlots": [],
+    "optionalSlots": ["dateRange", "comparison"],
+    "allowedEntityTypes": ["CUSTOMER"],
+    "handlerRef": "topCustomersHandler"
+  },
+  "GET_BP_DETAILS": {
+    "displayName": "Business Partner Details Inquiry",
+    "action": "GET_DETAILS",
+    "metric": "BP_PROFILE",
+    "scope": "CUSTOMER",
+    "isSupported": true,
+    "mandatorySlots": ["customer"],
+    "optionalSlots": [],
+    "allowedEntityTypes": ["CUSTOMER"],
+    "clarificationBehavior": {
+      "customer": {
+        "promptCode": "MISSING_CUSTOMER",
+        "promptText": {
+          "en": "Please specify the customer name or code to view contact details.",
+          "ta": "வாடிக்கையாளர் பெயர் அல்லது குறியீட்டை குறிப்பிடவும்."
+        }
+      }
+    },
+    "handlerRef": "bpDetailsHandler"
+  },
+  "GET_BP_HISTORY": {
+    "displayName": "Business Partner Transaction History",
+    "action": "GET_HISTORY",
+    "metric": "TRANSACTION_HISTORY",
+    "scope": "CUSTOMER",
+    "isSupported": true,
+    "mandatorySlots": ["customer"],
+    "optionalSlots": ["dateRange"],
+    "allowedEntityTypes": ["CUSTOMER"],
+    "clarificationBehavior": {
+      "customer": {
+        "promptCode": "MISSING_CUSTOMER",
+        "promptText": {
+          "en": "Please specify the customer name to view transaction history.",
+          "ta": "பரிவர்த்தனை வரலாற்றைப் பார்க்க வாடிக்கையாளர் பெயரை குறிப்பிடவும்."
+        }
+      }
+    },
+    "handlerRef": "bpHistoryHandler"
+  },
+  "GET_ENQUIRY_COUNT": {
+    "displayName": "Sales Enquiry Count",
+    "action": "GET_COUNT",
+    "metric": "ENQUIRY_COUNT",
+    "scope": "SALES_ENQUIRY",
+    "isSupported": true,
+    "mandatorySlots": [],
+    "optionalSlots": ["customer", "dateRange"],
+    "allowedEntityTypes": ["CUSTOMER"],
+    "handlerRef": "enquiryCountHandler"
+  },
+  "GET_QUOTATION_COUNT": {
+    "displayName": "Sales Quotation Count",
+    "action": "GET_COUNT",
+    "metric": "QUOTATION_COUNT",
+    "scope": "SALES_QUOTATION",
+    "isSupported": true,
+    "mandatorySlots": [],
+    "optionalSlots": ["customer", "dateRange"],
+    "allowedEntityTypes": ["CUSTOMER"],
+    "handlerRef": "quotationCountHandler"
+  },
+  "GET_ORDER_COUNT": {
+    "displayName": "Sales Order Count",
+    "action": "GET_COUNT",
+    "metric": "ORDER_COUNT",
+    "scope": "SALES_ORDER",
+    "isSupported": true,
+    "mandatorySlots": [],
+    "optionalSlots": ["customer", "dateRange"],
+    "allowedEntityTypes": ["CUSTOMER"],
+    "handlerRef": "orderCountHandler"
+  },
+  "GET_INVOICE_COUNT": {
+    "displayName": "Sales Invoice Count",
+    "action": "GET_COUNT",
+    "metric": "INVOICE_COUNT",
+    "scope": "SALES_INVOICE",
+    "isSupported": true,
+    "mandatorySlots": [],
+    "optionalSlots": ["customer", "dateRange"],
+    "allowedEntityTypes": ["CUSTOMER"],
+    "handlerRef": "invoiceCountHandler"
+  },
+  "GET_SALES_TOTAL": {
+    "displayName": "Total Sales Revenue Turnover",
+    "action": "GET_TOTAL",
+    "metric": "SALES_TOTAL",
+    "scope": "SALES_INVOICE",
+    "isSupported": true,
+    "mandatorySlots": [],
+    "optionalSlots": ["customer", "employee", "dateRange"],
+    "allowedEntityTypes": ["CUSTOMER", "EMPLOYEE"],
+    "handlerRef": "salesTotalHandler"
+  },
+  "GET_EMPLOYEE_SALES": {
+    "displayName": "Employee Sales Turnover Inquiry",
+    "action": "SALES_TURNOVER",
+    "metric": "TOTAL_SALES",
+    "scope": "EMPLOYEE",
+    "isSupported": true,
+    "mandatorySlots": ["employee"],
+    "optionalSlots": ["dateRange"],
+    "allowedEntityTypes": ["EMPLOYEE"],
+    "clarificationBehavior": {
+      "employee": {
+        "promptCode": "MISSING_EMPLOYEE",
+        "promptText": {
+          "en": "Please specify the sales employee name or code (e.g., Arun or EMP-TRP) to check sales turnover.",
+          "ta": "விற்பனை ஊழியர் பெயர் அல்லது குறியீட்டை குறிப்பிடவும்."
+        }
+      }
+    },
+    "handlerRef": "sp_GetEmployeeSales"
+  },
+  "GET_EMPLOYEE_TARGET": {
+    "displayName": "Employee Sales Target Achievement",
+    "action": "GET_TARGET",
+    "metric": "TARGET_ACHIEVEMENT",
+    "scope": "EMPLOYEE",
+    "isSupported": true,
+    "mandatorySlots": ["employee"],
+    "optionalSlots": ["dateRange"],
+    "allowedEntityTypes": ["EMPLOYEE"],
+    "clarificationBehavior": {
+      "employee": {
+        "promptCode": "MISSING_EMPLOYEE",
+        "promptText": {
+          "en": "Please specify the sales employee name to view target achievement.",
+          "ta": "விற்பனை இலக்கு சாதனையை சரிபார்க்க ஊழியர் பெயரை குறிப்பிடவும்."
+        }
+      }
+    },
+    "handlerRef": "employeeTargetHandler"
+  },
+  "GET_PENDING_ORDERS": {
+    "displayName": "Pending Sales Orders Report",
+    "action": "GET_PENDING",
+    "metric": "PENDING_ORDERS",
+    "scope": "SALES_ORDER",
+    "isSupported": true,
+    "mandatorySlots": [],
+    "optionalSlots": ["customer", "employee", "comparison"],
+    "allowedEntityTypes": ["CUSTOMER", "EMPLOYEE"],
+    "handlerRef": "pendingOrdersHandler"
+  },
+  "GET_PENDING_PURCHASE_ORDERS": {
+    "displayName": "Pending Purchase Orders Report",
+    "action": "GET_PENDING",
+    "metric": "PENDING_PURCHASE_ORDERS",
+    "scope": "PURCHASE_ORDER",
+    "isSupported": true,
+    "mandatorySlots": [],
+    "optionalSlots": ["vendor", "comparison"],
+    "allowedEntityTypes": ["VENDOR"],
+    "handlerRef": "pendingPurchaseOrdersHandler"
+  },
+  "GET_PURCHASE_TOTAL": {
+    "displayName": "Total Purchase Amount to Vendors",
+    "action": "GET_TOTAL",
+    "metric": "PURCHASE_TOTAL",
+    "scope": "PURCHASE_ORDER",
+    "isSupported": true,
+    "mandatorySlots": [],
+    "optionalSlots": ["vendor", "dateRange"],
+    "allowedEntityTypes": ["VENDOR"],
+    "handlerRef": "purchaseTotalHandler"
+  },
+  "GET_STOCK_LEVEL": {
+    "displayName": "Stock Level & Inventory Inquiry",
+    "action": "GET_STOCK",
+    "metric": "AVAILABLE_QUANTITY",
+    "scope": "PRODUCT",
+    "isSupported": true,
+    "mandatorySlots": ["product"],
+    "optionalSlots": ["warehouse", "branch"],
+    "allowedEntityTypes": ["PRODUCT", "WAREHOUSE", "BRANCH"],
+    "clarificationBehavior": {
+      "product": {
+        "promptCode": "MISSING_PRODUCT",
+        "promptText": {
+          "en": "Please specify the product or item code (e.g., Treadmill or IC2021) to check stock level.",
+          "ta": "தயவுசெய்து பொருளின் பெயர் அல்லது குறியீட்டை குறிப்பிடவும்."
+        }
+      }
+    },
+    "handlerRef": "sp_GetStockLevel"
+  },
+  "GET_DOCUMENT_STATUS": {
+    "displayName": "Document Processing Status",
+    "action": "GET_STATUS",
+    "metric": "DOCUMENT_STATUS",
+    "scope": "DOCUMENT",
+    "isSupported": true,
+    "mandatorySlots": ["document"],
+    "optionalSlots": [],
+    "allowedEntityTypes": ["DOCUMENT"],
+    "clarificationBehavior": {
+      "document": {
+        "promptCode": "MISSING_DOCUMENT",
+        "promptText": {
+          "en": "Please specify the document or order reference number (e.g., SO-10023).",
+          "ta": "ஆவண எண் அல்லது ஆர்டர் எண்ணை குறிப்பிடவும்."
+        }
+      }
+    },
+    "handlerRef": "documentStatusHandler"
+  },
+  "GET_RECEIPTS_TOTAL": {
+    "displayName": "Total Incoming Payment Receipts",
+    "action": "GET_TOTAL",
+    "metric": "RECEIPTS_TOTAL",
+    "scope": "INCOMING_PAYMENT",
+    "isSupported": true,
+    "mandatorySlots": [],
+    "optionalSlots": ["customer", "dateRange"],
+    "allowedEntityTypes": ["CUSTOMER"],
+    "handlerRef": "receiptsTotalHandler"
+  },
+  "GET_PAYMENTS_TOTAL": {
+    "displayName": "Total Outgoing Payments to Vendors",
+    "action": "GET_TOTAL",
+    "metric": "PAYMENTS_TOTAL",
+    "scope": "OUTGOING_PAYMENT",
+    "isSupported": true,
+    "mandatorySlots": [],
+    "optionalSlots": ["vendor", "dateRange"],
+    "allowedEntityTypes": ["VENDOR"],
+    "handlerRef": "paymentsTotalHandler"
+  },
+  "OUT_OF_SCOPE": {
+    "displayName": "Out of Scope Inquiry",
+    "action": "UNKNOWN",
+    "metric": "NONE",
+    "scope": "OUT_OF_SCOPE",
+    "isSupported": false,
+    "mandatorySlots": [],
+    "optionalSlots": [],
+    "allowedEntityTypes": []
+  }
+}

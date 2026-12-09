@@ -1,0 +1,86 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+  <div class="container">
+    <div class="form">
+      <form name="form" (ngSubmit)="f.form.valid && saveBranchFormsubmit(f)" #f="ngForm" novalidate>
+
+                                <div class="form-group row">
+                              <!-- From Date -->
+                              <div class="col-sm-6">
+                                <label for="fromDate" class="required">From Date</label>
+                                <input type="date"
+                                      class="form-control form-control-sm"
+                                      name="fromDate"
+                                      [(ngModel)]="model.fromDate"
+                                      required />
+                              </div>
+                              <!-- To Date -->
+                              <div class="col-sm-6">
+                                <label for="toDate" class="required">To Date</label>
+                                <input type="date"
+                                      class="form-control form-control-sm"
+                                      name="toDate"
+                                      [(ngModel)]="model.toDate"
+                                      required />
+                              </div>
+                                <div class="col-sm-6">
+                                <label for="local_currency_name" class="required">Local Currency</label>
+                                <input type="text"
+                                      class="form-control form-control-sm"
+                                      name="local_currency_name"
+                                      [(ngModel)]="model.local_currency_name"
+                                      required readonly />
+                              </div>
+
+                            </div>
+
+
+        <!-- Table -->
+        <div class="table-wrapper">
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead>
+                                <tr>
+                                  <th>Select</th>
+                                  <!-- <th>#</th> -->
+                                  <th>Currency Code</th>
+                                  <th>Currency Name</th>
+                                  <th>Exchange Rate</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr *ngFor="let item of filteredWarehouses; let i = index"  [ngClass]="{ 'table-success': '' }">
+                  <td>
+                    <input type="checkbox" [(ngModel)]="item.checked" name="checked-{{i}}" (change)="onCurrencyChecked(item)">
+                    <input type="hidden" [(ngModel)]="item.id" name="id-{{i}}">
+                  </td>
+                  <td>{{ item.code }}</td>
+                  <td>{{ item.name }}</td>
+                  <td>
+                    <input type="text"
+                          class="form-control form-control-sm text-right"
+                          [(ngModel)]="item.rate"
+                          name="rate-{{i}}"
+                          [readonly]="!item.checked"
+                          pattern="^[0-9]+(\.[0-9]{1,3})?$"
+                          title="Only numbers with up to 3 decimal places allowed"
+                          (keypress)="validateRateInput($event)">
+                  </td>
+                </tr>
+
+
+                <!-- Empty Rows -->
+                <!-- <tr *ngFor="let i of emptyRows">
+                  <td>&nbsp;</td>
+                  <td>&nbsp;</td>
+                  <td>&nbsp;</td>
+                  <td>&nbsp;</td>
+                  <td>&nbsp;</td>
+                </tr> -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</app-modal>

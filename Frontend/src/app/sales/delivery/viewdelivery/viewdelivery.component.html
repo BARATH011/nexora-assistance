@@ -1,0 +1,559 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="viewReport()">
+    <div class="row">
+        <div class="col-xl-12">
+
+
+            <div>
+
+                <div class="sales-delivery-view container" #printContent (contextmenu)="onMainRightClick($event)">
+                    <div class="form">
+                        <h2> </h2>
+
+                        <div class="row col-sm-12">
+                            <div class="form-group row col-sm-6">
+                                <label for="location_id" class="col-sm-6">Customer</label>
+                                <div class="col-sm-6 text-left">
+                                    <div>
+                                        <span>{{ model.customer?.code }}</span>
+                                        <i *ngIf="model.customer_id" class="fas fa-eye customer-eye-icon"
+                                            title="View Customer" (click)="viewCustomerDetails()"
+                                            style="margin-left: 8px;">
+                                        </i>
+                                    </div>
+                                    <!-- Customer Info Box - Mobile -->
+                                    <div class="customer-info-box" *ngIf="model.customer?.mobile">
+                                        <div class="info-item">
+                                            <i class="fas fa-phone"></i> {{ model.customer?.mobile }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="quotation_no" class="col-sm-6 ">Delivery No</label>
+
+                                <div class="col-sm-6 text-left">
+                                    {{model.delivery_no}}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="vendor_id" class="col-sm-6 ">Name</label>
+                                <div class="col-sm-6 text-left">
+                                    {{model.name}}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="status" class="col-sm-6 ">Status</label>
+                                <div class="col-sm-6 text-left">
+                                    {{model.status}}
+                                </div>
+                            </div>
+                            <!-- <div class="form-group row col-sm-6">
+                                <label for="name" class="col-sm-6 ">Contact Person</label>
+                                <div class="col-sm-6 text-left">
+                                    {{ getContactName(model.contact_person_id) }}
+                                </div>
+                            </div> -->
+
+                            <div class="form-group row col-sm-6">
+                                <label for="customer_order_no" class="col-sm-6">Customer Order No</label>
+                                <div class="col-sm-6 text-left">
+                                    {{model.customer_order_no || model.customer_ref_no || '-'}}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="quotation_date" class="col-sm-6 ">Document Date</label>
+                                <div class="col-sm-6 text-left">
+                                    {{model.delivery_date | dateFormat}}
+
+                                </div>
+                            </div>
+                            <!-- <div class="form-group row col-sm-6">
+                                <label for="contact_person_id" class="col-sm-6 ">Customer Ref No</label>
+                                <div class="col-sm-6 text-left">
+                                    {{model.customer_ref_no}}
+
+                                </div>
+                            </div> -->
+                            <div class="form-group row col-sm-6">
+                                <label for="valid_until" class="col-sm-6 ">Posting Date</label>
+                                <div class="col-sm-6 text-left">
+                                    {{model.posting_date | dateFormat}}
+
+                                </div>
+                            </div>
+                            <!-- Due Date field -->
+                            <div class="form-group row col-sm-6">
+                                <label for="due_date" class="col-sm-6">Due Date</label>
+                                <div class="col-sm-6 text-left">
+                                    {{ model.due_date | dateFormat }}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="currency_rate" class="col-sm-6 required">Currency / Rate</label>
+                                <div class="col-sm-6 text-left">
+                                    {{ getCurrencyName(model.currency_id) }} / {{ model.exchange_rate || '' }}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="narration" class="col-sm-6 ">Comments</label>
+                                <div class="col-sm-6 text-left">
+                                    {{model.narration }}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6" *ngIf="enable_branch">
+                                <label for="branch_id" class="col-sm-6 required">Company</label>
+                                <div class="col-sm-6 text-left">
+                                    {{ getCompanyName(model.branch_id) }}
+                                </div>
+                            </div>
+                            <!-- revision -->
+                            <div class="form-group row col-sm-6" *ngIf="model.revision_id || model.id">
+                                <label for="revision_id" class="col-sm-6 required">Revision</label>
+                                <div class="col-sm-6 text-left d-flex align-items-center">
+                                    <span class="me-2">Revision {{ model.revision_id || 1 }}</span>
+                                    <button *ngIf="model.id" type="button" class="btn btn-sm btn-link-warning btn-eye"
+                                        (click)="ViewRevision(model.id)" title="View Revision">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- <div class="form-group row col-sm-6">
+                                <label for="branch_showroom_id" class="col-sm-6 required">Branch</label>
+                                <div class="col-sm-6 text-left">
+                                    {{ getBranchName(model.branch_showroom_id) }}
+                                </div>
+                            </div> -->
+                            <div class="form-group row col-sm-6">
+                                <label for="branch_showroom_id" class="col-sm-6 required">Branch</label>
+                                <div class="col-sm-6 text-left">
+                                    {{ getBranchDisplayName(model.branch_showroom_id) }}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="priority" class="col-sm-4">Motor Warranty</label>
+                                <div class="col-sm-8 text-left">
+                                    <!--<select class="form-select" name="motor_warranty"
+                                        [(ngModel)]="model.motor_warranty">
+                                        <option *ngFor="let center of motor_warranty_period_list" [value]="center.id"
+                                            [selected]="center.id === model.motor_warranty">
+                                            {{ center.name }}
+                                        </option>
+                                    </select>-->
+                                    {{getMotor_Warranty(model.motor_warranty)}}
+
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="priority" class="col-sm-4">Other Parts Warranty</label>
+                                <div class="col-sm-8 text-left">
+                                    <!-- <select class="form-select" name="other_parts_warranty"
+                                        [(ngModel)]="model.other_parts_warranty">
+                                        <option *ngFor="let center of other_parts_warranty_period_list"
+                                            [value]="center.id" [selected]="center.id === model.other_parts_warranty">
+                                            {{ center.name }}
+                                        </option>
+                                    </select>-->
+                                    {{getOther_Parts_Warranty(model.other_parts_warranty)}}
+
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="priority" class="col-sm-4">Consumable Warranty</label>
+                                <div class="col-sm-8 text-left">
+                                    <!-- <select class="form-select" name="consumable_warranty"
+                                        [(ngModel)]="model.consumable_warranty">
+                                        <option *ngFor="let center of consumable_warranty_period_list"
+                                            [value]="center.id" [selected]="center.id === model.consumable_warranty">
+                                            {{ center.name }}
+                                        </option>
+                                    </select> -->
+                                    {{getConsumable_Warranty(model.consumable_warranty)}}
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6">
+                                <label for="parent_document" class="col-sm-6">Parent Document</label>
+                                <div class="col-sm-6 text-left">
+                                    <ng-container *ngIf="getParentOrderNo(); else noParent">
+                                        <span>{{ getParentOrderNo() }}</span>
+                                        <i class="fas fa-eye customer-eye-icon" title="View Sales Order"
+                                            (click)="viewParentOrder()" style="margin-left: 8px; cursor: pointer;">
+                                        </i>
+                                    </ng-container>
+                                    <ng-template #noParent>-</ng-template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-12 mb-3">
+
+
+                            <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+                                <li class="nav-item" [ngbNavItem]="1">
+                                    <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                        aria-selected="true">Contents</a>
+                                    <ng-template ngbNavContent>
+
+                                        <div class=" col-sm-12 row item_contents">
+
+                                            <!-- <div class="table-responsive">
+                                                <table class="table table-bordered">
+
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Item No.</th>
+                                                        <th>Name</th>
+                                                        <th>Stock</th>
+                                                        <th>Quantity</th>
+                                                        <th>UoM Code</th>
+                                                        <th>Unit Price</th>
+                                                        <th>Price Before Discount</th>
+                                                        <th>Discount %</th>
+                                                        <th>Discount</th>
+                                                        <th>Price After Discount</th>
+                                                        <th>Total (LC)</th>
+                                                        <th>Tax Code</th>
+                                                        <th>Tax Value</th>
+                                                        
+                                                        <th>Warehouse</th>
+                                                         <th *ngFor="let costhead of cost_heads_list;">
+                                                                  {{costhead.name}}
+                                                            </th>
+                                                        <th>Cost Center</th>
+                                                        <th>Remarks</th>
+                                                        <th>Line Status</th>
+                                                        <th>Open Qty</th>
+                                                        <th>Item Cost</th>
+                                                    </tr>
+                                                    <tr *ngFor="let item of model.items; let i = index">
+                                                        <th scope="row">{{ i + 1 }}</th>
+                                                        <td>{{ item.item_no }}</td>
+                                                        <td>{{item.item_name}}</td>
+                                                         <td class="text-right">{{''}}</td>
+                                                        <td class="text-right">{{item.quantity | numberFormat}}</td>
+                                                        <td>{{item.uom_name}}</td>
+                                                        <td class="text-right">{{item.unit_price | numberFormat}}</td>
+                                                        <td class="text-right">{{item.sub_total | numberFormat}}</td>
+                                                        <td class="text-right">{{item.discount_percent | numberFormat}}
+                                                        </td>
+                                                        <td class="text-right">{{item.discount | numberFormat}}</td>
+                                                        <td class="text-right">{{item?.total_after_discount
+                                                            |numberFormat}}</td>
+
+                                                        <td class="text-right">{{item.total | numberFormat}}</td>
+                                                        <td>{{item.tax_name}} </td>
+                                                        <td class="text-right">{{item.tax_amount | numberFormat}} </td>
+
+                                                        
+                                                        <td>{{item.warehouse_name}}</td>
+                                                        <td *ngFor="let costhead of cost_heads_list;">
+                                                            {{ item[getCostHeadCode(costhead.id)] || '' }}
+                                                          </td>
+                                                        <td>{{item.cost_center_name}} </td>
+                                                        <td>{{item?.remarks}}</td>
+                                                        
+                                                        <td>{{getStatus(item.enquiry_status)}}</td>
+                                                        <td>{{item?.enquiry_quantity}}</td>
+                                                        <td>{{item.item_cost | numberFormat}}</td>
+                                                    </tr>
+
+                                                </table>
+
+                                            </div> -->
+
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered">
+                                                    <tr>
+                                                        <th rowspan="2">#</th>
+                                                        <th rowspan="2">Item No.</th>
+                                                        <th rowspan="2">Name</th>
+                                                        @if(model.sales_type == 'Project') {
+                                                        <th rowspan="2">Project Details</th>
+                                                        <th rowspan="2">Mailestone</th>
+                                                        }
+                                                        <th rowspan="2">Overall Stock(Total)</th>
+                                                        <th rowspan="2">Warehouse</th>
+                                                        <th rowspan="2">Warehouse Stock</th>
+                                                        <th rowspan="2">Quantity</th>
+                                                        <th rowspan="2">UoM Code</th>
+                                                        <th rowspan="2">MRP</th>
+                                                        <th rowspan="2">Selling Price</th>
+                                                        <th rowspan="2">Sold Price</th>
+                                                        <th rowspan="2">Discount %</th>
+                                                        <th rowspan="2">Discount</th>
+                                                        <!-- <th rowspan="2">Customer Price</th> -->
+                                                        <th rowspan="2">Total (LC)</th>
+                                                        <th colspan="2">Warranty Period</th>
+                                                        <!-- <th rowspan="2">Tax Code</th>
+                                                        <th rowspan="2">Tax Value</th> -->
+                                                        <th rowspan="2">G/L Account</th>
+                                                        <th *ngFor="let costhead of cost_heads_list;" rowspan="2">
+                                                            {{costhead.name}}</th>
+                                                        <!-- <th rowspan="2">Cost Center</th>
+                                                        <th rowspan="2">Remarks</th> -->
+                                                        <th rowspan="2">Line Status</th>
+                                                        <th rowspan="2">Open Qty</th>
+                                                        <!-- <th rowspan="2">Item Cost</th> -->
+                                                    </tr>
+                                                    <tr>
+                                                        <th class="table-header-sticky-row2">Motor </th>
+                                                        <th class="table-header-sticky-row2">Other Parts</th>
+                                                    </tr>
+
+                                                    <tr *ngFor="let item of model.items; let i = index">
+                                                        <th scope="row">{{ i + 1 }}</th>
+                                                        <td>{{ item.item_no }}</td>
+                                                        <td>{{ item.item_name }}</td>
+
+                                                        @if(model.sales_type == 'Project') {
+                                                        <td>{{ item?.project_details || '' }}</td>
+                                                        <td>{{ item?.mailestone || '' }}</td>
+                                                        }
+
+                                                        <td class="text-right">{{ item?.stock_available || 0 |
+                                                            number:'1.0-0' }}</td>
+                                                        <td>{{ item.warehouse_name || item.selected_warehouse_name ||
+                                                            '-' }}</td>
+                                                        <td class="text-right">{{ item.selected_warehouse_stock ||
+                                                            item.stock_available || 0 | number:'1.0-0' }}</td>
+                                                        <td class="text-right">{{ item.quantity | number:'1.0-0' }}</td>
+                                                        <td>{{ item.uom_name || item.uom_code }}</td>
+                                                        <td class="text-right">{{ item.mrp_unit_price | numberFormat }}
+                                                        </td>
+                                                        <td class="text-right">{{ item.selling_price | numberFormat }}
+                                                        </td>
+                                                        <td class="text-right">{{ item.sold_price | numberFormat }}</td>
+                                                        <td class="text-right">{{ item.discount_percent | numberFormat
+                                                            }}</td>
+                                                        <td class="text-right">{{ item.discount | numberFormat }}</td>
+                                                        <!-- <td class="text-right">{{ item?.total_after_discount |
+                                                            numberFormat }}</td> -->
+                                                        <td class="text-right">{{ item.total | numberFormat }}</td>
+                                                        <td>{{getMotor_Warranty(item.motor_warranty)}}</td>
+                                                        <td>{{getOther_Parts_Warranty(item.other_parts_warranty)}}</td>
+                                                        <!-- <td>{{ item.tax_name || '-' }}</td>
+                                                        <td class="text-right">{{ item.tax_amount | numberFormat }}</td> -->
+                                                        <td>{{ item.inventory_account_name || item.accounts?.account_no
+                                                            || '' }}</td>
+                                                        <td *ngFor="let costhead of cost_heads_list;">
+                                                            {{ item[getCostHeadCode(costhead.id)] || '' }}
+                                                        </td>
+                                                        <!-- <td>{{ item.cost_center_name || '-' }}</td>
+                                                        <td>{{ item?.remarks || '' }}</td> -->
+                                                        <td>{{ getInvoiceLineStatusText(item) }}
+                                                        </td>
+                                                        <td>{{ getInvoiceOpenQty(item) }}
+                                                        </td>
+                                                        <!-- <td class="text-right">{{ item.item_cost | numberFormat }}</td> -->
+                                                    </tr>
+                                                    <tfoot>
+                                                        <tr
+                                                            style="font-weight: bold; background-color: var(--table-header-background) !important; color: var(--table-header-text-color) !important;">
+                                                            <td [attr.colspan]="model.sales_type === 'Project' ? 8 : 6"
+                                                                style="text-align: right; font-weight: bold; border: 2px solid var(--border-color) !important; padding: 8px 5px; background-color: var(--table-header-background) !important; color: var(--table-header-text-color) !important;">
+                                                                TOTAL:</td>
+                                                            <!-- Quantity -->
+                                                            <td
+                                                                style="text-align: right; font-weight: bold; border: 2px solid var(--border-color) !important; padding: 8px 5px; background-color: var(--table-header-background) !important; color: var(--table-header-text-color) !important;">
+                                                                {{ totalQuantity | number }}</td>
+                                                            <!-- UoM Code (blank) -->
+                                                            <td
+                                                                style="border: 2px solid var(--border-color) !important; background-color: var(--table-header-background) !important; color: var(--table-header-text-color) !important;">
+                                                            </td>
+                                                            <!-- MRP -->
+                                                            <td
+                                                                style="text-align: right; font-weight: bold; border: 2px solid var(--border-color) !important; padding: 8px 5px; background-color: var(--table-header-background) !important; color: var(--table-header-text-color) !important;">
+                                                                {{ totalMRP | numberFormat }}</td>
+                                                            <!-- Selling Price + Sold Price + Discount % (blank) -->
+                                                            <td colspan="3"
+                                                                style="border: 2px solid var(--border-color) !important; background-color: var(--table-header-background) !important; color: var(--table-header-text-color) !important;">
+                                                            </td>
+                                                            <!-- Discount -->
+                                                            <td
+                                                                style="text-align: right; font-weight: bold; border: 2px solid var(--border-color) !important; padding: 8px 5px; background-color: var(--table-header-background) !important; color: var(--table-header-text-color) !important;">
+                                                                {{ totalDiscount | numberFormat }}</td>
+                                                            <!-- Customer Price (blank) -->
+                                                            <!-- <td
+                                                                style="border: 2px solid var(--border-color) !important; background-color: var(--table-header-background) !important; color: var(--table-header-text-color) !important;">
+                                                            </td> -->
+                                                            <!-- Total (LC) -->
+                                                            <td
+                                                                style="text-align: right; font-weight: bold; border: 2px solid var(--border-color) !important; padding: 8px 5px; background-color: var(--table-header-background) !important; color: var(--table-header-text-color) !important;">
+                                                                {{ totalSoldPrice | numberFormat }}</td>
+                                                            <!-- G/L Account, cost heads, Line Status, Open Qty (blank) -->
+                                                            <td [attr.colspan]="5 + cost_heads_list.length"
+                                                                style="border: 2px solid var(--border-color) !important; background-color: var(--table-header-background) !important; color: var(--table-header-text-color) !important;">
+                                                            </td>
+                                                        </tr>
+                                                    </tfoot>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </ng-template>
+                                </li>
+                                <li class="nav-item" [ngbNavItem]="2">
+                                    <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                        aria-selected="true">Attachments</a>
+                                    <ng-template ngbNavContent>
+                                        <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+                                            [attachData]="model.attachments_list"></app-attachments>
+
+                                    </ng-template>
+                                </li>
+                            </ul>
+                            <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                        </div>
+
+                        <div class="sales-order-footer">
+                            <div class="form-group row col-sm-6 sales-order-footer-left">
+                                <div class="form-group row ">
+                                    <label for="prefered_by" class="col-sm-6 required">Sales Employee</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{model.buyer?.name }}
+
+
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group row ">
+                                    <label for="requested_by" class="col-sm-6 required">Owner</label>
+                                    <div class="col-sm-6 text-left">
+
+                                        {{model.owner?.name }}
+
+
+                                    </div>
+                                </div> -->
+                                <div class="form-group row ">
+                                    <label for="remarks" class="col-sm-6 ">Remarks</label>
+                                    <div class="col-sm-6 text-left">
+                                        <span class="remarks-value" title="{{model.remarks}}">{{model.remarks}}</span>
+                                    </div>
+                                </div>
+                                <div class="form-group row" *ngIf="model.journal_id != null">
+                                    <label for="journal_id" class="col-sm-6">Journal Entry Ref</label>
+                                    <div class="col-sm-6 text-left d-flex align-items-center">
+                                        <button type="button" class="btn btn-sm btn-link-warning btn-eye me-2"
+                                            style="position: relative; z-index: 2; padding: 0 6px;"
+                                            title="View Journal Entry" (click)="viewDocument(model.journal_id)">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <span>{{ model.journal_no }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row" *ngIf="cancel_journal_id">
+                                    <label class="col-sm-6">Cancel Journal Ref</label>
+                                    <div class="col-sm-6 text-left d-flex align-items-center">
+                                        <button type="button" class="btn btn-sm btn-link-warning btn-eye me-2"
+                                            style="position: relative; z-index: 2; padding: 0 6px;"
+                                            title="View Cancel Journal" (click)="viewDocument(cancel_journal_id)">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <span>{{ cancel_journal_no }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row" *ngIf="model.status === 'Cancelled' && model.cancel_reason">
+                                    <label for="cancel_reason" class="col-sm-6" style="color: #dc3545;">Cancellation
+                                        Reason</label>
+                                    <div class="col-sm-6 text-left">
+                                        <span class="remarks-value" style="color: #dc3545; font-weight: 600;"
+                                            title="{{model.cancel_reason}}">{{model.cancel_reason}}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row col-sm-6 sales-order-total-box">
+                                <div class="form-group row ">
+                                    <label for="requested_by" class="col-sm-6 required">Total MRP Price (MRP
+                                        Price)</label>
+                                    <div class="col-sm-6 text-right">
+
+                                        {{model.sub_total | numberFormat}}
+                                    </div>
+                                </div>
+                                <div class="form-group row ">
+                                    <label for="requested_by" class="col-sm-6 required">Discount</label>
+                                    <div class="col-sm-3 text-right">
+
+                                        {{model.discount_percent | numberFormat}}%
+                                    </div>
+                                    <div class="col-sm-3 text-right">
+
+                                        {{model.discount | numberFormat}}
+                                    </div>
+                                </div>
+                                <div class="form-group row  ">
+                                    <label for="gross_amount" class="col-sm-6 ">Gross Amount</label>
+                                    <div class="col-sm-6 text-right">
+                                        {{model.gross_amount | numberFormat}}
+                                    </div>
+                                </div>
+                                <div class="form-group row ">
+                                    <label for="requested_by" class="col-sm-6 required">Freight</label>
+                                    <div class="col-sm-6 text-right">
+
+                                        {{model.freight | numberFormat}}
+                                    </div>
+                                </div>
+                                <div class="form-group row ">
+                                    <label for="requested_by" class="col-sm-6 required">Tax</label>
+                                    <div class="col-sm-6 text-right">
+
+                                        {{model.tax | numberFormat}}
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group row">
+                                    <label for="special_discount" class="col-sm-6">Special Discount</label>
+                                    <div class="col-sm-3 text-right">
+                                        {{model.special_discount_percent | numberFormat}}%
+                                    </div>
+                                    <div class="col-sm-3 text-right">
+                                        {{model.special_discount | numberFormat}}
+                                    </div>
+                                </div>
+                                <div class="form-group row ">
+                                    <label for="requested_by" class="col-sm-6 required">Round Off</label>
+                                    <div class="col-sm-6 text-right">
+
+                                        {{model.round_off | numberFormat}}
+                                    </div>
+                                </div> -->
+                                <div class="form-group row ">
+                                    <label for="requested_by" class="col-sm-6 required">Total</label>
+                                    <div class="col-sm-6 text-right">
+
+                                        {{model.total | numberFormat}}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- copy to button -->
+                        <div class="form-group row">
+                            <div class="col-sm-12 text-center">
+                                <div class="btn-group mb-2 me-2" ngbDropdown [placement]="'bottom-left'">
+                                    <button class="btn btn-sm btn-success" ngbDropdownToggle type="button"
+                                        [disabled]="!model.id || (model.status !== 'Open' && model.status !== 'Partially Invoiced')">
+                                        Copy To
+                                    </button>
+                                    <div ngbDropdownMenu>
+                                        <a class="dropdown-item" href="javascript:void(0)"
+                                            (click)="copyToSalesInvoice()">
+                                            <i class="feather icon-file-text"></i> Sales Invoice
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</app-modal>
+
+
+<!-- </app-modal> -->
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

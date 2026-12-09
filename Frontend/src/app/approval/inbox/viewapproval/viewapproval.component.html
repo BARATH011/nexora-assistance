@@ -1,0 +1,87 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="closeModel()">
+<div class="approval-view">
+
+    <!-- Summary header -->
+    <div class="approval-summary">
+        <div>
+            <div class="summary-label">{{model.document_type}}</div>
+            <div class="summary-title">
+                {{model.document_no}}
+                <button *ngIf="model.document_id != null" type="button" class="btn btn-sm btn-link-warning btn-eye"
+                    (click)="viewDocument(model)">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+            <!-- customer details -->
+            <div class="customer-details" *ngIf="model.customer_code || model.customer_name">
+                <div class="cust-name">{{model.customer_code}} - {{model.customer_name}}</div>
+                <!-- <div class="cust-meta" *ngIf="model.customer_address"><i class="fas fa-map-marker-alt"></i>
+                    {{model.customer_address}}</div> -->
+                <div class="cust-meta" *ngIf="model.customer_phone"><i class="fas fa-phone"></i>
+                    {{model.customer_phone}}</div>
+            </div>
+        </div>
+        <div class="billing-address" *ngIf="model.billing_address">
+            <div class="bill-label"><i class="fas fa-map-marker-alt"></i> Billing Address</div>
+            <div class="bill-value">{{model.billing_address}}</div>
+        </div>
+        <span class="status-pill" [class.status-approved]="model.overall_status=='Approved'"
+            [class.status-rejected]="model.overall_status=='Rejected'"
+            [class.status-pending]="model.overall_status!='Approved' && model.overall_status!='Rejected'">
+            {{model.overall_status}}
+        </span>
+    </div>
+
+    <!-- Details -->
+    <div class="approval-grid">
+        <div class="approval-item">
+            <span class="item-label">Document Date</span>
+            <span class="item-value">{{model.document_date | date:'MM/dd/yyyy' }}</span>
+        </div>
+        <div class="approval-item">
+            <span class="item-label">Logged User</span>
+            <span class="item-value">{{model.initiator || '-'}}</span>
+        </div>
+        <div class="approval-item">
+            <span class="item-label">Sales Employee</span>
+            <span class="item-value">{{model.sales_employee || '-'}}</span>
+        </div>
+        <div class="approval-item">
+            <span class="item-label">Authorized Date</span>
+            <span class="item-value">{{ (model.authorized_date | date:'MM/dd/yyyy HH:mm:ss') || '-' }}</span>
+        </div>
+        <div class="approval-item">
+            <span class="item-label">Auth Status</span>
+            <span class="status-pill small" [class.status-approved]="model.auth_status=='Approved'"
+                [class.status-rejected]="model.auth_status=='Rejected'"
+                [class.status-pending]="model.auth_status!='Approved' && model.auth_status!='Rejected'">
+                {{model.auth_status}}
+            </span>
+        </div>
+        <div class="approval-item">
+            <span class="item-label">Approved By</span>
+            <span class="item-value">{{model.approved_by || '-'}}</span>
+        </div>
+        <div class="approval-item full">
+            <span class="item-label">Comments</span>
+            <span class="item-value">{{model.comments || '-'}}</span>
+        </div>
+    </div>
+
+    <!-- Actions (conditions unchanged) -->
+    <div class="approval-actions">
+        <div class="section item_contents" *ngIf="model.stage_status=='Pending' && model.auth_status=='Pending'">
+            <button class="label theme-bg3 text-white f-12 rounded-pill"
+                (click)="saveItem(model, 'Rejected')">Reject</button>&nbsp;
+            <button class="label theme-bg text-white f-12 rounded-pill"
+                (click)="saveItem(model, 'Approved')">Approve</button>&nbsp;
+        </div>
+        <div class="section item_contents" *ngIf="model.status=='Hold'">
+            <button class="label theme-bg3 text-white f-12 rounded-pill"
+                (click)="saveItem(model, 'Rejected')">Reject</button>&nbsp;
+            <button class="label theme-bg text-white f-12 rounded-pill"
+                (click)="saveItem(model, 'Approved')">Approve</button>&nbsp;
+        </div>
+    </div>
+</div>
+</app-modal>

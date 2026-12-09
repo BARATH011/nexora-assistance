@@ -1,0 +1,130 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+    <!-- <app-card
+cardTitle="{{title}}"
+[options]="false"
+#contentToDisplay
+blockClass="p-0"
+> -->
+    <div><!-- <img id="bgImg" src="assets/images/homebg1.jpg"> -->
+        <div class="container">
+            <div class="form">
+                <!-- <div class="logo"><img src="assets/images/logo6.png" height="77px" width="150px" alt="Logo" /><span> </span></div> -->
+                <h2> </h2>
+
+                <form name="form" (ngSubmit)="f.form.valid && saveBranchFormsubmit(f)" #f="ngForm" novalidate>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !country_id.valid }">
+                        <label for="country_id" class="col-sm-4 required">Country</label>
+                        <div class="col-sm-8 text-left">
+                            <select name="country_id" class="form-select" [(ngModel)]="model.country_id"
+                                #country_id="ngModel" required>
+                                <option value="" disabled>-- Select --</option>
+                                <option *ngFor="let country of country_list" [value]="country.id">{{ country.name }}
+                                </option>
+                            </select>
+                            <small *ngIf="f.submitted && !country_id.valid" class="text-danger">Country is
+                                required</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !bank_code.valid }">
+                        <label for="bank_code" class="col-sm-4 required">Bank Code</label>
+                        <div class="col-sm-8 text-left">
+                            <input type="text" class="form-control form-control-sm" placeholder="Code" name="bank_code"
+                                [(ngModel)]="model.bank_code" #bank_code="ngModel" required />
+                            <small *ngIf="f.submitted && !bank_code.valid" class="text-danger">Bank code is
+                                required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !bank_name.valid }">
+                        <label for="bank_name" class="col-sm-4 required">Bank Name</label>
+                        <div class="col-sm-8 text-left">
+                            <input type="text" class="form-control form-control-sm" placeholder="Name" name="bank_name"
+                                [(ngModel)]="model.bank_name" #bank_name="ngModel" required />
+                            <small *ngIf="f.submitted && !bank_name.valid" class="text-danger">Bank name is
+                                required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !swift_code.valid }">
+                        <label for="swift_code" class="col-sm-4 required">Swift Code</label>
+                        <div class="col-sm-8 text-left">
+                            <input type="text" class="form-control form-control-sm" placeholder="Swift Code"
+                                name="swift_code" [(ngModel)]="model.swift_code" #swift_code="ngModel" required />
+                            <small *ngIf="f.submitted && !swift_code.valid" class="text-danger">Swift Code is
+                                required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !post_office.valid }">
+                        <label for="post_office" class="col-sm-4 ">Post Office</label>
+                        <div class="col-sm-8 text-left">
+                            <input type="text" class="form-control form-control-sm" placeholder="Post Office"
+                                name="post_office" [(ngModel)]="model.post_office" #post_office="ngModel" />
+                            <small *ngIf="f.submitted && !post_office.valid" class="text-danger">Post Office is
+                                required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !account_no.valid }">
+                        <label for="account_no" class="col-sm-4 required">Account No</label>
+                        <div class="col-sm-8 text-left">
+                            <input type="text" class="form-control form-control-sm" placeholder="Account No"
+                                name="account_no" [(ngModel)]="model.account_no" #account_no="ngModel" required />
+                            <small *ngIf="f.submitted && !account_no.valid" class="text-danger">Account No is
+                                required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !branch.valid }">
+                        <label for="branch" class="col-sm-4 ">Branch</label>
+                        <div class="col-sm-8 text-left">
+                            <input type="text" class="form-control form-control-sm" placeholder="Branch" name="branch"
+                                [(ngModel)]="model.branch" #branch="ngModel" />
+                            <small *ngIf="f.submitted && !branch.valid" class="text-danger">Branch is required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row "
+                        [ngClass]="{ 'has-error': f.submitted && !gl_account_id.valid }">
+                        <label for="gl_account_id" class="col-sm-4 ">G/L Account</label>
+                        <div class="col-sm-8  text-left">
+                            <input type="hidden" name="gl_account_id" [(ngModel)]="model.gl_account_id"
+                                #gl_account_id="ngModel" />
+                            <div class="input-group"> 
+                                <input #searchInput type="text" placeholder="Search..."
+                                    class="form-control form-control-sm" [readOnly]="true"
+                                    [value]="model.gl_accounts?.account_no" (focus)="toggleSearchIcon(true)"
+                                    (blur)="toggleSearchIcon(false)">
+                                <button type="button" class="btn btn-outline-primary search-icon"
+                                    [class.active]="searchIconActive" (click)="openAddModal('gl_accounts')"><i
+                                        class="feather icon-search"></i></button>
+
+                            </div>
+                             
+                            <small *ngIf="f.submitted && !gl_account_id.valid" class="text-danger">G/L Account
+                                is required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+                        <label for="is_active" class="col-sm-4 ">Status </label>
+                        <div class="col-sm-8 text-left">
+                            <label for="is_active"><input type="checkbox" id="is_active" name="is_active"
+                                    class="form-check-input" [(ngModel)]="model.is_active" #is_active="ngModel" />
+                                Active
+                            </label>
+
+                            <small *ngIf="f.submitted && !is_active.valid" class="text-danger">Status is
+                                required</small>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-12 text-center">
+                            <!-- <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i
+                                    class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button> -->
+                        </div>
+                        <!-- <p class="message">Not registered? <a [routerLink]="['/register']" class="btn btn-link">Create an account</a></p>
+                       <p class="message"><a [routerLink]="['/forget-pwd']" class="btn btn-link">Forgot password?</a></p> -->
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- </app-card> -->
+</app-modal>

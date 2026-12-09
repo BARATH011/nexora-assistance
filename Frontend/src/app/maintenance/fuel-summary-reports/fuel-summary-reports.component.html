@@ -1,0 +1,167 @@
+<div class="row">
+    <div class="col-xl-12">
+
+        <app-card [cardTitle]="title" [options]="false" blockClass="p-0">
+
+
+            <div class="po-register-container">
+
+                <div class="container" style="padding-left:50px;margin-top: 20px;">
+
+                  <form [formGroup]="filterForm" (ngSubmit)="applyFilters(filterForm)">
+                    <div class="row">
+
+                       <!-- Start Date -->
+                       <div class="form-group col-sm-2">
+                        <label for="startDate">Start Date</label>
+                        <input id="startDate" type="date" class="form-control form-control-sm" formControlName="startDate" />
+                    </div>
+
+                    <!-- End Date -->
+                    <div class="form-group col-sm-2">
+                        <label for="endDate">End Date</label>
+                        <input id="endDate" type="date" class="form-control form-control-sm" formControlName="endDate" />
+                    </div>
+                            <div class="form-group col-sm-2">
+                                <label for="status">Vehicle Type:</label>
+                                <select id="vehicle_type" class="form-select form-control-sm" formControlName="vehicle_type"  required>
+                                  <option value="Tanker" selected>Tanker</option>
+                                  <option value="Vehicle">Vehicle</option>
+                                  <option value="Machine">Machine</option>
+                                  <option value="Equipment">Equipment</option>
+
+                              </select>
+                            </div>
+
+                            <!-- Tanker Fleet No -->
+                            <div class="form-group col-sm-2">
+                                @if(tankerFlg)
+                                {
+                                <label for="wo_id" class="required">Tanker Fleet No</label>
+                                <div class="input-container input-group">
+                                    <input type="hidden" placeholder="vehicle_id" name="vehicle_id"
+                                    name="vehicle_id" formControlName="vehicle_id" required>
+                                    <input #searchInput type="text" placeholder="Search..." class="form-control"
+                                        [value]="vehicles?.items?.item_no" />
+                                    <button type="button" class="btn btn-outline-primary search-icon"
+                                        (click)="openAddModal('tanker')">
+                                        <i class="feather icon-search"></i>
+                                    </button>
+                                </div>
+                                }
+                                @else{
+                                <label for="wo_id" class="required">Fleet No</label>
+                                <div class="input-container input-group">
+                                    <input type="hidden" placeholder="vehicle_id" name="vehicle_id"
+                                    formControlName="vehicle_id"  required>
+                                    <input #searchInput type="text" placeholder="Search..." class="form-control"
+                                        [value]="vehicles?.items?.item_no" />
+                                    <button type="button" class="btn btn-outline-primary search-icon"
+                                        (click)="openAddModal('vehicles')">
+                                        <i class="feather icon-search"></i>
+                                    </button>
+                                </div>
+                                }
+                            </div>
+
+
+                            <!-- Fuel Type Dropdown -->
+                            <div class="form-group col-sm-2">
+                                <label for="status">Fuel Type:</label>
+                                <select id="fuel_type" class="form-select form-control-sm" formControlName="fuel_type" >
+                                    <option *ngFor="let item of fuel_type_list" [value]="item">{{ item }}</option>
+                                </select>
+                            </div>
+
+
+
+                            <div class="form-group  col-sm-2">
+                                <div><label for="status" class="col-sm-12">&nbsp;</label></div>
+                                <div><button type="submit" class="btn btn-sm btn-primary">Apply Filters</button></div>
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+
+
+                <div class="table-responsive" style="margin:10px;" *ngIf="enableFlg">
+                    <div class="actions">
+                        <button (click)="exportToExcel()" class="btn btn-primary btn-sm">Export to Excel</button>
+                        <button (click)="printPreview()" class="btn btn-primary btn-sm">Print</button>
+                        <button (click)="exportToPDF()" class="btn btn-info btn-sm">PDF</button>
+                    </div>
+                    <div class="actions col-sm-6">
+                        <table [border]="1">
+                            <tbody>
+                                <tr>
+                                    <th>NAME</th>
+                                    <th>{{fleet_details?.vehicle_name}}</th>
+                                </tr>
+                                <tr>
+                                    <th>REG NO</th>
+                                    <th>{{fleet_details?.registration_no}}</th>
+                                </tr>
+                                <tr>
+                                    <th>FLEET NO</th>
+                                    <th>{{fleet_details?.fleet_no}}</th>
+                                </tr>
+                                <tr>
+                                    <th>CHASSIS NO</th>
+                                    <th>{{fleet_details?.chassis_no}}</th>
+                                </tr>
+                                <tr>
+                                    <th>MODEL</th>
+                                    <th>{{fleet_details?.model_no}}</th>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <app-data-table id="poTable" [headers]="tableHeaders" [tableData]="dataList"
+                        [buttonConfig]="rowBtnConfig"></app-data-table>
+                </div>
+
+            </div>
+        </app-card>
+    </div>
+</div>
+
+
+
+<div>
+    <div id="printSection" class="hide">
+        <div class="header">
+            <!-- <img [src]="imageUrl" alt="Header Image" class="header-image" /> -->
+            <h2>{{title}}  {{ startDate | dateFormat }} -
+              {{endDate | dateFormat }}</h2>
+        </div>
+
+        <table class="report-table" [border]="1">
+            <thead>
+                <tr>
+                    <th>Sl.No</th>
+                    <th *ngFor="let header of tableHeaders">{{ header.display }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let vehicle of dataList; let i = index;">
+                    <td>
+                        <div *ngIf="i< dataList.length-1">{{i+1}}</div>
+                    </td>
+                    <td *ngFor="let header of tableHeaders">
+
+                        <ng-container *ngIf="header.format === 'dateFormat'; else normalCell">
+                            <div class="text-right">{{vehicle[header.key] | date | dateFormat }}</div>
+                        </ng-container>
+
+                        <ng-template #normalCell>
+                            {{ vehicle[header.key] }}
+                        </ng-template>
+
+
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

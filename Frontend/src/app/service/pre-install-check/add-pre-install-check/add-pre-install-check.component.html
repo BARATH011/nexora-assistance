@@ -1,0 +1,488 @@
+<div class="row">
+  <div class="col-xl-12">
+    <app-card [cardTitle]="title" [options]="false" [iconButtonConfig]="iconButtonConfig" #contentToDisplay blockClass="p-0">
+      <div>
+        <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+          <div class="form">
+            <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+          <div class="row col-sm-12">
+  <!-- Left Column -->
+  <div class="col-sm-6">
+    <!-- Customer Code -->
+    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !customer_id.valid }">
+      <label for="customer_id" class="col-sm-4 required">Customer Code</label>
+      <div class="col-sm-8 text-left">
+        <div class="input-container input-group">
+          <input type="hidden" name="customer_id" [(ngModel)]="model.customer_id" #customer_id="ngModel" required>
+          <input #searchInput type="text" placeholder="Customer Code" class="form-control form-control-sm"
+            (keydown)="onKeyDown($event, 'customer')" [value]="model.customer?.code"
+            (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)" readonly>
+          <button type="button" class="btn btn-outline-primary search-icon"
+            [class.active]="searchIconActive" (click)="openAddModal('customer')">
+            <i class="feather icon-search"></i>
+          </button>
+        </div>
+        <small *ngIf="f.submitted && !customer_id.valid" class="text-danger">Customer is required</small>
+      </div>
+    </div>
+
+    <!-- Customer Name -->
+    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !customer_name.valid }">
+      <label for="customer_name" class="col-sm-4 required">Customer Name</label>
+      <div class="col-sm-8 text-left">
+        <input type="text" class="form-control form-control-sm" placeholder="Customer Name" 
+          name="customer_name" [(ngModel)]="model.customer_name" #customer_name="ngModel" required readonly/>
+        <small *ngIf="f.submitted && !customer_name.valid" class="text-danger">Customer Name is required</small>
+      </div>
+    </div>
+
+    <!-- Contact Person -->
+    <div class="form-group row">
+      <label for="contact_person_name" class="col-sm-4">Contact Person</label>
+      <div class="col-sm-8 text-left">
+        <input type="text" class="form-control form-control-sm" placeholder="Contact person" 
+          name="contact_person_name" [(ngModel)]="model.contact_person_name" readonly/>
+      </div>
+    </div>
+
+    <!-- Contact Number -->
+    <div class="form-group row">
+      <label for="contact_number" class="col-sm-4">Contact Number</label>
+      <div class="col-sm-8 text-left">
+        <input type="text" class="form-control form-control-sm" placeholder="Contact Number" 
+          name="contact_number" [(ngModel)]="model.contact_number" readonly/>
+      </div>
+    </div>
+
+    <!-- Email ID -->
+    <div class="form-group row">
+      <label for="email_id" class="col-sm-4">Email ID</label>
+      <div class="col-sm-8 text-left">
+        <input type="email" class="form-control form-control-sm" placeholder="Email Id" 
+          name="email_id" [(ngModel)]="model.email_id" readonly/>
+      </div>
+    </div>
+
+  <!-- Installation Address -->
+<div class="form-group row">
+  <label for="installation_address" class="col-sm-4">Installation Address</label>
+  <div class="col-sm-8 text-left">
+    <textarea class="form-control form-control-sm" rows="2" placeholder="Enter installation address..." 
+      name="installation_address" [(ngModel)]="model.installation_address"></textarea>
+  </div>
+</div>
+
+    <!-- Branch -->
+    <div class="form-group row" *ngIf="enable_branch" 
+      [ngClass]="{ 'has-error': f.submitted && !branch_id.valid }">
+      <label for="branch_id" class="col-sm-4 required">Branch</label>
+      <div class="col-sm-8 text-left">
+        <select class="form-select form-control-sm" name="branch_id" [(ngModel)]="model.branch_id" #branch_id="ngModel" 
+          required [disabled]="is_disabled">
+          <option *ngFor="let items of branch_list" [value]="items.id">{{ items.name }}</option>
+        </select>
+        <small *ngIf="f.submitted && !branch_id.valid" class="text-danger">Branch is required</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column -->
+  <div class="col-sm-6">
+    <!-- Installation Assignment Num -->
+    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !assignment_num.valid }">
+      <label for="assignment_num" class="col-sm-4 required">Check List Num</label>
+      <div class="col-sm-8 text-left">
+        <input type="text" #findNo class="form-control form-control-sm" placeholder="Check List Num" 
+          name="assignment_num" [(ngModel)]="model.assignment_num" #assignment_num="ngModel" 
+          (keydown.enter)="onEnterKeyPressed($event)" required />
+        <small *ngIf="f.submitted && !assignment_num.valid" class="text-danger">Check List Num is required</small>
+      </div>
+    </div>
+
+    <!-- Check List Date -->
+    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !assignment_date.valid }">
+      <label for="assignment_date" class="col-sm-4 required">Check List Date</label>
+      <div class="col-sm-8 text-left">
+        <input type="date" class="form-control form-control-sm" 
+          name="assignment_date" [(ngModel)]="model.assignment_date" #assignment_date="ngModel" required />
+        <small *ngIf="f.submitted && !assignment_date.valid" class="text-danger">Check List Date is required</small>
+      </div>
+    </div>
+
+    <!-- Planned Installation Date -->
+    <div class="form-group row">
+      <label for="planned_installation_date" class="col-sm-4">Planned Installation Date</label>
+      <div class="col-sm-8 text-left">
+        <input type="date" class="form-control form-control-sm" 
+          name="planned_installation_date" [(ngModel)]="model.planned_installation_date" />
+      </div>
+    </div>
+
+    <!-- Priority -->
+    <div class="form-group row">
+      <label for="priority" class="col-sm-4">Priority</label>
+      <div class="col-sm-8 text-left">
+        <select class="form-select form-control-sm" name="priority" [(ngModel)]="model.priority">
+          <option value="">Select Priority</option>
+          <option value="Low">Low</option>
+          <option value="Medium">Medium</option>
+          <option value="High">High</option>
+          <option value="Urgent">Urgent</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div class="form-group row">
+      <label for="status" class="col-sm-4">Status</label>
+      <div class="col-sm-8 text-left">
+        <input type="text" class="form-control form-control-sm" placeholder="Status" 
+          name="status" [(ngModel)]="model.status" readonly/>
+      </div>
+    </div>
+
+    <!-- Sales Employee -->
+    <div class="form-group row">
+      <label for="sales_employee" class="col-sm-4">Sales Employee</label>
+      <div class="col-sm-8 text-left">
+        <div class="input-container input-group">
+          <input #searchInput type="text" placeholder="Choose From List" class="form-control form-control-sm"
+            (keydown)="onKeyDown($event, 'sales_employee')" [value]="model.sales_employee?.name"
+            (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)">
+          <button type="button" class="btn btn-outline-primary search-icon"
+            [class.active]="searchIconActive" (click)="openAddModal('sales_employee')">
+            <i class="feather icon-search"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+              <!-- Tabs Section -->
+              <div class="col-sm-12 mb-3">
+                <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+                  
+                  <!-- Site Readiness Check List Tab -->
+            <!-- Site Readiness Check List Tab - Updated HTML -->
+<li class="nav-item" [ngbNavItem]="1">
+  <a class="nav-link" ngbNavLink>Site Readiness Check List</a>
+  <ng-template ngbNavContent>
+    <div class="col-sm-12 row">
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <tr>
+            <th>Check Item</th>
+            <th>Yes</th>
+            <th>No</th>
+            <th>NA</th>
+          </tr>
+          <tr>
+            <td>Floor Levelled & Strength Verified</td>
+            <td>
+              <input type="radio" name="floor_leveled" value="Yes" 
+                     [checked]="model.site_readiness_checklist.floor_leveled === 1"
+                     (change)="onFloorLeveledChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="floor_leveled" value="No"
+                     [checked]="model.site_readiness_checklist.floor_leveled === 0"
+                     (change)="onFloorLeveledChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="floor_leveled" value="NA"
+                     [checked]="model.site_readiness_checklist.floor_leveled === null"
+                     (change)="onFloorLeveledChange($event)">
+            </td>
+          </tr>
+          <tr>
+            <td>Adequate Space as per Layout</td>
+            <td>
+              <input type="radio" name="adequate_space" value="Yes"
+                     [checked]="model.site_readiness_checklist.adequate_space === 1"
+                     (change)="onAdequateSpaceChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="adequate_space" value="No"
+                     [checked]="model.site_readiness_checklist.adequate_space === 0"
+                     (change)="onAdequateSpaceChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="adequate_space" value="NA"
+                     [checked]="model.site_readiness_checklist.adequate_space === null"
+                     (change)="onAdequateSpaceChange($event)">
+            </td>
+          </tr>
+          <tr>
+            <td>Ceiling Height Sufficient</td>
+            <td>
+              <input type="radio" name="ceiling_height" value="Yes"
+                     [checked]="model.site_readiness_checklist.ceiling_height === 1"
+                     (change)="onCeilingHeightChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="ceiling_height" value="No"
+                     [checked]="model.site_readiness_checklist.ceiling_height === 0"
+                     (change)="onCeilingHeightChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="ceiling_height" value="NA"
+                     [checked]="model.site_readiness_checklist.ceiling_height === null"
+                     (change)="onCeilingHeightChange($event)">
+            </td>
+          </tr>
+          <tr>
+            <td>Power Supply Available</td>
+            <td>
+              <input type="radio" name="power_supply" value="Yes"
+                     [checked]="model.site_readiness_checklist.power_supply === 1"
+                     (change)="onPowerSupplyChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="power_supply" value="No"
+                     [checked]="model.site_readiness_checklist.power_supply === 0"
+                     (change)="onPowerSupplyChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="power_supply" value="NA"
+                     [checked]="model.site_readiness_checklist.power_supply === null"
+                     (change)="onPowerSupplyChange($event)">
+            </td>
+          </tr>
+          <tr>
+            <td>Power Point Location Identified</td>
+            <td>
+              <input type="radio" name="power_point_location" value="Yes"
+                     [checked]="model.site_readiness_checklist.power_point_location === 1"
+                     (change)="onPowerPointLocationChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="power_point_location" value="No"
+                     [checked]="model.site_readiness_checklist.power_point_location === 0"
+                     (change)="onPowerPointLocationChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="power_point_location" value="NA"
+                     [checked]="model.site_readiness_checklist.power_point_location === null"
+                     (change)="onPowerPointLocationChange($event)">
+            </td>
+          </tr>
+          <tr>
+            <td>UPS / Stabilizer Available (If Required)</td>
+            <td>
+              <input type="radio" name="ups_stabilizer" value="Yes"
+                     [checked]="model.site_readiness_checklist.ups_stabilizer === 1"
+                     (change)="onUpsStabilizerChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="ups_stabilizer" value="No"
+                     [checked]="model.site_readiness_checklist.ups_stabilizer === 0"
+                     (change)="onUpsStabilizerChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="ups_stabilizer" value="NA"
+                     [checked]="model.site_readiness_checklist.ups_stabilizer === null"
+                     (change)="onUpsStabilizerChange($event)">
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </ng-template>
+</li>
+
+<!-- Logistics & Accessibility Checklist Tab -->
+<li class="nav-item" [ngbNavItem]="2">
+  <a class="nav-link" ngbNavLink>Logistics & Accessibility Checklist</a>
+  <ng-template ngbNavContent>
+    <div class="col-sm-12 row">
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <tr>
+            <th>Check Item</th>
+            <th>Yes</th>
+            <th>No</th>
+            <th>NA</th>
+          </tr>
+          <tr>
+            <td>Lift Available</td>
+            <td>
+              <input type="radio" name="lift_available" value="Yes"
+                     [checked]="model.logistics_accessibility_checklist.lift_available === 1"
+                     (change)="onLiftAvailableChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="lift_available" value="No"
+                     [checked]="model.logistics_accessibility_checklist.lift_available === 0"
+                     (change)="onLiftAvailableChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="lift_available" value="NA"
+                     [checked]="model.logistics_accessibility_checklist.lift_available === null"
+                     (change)="onLiftAvailableChange($event)">
+            </td>
+          </tr>
+          <tr>
+            <td>Staircase Access Feasible</td>
+            <td>
+              <input type="radio" name="staircase_access" value="Yes"
+                     [checked]="model.logistics_accessibility_checklist.staircase_access === 1"
+                     (change)="onStaircaseAccessChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="staircase_access" value="No"
+                     [checked]="model.logistics_accessibility_checklist.staircase_access === 0"
+                     (change)="onStaircaseAccessChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="staircase_access" value="NA"
+                     [checked]="model.logistics_accessibility_checklist.staircase_access === null"
+                     (change)="onStaircaseAccessChange($event)">
+            </td>
+          </tr>
+          <tr>
+            <td>Entry Door Size Adequate</td>
+            <td>
+              <input type="radio" name="entry_door_size" value="Yes"
+                     [checked]="model.logistics_accessibility_checklist.entry_door_size === 1"
+                     (change)="onEntryDoorSizeChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="entry_door_size" value="No"
+                     [checked]="model.logistics_accessibility_checklist.entry_door_size === 0"
+                     (change)="onEntryDoorSizeChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="entry_door_size" value="NA"
+                     [checked]="model.logistics_accessibility_checklist.entry_door_size === null"
+                     (change)="onEntryDoorSizeChange($event)">
+            </td>
+          </tr>
+          <tr>
+            <td>Material Unloading Area Available</td>
+            <td>
+              <input type="radio" name="material_unloading" value="Yes"
+                     [checked]="model.logistics_accessibility_checklist.material_unloading === 1"
+                     (change)="onMaterialUnloadingChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="material_unloading" value="No"
+                     [checked]="model.logistics_accessibility_checklist.material_unloading === 0"
+                     (change)="onMaterialUnloadingChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="material_unloading" value="NA"
+                     [checked]="model.logistics_accessibility_checklist.material_unloading === null"
+                     (change)="onMaterialUnloadingChange($event)">
+            </td>
+          </tr>
+          <tr>
+            <td>Working Hours Restriction</td>
+            <td>
+              <input type="radio" name="working_hours_restriction" value="Yes"
+                     [checked]="model.logistics_accessibility_checklist.working_hours_restriction === 1"
+                     (change)="onWorkingHoursRestrictionChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="working_hours_restriction" value="No"
+                     [checked]="model.logistics_accessibility_checklist.working_hours_restriction === 0"
+                     (change)="onWorkingHoursRestrictionChange($event)">
+            </td>
+            <td>
+              <input type="radio" name="working_hours_restriction" value="NA"
+                     [checked]="model.logistics_accessibility_checklist.working_hours_restriction === null"
+                     (change)="onWorkingHoursRestrictionChange($event)">
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </ng-template>
+</li>
+
+<!-- Pre-Installation Photos Tab -->
+<li class="nav-item" [ngbNavItem]="3">
+  <a class="nav-link" ngbNavLink>Pre-Installation Photos</a>
+  <ng-template ngbNavContent>
+    <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+      [attachData]="model.attachments_list"
+      (attachmentsChanged)="updateAttachments($event)"></app-attachments>
+  </ng-template>
+</li>
+
+<!-- Inspection Details Tab -->
+<li class="nav-item" [ngbNavItem]="4">
+  <a class="nav-link" ngbNavLink>Inspection Details</a>
+  <ng-template ngbNavContent>
+    <div class="col-sm-12 row">
+      <div class="form-group row col-sm-6">
+        <label for="inspector_engineer_name" class="col-sm-4">Inspector / Engineer Name</label>
+        <div class="col-sm-8 text-left">
+          <input type="text" class="form-control form-control-sm" placeholder="Inspector / Engineer Name" 
+            name="inspector_engineer_name" [(ngModel)]="model.inspection_details.inspector_engineer_name" />
+        </div>
+      </div>
+      <div class="form-group row col-sm-6">
+        <label for="inspection_completed_date" class="col-sm-4">Inspection Completed Date</label>
+        <div class="col-sm-8 text-left">
+          <input type="date" class="form-control form-control-sm" 
+            name="inspection_completed_date" [(ngModel)]="model.inspection_details.inspection_completed_date" />
+        </div>
+      </div>
+      <div class="form-group row col-sm-6">
+        <label for="customer_acknowledgement" class="col-sm-4">Customer Acknowledgement</label>
+        <div class="col-sm-8 text-left">
+          <div class="d-flex">
+            <label class="radio-inline me-3">
+              <input type="radio" name="customer_acknowledgement" value="Yes"
+                     [checked]="model.inspection_details.customer_acknowledgement === 1"
+                     (change)="onCustomerAcknowledgementChange($event)"> Yes
+            </label>
+            <label class="radio-inline me-3">
+              <input type="radio" name="customer_acknowledgement" value="No"
+                     [checked]="model.inspection_details.customer_acknowledgement === 0"
+                     (change)="onCustomerAcknowledgementChange($event)"> No
+            </label>
+            <label class="radio-inline">
+              <input type="radio" name="customer_acknowledgement" value="NA"
+                     [checked]="model.inspection_details.customer_acknowledgement === null"
+                     (change)="onCustomerAcknowledgementChange($event)"> NA
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="form-group row col-sm-6" *ngIf="model.status === 'Cancelled' && model.cancel_reason">
+        <label class="col-sm-4" style="color: #dc3545;">Cancellation Reason</label>
+        <div class="col-sm-8 text-left">
+          <span style="color: #dc3545; font-weight: 600;" title="{{model.cancel_reason}}">{{ model.cancel_reason }}</span>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</li>
+                </ul>
+                <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+              </div>
+
+              <!-- Buttons -->
+              <div class="form-group row">
+                <div class="col-sm-12 text-center">
+                  <button [disabled]="loading" class="btn btn-sm btn-primary">
+                    {{btnName}}
+                    <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+                  </button>
+                  <button type="button" [disabled]="loading" class="btn btn-sm btn-danger" (click)="back()">
+                    Cancel
+                    <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+                  </button>
+                </div>
+              </div>
+
+            </form>
+          </div>
+        </div>
+      </div>
+    </app-card>
+  </div>
+</div>
+
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

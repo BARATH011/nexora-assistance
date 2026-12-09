@@ -1,0 +1,131 @@
+<div class="row">
+    <div class="col-xl-12">
+        <app-card cardTitle="Sales Order Qty Report" [options]="false" blockClass="p-0">
+            <div class="sales-order-qty-container p-3">
+                <!-- Filter Form -->
+                <form name="form" (ngSubmit)="applyFilters()" #f="ngForm" novalidate>
+                    <div class="row g-2 align-items-end filter-toolbar mb-3">
+
+                        <!-- Item No Search -->
+                        <div class="col-sm-6 col-md-4 col-lg-4">
+                            <label for="item_no" class="form-label mb-1">Item No</label>
+                            <div class="input-group input-group-sm">
+                                <input id="item_no" type="text" name="item_no" class="form-control form-control-sm"
+                                    placeholder="Search Item No..." [(ngModel)]="model.item_no"
+                                    (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)" />
+                                <button type="button" class="btn btn-outline-danger" *ngIf="model.item_no"
+                                    (click)="clearItemNo(); $event.stopPropagation()" title="Clear">
+                                    <i class="feather icon-x"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-primary"
+                                    [class.active]="searchIconActive" (click)="openAddModal('items')" title="Search Item">
+                                    <i class="feather icon-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Warehouse Dropdown -->
+                        <div class="col-sm-6 col-md-4 col-lg-4">
+                            <label for="warehouse_id" class="form-label mb-1">Warehouse</label>
+                            <select id="warehouse_id" name="warehouse_id" class="form-select form-select-sm"
+                                [(ngModel)]="model.warehouse_id" (change)="applyFilters()">
+                                <option value="">All</option>
+                                <option *ngFor="let wh of warehouse_list" [value]="wh.id">{{ wh.name }}</option>
+                            </select>
+                        </div>
+
+                        <!-- Supplier Search -->
+                        <div class="col-sm-6 col-md-4 col-lg-4">
+                            <label for="supplier" class="form-label mb-1">Supplier</label>
+                            <div class="input-group input-group-sm">
+                                <input id="supplier" type="text" class="form-control form-control-sm" placeholder="Search Supplier..."
+                                    [value]="model.supplier?.name || ''" readonly (click)="openAddModal('supplier')" style="cursor: pointer;" />
+                                <button type="button" class="btn btn-outline-danger" *ngIf="model.supplier_id"
+                                    (click)="clearSupplier(); $event.stopPropagation()" title="Clear">
+                                    <i class="feather icon-x"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-primary"
+                                    (click)="openAddModal('supplier')" title="Search Supplier">
+                                    <i class="feather icon-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Toolbar Buttons & Total Records -->
+                        <div class="col-12 d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-1"
+                                    (click)="showHelp = !showHelp">
+                                    <i class="feather icon-info"></i>
+                                    {{ showHelp ? 'Hide report guide' : 'Show report guide' }}
+                                </button>
+                                <span class="text-muted small" *ngIf="enableFlg">
+                                    <strong>Total Records:</strong> {{ dataList.length }}
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-end gap-2 ms-auto">
+                                <button type="submit" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" [disabled]="isLoading">
+                                    <i class="feather icon-search" *ngIf="!isLoading"></i>
+                                    <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                    {{ isLoading ? 'Loading...' : 'Apply Filters' }}
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                                    (click)="resetFilters()" title="Reset Filters">
+                                    <i class="feather icon-refresh-cw"></i> Reset
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1"
+                                    (click)="exportToExcel()" [disabled]="isLoading || !dataList.length" title="Export to Excel">
+                                    <i class="feather icon-file-text"></i> Export Excel
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                                    (click)="printPreview()" [disabled]="isLoading || !dataList.length" title="Print Report">
+                                    <i class="feather icon-printer"></i> Print
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
+                                    (click)="exportToPDF()" [disabled]="isLoading || !dataList.length" title="Export to PDF">
+                                    <i class="feather icon-file"></i> PDF
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </form>
+
+                <!-- Report Guide -->
+                <div class="card mb-3" *ngIf="showHelp">
+                    <div class="card-body p-3">
+                        <h6 class="mb-2">About this report</h6>
+                        <ul class="mb-3 small">
+                            <li *ngFor="let note of reportNotes">{{ note }}</li>
+                        </ul>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered mb-0 small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width:18%">Column</th>
+                                        <th style="width:15%">Taken from</th>
+                                        <th>What it shows / how it is calculated</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let col of columnGuide">
+                                        <td><strong>{{ col.column }}</strong></td>
+                                        <td>{{ col.source }}</td>
+                                        <td>{{ col.explanation }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions and Table -->
+                <div *ngIf="enableFlg" class="table-responsive">
+                    <app-data-table id="poTable" [headers]="tableHeaders" [tableData]="dataList"
+                        [buttonConfig]="rowBtnConfig"></app-data-table>
+                </div>
+            </div>
+        </app-card>
+    </div>
+</div>

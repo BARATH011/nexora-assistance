@@ -1,0 +1,43 @@
+<app-modal
+  [modalHeader]="title"
+  [loading]="loading"
+  [footer]="true"
+  [btnName]="btnName"
+  (onSubmitForm)="onSubmitForm()">
+
+  <!-- Search -->
+  <div class="row mb-3">
+    <div class="col-sm-12">
+      <div class="input-group">
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          placeholder="Search by Delivery No, Customer or Service Call No..."
+          [(ngModel)]="search"
+          (ngModelChange)="filterSpareDeliveries()">
+        <button
+          *ngIf="search"
+          class="btn btn-outline-secondary"
+          type="button"
+          (click)="clearSearch()">
+          <i class="feather icon-x"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-responsive">
+    <app-data-table
+      [type]="'multipleSelect'"
+      [headers]="tableHeaders"
+      [tableData]="filteredDeliveries"
+      (selectedItemsChange)="handleSelectedItems($event)">
+    </app-data-table>
+
+    <!-- No Data -->
+    <div *ngIf="!loading && filteredDeliveries.length === 0" class="text-center p-4">
+      <p class="text-muted">No un-invoiced spare deliveries found</p>
+    </div>
+  </div>
+</app-modal>

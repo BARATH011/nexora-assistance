@@ -1,0 +1,225 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="viewReport()">
+  <div class="row">
+    <div class="col-xl-12">
+      <div>
+        <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+          <div class="form">
+            <!-- Main Form Fields - Two Column Layout -->
+            <div class="row col-sm-12">
+              <!-- Left Column -->
+              <div class="col-sm-6">
+                <!-- Service Call Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Service Call Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.service_call?.service_call_num || model.service_call_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Service Completion Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Service Completion Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.service_completion?.completion_num || model.service_completion_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Customer Code -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Customer Code</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.customer?.code || model.customer_code || '-' }}
+                  </div>
+                </div>
+
+                <!-- Customer Name -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Customer Name</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.customer_name || model.customer?.name || '-' }}
+                  </div>
+                </div>
+
+                <!-- Branch / Location -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Branch / Location</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.branch_location || '-' }}
+                  </div>
+                </div>
+
+                <!-- Contact Person -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Contact Person</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.contact_person || '-' }}
+                  </div>
+                </div>
+
+                <!-- Mobile Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Mobile Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.mobile_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Email ID -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Email ID</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.email_id || '-' }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column -->
+              <div class="col-sm-6">
+                <!-- Feedback Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Feedback Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.feedback_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Feedback Date -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Feedback Date</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.feedback_date | dateFormat }}
+                  </div>
+                </div>
+
+                <!-- Average Rating Summary -->
+                <div class="form-group row bg-light p-2 mb-3 rounded">
+                  <label class="col-sm-4 font-weight-bold">Average Rating</label>
+                  <div class="col-sm-8 text-left">
+                    <span class="badge" [ngClass]="{
+                      'badge-success': getAverageRating() === 'Excellent',
+                      'badge-info': getAverageRating() === 'Good',
+                      'badge-warning': getAverageRating() === 'Average',
+                      'badge-danger': getAverageRating() === 'Poor'
+                    }">{{ getAverageRating() }}</span>
+                  </div>
+                </div>
+
+                <!-- Overall Satisfaction -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Overall Satisfaction</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.overall_satisfaction || '-' }}
+                  </div>
+                </div>
+
+                <!-- Engineer Behaviour -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Engineer Behaviour</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.engineer_behaviour || '-' }}
+                  </div>
+                </div>
+
+                <!-- Technical Knowledge -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Technical Knowledge</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.technical_knowledge || '-' }}
+                  </div>
+                </div>
+
+                <!-- Timeliness -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Timeliness</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.timeliness || '-' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Remarks Section - Full Width -->
+            <div class="row mt-3">
+              <div class="col-sm-12">
+                <div class="form-group row">
+                  <label class="col-sm-2">Remarks</label>
+                  <div class="col-sm-10 text-left">
+                    {{ model.remarks || '-' }}
+                  </div>
+                </div>
+
+                <div class="form-group row">
+                  <label class="col-sm-2">Internal Remarks</label>
+                  <div class="col-sm-10 text-left">
+                    {{ model.internal_remarks || '-' }}
+                  </div>
+                </div>
+
+                <div class="form-group row" *ngIf="model.status === 'Cancelled' && model.cancel_reason">
+                  <label class="col-sm-2" style="color: #dc3545;">Cancellation Reason</label>
+                  <div class="col-sm-10 text-left">
+                    <span style="color: #dc3545; font-weight: 600;" title="{{model.cancel_reason}}">{{model.cancel_reason}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Attachments Section -->
+            <div class="row mt-3">
+              <div class="col-sm-12">
+                <h6 class="border-bottom pb-2 mb-3">Attachments</h6>
+                <app-attachments [id]="model.id" [type]="types" [edit]="false"
+                  [attachData]="model.attachments_list"></app-attachments>
+              </div>
+            </div>
+
+            <!-- Footer Information -->
+            <div class="form-group col-sm-12 row mt-4">
+              <div class="form-group row col-sm-6">
+                <div class="form-group row">
+                  <label class="col-sm-6">Created By</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.created_by?.name || model.created_by_name || '-' }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Created Date</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.created_at | dateFormat }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Updated By</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.updated_by?.name || model.updated_by_name || '-' }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Updated Date</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.updated_at | dateFormat }}
+                  </div>
+                </div>
+              </div>
+              <div class="form-group row col-sm-6">
+                <div class="form-group row">
+                  <label class="col-sm-6">Status</label>
+                  <div class="col-sm-6 text-left">
+                    <span class="badge" [ngClass]="{
+                      'badge-success': model.status === 'Completed',
+                      'badge-warning': model.status === 'Pending',
+                      'badge-info': model.status === 'Open',
+                      'badge-secondary': model.status
+                    }">{{ model.status || '-' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</app-modal>
+
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

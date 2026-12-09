@@ -1,0 +1,55 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+    <div class="row">
+        <div class="col-sm-12">
+            <form name="form" (ngSubmit)="f.form.valid && saveSortOrder()" #f="ngForm" novalidate>
+
+                <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !parent_id.valid }">
+                    <label for="parent_id" class="col-sm-4 ">Parent</label>
+                    <div class="col-sm-8 text-left">
+                        <!-- [ngClass]="{'readonly-select': disabled_flg}" -->
+                        <select class="form-select " placeholder="Parent" name="parent_id" [(ngModel)]="model.parent_id"
+                            #parent_id="ngModel" required (change)="getChildMenu()">
+                            <option [value]="1">Main Menu</option>
+                            <option *ngFor="let items of menu_parent_child_list" [value]="items.id">{{ items.name }}
+                            </option>
+                        </select>
+                        <small *ngIf="f.submitted && !parent_id.valid" class="text-danger">Parent is required</small>
+                    </div>
+                </div>
+
+                <div class="form-group row col-sm-12">
+                    <!-- ── Loading state (from version 2) ──────────────────────── -->
+                    <div *ngIf="loading" class="text-center p-3">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+
+                    <!-- ── Empty state (from version 2, uses menu_child_list) ──── -->
+                    <ng-container *ngIf="!loading">
+                        <p *ngIf="menu_child_list?.length === 0" class="text-muted text-center my-3">
+                            No menu items found.
+                        </p>
+
+                        <!-- ── Sortable list (from version 1) ──────────────────── -->
+                        <div *ngIf="menu_child_list?.length > 0" cdkDropList class="sortable-list"
+                            (cdkDropListDropped)="drop($event)">
+                            @for (item of menu_child_list; track item) {
+                            <div class="sortable-item" cdkDrag>{{ item.title }}</div>
+                            }
+                        </div>
+                    </ng-container>
+
+                    <!-- <pre>{{menu_child_list | json}}</pre> -->
+                </div>
+
+                <!-- <div class="form-group row">
+                    <div class="col-sm-12 text-center">
+                        <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                        <button type="button" [disabled]="loading" class="btn btn-sm btn-primary" (click)="resetForm()">Reset <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                    </div>
+                </div> -->
+            </form>
+        </div>
+    </div>
+</app-modal>

@@ -1,0 +1,50 @@
+:host {
+    display: block;
+}
+
+/* ── Logo row — keep the mark centred and always visible ─────────────── */
+.b-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 64px;
+    padding: 0 12px;
+    overflow: visible !important;
+}
+
+/* the shared <app-nexora-logo> handles its own sizing (via [size]);
+   just stop the wordmark from forcing the rail wider than it is */
+app-nexora-logo {
+    max-width: 100%;
+    overflow: hidden;
+}
+
+/* collapsed rail — centre the icon-only mark */
+:host-context(.pcoded-navbar.navbar-collapsed) .b-brand {
+    padding: 0;
+}
+
+/* ── Image logo (legacy / fallback path) ─────────────────────────────── */
+/* default image */
+.b-brand img {
+    object-fit: contain;
+    transition: all .3s ease;
+}
+
+/* expanded */
+:host-context(.pcoded-navbar:not(.navbar-collapsed)) .b-brand img {
+    width: 100%;
+    max-height: 80px;
+}
+
+/* collapsed */
+:host-context(.pcoded-navbar.navbar-collapsed) .b-brand img,
+.collapsed-logo {
+    width: 55px !important;
+    height: 55px !important;
+    max-width: 55px !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}

@@ -1,0 +1,28 @@
+<div
+  class="net-indicator"
+  [ngClass]="{
+    'status-online': level() === 'excellent' || level() === 'good',
+    'status-slow': level() === 'fair' || level() === 'poor',
+    'status-offline': level() === 'offline',
+    'level-poor': level() === 'poor',
+    'is-measuring': isMeasuring()
+  }"
+  [attr.title]="tooltip()"
+  role="status"
+  [attr.aria-label]="tooltip()"
+  (click)="onRefresh()"
+>
+  <div class="bars" aria-hidden="true">
+    <span class="bar bar-1" [class.active]="activeBars() >= 1"></span>
+    <span class="bar bar-2" [class.active]="activeBars() >= 2"></span>
+    <span class="bar bar-3" [class.active]="activeBars() >= 3"></span>
+    <span class="bar bar-4" [class.active]="activeBars() >= 4"></span>
+  </div>
+  <span class="ping-text">
+    @if (online() && pingMs() !== null) {
+      {{ pingMs() }} ms
+    } @else {
+      Offline
+    }
+  </span>
+</div>

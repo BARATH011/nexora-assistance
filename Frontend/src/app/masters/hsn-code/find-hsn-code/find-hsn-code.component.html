@@ -1,0 +1,41 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="closeModal()"> 
+    
+    <!-- Search Bar -->
+    <div class="row mb-3">
+   <div class="mb-0">
+    <div class="input-group" style="width: 400px;">
+        <input 
+            type="text" 
+            class="form-control form-control-sm" 
+            placeholder="Search by HSN Code or Description..." 
+            [(ngModel)]="search"
+            (input)="onSearchInput()"
+            #searchInput>
+        <button 
+            class="btn btn-outline-secondary" 
+            type="button" 
+            *ngIf="search"
+            (click)="clearSearch()">
+            <i class="feather icon-x"></i>
+        </button>
+        <!-- <button 
+            class="btn btn-outline-primary" 
+            type="button" 
+            (click)="openAddHsnCodeModal()"
+            title="Add New HSN Code">
+            <i class="feather icon-plus"></i>
+        </button> -->
+    </div>
+</div>
+    </div>
+    
+    <!-- Data Table -->
+    <div class="table-responsive" style="padding:5px;">
+        <app-data-table 
+            [headers]="tableHeaders"  
+            [tableData]="filteredHsnCodes" 
+            [buttonConfig]="buttonConfig"
+            [options]="options">
+        </app-data-table>
+    </div>
+</app-modal>

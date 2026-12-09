@@ -1,0 +1,167 @@
+<div class="row" style="margin-top:50px ;padding:10px;">
+    <div class="col-xl-12">
+
+        <app-card cardTitle="Purchase Receipt" [options]="false" blockClass="p-0"  [buttonConfig]="buttonConfig">
+
+
+<div class="invoice-container" #content style="margin-top: 50px;">
+    
+    <table width="100%" style=" border-collapse: collapse;"  >
+        <tr>
+         
+                <td width="50%" >
+                    <header>
+                        <h2>Purchase Receipt Note</h2>
+                
+                    </header></td>
+                <td width="50%" >
+                    <div class="doc-info1">
+                        <table width="100%">
+                            <tr>
+                                <td><strong>GRPO Number </strong></td>
+                                <td>:</td>
+                                <td> {{ reportData.receipt_no }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>GRPO Date </strong></td>
+                                <td>:</td>
+                                <td>{{reportData.receipt_date | date}}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Purchase Order Number </strong></td>
+                                <td>:</td>
+                                <td>{{ reportData.receipt_no }}</td>
+                            </tr>
+                            
+                            <tr>
+                                <td><strong>Supp. DO Number </strong></td>
+                                <td>:</td>
+                                <td> {{ reportData.vendor.code }}</td>
+                            </tr>
+                            
+                        </table>
+
+
+                    </div>
+                </td>
+            </tr>
+            </table>
+    <div class="header" >
+
+        <table width="100%" style="border:1px solid #000; border-collapse: collapse;"  >
+            
+                <tr>
+                <td width="50%" style="padding: 10px!important;">
+                    <div class="company-info">
+
+                        <p><strong>Sold To Customer :</strong><br> {{reportData.company?.company_name}}</p>
+                        <p [ngStyle]="{'white-space': 'pre-wrap'}">{{reportData.company?.full_address}} </p>
+                    </div>
+                    
+                </td>
+                <td width="50%" style="padding: 10px!important;border-left:1px solid #000;">
+                    <div class="company-info">
+
+                        <p><strong>Supplier :</strong> <br>{{reportData.vendor?.name}}</p>
+                        <p [ngStyle]="{'white-space': 'pre-wrap'}">{{reportData.vendor?.address}}</p>
+                    </div>
+                    
+                </td>
+                </tr>
+
+
+            </table>
+            <br>
+            <table width="100%" cellpadding="5px" cellspacing="5px" style="border:1px solid #000; border-collapse: collapse;"  >
+            <tr>
+                <td width="10%">
+                    Warehouse
+                </td>
+                <td width="5%">:</td>
+                <td>{{reportData.items[0]?.warehouse?.warehouse_code}}</td>
+            </tr>
+            </table>
+            <br>
+           
+
+
+                    <table class="item-table" style="border: 1px solid black; border-collapse: collapse;">
+                        <thead>
+                            <tr>
+                                <th>SL NO</th>
+                                <th>ITEM CODE</th>
+                                <th>ITEM DESCRIPTION</th>
+                                <th>UOM</th>
+                                <th>QTY</th>
+                                <th>SERIAL NUMBER</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of reportData.items; let i=index">
+                                <td style="border-bottom: 1px solid black !important;">{{ i+1 }}</td>
+                                <td style="border-bottom: 1px solid black !important;">{{ item?.item_no }}</td>
+                                <td style="border-bottom: 1px solid black !important;">{{ item?.item_name }}<br />{{
+                                    item.reference }}</td>
+                                <td style="border-bottom: 1px solid black !important;">{{ item?.uom_name }}</td>
+                                <td style="border-bottom: 1px solid black !important;">{{ item.quantity }}</td>
+                                <td style="border-bottom: 1px solid black !important;">{{ item?.serial_no }}</td>
+
+                            </tr>
+                            <!-- <tr *ngFor="let i of emptyRows; let last = last">
+                                <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                    &nbsp;</td>
+                                <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                    &nbsp;</td>
+                                <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                    &nbsp;</td>
+                                <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                    &nbsp;</td>
+                            </tr> -->
+
+                        </tbody>
+                    </table>
+               <br>
+            <table width="100%"    >
+            
+            <tr>
+                <td colspan="2">
+                    <p><strong>Comments :</strong> {{reportData.remarks}} </p>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="signature">
+
+
+        <div class="sign-area">
+            <table width="100%" style="text-align: center !important;margin-top: 100px!important;"><tr>
+                <td> <div class="prepared">
+                    <p>Prepared By</p>
+                    <p>Name: [Prepared Name]</p>
+                  </div></td>
+                  <td><div class="verified">
+                    <p>Verified By</p>
+                    <p>Name: [Verified Name]</p>
+                  </div></td>
+                  <td><div class="approved">
+                    <p>Approved By</p>
+                    <p>Name: [Approved Name]</p>
+                  </div></td>
+                  <td><div class="authorized">
+                    <p>Authorized By</p>
+                    <p>Name: [Authorized Name]</p>
+                  </div></td>
+            </tr></table>
+        </div>
+    </div>
+</div>
+
+<div class="text-center">
+    <button class="btn btn-primary" (click)="print()">Print</button>
+     <button class="btn btn-primary" (click)="generatePDF()">Download PDF</button> 
+    </div>
+
+</app-card>
+</div>
+</div>

@@ -1,0 +1,972 @@
+<div class="nexora-chatbot-container" [class.open]="isOpen" [class.fullscreen]="isFullScreen" [class.embedded-tab]="isEmbeddedTab" [ngClass]="[
+       'theme-' + themeConfig.themeId,
+       'mode-' + (themeConfig.surfaceMode || 'light'),
+       'bubble-' + themeConfig.bubbleRadius,
+       'size-' + themeConfig.fontSize,
+       'wall-' + (themeConfig.wallpaper || 'none')
+     ]" [attr.data-theme]="themeConfig.themeId" [attr.data-bubble]="themeConfig.bubbleRadius"
+  [attr.data-size]="themeConfig.fontSize">
+
+  <!-- Floating Launcher (FAB) hidden; chatbot is opened from the "Nexora Assistance" sidebar menu -->
+
+  <!-- ═══════════════ Chat Window ═══════════════ -->
+  <div class="nexora-window" [class.minimized]="isMinimized" id="nexora-chat-window">
+
+    <!-- Toast Notification -->
+    <div class="nexora-toast" *ngIf="toastMessage">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+      <span>{{ toastMessage }}</span>
+    </div>
+
+    <!-- ═══════════════ Header ═══════════════ -->
+    <div class="nexora-header" id="nexora-header" (click)="onHeaderClick()"
+      [title]="isMinimized ? 'Click to restore chat' : ''">
+      <div class="nexora-header-left">
+
+        <!-- Sidebar toggle (fullscreen only) -->
+        <button class="header-btn sidebar-toggle-btn" *ngIf="isFullScreen && !isMinimized"
+          (click)="toggleFullscreenSidebar(); $event.stopPropagation()" title="Toggle modules & history rail"
+          id="nexora-sidebar-toggle">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M9 3v18" />
+          </svg>
+        </button>
+
+        <div class="nexora-avatar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+            <path d="M20 3v4" />
+            <path d="M22 5h-4" />
+            <path d="M4 17v2" />
+            <path d="M5 18H3" />
+          </svg>
+          <span class="online-dot"></span>
+        </div>
+        <div class="nexora-header-info">
+          <div class="name-row">
+            <span class="nexora-name">Nexora Chatbot</span>
+            <span class="shared-badge" *ngIf="isReadOnlyShared">Shared Snapshot</span>
+          </div>
+          <span class="nexora-status">
+            <span class="status-dot" [class.typing]="isTyping || isAnimatingResponse"></span>
+            <span class="status-text">{{ isMinimized ? 'Click to restore' : ((isTyping || isAnimatingResponse) ? 'Typing
+              response…' : 'Online • Enterprise ERP Assistant') }}</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="nexora-header-actions" (click)="$event.stopPropagation()">
+        <!-- Multi-DB Connection Switcher -->
+        <div class="db-switcher-wrap" *ngIf="!isReadOnlyShared" (click)="$event.stopPropagation()">
+          <select class="db-switcher-select" [(ngModel)]="selectedConnectionId" (change)="onConnectionChange()"
+            title="Select Target Database for Chatbot">
+            <option [ngValue]="null">Current Workspace DB</option>
+            <option *ngFor="let conn of dbConnections" [ngValue]="conn.id">
+              {{ conn.connection_name }} ({{ conn.db_name }})
+            </option>
+          </select>
+          <button type="button" class="header-btn" (click)="showDbModal = !showDbModal" title="Manage DB Connections">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="8" ry="3" />
+              <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
+              <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- History -->
+        <button class="header-btn" (click)="toggleHistoryPanel()" [class.active]="showHistory" title="History"
+          id="nexora-history-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+        </button>
+        <!-- Theme & Appearance -->
+        <button class="header-btn" (click)="toggleThemePicker()" [class.active]="showThemePicker"
+          title="Theme & Appearance" id="nexora-theme-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+            <path
+              d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+          </svg>
+        </button>
+        <!-- New chat -->
+        <button class="header-btn" (click)="clearChat()" title="New Chat" id="nexora-clear-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+
+        <span class="header-divider"></span>
+
+        <!-- Fullscreen / restore -->
+        <button class="header-btn" (click)="toggleFullScreen()"
+          [title]="isFullScreen ? 'Restore docked widget' : 'Fullscreen'" id="nexora-fullscreen-btn">
+          <svg *ngIf="!isFullScreen" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h6v6" />
+            <path d="m21 3-7 7" />
+            <path d="m3 21 7-7" />
+            <path d="M9 21H3v-6" />
+          </svg>
+          <svg *ngIf="isFullScreen" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m14 10 7-7" />
+            <path d="M20 10h-6V4" />
+            <path d="m3 21 7-7" />
+            <path d="M4 14h6v6" />
+          </svg>
+        </button>
+        <!-- Minimize / Restore -->
+        <button class="header-btn" *ngIf="!isEmbeddedTab" (click)="minimizeChat($event)" [title]="isMinimized ? 'Restore' : 'Minimize'"
+          id="nexora-minimize-btn">
+          <svg *ngIf="!isMinimized" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round">
+            <path d="M5 12h14" />
+          </svg>
+          <svg *ngIf="isMinimized" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m18 15-6-6-6 6" />
+          </svg>
+        </button>
+        <!-- Close -->
+        <button class="header-btn close-btn" *ngIf="!isEmbeddedTab" (click)="closeChat($event)" title="Close" id="nexora-close-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════════════ Multi-DB Connections Overlay ═══════════════ -->
+    <div class="db-modal-overlay" *ngIf="showDbModal && !isMinimized" (click)="showDbModal = false">
+      <div class="db-modal-card" (click)="$event.stopPropagation()">
+        <div class="db-modal-header">
+          <span>Database Connections (Multi-DB)</span>
+          <button type="button" class="header-btn" (click)="showDbModal = false">&times;</button>
+        </div>
+        <div class="db-modal-body">
+          <div class="db-list" *ngIf="dbConnections.length > 0">
+            <div class="db-row" *ngFor="let c of dbConnections" [class.active]="c.id === selectedConnectionId">
+              <div class="db-row-info" (click)="selectedConnectionId = c.id; onConnectionChange()">
+                <strong>{{ c.connection_name }}</strong>
+                <span>{{ c.db_server }} &bull; {{ c.db_name }}</span>
+              </div>
+              <div class="db-row-actions">
+                <button type="button" class="db-mini-btn" (click)="testDbConnectionItem(c.id)">Test</button>
+                <button type="button" class="db-mini-btn danger" (click)="removeDbConnectionItem(c.id)">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="db-add-form">
+            <div class="db-form-title">Add New SQL Server Connection</div>
+            <div class="db-form-grid">
+              <input type="text" [(ngModel)]="newDbConn.connection_name" placeholder="Connection Name (e.g. Energy Live)" />
+              <input type="text" [(ngModel)]="newDbConn.db_server" placeholder="Server (e.g. localhost\SQLEXPRESS)" />
+              <input type="number" [(ngModel)]="newDbConn.db_port" placeholder="Port (1433)" />
+              <input type="text" [(ngModel)]="newDbConn.db_name" placeholder="Database Name" />
+              <input type="text" [(ngModel)]="newDbConn.db_user" placeholder="DB User (e.g. sa)" />
+              <input type="password" [(ngModel)]="newDbConn.db_password" placeholder="DB Password" />
+            </div>
+            <button type="button" class="db-save-btn" (click)="saveNewDbConnection()" [disabled]="isSavingDb">
+              {{ isSavingDb ? 'Saving...' : 'Save Connection' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ History Panel Overlay ═══════════════ -->
+    <div class="nexora-history-panel" *ngIf="showHistory && !isMinimized" id="nexora-history-panel">
+
+      <!-- One reusable row for every group (Today / Yesterday / Earlier) -->
+      <ng-template #convItem let-conv>
+        <div class="history-item" [class.active]="conv.id === conversationId" (click)="selectConversation(conv)">
+          <div class="history-item-main">
+            <div class="history-item-header">
+              <span class="pin-badge" *ngIf="conv.isPinned" title="Pinned chat">📌</span>
+              <span *ngIf="editingConvId !== conv.id" class="conv-title" [title]="conv.title">{{ conv.title }}</span>
+              <input *ngIf="editingConvId === conv.id" class="rename-input" [(ngModel)]="editConvTitle"
+                (click)="$event.stopPropagation()" (keydown.enter)="saveRename(conv, $event)"
+                (keydown.escape)="cancelRename($event)" />
+            </div>
+            <p class="history-snippet" *ngIf="conv.lastSnippet">{{ conv.lastSnippet }}</p>
+          </div>
+
+          <!-- Rename actions -->
+          <div class="history-item-actions edit-mode" *ngIf="editingConvId === conv.id"
+            (click)="$event.stopPropagation()">
+            <button class="item-action-btn check" (click)="saveRename(conv, $event)" title="Save rename">✓</button>
+            <button class="item-action-btn cancel" (click)="cancelRename($event)" title="Cancel">✕</button>
+          </div>
+
+          <!-- Hover actions: Pin, Rename, Delete -->
+          <div class="history-item-actions" *ngIf="editingConvId !== conv.id" (click)="$event.stopPropagation()">
+            <button class="item-action-btn" (click)="togglePin(conv, $event)"
+              [title]="conv.isPinned ? 'Unpin chat' : 'Pin chat'">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                *ngIf="!conv.isPinned">
+                <line x1="12" y1="17" x2="12" y2="22" />
+                <path
+                  d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.89A4 4 0 0 1 14 9V5h1a1 1 0 0 0 0-2H9a1 1 0 0 0 0 2h1v4a4 4 0 0 1-2.11 3.56l-1.78.89A2 2 0 0 0 5 15.24V17z" />
+              </svg>
+              <span *ngIf="conv.isPinned" style="font-size: 11px;">📌</span>
+            </button>
+            <button class="item-action-btn" (click)="startRename(conv, $event)" title="Rename chat">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+            </button>
+            <button class="item-action-btn delete" (click)="deleteConv(conv, $event)" title="Delete chat">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6h18M8 6V4h8v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </ng-template>
+
+      <div class="history-top-bar">
+        <div class="history-heading">
+          <span class="history-title">Conversation History</span>
+          <span class="history-subtitle">Resume previous ERP queries &amp; ledger lookups</span>
+        </div>
+        <button class="history-new-btn" (click)="startNewChat()" id="nexora-new-chat-btn" title="Start a fresh chat">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>New chat</span>
+        </button>
+      </div>
+
+      <div class="history-search-bar">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input type="text" [(ngModel)]="historySearchQuery" placeholder="Search chats..." id="nexora-history-search" />
+        <button *ngIf="historySearchQuery" class="clear-search-btn" (click)="historySearchQuery = ''">✕</button>
+      </div>
+
+      <div class="history-list-scroll">
+        <div *ngIf="isLoadingConversations" class="history-loading"><span>Loading history...</span></div>
+
+        <div class="history-group" *ngIf="!isLoadingConversations && todayConversations.length > 0">
+          <div class="history-group-header">Today</div>
+          <ng-container *ngFor="let conv of todayConversations">
+            <ng-container *ngTemplateOutlet="convItem; context: { $implicit: conv }"></ng-container>
+          </ng-container>
+        </div>
+
+        <div class="history-group" *ngIf="!isLoadingConversations && yesterdayConversations.length > 0">
+          <div class="history-group-header">Yesterday</div>
+          <ng-container *ngFor="let conv of yesterdayConversations">
+            <ng-container *ngTemplateOutlet="convItem; context: { $implicit: conv }"></ng-container>
+          </ng-container>
+        </div>
+
+        <div class="history-group" *ngIf="!isLoadingConversations && earlierConversations.length > 0">
+          <div class="history-group-header">Earlier</div>
+          <ng-container *ngFor="let conv of earlierConversations">
+            <ng-container *ngTemplateOutlet="convItem; context: { $implicit: conv }"></ng-container>
+          </ng-container>
+        </div>
+
+        <div
+          *ngIf="!isLoadingConversations && todayConversations.length === 0 && yesterdayConversations.length === 0 && earlierConversations.length === 0"
+          class="history-empty">
+          <p *ngIf="historySearchQuery">No chats match "{{ historySearchQuery }}"</p>
+          <p *ngIf="!historySearchQuery">No past conversations yet.<br>Ask a question to start one!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ Theme & Appearance Overlay ═══════════════ -->
+    <div class="nexora-theme-panel" *ngIf="showThemePicker && !isMinimized" id="nexora-theme-panel">
+      <div class="theme-top-bar">
+        <div class="theme-title-wrap">
+          <span class="theme-title">Theme &amp; Appearance</span>
+          <span class="theme-subtitle">Customize surface mode, palette, corners &amp; scale</span>
+        </div>
+        <button class="theme-close-btn" (click)="showThemePicker = false" title="Close customization">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="theme-content-scroll">
+        <div class="theme-content-inner">
+
+          <!-- Live preview -->
+          <div class="theme-live-preview-box">
+            <div class="preview-header">
+              <span class="preview-badge">Live Preview</span>
+              <span class="preview-theme-title">{{ getThemeName(themeConfig.themeId) }}</span>
+            </div>
+            <div class="preview-chat-body">
+              <div class="preview-bot-text">
+                <span class="preview-line">Hello! Here is your business insight today:</span>
+                <span class="preview-kpi"><b>₹1,84,500</b> <em>+14% Growth</em></span>
+              </div>
+              <div class="preview-user-bubble">Top sales orders</div>
+            </div>
+
+            <!-- Rich preview (fullscreen only): a miniature of the real chat, driven by the same theme variables -->
+            <div class="preview-rich">
+              <div class="preview-window">
+                <div class="pw-header">
+                  <span class="pw-avatar">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path
+                        d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+                    </svg>
+                  </span>
+                  <span class="pw-title">
+                    <span class="pw-name">Nexora Chatbot</span>
+                    <span class="pw-status"><i></i> Online • Enterprise ERP Assistant</span>
+                  </span>
+                </div>
+                <div class="pw-body">
+                  <div class="pw-row-bot">
+                    <span class="pw-bot-avatar">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                          d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+                      </svg>
+                    </span>
+                    <div class="pw-bot-col">
+                      <div class="pw-bubble-bot">Hello! Here is your business insight for this month:</div>
+                      <div class="pw-kpis">
+                        <div class="pw-kpi"><span>Total Sales</span><b>₹1,84,500</b></div>
+                        <div class="pw-kpi"><span>Invoices</span><b>46</b></div>
+                        <div class="pw-kpi highlight"><span>Growth</span><b>+14%</b></div>
+                      </div>
+                      <div class="pw-table">
+                        <div class="pw-tr pw-th"><span>Month</span><span>Total Sales</span></div>
+                        <div class="pw-tr"><span>September 2026</span><span>₹41,55,775</span></div>
+                        <div class="pw-tr"><span>October 2026</span><span>₹83,79,749</span></div>
+                        <div class="pw-tr pw-total"><span>Total</span><span>₹1,25,35,524</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="pw-bubble-user">Show me top sales orders</div>
+                  <div class="pw-chips">
+                    <span>Top 10 customers</span><span>Pending orders</span><span>Closing stock</span>
+                  </div>
+                </div>
+                <div class="pw-input">
+                  <span class="pw-input-field">Ask Nexora anything…</span>
+                  <span class="pw-send">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path
+                        d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z" />
+                      <path d="M6 12h16" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1. Surface mode -->
+          <div class="theme-section">
+            <label class="theme-section-label">Surface Mode</label>
+            <div class="theme-toggle-group two-col">
+              <button type="button" class="theme-toggle-btn" [class.active]="themeConfig.surfaceMode !== 'dark'"
+                (click)="setSurfaceMode('light')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"
+                  stroke-linecap="round">
+                  <circle cx="12" cy="12" r="4" />
+                  <path
+                    d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+                Executive Light
+              </button>
+              <button type="button" class="theme-toggle-btn" [class.active]="themeConfig.surfaceMode === 'dark'"
+                (click)="setSurfaceMode('dark')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" />
+                </svg>
+                Obsidian Dark
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Color themes -->
+          <div class="theme-section">
+            <label class="theme-section-label">Color Theme <span class="active-badge">{{
+                getThemeName(themeConfig.themeId) }}</span></label>
+            <div class="theme-grid">
+              <button type="button" *ngFor="let t of availableThemes" class="theme-card"
+                [class.active]="themeConfig.themeId === t.id" (click)="selectTheme(t.id)" [title]="t.name">
+                <span class="theme-swatch" [style.background-color]="t.hex"></span>
+                <span class="theme-card-text">
+                  <span class="theme-card-name">{{ t.name }}</span>
+                  <span class="theme-card-desc">{{ t.desc }}</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Bubble radius -->
+          <div class="theme-section">
+            <label class="theme-section-label">Bubble Corner Radius</label>
+            <div class="theme-toggle-group">
+              <button type="button" class="theme-toggle-btn" [class.active]="themeConfig.bubbleRadius === 'curved'"
+                (click)="setBubbleRadius('curved')">Curved (18px)</button>
+              <button type="button" class="theme-toggle-btn" [class.active]="themeConfig.bubbleRadius === 'rounded'"
+                (click)="setBubbleRadius('rounded')">Rounded (12px)</button>
+              <button type="button" class="theme-toggle-btn" [class.active]="themeConfig.bubbleRadius === 'crisp'"
+                (click)="setBubbleRadius('crisp')">Crisp (6px)</button>
+            </div>
+          </div>
+
+          <!-- 4. Background pattern -->
+          <div class="theme-section">
+            <label class="theme-section-label">Background Pattern</label>
+            <div class="theme-toggle-group">
+              <button type="button" class="theme-toggle-btn" [class.active]="themeConfig.wallpaper === 'none'"
+                (click)="setWallpaper('none')">None</button>
+              <button type="button" class="theme-toggle-btn" [class.active]="themeConfig.wallpaper === 'dots'"
+                (click)="setWallpaper('dots')">Micro Dots</button>
+              <button type="button" class="theme-toggle-btn" [class.active]="themeConfig.wallpaper === 'grid'"
+                (click)="setWallpaper('grid')">Fine Grid</button>
+            </div>
+          </div>
+
+          <!-- 5. Text scale -->
+          <div class="theme-section">
+            <label class="theme-section-label">Text Scale</label>
+            <div class="theme-toggle-group">
+              <button type="button" class="theme-toggle-btn" [class.active]="themeConfig.fontSize === 'compact'"
+                (click)="setFontSize('compact')">Compact</button>
+              <button type="button" class="theme-toggle-btn" [class.active]="themeConfig.fontSize === 'standard'"
+                (click)="setFontSize('standard')">Standard</button>
+              <button type="button" class="theme-toggle-btn" [class.active]="themeConfig.fontSize === 'large'"
+                (click)="setFontSize('large')">Large</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="theme-footer-action">
+        <button type="button" class="theme-reset-btn" (click)="resetThemeDefaults()">Reset Defaults</button>
+        <button type="button" class="theme-apply-btn" (click)="showThemePicker = false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+          Apply &amp; Return to Chat
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════════════ Main: Sidebar (fullscreen) + Chat column ═══════════════ -->
+    <div class="nexora-main">
+
+      <!-- Fullscreen left rail: modules + recent conversations -->
+      <aside class="nexora-sidebar" *ngIf="isFullScreen && fullscreenSidebarOpen && !isMinimized" id="nexora-sidebar">
+        <div class="sidebar-scroll">
+          <button type="button" class="sidebar-new-btn" (click)="startNewChat()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>New Chat</span>
+          </button>
+
+          <div class="sidebar-section">
+            <div class="sidebar-heading">ERP Departments</div>
+            <button type="button" *ngFor="let mod of erpModules" class="sidebar-module"
+              [class.active]="activeModule === mod" (click)="selectErpModule(mod)">
+              {{ mod }}
+            </button>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-heading">Recent Conversations</div>
+            <div class="sidebar-empty" *ngIf="sidebarConversations.length === 0">No past conversations yet</div>
+            <button type="button" *ngFor="let conv of sidebarConversations" class="sidebar-history-item"
+              [class.active]="conv.id === conversationId" [title]="conv.title" (click)="selectConversation(conv)">
+              <span class="pin-badge" *ngIf="conv.isPinned">📌</span>
+              <span class="sidebar-history-title">{{ conv.title }}</span>
+            </button>
+          </div>
+        </div>
+        <div class="sidebar-footer">
+          <span class="sidebar-sync"><span class="sync-dot"></span> ERP Live Sync</span>
+          <button type="button" class="sidebar-link" (click)="toggleThemePicker()">Appearance</button>
+        </div>
+      </aside>
+
+      <div class="nexora-chat-col">
+
+        <!-- Chat Body Wrapper -->
+        <div class="nexora-body-wrapper">
+          <div class="nexora-body" #chatBody id="nexora-chat-body">
+
+            <div class="messages-container">
+              <ng-container *ngFor="let msg of messages; trackBy: trackById">
+
+                <!-- ───── User Message ───── -->
+                <div class="message-row user-row" *ngIf="msg.role === 'user'" [id]="'msg-' + msg.id">
+                  <div class="message-hover-actions user-hover" *ngIf="!msg._editing && !isReadOnlyShared">
+                    <button class="hover-btn" (click)="copyMessageContent(msg)" title="Copy question">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                    </button>
+                    <button class="hover-btn" (click)="startEditMessage(msg)" title="Edit question">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="message-bubble user-bubble">
+                    <div *ngIf="!msg._editing">
+                      <p [innerHTML]="formatMessage(msg.content)"></p>
+                      <div class="msg-meta-row">
+                        <div class="version-switcher" *ngIf="msg.versions && msg.versions.length > 1">
+                          <button class="v-btn" (click)="switchVersion(msg, -1)"
+                            [disabled]="(msg.currentVersionIndex || 0) <= 0" title="Previous version">‹</button>
+                          <span class="v-label">{{ (msg.currentVersionIndex || 0) + 1 }}/{{ msg.versions.length
+                            }}</span>
+                          <button class="v-btn" (click)="switchVersion(msg, 1)"
+                            [disabled]="(msg.currentVersionIndex || 0) >= msg.versions.length - 1"
+                            title="Next version">›</button>
+                        </div>
+                        <span class="msg-time">{{ msg.timestamp | date:'HH:mm' }}</span>
+                      </div>
+                    </div>
+
+                    <div class="user-edit-box" *ngIf="msg._editing">
+                      <textarea class="edit-input" [(ngModel)]="msg._editText" rows="2"
+                        (keydown.enter)="submitEditMessage(msg, $event)">
+                      </textarea>
+                      <div class="edit-box-actions">
+                        <button class="edit-btn cancel" (click)="cancelEditMessage(msg)">Cancel</button>
+                        <button class="edit-btn send" (click)="submitEditMessage(msg)"
+                          [disabled]="!msg._editText?.trim()">Save &amp; Send</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ───── Assistant Message ───── -->
+                <div class="message-row bot-row" *ngIf="msg.role === 'assistant'" [id]="'msg-' + msg.id">
+                  <div class="bot-avatar-small">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path
+                        d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+                      <path d="M20 3v4" />
+                      <path d="M22 5h-4" />
+                      <path d="M4 17v2" />
+                      <path d="M5 18H3" />
+                    </svg>
+                  </div>
+                  <div class="bot-message-content">
+                    <div class="message-bubble bot-bubble" [class.loading-bubble]="msg.isLoading"
+                      [class.animating-bubble]="msg._isAnimating"
+                      [class.welcome-card]="msg.isGreeting && !msg.isLoading">
+                      <div *ngIf="msg.isLoading" class="typing-loader">
+                        <div class="typing-loader-dots"><span></span><span></span><span></span></div>
+                        <p class="loading-text" [innerHTML]="formatMessage(msg.content)"></p>
+                      </div>
+                      <div *ngIf="!msg.isLoading" class="bot-rich-content">
+                        <div class="bot-formatted-body" [innerHTML]="formatMessage(getVisibleContent(msg))"></div><span
+                          class="typing-cursor" *ngIf="msg._isAnimating" aria-hidden="true"></span>
+                      </div>
+
+                      <!-- Welcome: department modules (click to filter the quick queries) -->
+                      <div class="welcome-categories" *ngIf="msg.isGreeting && !msg.isLoading">
+                        <span class="welcome-cat-label">Department Modules</span>
+                        <div class="welcome-cat-row">
+                          <button type="button" *ngFor="let mod of erpModules" class="welcome-cat-pill"
+                            [class.active]="activeModule === mod" (click)="selectErpModule(mod)">{{ mod }}</button>
+                        </div>
+                      </div>
+
+                      <div class="msg-meta-row" *ngIf="!msg.isLoading && !msg._isAnimating">
+                        <div class="version-switcher"
+                          *ngIf="!msg.isGreeting && msg.intent !== 'GREETING' && msg.versions && msg.versions.length > 1">
+                          <button class="v-btn" (click)="switchVersion(msg, -1)"
+                            [disabled]="(msg.currentVersionIndex || 0) <= 0" title="Previous version">‹</button>
+                          <span class="v-label">{{ (msg.currentVersionIndex || 0) + 1 }}/{{ msg.versions.length
+                            }}</span>
+                          <button class="v-btn" (click)="switchVersion(msg, 1)"
+                            [disabled]="(msg.currentVersionIndex || 0) >= msg.versions.length - 1"
+                            title="Next version">›</button>
+                        </div>
+                        <span class="msg-time">{{ msg.timestamp | date:'HH:mm' }}</span>
+                      </div>
+                    </div>
+
+                    <!-- Generated SQL Query Card -->
+                    <div class="generated-sql-card"
+                      *ngIf="msg.generatedQuery && !msg.isLoading && !msg._isAnimating">
+                      <div class="generated-sql-header">
+                        <span class="generated-sql-title">GENERATED SQL</span>
+                        <div class="generated-sql-actions">
+                          <button type="button" class="sql-action-btn" (click)="msg._sqlCollapsed = !msg._sqlCollapsed">
+                            {{ msg._sqlCollapsed ? 'Show' : 'Hide' }}
+                          </button>
+                          <button type="button" class="sql-action-btn" (click)="copyGeneratedQuery(msg)">
+                            {{ msg._sqlCopied ? 'Copied' : 'Copy' }}
+                          </button>
+                        </div>
+                      </div>
+                      <div class="generated-sql-code" *ngIf="!msg._sqlCollapsed">{{ msg.generatedQuery }}</div>
+                    </div>
+
+                    <!-- Key Metrics / KPI Grid -->
+                    <div class="chat-metrics-grid"
+                      *ngIf="msg.keyMetrics && msg.keyMetrics.length > 0 && !msg.isLoading && !msg._isAnimating">
+                      <div *ngFor="let kpi of msg.keyMetrics" class="metric-card" [class.highlight]="kpi.highlight">
+                        <span class="metric-label">{{ kpi.label }}</span>
+                        <span class="metric-value">{{ kpi.value }}</span>
+                      </div>
+                    </div>
+
+                    <!-- Data Table -->
+                    <div class="chat-table-wrapper"
+                      *ngIf="((msg.table && msg.table.rows && msg.table.rows.length > 0) || (msg.tableData && msg.tableData.length > 0)) && !msg.isLoading && !msg._isAnimating">
+                      <div class="chat-table-header">
+                        <div class="chat-table-title-area">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+                          </svg>
+                          <span>{{ msg.tableTitle || (msg.table && msg.table.title) || 'Data Breakdown' }}</span>
+                        </div>
+                        <div class="chat-table-actions">
+                          <button class="table-action-btn" (click)="copyTableToClipboard(msg)"
+                            [disabled]="msg._exporting" title="Copy table (tab-separated, pastes directly into Excel)">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <rect x="9" y="9" width="13" height="13" rx="2" />
+                              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                            </svg>
+                            <span>{{ msg._copied ? 'Copied!' : (msg._exporting ? 'Exporting...' : 'Copy table')
+                              }}</span>
+                          </button>
+                          <button class="table-action-btn" (click)="exportTableToExcel(msg)" [disabled]="msg._exporting"
+                            title="Export to Excel (.csv)">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                              <polyline points="7 10 12 15 17 10" />
+                              <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            <span>{{ msg._exporting ? 'Exporting...' : 'Export to Excel' }}</span>
+                          </button>
+                        </div>
+                      </div>
+                      <div class="chat-table-scroll">
+                        <table class="chat-table" [id]="'table-' + msg.id">
+                          <thead>
+                            <tr>
+                              <th *ngFor="let col of getTableColumns(msg)" [class.numeric-col]="isNumericCol(col)">
+                                {{ getFriendlyColumn(col) }}
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr *ngFor="let row of getPagedRows(msg); let i = index" [class.even-row]="i % 2 === 0">
+                              <td *ngFor="let col of getTableColumns(msg)" [class.numeric-col]="isNumericCol(col)">
+                                {{ formatCellValue(row[col]) }}
+                              </td>
+                            </tr>
+                          </tbody>
+                          <tfoot *ngIf="getTableTotalRow(msg) as totalRow">
+                            <tr class="total-row pinned-total-row">
+                              <td *ngFor="let col of getTableColumns(msg)" [class.numeric-col]="isNumericCol(col)">
+                                {{ formatCellValue(totalRow[col]) }}
+                              </td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+
+                      <!-- Pagination (hidden for tables with 10 rows or fewer) -->
+                      <div class="chat-table-pagination" *ngIf="shouldShowPagination(msg)">
+                        <div class="pagination-footer-text">{{ getShowingText(msg) }}</div>
+
+                        <div class="pagination-controls-wrapper">
+                          <div class="pagination-size-selector">
+                            <select #pageSizeSelect [value]="getPaginationState(msg).pageSize"
+                              (change)="onPageSizeChange(msg, pageSizeSelect.value)" aria-label="Select rows per page">
+                              <option [value]="10">10</option>
+                              <option [value]="25">25</option>
+                              <option [value]="50">50</option>
+                            </select>
+                          </div>
+
+                          <!-- Full controls (wide / fullscreen) -->
+                          <div class="pagination-buttons pagination-full">
+                            <button class="pagination-btn"
+                              [disabled]="getPaginationState(msg).page === 1 || getPaginationState(msg).isLoading"
+                              (click)="setPage(msg, 1)" aria-label="First page" title="First page">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="11 17 6 12 11 7" />
+                                <polyline points="18 17 13 12 18 7" />
+                              </svg>
+                            </button>
+                            <button class="pagination-btn"
+                              [disabled]="getPaginationState(msg).page === 1 || getPaginationState(msg).isLoading"
+                              (click)="setPage(msg, getPaginationState(msg).page - 1)" aria-label="Previous page"
+                              title="Previous page">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="15 18 9 12 15 6" />
+                              </svg>
+                            </button>
+
+                            <ng-container *ngFor="let p of getPageNumbers(msg)">
+                              <span *ngIf="p === '...'" class="pagination-ellipsis">...</span>
+                              <button *ngIf="p !== '...'" class="pagination-btn page-num-btn"
+                                [class.active]="p === getPaginationState(msg).page"
+                                [disabled]="getPaginationState(msg).isLoading" (click)="setPage(msg, +p)"
+                                [attr.aria-label]="'Page ' + p"
+                                [attr.aria-current]="p === getPaginationState(msg).page ? 'page' : null">
+                                {{ p }}
+                              </button>
+                            </ng-container>
+
+                            <button class="pagination-btn"
+                              [disabled]="getPaginationState(msg).page === getTotalPages(msg) || getPaginationState(msg).isLoading"
+                              (click)="setPage(msg, getPaginationState(msg).page + 1)" aria-label="Next page"
+                              title="Next page">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="9 18 15 12 9 6" />
+                              </svg>
+                            </button>
+                            <button class="pagination-btn"
+                              [disabled]="getPaginationState(msg).page === getTotalPages(msg) || getPaginationState(msg).isLoading"
+                              (click)="setPage(msg, getTotalPages(msg))" aria-label="Last page" title="Last page">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="13 17 18 12 13 7" />
+                                <polyline points="6 17 11 12 6 7" />
+                              </svg>
+                            </button>
+                          </div>
+
+                          <!-- Compact controls (narrow widget) -->
+                          <div class="pagination-buttons pagination-compact">
+                            <button class="pagination-btn"
+                              [disabled]="getPaginationState(msg).page === 1 || getPaginationState(msg).isLoading"
+                              (click)="setPage(msg, getPaginationState(msg).page - 1)" aria-label="Previous page"
+                              title="Previous page">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="15 18 9 12 15 6" />
+                              </svg>
+                            </button>
+                            <span class="pagination-page-indicator">Page {{ getPaginationState(msg).page }} of {{
+                              getTotalPages(msg) }}</span>
+                            <button class="pagination-btn"
+                              [disabled]="getPaginationState(msg).page === getTotalPages(msg) || getPaginationState(msg).isLoading"
+                              (click)="setPage(msg, getPaginationState(msg).page + 1)" aria-label="Next page"
+                              title="Next page">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="9 18 15 12 9 6" />
+                              </svg>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Disambiguation chips -->
+                    <div class="suggestions-row disambiguation-options"
+                      *ngIf="isLatestAssistantMessage(msg) && msg.options && msg.options.length && !msg.isLoading && !msg._isAnimating">
+                      <button *ngFor="let opt of msg.options; let oi = index" class="suggestion-chip disambig-chip"
+                        [id]="'opt-' + msg.id + '-' + oi" (click)="onOptionClick(opt)">
+                        {{ opt.label }}
+                      </button>
+                    </div>
+
+                    <!-- Suggestions / quick queries -->
+                    <div class="suggestions-row"
+                      *ngIf="isLatestAssistantMessage(msg) && msg.suggestions && msg.suggestions.length && !msg.isLoading && !msg._isAnimating">
+                      <span class="suggestions-label" *ngIf="msg.isGreeting">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path
+                            d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+                        </svg>
+                        Quick Queries
+                      </span>
+                      <button *ngFor="let s of getFilteredSuggestions(msg); let si = index" class="suggestion-chip"
+                        [id]="'suggestion-' + msg.id + '-' + si" (click)="sendMessage(s)">
+                        {{ s }}
+                      </button>
+                    </div>
+
+                    <!-- Bot hover actions -->
+                    <div class="message-hover-actions bot-hover"
+                      *ngIf="!msg.isLoading && !msg._isAnimating && !isReadOnlyShared">
+                      <button class="hover-btn" (click)="copyMessageContent(msg)"
+                        title="Copy (Excel tab-separated if table)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2">
+                          <rect x="9" y="9" width="13" height="13" rx="2" />
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                        </svg>
+                      </button>
+                      <button *ngIf="!msg.isGreeting && msg.intent !== 'GREETING'" class="hover-btn"
+                        (click)="regenerateMessage(msg)" title="Regenerate answer">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2">
+                          <polyline points="1 4 1 10 7 10" />
+                          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                        </svg>
+                      </button>
+                      <button *ngIf="!msg.isGreeting && msg.intent !== 'GREETING'" class="hover-btn"
+                        (click)="shareMessage(msg)" title="Share answer link">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2">
+                          <circle cx="18" cy="5" r="3" />
+                          <circle cx="6" cy="12" r="3" />
+                          <circle cx="18" cy="19" r="3" />
+                          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                        </svg>
+                      </button>
+                      <button *ngIf="!msg.isGreeting && msg.intent !== 'GREETING'" class="hover-btn"
+                        [class.active-up]="msg.feedback === 'thumbs_up'" (click)="toggleFeedback(msg, 'thumbs_up')"
+                        title="Helpful">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2">
+                          <path
+                            d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" />
+                        </svg>
+                      </button>
+                      <button *ngIf="!msg.isGreeting && msg.intent !== 'GREETING'" class="hover-btn"
+                        [class.active-down]="msg.feedback === 'thumbs_down'"
+                        (click)="toggleFeedback(msg, 'thumbs_down')" title="Not helpful">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2">
+                          <path
+                            d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+              </ng-container>
+
+              <!-- Global typing indicator -->
+              <div class="message-row bot-row" *ngIf="isTyping">
+                <div class="bot-avatar-small">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                      d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+                    <path d="M20 3v4" />
+                    <path d="M22 5h-4" />
+                    <path d="M4 17v2" />
+                    <path d="M5 18H3" />
+                  </svg>
+                </div>
+                <div class="message-bubble bot-bubble typing-bubble">
+                  <div class="typing-dots"><span></span><span></span><span></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scroll toggle -->
+          <button *ngIf="showScrollToggle && !isMinimized && !showHistory && !showThemePicker" type="button"
+            class="scroll-toggle-btn" [class.at-top]="isAtTop" (click)="onScrollToggleClick()"
+            [title]="isAtTop ? 'Scroll to bottom' : 'Scroll to top'" aria-label="Scroll toggle">
+            <svg *ngIf="!isAtTop" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+            <svg *ngIf="isAtTop" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- ═══════════════ Composer ═══════════════ -->
+        <div class="nexora-input-area" [hidden]="isMinimized">
+
+          <div class="shared-notice" *ngIf="isReadOnlyShared">
+            <span>📖 You are viewing a shared chat snapshot.</span>
+            <button class="new-from-shared-btn" (click)="startNewChat()">Start a new chat</button>
+          </div>
+
+          <div class="input-wrapper" *ngIf="!isReadOnlyShared" [class.is-busy]="isTyping || isAnimatingResponse">
+            <textarea #userInput id="nexora-message-input" rows="1" class="nexora-input nexora-textarea"
+              [(ngModel)]="userMessage" (input)="autoResizeInput()" (keydown)="onKeyDown($event)"
+              [placeholder]="isFullScreen ? 'Ask Nexora anything… e.g. Customer balance or Pending orders' : 'Ask Nexora anything…'"
+              autocomplete="off" [disabled]="isTyping"></textarea>
+            <button *ngIf="isAnimatingResponse" type="button" class="stop-btn" id="nexora-stop-btn"
+              (click)="stopTypingAnimation(true)" title="Stop typing animation" aria-label="Stop response animation">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="6" width="12" height="12" rx="2" />
+              </svg>
+            </button>
+            <button *ngIf="!isAnimatingResponse" type="button" class="send-btn" id="nexora-send-btn"
+              (click)="sendMessage()" [disabled]="!userMessage.trim() || isTyping" title="Send message (Enter)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z" />
+                <path d="M6 12h16" />
+              </svg>
+            </button>
+          </div>
+
+          <p class="input-hint" *ngIf="!isReadOnlyShared">
+            <span><kbd>Enter</kbd> to send • <kbd>Shift+Enter</kbd> new line</span>
+            <span>Powered by <strong>Nexora Enterprise</strong></span>
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

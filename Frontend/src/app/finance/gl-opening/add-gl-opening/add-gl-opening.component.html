@@ -1,0 +1,173 @@
+<ng-container *ngIf="modelType === 'Model'; else cardTemplate">
+
+  <app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+    <div class="row">
+      <div class="col-xl-12">
+        <ng-container *ngTemplateOutlet="sharedContent"></ng-container>
+      </div>
+    </div>
+  </app-modal>
+</ng-container>
+
+
+<ng-template #cardTemplate>
+  <div class="row">
+    <div class="col-xl-12">
+      <app-card [cardTitle]="title" [options]="false" [iconButtonConfig]="iconButtonConfig" blockClass="p-0">
+        <ng-container *ngTemplateOutlet="sharedContent"></ng-container>
+      </app-card>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #sharedContent>
+  <div class="row">
+    <div class="col-xl-12">
+      <div class="container">
+        <div class="form">
+          <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+
+            <div class="row mb-3">
+              <div class="form-group row col-sm-2" [ngClass]="{ 'has-error': f.submitted && !document_no.valid }">
+                <label for="document_no" class="col-sm-12">No.</label>
+                <div class="col-sm-12 text-left">
+                  <input type="text" class="form-control form-control-sm" placeholder="Document No" name="document_no"
+                    [(ngModel)]="model.document_no" #document_no="ngModel" required />
+                  <small *ngIf="f.submitted && !document_no.valid" class="text-danger">No. is required</small>
+                </div>
+              </div>
+              <div class="form-group row col-sm-3"
+                [ngClass]="{ 'has-error': f.submitted && !opening_balance_account.valid }">
+                <label for="opening_balance_account" class="col-sm-12">Opening Balance Account *</label>
+                <div class="col-sm-12 text-left">
+                  <div class="input-group">
+                    <input type="text" class="form-control form-control-sm" placeholder="e.g., 355000"
+                      name="opening_balance_account" [(ngModel)]="model.opening_balance_account"
+                      #opening_balance_account="ngModel" required
+                      (keydown)="onKeyDown($event, 'opening_balance_account')">
+                    <button type="button" class="btn btn-outline-primary search-icon"
+                      (click)="openAddModal('opening_balance_account')">
+                      <i class="feather icon-search"></i>
+                    </button>
+                  </div>
+                  <small *ngIf="f.submitted && !opening_balance_account.valid" class="text-danger">
+                    Opening Balance Account is required
+                  </small>
+                </div>
+              </div>
+
+              <div class="form-group row col-sm-3">
+                <label for="opening_balance_offset" class="col-sm-12">Account Description</label>
+                <div class="col-sm-12 text-left">
+                  <input type="text" class="form-control form-control-sm" placeholder="Account description"
+                    name="opening_balance_offset" [(ngModel)]="model.opening_balance_offset"
+                    #opening_balance_offset="ngModel" readonly>
+                </div>
+              </div>
+
+              <div class="form-group row col-sm-2" [ngClass]="{ 'has-error': f.submitted && !date.valid }">
+                <label for="date" class="col-sm-12">Document Date</label>
+                <div class="col-sm-12 text-left">
+                  <input type="date" class="form-control form-control-sm" name="date" [(ngModel)]="model.date"
+                    #date="ngModel" required />
+                  <small *ngIf="f.submitted && !date.valid" class="text-danger">Date is required</small>
+                </div>
+              </div>
+
+              <div class="form-group row col-sm-2">
+                <label for="ref1" class="col-sm-12">Ref. 1</label>
+                <div class="col-sm-12 text-left">
+                  <input type="text" class="form-control form-control-sm" placeholder="Reference 1" name="ref1"
+                    [(ngModel)]="model.ref1" #ref1="ngModel" />
+                </div>
+              </div>
+
+              <div class="form-group row col-sm-2">
+                <label for="ref2" class="col-sm-12">Ref. 2</label>
+                <div class="col-sm-12 text-left">
+                  <input type="text" class="form-control form-control-sm" placeholder="Reference 2" name="ref2"
+                    [(ngModel)]="model.ref2" #ref2="ngModel" />
+                </div>
+              </div>
+            </div>
+
+
+            <!-- Items Table -->
+            <div class="item_contents">
+              <div class="entries table-responsive">
+                <table class="table table-bordered">
+
+                  <tr>
+                    <th>#</th>
+                    <th>Due Date</th>
+                    <th>Code </th>
+                    <th>Name</th>
+                    <!-- <th>Balance (LC)</th> -->
+                    <th>OB (LC) </th>
+                    <th>Remarks</th>
+                  </tr>
+
+                  <tr *ngFor="let item of model.items; let i = index">
+                    <th scope="row">{{ i + 1 }}</th>
+                    <td>
+                      <input type="date" class="form-control form-control-sm" style="width: 100%;"
+                        [(ngModel)]="item.due_date" name="due_date_{{i}}" #due_date="ngModel">
+                    </td>
+                    <td>
+                      <div class="input-group">
+                        <input type="text" class="form-control form-control-sm" placeholder="G/L Account Code"
+                          [(ngModel)]="item.code" name="code_{{i}}" #code="ngModel"
+                          (input)="onInputChange($event, i, 'code')" (keydown.enter)="$event.preventDefault(); addInput(item)"
+                          appSapMultiPaste [pasteRowIndex]="i"
+                          (multiPaste)="onAccountsMultiPaste($event)">
+                        <button type="button" class="btn btn-outline-primary search-icon"
+                          (click)="openAddModal('gl_account', i)">
+                          <i class="feather icon-search"></i>
+                        </button>
+                      </div>
+                      <small *ngIf="f.submitted && !code.valid" class="text-danger">Code is required</small>
+                    </td>
+                    <td>
+                      <input type="text" class="form-control form-control-sm" placeholder="G/L Account Name"
+                        style="width: 100%;" [(ngModel)]="item.name" name="name_{{i}}" readonly>
+                    </td>
+                    <td>
+                      <input type="number" class="form-control form-control-sm" step="0.01" style="width: 100%;"
+                        [(ngModel)]="item.ob_lc" name="ob_lc_{{i}}" #ob_lc="ngModel" required
+                        appSapMultiPaste [pasteRowIndex]="i"
+                        (multiPaste)="onObLcMultiPaste($event)"
+                        (input)="onInputChange($event, i, 'ob_lc')" (keydown.enter)="$event.preventDefault(); addInput(item)">
+                    </td>
+                    <td>
+                      <input type="text" class="form-control form-control-sm" placeholder="Remarks" style="width: 100%;"
+                        [(ngModel)]="item.remarks" name="remarks_{{i}}" (input)="onInputChange($event, i, 'remarks')"
+                        (keydown.enter)="$event.preventDefault(); addInput(item)">
+                    </td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-sm-6">
+                <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !remarks.valid }">
+                  <label for="remarks" class="col-sm-2 col-form-label">Remarks</label>
+                  <div class="col-sm-10">
+                    <textarea class="form-control form-control-sm" placeholder="Remarks" name="remarks" rows="2"
+                      [(ngModel)]="model.remarks" #remarks="ngModel"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group row" *ngIf="modelType === 'Card'">
+              <div class="col-sm-12 text-center">
+                <button [disabled]="loading" class="btn btn-sm btn-primary">
+                  {{ btnName }} <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

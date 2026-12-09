@@ -1,0 +1,844 @@
+<div class="row">
+    <div class="col-xl-12">
+        <app-card cardTitle="{{title}}" [options]="false" [iconButtonConfig]="iconButtonConfig" #contentToDisplay
+            blockClass="p-0">
+            <div>
+                <div class="container" #printContent>
+                    <div class="form">
+                        <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+                            <div class="row col-sm-12">
+                                <!-- Left Side Fields -->
+                                <div class="col-sm-6">
+                                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !location_id.valid }">
+                                        <label for="location_id" class="col-sm-4">Location</label>
+                                        <div class="col-sm-8 text-left">
+                                            <select class="form-select" name="location_id" [(ngModel)]="model.location_id"
+                                                #location_id="ngModel">
+                                                <option value="">Select Location</option>
+                                                <option *ngFor="let location of location_list" [value]="location.id">
+                                                    {{location.name}}
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !item_group.valid }">
+                                        <label for="item_group" class="col-sm-4">Item Group</label>
+                                        <div class="col-sm-8 text-left">
+                                            <select class="form-select" name="item_group" [(ngModel)]="model.item_group"
+                                                #item_group="ngModel">
+                                                <option value="">Select Item Group</option>
+                                                <option *ngFor="let group of item_group_list" [value]="group.id">
+                                                    {{group.name}}
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                   <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !item_code.valid }">
+  <label for="item_code" class="col-sm-4">Item Code</label>
+  <div class="col-sm-8 text-left">
+    <div class="input-group">
+      <input #searchInput type="text" class="form-control form-control-sm" 
+             placeholder="Item Code" name="item_code"
+             [(ngModel)]="model.item_code" #item_code="ngModel"
+             (keydown)="onKeyDown($event, 'items')"
+             (focus)="toggleSearchIcon(true)"
+             (blur)="toggleSearchIcon(false)">
+      <button type="button" class="btn btn-outline-primary search-icon"
+              [class.active]="searchIconActive"
+              (click)="openAddModal('items')">
+        <i class="feather icon-search"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="form-group row">
+  <label for="item_name" class="col-sm-4">Item Name</label>
+  <div class="col-sm-8 text-left">
+    <input type="text" class="form-control form-control-sm" 
+           placeholder="Item Name" name="item_name"
+           [(ngModel)]="model.item_name" #item_name="ngModel" readonly>
+  </div>
+</div>
+
+                                    <div class="form-group row">
+                                        <label for="process_sheet_no" class="col-sm-4">Process Sheet No</label>
+                                        <div class="col-sm-8 text-left">
+                                            <input type="text" class="form-control form-control-sm" 
+                                                placeholder="Process Sheet No" name="process_sheet_no"
+                                                [(ngModel)]="model.process_sheet_no" #process_sheet_no="ngModel">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label for="customer" class="col-sm-4">Customer</label>
+                                        <div class="col-sm-8 text-left">
+                                            <input type="text" class="form-control form-control-sm" 
+                                                placeholder="Customer" name="customer"
+                                                [(ngModel)]="model.customer" #customer="ngModel">
+                                        </div>
+                                    </div>
+
+
+  <!-- Our Assy.Ref.No -->
+  <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !our_assy_ref_no.valid }">
+    <label for="our_assy_ref_no" class="col-sm-4 required">Our Assy.Ref.No *</label>
+    <div class="col-sm-8 text-left">
+      <input type="text" class="form-control form-control-sm"
+             placeholder="Our Assy.Ref.No" name="our_assy_ref_no"
+             [(ngModel)]="model.our_assy_ref_no"
+             #our_assy_ref_no="ngModel" required>
+      <small *ngIf="f.submitted && !our_assy_ref_no.valid" class="text-danger">
+        Our Assy.Ref.No is required
+      </small>
+    </div>
+  </div>
+
+
+
+                                    <div class="form-group row">
+                                        <label for="contact_person" class="col-sm-4">Contact Person</label>
+                                        <div class="col-sm-8 text-left">
+                                            <input type="text" class="form-control form-control-sm" 
+                                                placeholder="Contact Person" name="contact_person"
+                                                [(ngModel)]="model.contact_person" #contact_person="ngModel">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label for="supplier_plant_approval" class="col-sm-4">Supplier/Plant Approval</label>
+                                        <div class="col-sm-8 text-left">
+                                            <select class="form-select" name="supplier_plant_approval" [(ngModel)]="model.supplier_plant_approval">
+                                                <option *ngFor="let option of yes_no_list" [value]="option.id">
+                                                    {{option.name}}
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label for="cust_engg_approval" class="col-sm-4">Cust.Engg.Approval</label>
+                                        <div class="col-sm-8 text-left">
+                                            <select class="form-select" name="cust_engg_approval" [(ngModel)]="model.cust_engg_approval">
+                                                <option *ngFor="let option of yes_no_list" [value]="option.id">
+                                                    {{option.name}}
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label for="cust_quality_approval" class="col-sm-4">Cust. Quality Approval</label>
+                                        <div class="col-sm-8 text-left">
+                                            <select class="form-select" name="cust_quality_approval" [(ngModel)]="model.cust_quality_approval">
+                                                <option *ngFor="let option of yes_no_list" [value]="option.id">
+                                                    {{option.name}}
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label for="other_approval" class="col-sm-4">Other Approval</label>
+                                        <div class="col-sm-8 text-left">
+                                            <select class="form-select" name="other_approval" [(ngModel)]="model.other_approval">
+                                                <option *ngFor="let option of yes_no_list" [value]="option.id">
+                                                    {{option.name}}
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label for="cust_requirement" class="col-sm-4">Cust.Requirement</label>
+                                        <div class="col-sm-8 text-left">
+                                            <textarea class="form-control form-control-sm" rows="2"
+                                                placeholder="Customer Requirement" name="cust_requirement"
+                                                [(ngModel)]="model.cust_requirement" #cust_requirement="ngModel"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Right Side Fields -->
+                                <div class="col-sm-6">
+                                    <div class="form-group row">
+                                        <label for="document_no" class="col-sm-4">No.</label>
+                                        <div class="col-sm-8 text-left">
+                                            <input type="text" class="form-control form-control-sm" 
+                                                placeholder="Auto Generated" name="document_no"
+                                                [(ngModel)]="model.document_no" #document_no="ngModel" >
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label for="primary" class="col-sm-4">Primary</label>
+                                        <div class="col-sm-8 text-left">
+                                            <input type="checkbox" class="form-check-input" name="primary"
+                                                [(ngModel)]="model.primary" #primary="ngModel">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label for="document_date" class="col-sm-4">Document Date</label>
+                                        <div class="col-sm-8 text-left">
+                                            <input type="date" class="form-control form-control-sm" 
+                                                name="document_date" [(ngModel)]="model.document_date"
+                                                #document_date="ngModel">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label for="plan_type" class="col-sm-4">Plan Type</label>
+                                        <div class="col-sm-8 text-left">
+                                            <select class="form-select" name="plan_type" [(ngModel)]="model.plan_type">
+                                                <option value="">Select Plan Type</option>
+                                                <option *ngFor="let type of plan_type_list" [value]="type.id">
+                                                    {{type.name}}
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !revision_no.valid }">
+                                        <label for="revision_no" class="col-sm-4 required">Revision No *</label>
+                                        <div class="col-sm-8 text-left">
+                                            <input type="text" class="form-control form-control-sm" 
+                                                placeholder="Revision No" name="revision_no"
+                                                [(ngModel)]="model.revision_no" #revision_no="ngModel" required>
+                                            <small *ngIf="f.submitted && !revision_no.valid" class="text-danger">
+                                                Revision No is required
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !revision_date.valid }">
+                                        <label for="revision_date" class="col-sm-4 required">Revision Date *</label>
+                                        <div class="col-sm-8 text-left">
+                                            <input type="date" class="form-control form-control-sm" 
+                                                name="revision_date" [(ngModel)]="model.revision_date"
+                                                #revision_date="ngModel" required>
+                                            <small *ngIf="f.submitted && !revision_date.valid" class="text-danger">
+                                                Revision Date is required
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                 <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !supplier_id.valid }">
+  <label for="supplier_id" class="col-sm-4 required">Supplier</label>
+  <div class="col-sm-8 text-left">
+    <div class="input-container input-group">
+      <input type="hidden" placeholder="Supplier" name="supplier_id"
+             [(ngModel)]="model.supplier_id" #supplier_id="ngModel" required>
+      <input #searchInput type="text" placeholder="Search..."
+             class="form-control form-control-sm"
+             (keydown)="onKeyDown($event, 'supplier')" 
+             [value]="model.supplier?.name || ''"
+             (focus)="toggleSearchIcon(true)" 
+             (blur)="toggleSearchIcon(false)"
+             [disabled]="is_disabled">
+      <button type="button" class="btn btn-outline-primary search-icon"
+              [class.active]="searchIconActive" 
+              (click)="openAddModal('supplier')"
+              [disabled]="is_disabled">
+        <i class="feather icon-search"></i>
+      </button>
+    </div>
+    <small *ngIf="f.submitted && !supplier_id.valid" class="text-danger">
+      Supplier is required
+    </small>
+  </div>
+</div>
+<div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !customer_assy_ref_no.valid }">
+  <label for="customer_assy_ref_no" class="col-sm-4 required">Customer Assy.Ref.No *</label>
+  <div class="col-sm-8 text-left">
+    <input type="text"
+           class="form-control form-control-sm"
+           placeholder="Customer Assy.Ref.No"
+           name="customer_assy_ref_no"
+           [(ngModel)]="model.customer_assy_ref_no"
+           #customer_assy_ref_no="ngModel"
+           required>
+    <small *ngIf="f.submitted && !customer_assy_ref_no.valid" class="text-danger">
+      Customer Assy.Ref.No is required
+    </small>
+  </div>
+</div>
+
+
+                                    <div class="form-group row">
+                                        <label for="phone" class="col-sm-4">Phone</label>
+                                        <div class="col-sm-8 text-left">
+                                            <input type="text" class="form-control form-control-sm" 
+                                                placeholder="Phone" name="phone"
+                                                [(ngModel)]="model.phone" #phone="ngModel">
+                                        </div>
+                                    </div>
+
+   <!-- Approval Date (1) -->
+  <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !approval_date1.valid }">
+    <label for="approval_date1" class="col-sm-4 required">Approval Date (1) *</label>
+    <div class="col-sm-8 text-left">
+      <input type="date" class="form-control form-control-sm"
+             name="approval_date1"
+             [(ngModel)]="model.approval_date1"
+             #approval_date1="ngModel" required>
+      <small *ngIf="f.submitted && !approval_date1.valid" class="text-danger">
+        Approval Date (1) is required
+      </small>
+    </div>
+  </div>
+
+  <!-- Approval Date (2) -->
+  <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !approval_date2.valid }">
+    <label for="approval_date2" class="col-sm-4 required">Approval Date (2) *</label>
+    <div class="col-sm-8 text-left">
+      <input type="date" class="form-control form-control-sm"
+             name="approval_date2"
+             [(ngModel)]="model.approval_date2"
+             #approval_date2="ngModel" required>
+      <small *ngIf="f.submitted && !approval_date2.valid" class="text-danger">
+        Approval Date (2) is required
+      </small>
+    </div>
+  </div>
+
+  <!-- Approval Date (3) -->
+  <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !approval_date3.valid }">
+    <label for="approval_date3" class="col-sm-4 required">Approval Date (3) *</label>
+    <div class="col-sm-8 text-left">
+      <input type="date" class="form-control form-control-sm"
+             name="approval_date3"
+             [(ngModel)]="model.approval_date3"
+             #approval_date3="ngModel" required>
+      <small *ngIf="f.submitted && !approval_date3.valid" class="text-danger">
+        Approval Date (3) is required
+      </small>
+    </div>
+  </div>
+
+  <!-- Approval Date (4) -->
+  <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !approval_date4.valid }">
+    <label for="approval_date4" class="col-sm-4 required">Approval Date (4) *</label>
+    <div class="col-sm-8 text-left">
+      <input type="date" class="form-control form-control-sm"
+             name="approval_date4"
+             [(ngModel)]="model.approval_date4"
+             #approval_date4="ngModel" required>
+      <small *ngIf="f.submitted && !approval_date4.valid" class="text-danger">
+        Approval Date (4) is required
+      </small>
+    </div>
+  </div>
+
+
+
+
+                                    <div class="form-group row">
+                                        <label for="core_team" class="col-sm-4">Core Team</label>
+                                        <div class="col-sm-8 text-left">
+                                            <input type="text" class="form-control form-control-sm" 
+                                                placeholder="Core Team" name="core_team"
+                                                [(ngModel)]="model.core_team" #core_team="ngModel">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label for="active" class="col-sm-4">Active</label>
+                                        <div class="col-sm-8 text-left">
+                                            <input type="checkbox" class="form-check-input" name="active"
+                                                [(ngModel)]="model.active" #active="ngModel">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tabs Section -->
+                               <div class="col-sm-12 mb-3">
+                                <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+                                    <li class="nav-item" [ngbNavItem]="1">
+    <a class="nav-link" ngbNavLink>Parameters</a>
+    <ng-template ngbNavContent>
+        <div class="col-sm-12 row item_contents">
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <tr>
+                        <th>#</th>
+                        <th>Operation/Sequence</th>
+                        <th>Operation ID</th>
+                        <th>Description</th>
+                        <th>Sequence</th>
+                        <th>Param Type</th>
+                        <th>Product Char. *</th>
+                        <th>Specifications *</th>
+                        <th>Process Char. *</th>
+                        <th>Process Spec. *</th>
+                        <th>First Article QC</th>
+                        <th>Line QC</th>
+                        <th>In-Process QC</th>
+                        <th>Final/Inward QC</th>
+                        <th>Machine Setup</th>
+                        <th>Dimension Entry</th>
+                        <th>Mandatory</th>
+                        <th>Inspection Plan</th>
+                        <th>Unit</th>
+                        <th>Instrument Type</th>
+                        <th>Instrument Item</th>
+                        <th>Instrument Name</th>
+                        <th>Serial No</th>
+                        <th>Ok/Not Ok</th>
+                        <th>Normal Value</th>
+                        <th>Max Value</th>
+                        <th>Min Value</th>
+                        <th>Control Method</th>
+                        <th>Freq. Type</th>
+                        <th>Freq. Value</th>
+                        <th>Sample Qty</th>
+                        <th>Machine No</th>
+                        <th>Reaction Plan</th>
+                        <th>Corr. Action</th>
+                        <th>Reference Std.</th>
+                        <th>Accepted Std.</th>
+                        <th>Material Std.</th>
+                        <th>Other Specification</th>
+                    </tr>
+
+                    <ng-container *ngIf="model.parameters?.length > 0">
+                        <tr *ngFor="let param of model.parameters; let i = index">
+                            <th scope="row">{{ i + 1 }}</th>
+                            
+                            <!-- Operation/Sequence -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.operation_sequence"
+                                       name="operation_sequence_{{i}}">
+                            </td>
+                            
+                            <!-- Operation ID -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.operation_id"
+                                       name="operation_id_{{i}}">
+                            </td>
+                            
+                            <!-- Description -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.operation_desc"
+                                       name="operation_desc_{{i}}">
+                            </td>
+                            
+                            <!-- Sequence -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.sequence"
+                                       name="sequence_{{i}}">
+                            </td>
+                            
+                            <!-- Param Type -->
+                            <td style="min-width: 150px;">
+                                <select class="form-select" name="param_type_{{i}}" [(ngModel)]="param.param_type">
+                                    <option value="">Select Type</option>
+                                    <option *ngFor="let type of param_type_list" [value]="type.id">
+                                        {{type.name}}
+                                    </option>
+                                </select>
+                            </td>
+                            
+                            <!-- Product Char. * -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.product_char"
+                                       name="product_char_{{i}}">
+                            </td>
+                            
+                            <!-- Specifications * -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.specifications"
+                                       name="specifications_{{i}}">
+                            </td>
+                            
+                            <!-- Process Char. * -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.process_char"
+                                       name="process_char_{{i}}">
+                            </td>
+                            
+                            <!-- Process Spec. * -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.process_spec"
+                                       name="process_spec_{{i}}">
+                            </td>
+                            
+                            <!-- First Article QC -->
+                            <td class="text-center">
+                                <input type="checkbox"  class="form-check-input small-checkbox" 
+                                       [(ngModel)]="param.first_article_qc"
+                                       name="first_article_qc_{{i}}">
+                            </td>
+                            
+                            <!-- Line QC -->
+                            <td class="text-center">
+                                <input type="checkbox"  class="form-check-input small-checkbox" 
+                                       [(ngModel)]="param.line_qc"
+                                       name="line_qc_{{i}}">
+                            </td>
+                            
+                            <!-- In-Process QC -->
+                            <td class="text-center">
+                                <input type="checkbox"  class="form-check-input small-checkbox" 
+                                       [(ngModel)]="param.in_process_qc"
+                                       name="in_process_qc_{{i}}">
+                            </td>
+                            
+                            <!-- Final/Inward QC -->
+                            <td class="text-center">
+                                <input type="checkbox"  class="form-check-input small-checkbox" 
+                                       [(ngModel)]="param.final_inward_qc"
+                                       name="final_inward_qc_{{i}}">
+                            </td>
+                            
+                            <!-- Machine Setup -->
+                            <td class="text-center">
+                                <input type="checkbox"  class="form-check-input small-checkbox" 
+                                       [(ngModel)]="param.machine_setup"
+                                       name="machine_setup_{{i}}">
+                            </td>
+                            
+                            <!-- Dimension Entry -->
+                            <td class="text-center">
+                                <input type="checkbox"  class="form-check-input small-checkbox" 
+                                       [(ngModel)]="param.dimension_entry"
+                                       name="dimension_entry_{{i}}">
+                            </td>
+                            
+                            <!-- Mandatory -->
+                            <td class="text-center">
+                                <input type="checkbox"  class="form-check-input small-checkbox" 
+                                       [(ngModel)]="param.mandatory"
+                                       name="mandatory_{{i}}">
+                            </td>
+                            
+                            <!-- Inspection Plan -->
+                            <td style="min-width: 150px;">
+                                <select class="form-select" name="inspection_plan_{{i}}" [(ngModel)]="param.inspection_plan">
+                                    <option value="">Select Plan</option>
+                                    <option *ngFor="let plan of inspection_plan_list" [value]="plan.id">
+                                        {{plan.name}}
+                                    </option>
+                                </select>
+                            </td>
+                            
+                            <!-- Unit -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.unit"
+                                       name="unit_{{i}}">
+                            </td>
+                            
+                            <!-- Instrument Type -->
+                            <td style="min-width: 150px;">
+                                <select class="form-select" name="instrument_type_{{i}}" [(ngModel)]="param.instrument_type">
+                                    <option value="">Select Type</option>
+                                    <option *ngFor="let type of instrument_type_list" [value]="type.id">
+                                        {{type.name}}
+                                    </option>
+                                </select>
+                            </td>
+                            
+                            <!-- Instrument Item -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.instrument_item"
+                                       name="instrument_item_{{i}}">
+                            </td>
+                            
+                            <!-- Instrument Name -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.instrument_name"
+                                       name="instrument_name_{{i}}">
+                            </td>
+                            
+                            <!-- Serial No -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.serial_no"
+                                       name="serial_no_{{i}}">
+                            </td>
+                            
+                            <!-- Ok/Not Ok -->
+                            <td class="text-center">
+                                <input type="checkbox"  class="form-check-input small-checkbox" 
+                                       [(ngModel)]="param.ok_not_ok"
+                                       name="ok_not_ok_{{i}}">
+                            </td>
+                            
+                            <!-- Normal Value -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.normal_value"
+                                       name="normal_value_{{i}}">
+                            </td>
+                            
+                            <!-- Max Value -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.max_value"
+                                       name="max_value_{{i}}">
+                            </td>
+                            
+                            <!-- Min Value -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.min_value"
+                                       name="min_value_{{i}}">
+                            </td>
+                            
+                            <!-- Control Method -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.control_method"
+                                       name="control_method_{{i}}">
+                            </td>
+                            
+                            <!-- Freq. Type -->
+                            <td style="min-width: 150px;">
+                                <select class="form-select" name="freq_type_{{i}}" [(ngModel)]="param.freq_type">
+                                    <option value="">Select Frequency</option>
+                                    <option *ngFor="let freq of freq_type_list" [value]="freq.id">
+                                        {{freq.name}}
+                                    </option>
+                                </select>
+                            </td>
+                            
+                            <!-- Freq. Value -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.freq_value"
+                                       name="freq_value_{{i}}">
+                            </td>
+                            
+                            <!-- Sample Qty -->
+                            <td>
+                                <input type="number" class="border_none text-right" 
+                                       [(ngModel)]="param.sample_qty"
+                                       name="sample_qty_{{i}}"
+                                       step="0.01">
+                            </td>
+                            
+                            <!-- Machine No -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.machine_no"
+                                       name="machine_no_{{i}}">
+                            </td>
+                            
+                            <!-- Reaction Plan -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.reaction_plan"
+                                       name="reaction_plan_{{i}}">
+                            </td>
+                            
+                            <!-- Corr. Action -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.corr_action"
+                                       name="corr_action_{{i}}">
+                            </td>
+                            
+                            <!-- Reference Std. -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.reference_std"
+                                       name="reference_std_{{i}}">
+                            </td>
+                            
+                            <!-- Accepted Std. -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.accepted_std"
+                                       name="accepted_std_{{i}}">
+                            </td>
+                            
+                            <!-- Material Std. -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.material_std"
+                                       name="material_std_{{i}}">
+                            </td>
+                            
+                            <!-- Other Specification -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="param.other_specification"
+                                       name="other_specification_{{i}}">
+                            </td>
+                        </tr>
+                    </ng-container>
+                    
+                    <tr *ngFor="let i of emptyRows; let last = last">
+                        <th>&nbsp;</th>
+                        <td *ngFor="let j of [].constructor(37)">&nbsp;</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </ng-template>
+</li>
+
+                      <!-----Sampling Table-->
+                                  <li class="nav-item" [ngbNavItem]="2">
+    <a class="nav-link" ngbNavLink>Sampling Table</a>
+    <ng-template ngbNavContent>
+        <div class="col-sm-12 row item_contents">
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <tr>
+                        <th>#</th>
+                        <th>Lot size from</th>
+                        <th>Lot size to</th>
+                        <th>Sample Quantity</th>
+                        <th>Rejection Name</th>
+                        <th>Notes</th>
+                    </tr>
+
+                    <ng-container *ngIf="model.sampling_tables?.length > 0">
+                        <tr *ngFor="let sample of model.sampling_tables; let i = index">
+                            <th scope="row">{{ i + 1 }}</th>
+                            
+                            <!-- Lot size from -->
+                            <td style="max-width: 180px;">
+                                <div class="input-group">
+                                    <input type="number" placeholder="From" class="border_none"
+                                           [(ngModel)]="sample.lot_size_from"
+                                           name="lot_size_from_{{i}}"
+                                           (keydown)="onKeyDown($event, 'lot_size', i)"
+                                           (focus)="toggleSearchIcon(true)"
+                                           (blur)="toggleSearchIcon(false)">
+                                    <button type="button" class="btn btn-outline-primary search-icon"
+                                            [class.active]="searchIconActive"
+                                            (click)="openAddModal('lot_size', i)">
+                                        <i class="feather icon-search"></i>
+                                    </button>
+                                </div>
+                            </td>
+                            
+                            <!-- Lot size to -->
+                            <td>
+                                <input type="number" class="border_none text-right" 
+                                       [(ngModel)]="sample.lot_size_to"
+                                       name="lot_size_to_{{i}}">
+                            </td>
+                            
+                            <!-- Sample Quantity -->
+                            <td>
+                                <input type="number" class="border_none text-right" 
+                                       [(ngModel)]="sample.sample_quantity"
+                                       name="sample_quantity_{{i}}">
+                            </td>
+                            
+                            <!-- Rejection Name -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="sample.rejection_name"
+                                       name="rejection_name_{{i}}">
+                            </td>
+                            
+                            <!-- Notes -->
+                            <td>
+                                <input type="text" class="border_none" 
+                                       [(ngModel)]="sample.notes"
+                                       name="notes_{{i}}">
+                            </td>
+                        </tr>
+                    </ng-container>
+                    
+                    <tr *ngFor="let i of emptyRows; let last = last">
+                        <th>&nbsp;</th>
+                        <td *ngFor="let j of [].constructor(5)">&nbsp;</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </ng-template>
+</li>
+
+                              <!-----Attachments-->
+                                    <li class="nav-item" [ngbNavItem]="3">
+                                          <a class="nav-link" ngbNavLink>Attachments</a>
+                                    <ng-template ngbNavContent>
+                                            <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+                                                [attachData]="model.attachments_list"></app-attachments>
+
+                                        </ng-template>
+                                    </li>
+                                </ul>
+                                <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                            </div>
+
+                            <!-- Footer Section -->
+                            <div class="form-group col-sm-12 row mb-3">
+                                <!-- Left Side Footer -->
+                                <div class="col-sm-6">
+                                    <div class="form-group row">
+                                        <label for="prepared_by" class="col-sm-4">Prepared By</label>
+                                        <div class="col-sm-8 text-left">
+                                             <select class="form-select " placeholder="Prepared By"
+                          name="prepared_by" [(ngModel)]="model.prepared_by"
+                          #prepared_by="ngModel">
+                          <option *ngFor="let items of sales_emp_list" [value]="items.id">{{
+                            items.name }}</option>
+                        </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="remarks" class="col-sm-4">Remarks</label>
+                                        <div class="col-sm-8 text-left">
+                                            <textarea class="form-control form-control-sm" rows="2"
+                                                placeholder="Remarks" name="remarks"
+                                                [(ngModel)]="model.remarks" #remarks="ngModel"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Right Side Footer -->
+                                <div class="col-sm-6">
+                                    <div class="form-group row">
+                                        <label for="approved_by" class="col-sm-4">Approved By</label>
+                                        <div class="col-sm-8 text-left">
+                                            <select class="form-select" name="approved_by" [(ngModel)]="model.approved_by">
+                                                <option value="">Select Approved By</option>
+                                                <option *ngFor="let emp of sales_emp_list" [value]="emp.id">
+                                                    {{emp.name}}
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form Submission -->
+                            <div class="form-group row">
+                                <div class="col-sm-12 text-center">
+                                    <button [disabled]="loading" class="btn btn-sm btn-primary">
+                                        {{btnName}} 
+                                        <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-secondary" (click)="cancel()">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </app-card>
+    </div>
+</div>

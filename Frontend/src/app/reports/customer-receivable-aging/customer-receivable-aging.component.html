@@ -1,0 +1,290 @@
+<div class="row">
+  <div class="col-xl-12">
+    <app-card [cardTitle]="title" [options]="false" blockClass="p-0">
+      <div class="po-register-container">
+        <div class="container" style="padding-left:50px;margin-top: 20px;">
+          <form (ngSubmit)="applyFilters()">
+            <div class="row">
+              <!-- Business Partner Section -->
+              <div class="form-group col-sm-6">
+                <label class="form-label small fw-bold d-block">Business Partner (Customer)</label>
+                <div class="d-flex align-items-center mb-1">
+                  <div class="input-container input-group flex-grow-1">
+                    <input type="text" class="form-control form-control-sm" [(ngModel)]="model.businessPartnerCode"
+                      name="businessPartnerCode" placeholder="Select Customer" readonly />
+                    <input type="hidden" class="form-control form-control-sm" [(ngModel)]="model.businessPartnerID"
+                      name="businessPartnerID" readonly />
+                    <button type="button" class="btn btn-outline-primary btn-sm"
+                      (click)="openAddModal('businessPartner')">
+                      <i class="feather icon-search"></i>
+                    </button>
+                  </div>
+                </div>
+                <small *ngIf="model.businessPartnerName" class="text-muted small">
+                  {{ model.businessPartnerName }}
+                </small>
+                <div class="selected-items-container border rounded p-2 mt-1 bg-light"
+                  style="min-height: 60px; max-height: 120px; overflow-y: auto;">
+                  <div *ngFor="let partner of selectedPartners"
+                    class="selected-item d-flex justify-content-between align-items-center p-1 mb-1 bg-white rounded border">
+                    <span class="selected-item-text flex-grow-1" style="font-size: 0.875rem; line-height: 1.2;">
+                      <strong>{{ partner.code }}</strong> - {{ partner.name }}
+                    </span>
+                    <button type="button" class="btn btn-sm btn-outline-danger border-0 p-0 ms-2 flex-shrink-0"
+                      style="width: 18px; height: 18px; font-size: 0.7rem; line-height: 1;"
+                      (click)="removePartner(partner)" title="Remove">
+                      ×
+                    </button>
+                  </div>
+                  <div *ngIf="selectedPartners.length === 0" class="text-muted small text-center py-2">
+                    No business partners selected
+                  </div>
+                </div>
+              </div>
+            </div>
+   <div class="form-group col-sm-2">
+                <label class="form-label small fw-bold">Branch</label>
+                <select class="form-select form-control-sm" [(ngModel)]="model.branch_showroom_id" name="branch_showroom_id">
+                  <option value="">All Branches</option>
+                  <option *ngFor="let branch of branchshowroom_list" [value]="branch.id">
+                    {{ branch.name }}
+                  </option>
+                </select>
+              </div>
+
+              <!-- NEW: Sales Employee Search Input -->
+              <div class="form-group col-sm-2">
+                <label class="form-label small fw-bold">Sales Employee</label>
+                <div class="input-container input-group">
+                  <input type="hidden" placeholder="Sales Employee" name="sales_emp_id"
+                    [(ngModel)]="model.sales_emp_id" #sales_emp_id="ngModel" />
+                  <input #salesEmpSearchInput type="text" placeholder="Search Sales Employee..."
+                    class="form-control form-control-sm"
+                    (keydown)="onKeyDown($event, 'sales_emp')"
+                    [value]="model.sales_emp?.name"
+                    (focus)="toggleSearchIcon(true)"
+                    (blur)="toggleSearchIcon(false)"
+                    readonly />
+                    <button type="button" class="btn btn-outline-secondary btn-sm cancel-icon" *ngIf="model.sales_emp"
+                      (click)="clearSalesEmp(); $event.stopPropagation()">
+                      <i class="feather icon-x"></i>
+                    </button>
+                  <button type="button" class="btn btn-outline-primary btn-sm search-icon"
+                    [class.active]="searchIconActive"
+                    (click)="openAddModal('sales_emp')">
+                    <i class="feather icon-search"></i>
+                  </button>
+                </div>
+              </div>
+            
+            <!-- Aging Date and Interval Section -->
+            <div class="row">
+              <div class="form-group col-sm-12 mb-3">
+                <div class="row align-items-end">
+                  <div class="form-group col-sm-2">
+                    <label class="form-label small fw-bold">Aging Date</label>
+                    <input type="date" class="form-control form-control-sm" [(ngModel)]="model.agingDate"
+                      name="agingDate" (ngModelChange)="changeItems(model)" />
+                  </div>
+                  <div class="form-group col-sm-4">
+                    <label class="form-label small fw-bold">Interval</label>
+                    <div class="d-flex align-items-center">
+                      <select class="form-select form-select-sm me-2" [(ngModel)]="model.intervalType"
+                        name="intervalType" style="width: 80px;">
+                        <option value="Days">Days</option>
+                        <option value="Months">Months</option>
+                      </select>
+                      <div class="d-flex gap-1">
+                        <input type="text" *ngFor="let val of model.intervals; let i = index" appFormatOnBlur
+                          class="form-control form-control-sm text-center" style="width: 60px;"
+                          [(ngModel)]="model.intervals[i]" [ngModelOptions]="{ standalone: true }"
+                          [name]="'interval' + i" [id]="'interval' + i" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Date Filters -->
+            <div class="row g-2 mb-2">
+              <div class="form-group col-sm-2">
+                <label for="dateType" class="form-label small fw-bold">Date Type</label>
+                <select id="dateType" name="dateType" class="form-select form-control-sm" [(ngModel)]="model.dateType">
+                  <option value="posting_date">Posting Date</option>
+                  <option value="due_date">Due Date</option>
+                  <option value="invoice_date">Document Date</option>
+                </select>
+              </div>
+              <div class="form-group col-sm-2">
+                <label for="fromDate" class="form-label small fw-bold">From Date</label>
+                <input id="fromDate" type="date" name="fromDate" class="form-control form-control-sm"
+                  [(ngModel)]="model.fromDate" />
+              </div>
+              <div class="form-group col-sm-2">
+                <label for="toDate" class="form-label small fw-bold">To Date</label>
+                <input id="toDate" type="date" name="toDate" class="form-control form-control-sm"
+                  [(ngModel)]="model.toDate" />
+              </div>
+              <div class="form-group col-sm-2">
+                <div class="form-group col-sm-12">&nbsp;</div>
+                <button type="submit" class="btn btn-sm btn-primary">Apply Filters</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-responsive" style="margin:10px;" *ngIf="enableFlg">
+          <div class="actions1" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+            <div>
+              <button class="btn btn-primary btn-sm" (click)="exportToExcel()">Export to Excel</button>
+              <button class="btn btn-primary btn-sm" (click)="printPreview()">Print Preview</button>
+              <button class="btn btn-primary btn-sm" (click)="exportToPDF()">PDF</button>
+            </div>
+            <div *ngIf="auditData.length > 0">
+              <span>Show </span>
+              <select [(ngModel)]="itemsPerPage" (change)="changePageSize($event)">
+                <option *ngFor="let option of itemsPerPageOptions" [value]="option">{{ option }}</option>
+              </select>
+              <span> per page</span>
+            </div>
+          </div>
+          <div id="auditTable">
+            <div class="table-responsive">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>S.No</th>
+                    <th>Sales Executive Name</th>
+                    <th>Customer Name</th>
+                    <th>Customer Order No</th>
+                    <th>Invoice No</th>
+                    <th>Document Date</th>
+                    <th>Debit Amount</th>
+                    <!-- <th>Incoming Doc No</th> -->
+                    <th>Collected Amount</th>
+                    <th>Credit Amount <br/>(All Docs)</th>
+                    <th>Closing Balance</th>
+                    <th>No of Days</th>
+                    <th *ngFor="let header of agingHeaders">{{ header.label }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ng-container *ngFor="let customer of pagedAuditData; let customerIndex = index">
+                    <!-- Customer Header Row -->
+                    <tr class="table-primary fw-bold">
+                      <td>
+                        <span class="caret" (click)="toggleExpand(customer)"
+                          [ngClass]="customer.showChildren ? 'caret-down' : 'caret'"></span>
+                        {{ customer.customer_code }}
+                      </td>
+                      <td>{{ getCustomerSalesExecs(customer) }}</td>
+                      <td colspan="4">{{ customer.customer_name }}</td>
+                      <td class="text-end"><strong class="text-debit-green">{{ customer.totals.debit_amount | numberFormat }}</strong>
+                      </td>
+                      <!-- <td></td> -->
+                      <td class="text-end"><strong>{{ customer.totals.collected_amount | numberFormat }}</strong></td>
+                      <td class="text-end"><strong class="text-credit-red">{{ customer.totals.credit_amount | numberFormat }}</strong>
+                      </td>
+                      <td class="text-end"><strong>{{ customer.totals.closing_balance | numberFormat }}</strong></td>
+                      <td></td>
+                      <td [attr.colspan]="agingHeaders.length"></td>
+                    </tr>
+                
+                    <!-- Document Rows (combined, chronological, no type grouping) -->
+                    <ng-container *ngIf="customer.showChildren">
+                
+                      <!-- Single Opening Balance row for the customer -->
+                      <tr class="table-secondary">
+                        <td colspan="2"></td>
+                        <td colspan="4" class="text-end text-muted"><em>Opening Balance</em></td>
+                        <td class="text-end"><strong>{{ customer.opening_balance | numberFormat }}</strong></td>
+                        <!-- <td class="text-end">
+                          {{ customer.opening_incoming_no }}
+                          <button *ngIf="customer.opening_incoming_no" type="button" class="btn btn-sm btn-link-warning btn-eye"
+                            (click)="viewIncomingPayment({incoming_payment_id: customer.opening_incoming_payment_id}); $event.stopPropagation()">
+                            <i class="fas fa-eye text-right"></i>
+                          </button>
+                        </td> -->
+                        <td class="text-end">{{ customer.opening_balance_collected | numberFormat }}</td>
+                        <td class="text-end">0.00</td>
+                        <td class="text-end"><strong>{{ customer.opening_closing_balance | numberFormat }}</strong></td>
+                        <td></td> <!-- No of Days -->
+                        <td [attr.colspan]="agingHeaders.length"></td>
+                      </tr>
+                
+                      <tr *ngFor="let doc of customer.documents; let docIndex = index">
+                        <td>{{ docIndex + 1 }}</td>
+                        <td>{{ doc.SalesPerson }}</td>
+                        <td>{{ customer.customer_name }}</td>
+                        <td>{{ doc.customer_order_no }}</td>
+                        <td>
+                          {{ getDocPrefix(doc.type) }}{{ getDocPrefix(doc.type) ? '-' : '' }}{{ doc.doc_no }}
+                          <button *ngIf="doc.doc_no && doc.doc_id" type="button" class="btn btn-sm btn-link-warning btn-eye"
+                            (click)="viewItem(doc); $event.stopPropagation()">
+                            <i class="fas fa-eye text-right"></i>
+                          </button>
+                        </td>
+                        <td>{{ doc.doc_date | dateFormat }}</td>
+                        <td class="text-end text-debit-green">{{ doc.debit_amount | numberFormat }}</td>
+                        <!-- <td class="text-end">
+                          {{ doc.incoming_no }}
+                          <button *ngIf="doc.incoming_no" type="button" class="btn btn-sm btn-link-warning btn-eye"
+                            (click)="viewIncomingPayment(doc); $event.stopPropagation()">
+                            <i class="fas fa-eye text-right"></i>
+                          </button>
+                        </td> -->
+                        <td class="text-end">{{ doc.collected_amount | numberFormat }}</td>
+                        <td class="text-end text-credit-red">{{ doc.credit_amount | numberFormat }}</td>
+                        <td class="text-end">{{ doc.closing_balance | numberFormat }}</td>
+                        <td class="text-end">{{ doc.no_of_days }}</td>
+                        <td class="text-end">{{ doc.aging_1 | numberFormat }}</td>
+                        <td class="text-end">{{ doc.aging_2 | numberFormat }}</td>
+                        <td class="text-end">{{ doc.aging_3 | numberFormat }}</td>
+                        <td class="text-end">{{ doc.aging_4 | numberFormat }}</td>
+                        <td class="text-end">{{ doc.aging_5 | numberFormat }}</td>
+                      </tr>
+                    </ng-container>
+                  </ng-container>
+                  <tr *ngIf="auditData.length == 0">
+                    <td colspan="16" class="text-center p-3">Data not available.</td>
+                  </tr>
+                </tbody>
+                <tfoot *ngIf="auditData.length > 0">
+                  <tr class="grand-total-row">
+                    <td colspan="2" class="fw-bold">Grand Total</td>
+                    <td colspan="4"></td>
+                    <td class="text-end fw-bold text-debit-green">{{ getGrandTotals().debit_amount | numberFormat }}</td>
+                    <!-- <td></td> -->
+                    <td class="text-end fw-bold">{{ getGrandTotals().collected_amount | numberFormat }}</td>
+                    <td class="text-end fw-bold text-credit-red">{{ getGrandTotals().credit_amount | numberFormat }}</td>
+                    <td class="text-end fw-bold">{{ getGrandTotals().closing_balance | numberFormat }}</td>
+                    <td></td>
+                    <td [attr.colspan]="agingHeaders.length"></td>
+                  </tr>
+                </tfoot>
+                </table>
+            </div>
+          </div>
+
+          <div class="actions1 text-right">
+            <button class="btn btn-sm btn-primary" (click)="expandAll()">Expand All</button>
+            <button class="btn btn-sm btn-secondary" (click)="collapseAll()">Collapse All</button>
+          </div>
+          <!-- pagination controls, centered -->
+          <div class="d-flex justify-content-center align-items-center mt-2" *ngIf="auditData.length > 0">
+            <button type="button" class="btn btn-sm btn-primary" (click)="firstPage()"
+              [disabled]="currentPage === 1">First</button>
+            <button type="button" class="btn btn-sm btn-primary mx-1" (click)="prevPage()"
+              [disabled]="currentPage === 1">Previous</button>
+            <span class="mx-2">Page {{ currentPage }} of {{ totalPages() }}</span>
+            <button type="button" class="btn btn-sm btn-primary mx-1" (click)="nextPage()"
+              [disabled]="totalPages() === 0 || currentPage === totalPages()">Next</button>
+            <button type="button" class="btn btn-sm btn-primary" (click)="lastPage()"
+              [disabled]="totalPages() === 0 || currentPage === totalPages()">Last</button>
+          </div>
+        </div>
+      </div>
+    </app-card>
+  </div>
+</div>

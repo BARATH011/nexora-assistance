@@ -1,0 +1,555 @@
+<!-- <app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()"> -->
+<div class="row">
+    <div class="col-xl-12">
+
+        <app-card [cardTitle]="title" [options]="false" [iconButtonConfig]="iconButtonConfig" #contentToDisplay
+            blockClass="p-0">
+            <div><!-- <img id="bgImg" src="assets/images/homebg1.jpg"> (contextmenu)="onMainRightClick($event)" -->
+
+                <div class="container" #printContent>
+                    <div class="form">
+                        <!-- <div class="logo"><img src="assets/images/logo6.png" height="77px" width="150px" alt="Logo" /><span> </span></div> -->
+                        <h2> </h2>
+
+                        <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+                            <div class="row col-sm-12">
+
+                               <div class="form-group row col-sm-6">
+                                        <label for="year" class="col-sm-6 required">Period Selection</label>
+                                        <div class="col-sm-6">
+                                          <select
+                                            class="form-select"
+                                            name="year"
+                                            [(ngModel)]="selectedYear"
+                                            [required]="!editMode"
+                                            [disabled]="isYearDisabled"
+                                            #year="ngModel">
+                                            <option disabled value="">-- Select Year --</option>
+                                            <option *ngFor="let y of year_list" [ngValue]="y">{{ y }}</option>
+                                          </select>
+                                          <small *ngIf="!editMode && year.invalid && year.touched" class="text-danger">
+                                            Year is required
+                                          </small>
+                                        </div>
+                                      </div>
+
+
+
+
+                            </div>
+                            <div class="col-sm-12 mb-3">
+
+
+                                <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+                                    <li class="nav-item" [ngbNavItem]="1">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Sales</a>
+
+
+                                        <ng-template ngbNavContent>
+                                                      <!-- Inner Tabs (General / Tax) -->
+                                                              <ul ngbNav #innerNavSales="ngbNav" class="nav nav-tabs mt-2">
+                                                                <li [ngbNavItem]="1">
+                                                                  <a ngbNavLink>General</a>
+                                                                  <ng-template ngbNavContent>
+
+
+                                                                      <div class="row col-sm-12">
+
+                                <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !account_revise.valid }">
+  <label for="account_revise" class="col-sm-6 ">Accounts Receivable</label>
+  <div class="col-sm-6 text-left">
+    <input
+      type="hidden"
+      name="account_revise"
+      [(ngModel)]="model.account_revise"
+      #account_revise="ngModel"
+
+      class="form-control form-control-sm">
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="openAccountReviseModal()">...</button>
+    <!-- <small *ngIf="f.submitted && !account_revise.valid" class="text-danger">Account Revise is required</small> -->
+  </div>
+</div>
+
+<div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !permitChange.valid }">
+  <div class="col-sm-6 text-left">
+    <input
+      type="checkbox"
+      name="permitChange"
+      [(ngModel)]="model.permitChange"
+      #permitChange="ngModel"
+      class="form-check-input me-2">
+  </div>
+  <label for="permitChange" class="col-sm-6 ">Permit Change of Control Accounts</label>
+</div>
+
+<div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !defaultCustomer.valid }">
+  <label for="defaultCustomer" class="col-sm-6 ">Default Customer for A/R Invoice and Payment</label>
+  <div class="col-sm-6 text-left">
+    <input
+      type="text"
+      name="defaultCustomer"
+      [(ngModel)]="model.defaultCustomer"
+      #defaultCustomer="ngModel"
+
+      class="form-control form-control-sm">
+    <!-- <small *ngIf="f.submitted && !defaultCustomer.valid" class="text-danger">Default Customer is required</small> -->
+  </div>
+</div>
+
+
+
+
+                            </div>
+
+                                                                    <!-- Sales > General Content -->
+                                                                   <div class=" col-sm-12 row item_contents">
+
+                                                                                    <div class="table-responsive">
+                                                                                        <table class="table table-bordered">
+                                                                                            <tr>
+                                                                                                <th>#</th>
+
+                                                                                                <th>Type of Account</th>
+                                                                                                <th>Account Code</th>
+                                                                                                <th>Account Name</th>
+
+
+
+
+                                                                                            </tr>
+                                                                                            <tr *ngFor="let item of model.sales; let i = index"
+                                                                                                [ngClass]="{ 'highlight': item.is_selected}">
+                                                                                                <th >
+                                                                                                    {{ i + 1 }}</th>
+                                                                                                <!-- <td></td> -->
+
+
+                                                                                                       <td>{{ item.account_type }}</td>
+
+                                                                                                        <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.account_type_id">
+                                                                                                            <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.type_id">
+
+
+                                                                                                    <!-- <input type="text" class="border_none" [value]="item.item_no" (input)="onInputChange($event, i, 'item_no')" (keydown.enter)="addInput(item)"> -->
+
+                                                                                                <td><div class="input-group">
+                                                                                                       <td style="width: 100%; max-width: 100px;">{{ item.account_no}}</td>
+
+
+                                                                                                            <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.gl_account_id">
+                                                                                                       <button type="button"
+
+                                                                                                        class="btn btn-outline-primary search-icon"
+                                                                                                        [class.active]="searchIconActive"
+                                                                                                       (click)="openAddModal('sales', i)"><i
+                                                                                                            class="feather icon-search"></i></button>
+                                                                                                    </div></td>
+                                                                                                <td>{{ item.account_name}}</td>
+                                                                                            </tr>
+                                                                                            <!-- <tr *ngFor="let i of emptyRows; let last = last">
+                                                                                                <th>&nbsp;</th>
+                                                                                                <td>&nbsp;</td>
+                                                                                                <td>&nbsp;</td>
+                                                                                                <td>&nbsp;</td>
+
+
+                                                                                            </tr> -->
+
+
+                                                                                        </table>
+
+                                                                                    </div>
+
+                                                                                </div>
+                                                                  </ng-template>
+                                                                </li>
+
+                                                                <li [ngbNavItem]="2">
+                                                                  <a ngbNavLink>Tax</a>
+                                                                  <ng-template ngbNavContent>
+                                                                    <!-- Sales > Tax Content -->
+                                                                    <div class="p-3">
+                                                                      <p>Tax configuration for Sales goes here...</p>
+                                                                    </div>
+                                                                  </ng-template>
+                                                                </li>
+                                                              </ul>
+
+                                                              <div [ngbNavOutlet]="innerNavSales" class="mt-3"></div>
+                                        </ng-template>
+                                    </li>
+                                    <li class="nav-item" [ngbNavItem]="2">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Purchasing</a>
+                                         <ng-template ngbNavContent>
+
+                                            <div class=" col-sm-12 row item_contents">
+
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <tr>
+                                                            <th>#</th>
+
+                                                            <th>Type of Account</th>
+                                                            <th>Account Code</th>
+                                                            <th>Account Name</th>
+
+
+
+
+                                                        </tr>
+                                                        <tr *ngFor="let item of model.purchasing; let i = index"
+                                                            [ngClass]="{ 'highlight': item.is_selected}">
+                                                            <th >
+                                                                {{ i + 1 }}</th>
+                                                            <!-- <td></td> -->
+                                                            <td>{{ item.account_type }}</td>
+
+                                                                                                        <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.account_type_id">
+                                                                                                            <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.type_id">
+
+
+                                                                                                    <!-- <input type="text" class="border_none" [value]="item.item_no" (input)="onInputChange($event, i, 'item_no')" (keydown.enter)="addInput(item)"> -->
+
+                                                                                                <td><div class="input-group">
+                                                                                                         <td style="width: 100%; max-width: 100px;">{{ item.account_no}}</td>
+
+
+                                                                                                            <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.gl_account_id">
+                                                                                                       <button type="button"
+                                                                                                        class="btn btn-outline-primary search-icon"
+                                                                                                        [class.active]="searchIconActive"
+                                                                                                       (click)="openAddModal('purchasing', i)"><i
+                                                                                                            class="feather icon-search"></i></button>
+                                                                                                    </div></td>
+                                                                                                <td>{{ item.account_name}}</td>
+                                                        </tr>
+                                                        <!-- <tr *ngFor="let i of emptyRows; let last = last">
+                                                            <th>&nbsp;</th>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+
+
+                                                        </tr> -->
+
+
+                                                    </table>
+
+                                                </div>
+
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                    <li class="nav-item" [ngbNavItem]="3">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">General</a>
+                                         <ng-template ngbNavContent>
+
+                                            <div class=" col-sm-12 row item_contents">
+
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <tr>
+                                                            <th>#</th>
+
+                                                            <th>Type of Account</th>
+                                                            <th>Account Code</th>
+                                                            <th>Account Name</th>
+
+
+
+
+                                                        </tr>
+                                                        <tr *ngFor="let item of model.general; let i = index"
+                                                            [ngClass]="{ 'highlight': item.is_selected}">
+                                                            <th scope="row" (click)="toggleItemsSelected($event, item)"
+                                                                (contextmenu)="onRightClick($event, item, 'items', i)">
+                                                                {{ i + 1 }}</th>
+                                                            <!-- <td></td> -->
+
+                                                                      <td>{{ item.account_type }}</td>
+
+                                                                                                        <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.account_type_id">
+                                                                                                            <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.type_id">
+
+
+                                                                                                    <!-- <input type="text" class="border_none" [value]="item.item_no" (input)="onInputChange($event, i, 'item_no')" (keydown.enter)="addInput(item)"> -->
+
+                                                                                                <td><div class="input-group">
+                                                                                                         <td style="width: 100%; max-width: 100px;">{{ item.account_no}}</td>
+
+
+                                                                                                            <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.gl_account_id">
+                                                                                                       <button type="button"
+                                                                                                        class="btn btn-outline-primary search-icon"
+                                                                                                        [class.active]="searchIconActive"
+                                                                                                       (click)="openAddModal('general', i)"><i
+                                                                                                            class="feather icon-search"></i></button>
+                                                                                                    </div></td>
+                                                                                                <td>{{ item.account_name}}</td>
+                                                        </tr>
+                                                        <!-- <tr *ngFor="let i of emptyRows; let last = last">
+                                                            <th>&nbsp;</th>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+
+
+                                                        </tr> -->
+
+
+                                                    </table>
+
+                                                </div>
+
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                     <li class="nav-item" [ngbNavItem]="4">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Inventory</a>
+                                         <ng-template ngbNavContent>
+
+                                            <div class=" col-sm-12 row item_contents">
+
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <tr>
+                                                            <th>#</th>
+
+                                                            <th>Type of Account</th>
+                                                            <th>Account Code</th>
+                                                            <th>Account Name</th>
+
+
+
+
+                                                        </tr>
+                                                        <tr *ngFor="let item of model.inventory; let i = index"
+                                                            [ngClass]="{ 'highlight': item.is_selected}">
+                                                            <th scope="row" (click)="toggleItemsSelected($event, item)"
+                                                                (contextmenu)="onRightClick($event, item, 'items', i)">
+                                                                {{ i + 1 }}</th>
+                                                            <!-- <td></td> -->
+                                                            <td>{{ item.account_type }}</td>
+
+                                                                                                        <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.account_type_id">
+                                                                                                            <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.type_id">
+
+
+                                                                                                    <!-- <input type="text" class="border_none" [value]="item.item_no" (input)="onInputChange($event, i, 'item_no')" (keydown.enter)="addInput(item)"> -->
+
+                                                                                                <td><div class="input-group">
+                                                                                                        <td style="width: 100%; max-width: 100px;">{{ item.account_no}}</td>
+
+
+                                                                                                            <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.gl_account_id">
+                                                                                                       <button type="button"
+                                                                                                        class="btn btn-outline-primary search-icon"
+                                                                                                        [class.active]="searchIconActive"
+                                                                                                       (click)="openAddModal('inventory', i)"><i
+                                                                                                            class="feather icon-search"></i></button>
+                                                                                                    </div></td>
+                                                                                                <td>{{ item.account_name}}</td>
+                                                        </tr>
+                                                        <!-- <tr *ngFor="let i of emptyRows; let last = last">
+                                                            <th>&nbsp;</th>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+
+
+                                                        </tr> -->
+
+
+                                                    </table>
+
+                                                </div>
+
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                     <li class="nav-item" [ngbNavItem]="5">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Resources</a>
+                                         <ng-template ngbNavContent>
+
+                                            <div class=" col-sm-12 row item_contents">
+
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <tr>
+                                                            <th>#</th>
+
+                                                            <th>Type of Account</th>
+                                                            <th>Account Code</th>
+                                                            <th>Account Name</th>
+
+
+
+
+                                                        </tr>
+                                                        <tr *ngFor="let item of model.resources; let i = index"
+                                                            [ngClass]="{ 'highlight': item.is_selected}">
+                                                            <th scope="row" (click)="toggleItemsSelected($event, item)"
+                                                                (contextmenu)="onRightClick($event, item, 'items', i)">
+                                                                {{ i + 1 }}</th>
+                                                            <!-- <td></td> -->
+
+                                                                     <td>{{ item.account_type }}</td>
+
+                                                                                                        <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.account_type_id">
+                                                                                                            <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.type_id">
+
+
+                                                                                                    <!-- <input type="text" class="border_none" [value]="item.item_no" (input)="onInputChange($event, i, 'item_no')" (keydown.enter)="addInput(item)"> -->
+
+                                                                                                <td><div class="input-group">
+                                                                                                        <td style="width: 100%; max-width: 100px;">{{ item.account_no}}</td>
+
+
+                                                                                                            <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.gl_account_id">
+                                                                                                       <button type="button"
+                                                                                                        class="btn btn-outline-primary search-icon"
+                                                                                                        [class.active]="searchIconActive"
+                                                                                                        (click)="openAddModal('resources', i)"><i
+                                                                                                            class="feather icon-search"></i></button>
+                                                                                                    </div></td>
+                                                                                                <td>{{ item.account_name}}</td>
+                                                        </tr>
+                                                        <!-- <tr *ngFor="let i of emptyRows; let last = last">
+                                                            <th>&nbsp;</th>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+
+
+                                                        </tr> -->
+
+
+                                                    </table>
+
+                                                </div>
+
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                     <li class="nav-item" [ngbNavItem]="6">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">WIP Mapping</a>
+                                         <ng-template ngbNavContent>
+
+                                            <div class=" col-sm-12 row item_contents">
+
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <tr>
+                                                            <th>#</th>
+
+                                                            <th>Type of Account</th>
+                                                            <th>Account Code</th>
+                                                            <th>Account Name</th>
+
+
+
+
+                                                        </tr>
+                                                        <tr *ngFor="let item of model.wipmapping; let i = index"
+                                                            [ngClass]="{ 'highlight': item.is_selected}">
+                                                            <th scope="row" (click)="toggleItemsSelected($event, item)"
+                                                                (contextmenu)="onRightClick($event, item, 'items', i)">
+                                                                {{ i + 1 }}</th>
+                                                            <!-- <td></td> -->
+                                                             <td>{{ item.account_type }}</td>
+
+                                                                                                        <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.account_type_id">
+                                                                                                            <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.type_id">
+
+
+                                                                                                    <!-- <input type="text" class="border_none" [value]="item.item_no" (input)="onInputChange($event, i, 'item_no')" (keydown.enter)="addInput(item)"> -->
+
+                                                                                                <td><div class="input-group">
+                                                                                                        <td style="width: 100%; max-width: 100px;">{{ item.account_no}}</td>
+
+
+                                                                                                            <input type="hidden" class="border_none "
+                                                                                                            [value]="item?.gl_account_id">
+                                                                                                       <button type="button"
+                                                                                                        class="btn btn-outline-primary search-icon"
+                                                                                                        [class.active]="searchIconActive"
+                                                                                                         (click)="openAddModal('wipmapping', i)"><i
+                                                                                                            class="feather icon-search"></i></button>
+                                                                                                    </div></td>
+                                                                                                <td>{{ item.account_name}}</td>
+                                                        </tr>
+                                                        <!-- <tr *ngFor="let i of emptyRows; let last = last">
+                                                            <th>&nbsp;</th>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+                                                            <td>&nbsp;</td>
+
+
+                                                        </tr> -->
+
+
+                                                    </table>
+
+                                                </div>
+
+                                            </div>
+                                        </ng-template>
+                                    </li>
+
+                                </ul>
+                                <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                            </div>
+
+
+                            <div class="form-group row">
+                                <div class="col-sm-2 text-left">
+                                    <button [disabled]="loading" class="btn btn-sm btn-primary">Save
+                                        <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                                    <button type="button" [disabled]="loading" class="btn btn-sm btn-danger">Cancel
+                                        <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                                </div>
+                                <!-- <div class="col-sm-10 text-right">
+
+                                    <button type="button" [disabled]="loading" class="btn btn-sm btn-primary"
+                                        (click)="openAddModal('work_order')"> Work Orders Details<i
+                                            class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+
+                                </div> -->
+
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+
+        </app-card>
+    </div>
+</div>
+<!-- </app-modal> -->
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

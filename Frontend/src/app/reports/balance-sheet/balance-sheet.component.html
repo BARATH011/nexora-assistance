@@ -1,0 +1,153 @@
+<div class="row" >
+    <div class="col-xl-12">
+
+        <app-card [cardTitle]="title" [options]="false" blockClass="p-0">
+
+
+            <div class="po-register-container">
+                <app-report-filter (filterChanged)="onFilterChanged($event)"></app-report-filter>
+                <!-- <div class="actions">
+            <button (click)="exportToExcel()">Export to Excel</button>
+            <button (click)="print()">Print</button>
+          </div> -->
+                <div class="table-responsive" *ngIf="enableFlg">
+                    <div class="container" style="padding-left:50px;margin-top: 20px;">
+                        <div class="form-group  col-sm-2">
+                            <label for="endDate">Level</label>
+                            <select id="cost_center" class="form-select form-control-sm" (change)="changeLevel($event)">
+
+                                <option *ngFor="let level of level_list" [value]="level">{{ level }}</option>
+                            </select>
+                        </div>
+                    </div>
+                   
+                    <div class="table-responsive" style="padding:5px 50px;">
+                       
+                          
+                        <table class="table table-bordered">
+                            <thead>
+                              <tr>
+                                <th>#</th>
+                                <th>Account Name</th>
+                                <th>Balance</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <ng-container *ngFor="let item of dataList; let i = index">
+                                <!-- Level 1 -->
+                                <tr>
+                                  <td class="level-1">{{ i + 1 }}</td>
+                                  <td class="level-1">
+                                    <b><span class="caret" (click)="toggleExpand(item)"
+                                            [ngClass]="item.showChildren ? 'caret caret-down' : 'caret'"></span></b>
+                                    {{ item.account_name }}
+                                  </td>
+                                  <td class="level-1">{{ item.total_balance || 0   | number: '1.3-3' }}</td>
+                                </tr>
+                          
+                                <!-- Level 2 - Children of Level 1 -->
+                                <ng-container *ngIf="item.children && item.children.length">
+                                  <ng-container *ngFor="let level2 of item.children; let last2 = last">
+                                    <tr>
+                                      <td></td>
+                                      <td class="level-2">
+                                        <b><span class="caret" (click)="toggleExpand(level2)"
+                                                [ngClass]="level2.showChildren ? 'caret caret-down' : 'caret'"></span></b>
+                                        {{ level2.account_name }}
+                                      </td>
+                                      <td>{{ level2.total_balance || 0  | number: '1.3-3' }}</td>
+                                    </tr>
+                          
+                                    <!-- Level 3 - Children of Level 2 -->
+                                    <ng-container *ngIf="level2.children && level2.children.length">
+                                      <ng-container *ngFor="let level3 of level2.children; let last3 = last">
+                                        <tr>
+                                          <td></td>
+                                          <td class="level-3">
+                                            <b><span class="caret" (click)="toggleExpand(level3)"
+                                                    [ngClass]="level3.showChildren ? 'caret caret-down' : 'caret'"></span></b>
+                                            {{ level3.account_name }}
+                                          </td>
+                                          <td>{{ level3.total_balance || 0  | number: '1.3-3'}}</td>
+                                        </tr>
+                          
+                                        <!-- Level 4 - Children of Level 3 -->
+                                        <ng-container *ngIf="level3.children && level3.children.length">
+                                          <ng-container *ngFor="let level4 of level3.children; let last4 = last">
+                                            <tr>
+                                              <td></td>
+                                              <td class="level-4">
+                                                <b><span class="caret" (click)="toggleExpand(level4)"
+                                                        [ngClass]="level4.showChildren ? 'caret caret-down' : 'caret'"></span></b>
+                                                {{ level4.account_name }}
+                                              </td>
+                                              <td>{{ level4.total_balance || 0  | number: '1.3-3' }}</td>
+                                            </tr>
+                          
+                                            <!-- Level 5 - Children of Level 4 -->
+                                            <ng-container *ngIf="level4.children && level4.children.length">
+                                              <ng-container *ngFor="let level5 of level4.children; let last5 = last">
+                                                <tr>
+                                                  <td></td>
+                                                  <td class="level-5">
+                                                    {{ level5.account_name }}
+                                                  </td>
+                                                  <td>{{ level5.total_balance || 0   | number: '1.3-3'}}</td>
+                                                </tr>
+                          
+                                                <!-- Level 5 Total (only display on last item) -->
+                                                <tr *ngIf="last5">
+                                                  <td colspan="2" class="text-end"><b>Total {{ level4.account_name }}</b></td>
+                                                  <td><b>{{ getTotalBalanceForLevel(level4.children)  | number: '1.3-3' }}</b></td>
+                                                </tr>
+                                              </ng-container>
+                                            </ng-container>
+                          
+                                            <!-- Level 4 Total (only display on last item) -->
+                                            <tr *ngIf="last4">
+                                              <td colspan="2" class="text-end"><b>Total {{ level3.account_name }}</b></td>
+                                              <td><b>{{ getTotalBalanceForLevel(level3.children)  | number: '1.3-3' }}</b></td>
+                                            </tr>
+                                          </ng-container>
+                                        </ng-container>
+                          
+                                        <!-- Level 3 Total (only display on last item) -->
+                                        <tr *ngIf="last3">
+                                          <td colspan="2" class="text-end"><b>Total {{ level2.account_name }}</b></td>
+                                          <td><b>{{ getTotalBalanceForLevel(level2.children)  | number: '1.3-3' }}</b></td>
+                                        </tr>
+                                      </ng-container>
+                                    </ng-container>
+                          
+                                    <!-- Level 2 Total (only display on last item) -->
+                                    <tr *ngIf="last2">
+                                      <td colspan="2" class="text-end"><b>Total {{ item.account_name }}</b></td>
+                                      <td><b>{{ getTotalBalanceForLevel(item.children)  | number: '1.3-3' }}</b></td>
+                                    </tr>
+                                  </ng-container>
+                                </ng-container>
+                              </ng-container>
+                          
+                              <!-- Grand Total at the End of All Levels -->
+                              <tr>
+                                <td colspan="2" class="text-end"><b>Grand Total</b></td>
+                                <td><b>{{ getGrandTotal()  | number: '1.3-3' }}</b></td>
+                              </tr>
+                            </tbody>
+                          </table>
+                          
+                          
+                    </div>
+
+
+                    <div class="actions1 text-right">   
+                        <!-- <button class="btn btn-sm btn-primary" (click)="expandAll()">Expand</button>
+                        <button class="btn btn-sm btn-secondary" (click)="collapseAll()">Collapse</button> -->
+                        <!-- <button class="btn btn-success" (click)="ok()">OK</button> -->
+                    </div>
+                </div>
+
+            </div>
+        </app-card>
+    </div>
+</div>

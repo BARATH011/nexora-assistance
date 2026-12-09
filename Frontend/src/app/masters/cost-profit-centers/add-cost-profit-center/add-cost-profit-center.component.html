@@ -1,0 +1,148 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+    <!-- 
+    <app-card
+    cardTitle="{{title}}"
+    [options]="false"
+    #contentToDisplay
+    blockClass="p-0"
+    > -->
+    <div>
+
+        <div class="container">
+            <div class="form">
+
+                <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+                    <div class="row  ">
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !cost_type_id.valid }">
+                            <label for="costcenter_type_id" class="col-sm-6 required">Type</label>
+                            <div class="col-sm-6 text-left">
+                                <div class="input-group   ">
+                                    <select class="form-select" placeholder="Cost Type" name="cost_type_id"
+                                        [(ngModel)]="model.cost_type_id" #cost_type_id="ngModel" required>
+                                        <option value="">--select--</option>
+                                        <option *ngFor="let items of  cost_type_list" [value]="items">{{
+                                            items }}</option>
+                                    </select>
+                                    <!-- <button class="btn btn-outline-primary" type="button"
+                                        (click)="openAddCCtypeModal()"><i class="feather icon-plus"></i></button> -->
+                                </div>
+
+                                <small *ngIf="f.submitted && !cost_type_id.valid" class="text-danger">Cost
+                                    Type is required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !cost_head_id.valid }">
+                            <label for="cost_head_id" class="col-sm-6 required">Cost Head</label>
+                            <div class="col-sm-6 text-left">
+                                <div class="input-group   ">
+                                    <input type="hidden" class="form-select" placeholder="cost_head_id" name="cost_head_id"
+                                        [(ngModel)]="model.cost_head_id" #cost_head_id="ngModel" required>
+                                    <input #searchInput type="text" placeholder="Search..."
+                                                class="form-control form-control-sm"
+                                                (keydown)="onKeyDown($event, 'cost_head')"
+                                                [value]="model.cost_head_name" (focus)="toggleSearchIcon(true)"
+                                                (blur)="toggleSearchIcon(false)">
+                                            <button type="button" class="btn btn-outline-primary search-icon"
+                                                [class.active]="searchIconActive"
+                                                (click)="openAddModal('cost_head')"><i
+                                                    class="feather icon-search"></i></button>
+
+                                    <!-- <select class="form-select" placeholder="Dimension" name="cost_head_id"
+                                        [(ngModel)]="model.cost_head_id" #cost_head_id="ngModel" required>
+                                        <option *ngFor="let items of  cost_heads_list" [value]="items.id">{{ items.name
+                                            }}</option>
+                                    </select> -->
+                                    <!-- <button class="btn btn-outline-primary" type="button"
+                                        (click)="openAddLocationeModal()"><i class="feather icon-plus"></i></button> -->
+                                </div>
+
+                                <small *ngIf="f.submitted && !cost_head_id.valid" class="text-danger">Cost Head is
+                                    required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !cost_center_code.valid }">
+                            <label for="cost_center_code" class="col-sm-6 required">Cost Center Code</label>
+
+                            <div class="col-sm-6 text-left">
+                                <input type="text" class="form-control form-control-sm" placeholder="Code"
+                                    name="cost_center_code" [(ngModel)]="model.cost_center_code" #cost_center_code="ngModel"
+                                    required />
+                                <small *ngIf="f.submitted && !cost_center_code.valid" class="text-danger">Cost Center Code is
+                                    required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6" [ngClass]="{ 'has-error': f.submitted && !name.valid }">
+                            <label for="name" class="col-sm-6 required">Description</label>
+                            <div class="col-sm-6 text-left">
+                                <input type="text" class="form-control form-control-sm" placeholder="Description"
+                                    name="name" [(ngModel)]="model.name" #name="ngModel" required />
+                                <small *ngIf="f.submitted && !name.valid" class="text-danger">Description is
+                                    required</small>
+                            </div>
+                        </div>
+
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !sort_code.valid }">
+                            <label for="sort_code" class="col-sm-6 required">Sort Code</label>
+                            <div class="col-sm-6 text-left">
+                                <input type="text" class="form-control form-control-sm" placeholder="Sort Code"
+                                    name="sort_code" [(ngModel)]="model.sort_code" #sort_code="ngModel" required />
+                                <small *ngIf="f.submitted && !sort_code.valid" class="text-danger">Group Code is
+                                    required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !effective_from.valid }">
+                            <label for="effective_from" class="col-sm-6 ">Effective From</label>
+                            <div class="col-sm-6 text-left">
+                                <input type="date" class="form-control form-control-sm" placeholder="Effective From"
+                                    name="effective_from" [(ngModel)]="model.effective_from"
+                                    #effective_from="ngModel" />
+                                <small *ngIf="f.submitted && !effective_from.valid" class="text-danger">Effective From
+                                    is required</small>
+                            </div>
+                        </div>
+                        <!-- <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !effective_to.valid }">
+                            <label for="effective_to" class="col-sm-6 ">Effective To</label>
+                            <div class="col-sm-6 text-left">
+                                <input type="date" class="form-control form-control-sm" placeholder="Effective To"
+                                    name="effective_to" [(ngModel)]="model.effective_to" #effective_to="ngModel" />
+                                <small *ngIf="f.submitted && !effective_to.valid" class="text-danger">Effective To is
+                                    required</small>
+                            </div>
+                        </div> -->
+                       
+
+
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+                            <label for="remarks" class="col-sm-6 ">Status </label>
+                            <div class="col-sm-6 text-left">
+                                <label for="is_active"><input type="checkbox" id="is_active" name="is_active"
+                                        class="form-check-input" [(ngModel)]="model.is_active" #is_active="ngModel" />
+                                    Active
+                                </label>
+
+                                <small *ngIf="f.submitted && !is_active.valid" class="text-danger">Status is
+                                    required</small>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+
+                     
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- </app-card> -->
+
+</app-modal>

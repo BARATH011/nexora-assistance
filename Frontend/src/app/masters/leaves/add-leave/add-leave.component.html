@@ -1,0 +1,223 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+    <!-- <app-card
+    cardTitle="{{title}}"
+    [options]="false"
+    #contentToDisplay
+    blockClass="p-0"
+    > -->
+    <div><!-- <img id="bgImg" src="assets/images/homebg1.jpg"> -->
+        <div class="container">
+            <div class="form">
+                <!-- <div class="logo"><img src="assets/images/logo6.png" height="77px" width="150px" alt="Logo" /><span> </span></div> -->
+                <h2> </h2>
+
+                <form name="form" (ngSubmit)="f.form.valid && saveBranchFormsubmit(f)" #f="ngForm" novalidate>
+                    <div class="col-sm-12 row">
+                        <div class="col-sm-6 row">
+                            <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !code.valid }">
+                                <label for="code" class="col-sm-6 required">Leave Code</label>
+                                <div class="col-sm-6 text-left">
+                                    <input type="text" class="form-control form-control-sm" placeholder="Leave Code"
+                                        name="code" [(ngModel)]="model.code" #code="ngModel" required />
+                                    <small *ngIf="f.submitted && !code.valid" class="text-danger">Leave Code is
+                                        required</small>
+                                </div>
+                            </div>
+                            <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !name.valid }">
+                                <label for="name" class="col-sm-6 required">Leave Name</label>
+                                <div class="col-sm-6 text-left">
+                                    <input type="text" class="form-control form-control-sm" placeholder="Description"
+                                        name="name" [(ngModel)]="model.name" #name="ngModel" required />
+                                    <small *ngIf="f.submitted && !name.valid" class="text-danger">Description is
+                                        required</small>
+                                </div>
+                            </div>
+
+                            <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !total_leaves.valid }">
+                                <label for="total_leaves" class="col-sm-6 required">Total Leaves in Year</label>
+                                <div class="col-sm-6 text-left">
+                                    <input type="text" class="form-control form-control-sm" placeholder="Total Leaves"
+                                        name="total_leaves" [(ngModel)]="model.total_leaves" #total_leaves="ngModel" required />
+                                    <small *ngIf="f.submitted && !total_leaves.valid" class="text-danger">Total Leaves
+                                        is
+                                        required</small>
+                                </div>
+                            </div>
+                            <div class="form-group row"
+                                [ngClass]="{ 'has-error': f.submitted && !is_payable_leave.valid }">
+                                <label for="is_payable_leave" class="col-sm-6 "> </label>
+                                <div class="col-sm-6 text-left">
+                                    <label for="is_payable_leave"><input type="checkbox" id="is_payable_leave"
+                                            name="is_payable_leave" class="form-check-input"
+                                            [(ngModel)]="model.is_payable_leave" #is_payable_leave="ngModel" />
+                                        Payable Leave
+                                    </label>
+
+                                    <small *ngIf="f.submitted && !is_payable_leave.valid" class="text-danger">Payable
+                                        Leave is
+                                        required</small>
+                                </div>
+                            </div>
+
+                            <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+                                <label for="remarks" class="col-sm-6 ">Status </label>
+                                <div class="col-sm-6 text-left">
+                                    <label for="is_active"><input type="checkbox" id="is_active" name="is_active"
+                                            class="form-check-input" [(ngModel)]="model.is_active"
+                                            #is_active="ngModel" />
+                                        Active
+                                    </label>
+
+                                    <small *ngIf="f.submitted && !is_active.valid" class="text-danger">Status is
+                                        required</small>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="min_conti_dur_prob" class="col-sm-6 "></label>
+                                <div class="col-sm-6 text-left">
+
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="min_conti_dur_prob" class="col-sm-6 "></label>
+                                <div class="col-sm-6 text-left">
+
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="min_conti_dur_prob" class="col-sm-6 "></label>
+                                <div class="col-sm-6 text-left">
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 row">
+                            <div class="form-group row"
+                                [ngClass]="{ 'has-error': f.submitted && !max_monthly_apply.valid }">
+                                <label for="max_monthly_apply" class="col-sm-6 required">Max.Monthly Appli.</label>
+                                <div class="col-sm-6 text-left">
+                                    <input type="text" class="form-control form-control-sm"
+                                        placeholder="Max.Monthly Appli." name="max_monthly_apply"
+                                        [(ngModel)]="model.max_monthly_apply" #max_monthly_apply="ngModel" required />
+                                    <small *ngIf="f.submitted && !max_monthly_apply.valid"
+                                        class="text-danger">Max.Monthly Appli. is
+                                        required</small>
+                                </div>
+                            </div>
+                            <div class="form-group row"
+                                [ngClass]="{ 'has-error': f.submitted && !min_continuous.valid }">
+                                <label for="min_continuous" class="col-sm-6 ">Min Continuous.</label>
+                                <div class="col-sm-6 text-left">
+                                    <input type="text" class="form-control form-control-sm"
+                                        placeholder="Min Continuous." name="min_continuous"
+                                        [(ngModel)]="model.min_continuous" #min_continuous="ngModel" />
+                                    <small *ngIf="f.submitted && !min_continuous.valid" class="text-danger">Min
+                                        Continuous. is
+                                        required</small>
+                                </div>
+                            </div>
+                            <div class="form-group row"
+                                [ngClass]="{ 'has-error': f.submitted && !max_continuous.valid }">
+                                <label for="max_continuous" class="col-sm-6 ">Max Continuous.</label>
+                                <div class="col-sm-6 text-left">
+                                    <input type="text" class="form-control form-control-sm"
+                                        placeholder="Max Continuous." name="max_continuous"
+                                        [(ngModel)]="model.max_continuous" #max_continuous="ngModel" />
+                                    <small *ngIf="f.submitted && !max_continuous.valid" class="text-danger">Max
+                                        Continuous. is
+                                        required</small>
+                                </div>
+                            </div>
+                            <div class="form-group row"
+                                [ngClass]="{ 'has-error': f.submitted && !min_conti_dur_prob.valid }">
+                                <label for="min_conti_dur_prob" class="col-sm-6 ">Min Conti.Dur.Prob.</label>
+                                <div class="col-sm-6 text-left">
+                                    <input type="text" class="form-control form-control-sm"
+                                        placeholder="Min Conti.Dur.Prob." name="min_conti_dur_prob"
+                                        [(ngModel)]="model.min_conti_dur_prob" #min_conti_dur_prob="ngModel" />
+                                    <small *ngIf="f.submitted && !min_conti_dur_prob.valid" class="text-danger">Min
+                                        Conti.Dur.Prob. is
+                                        required</small>
+                                </div>
+                            </div>
+                            <div class="form-group row"
+                                [ngClass]="{ 'has-error': f.submitted && !max_conti_dur_prob.valid }">
+                                <label for="max_conti_dur_prob" class="col-sm-6 ">Max Conti.Dur.Prob.</label>
+                                <div class="col-sm-6 text-left">
+                                    <input type="text" class="form-control form-control-sm"
+                                        placeholder="Max Conti.Dur.Prob." name="max_conti_dur_prob"
+                                        [(ngModel)]="model.max_conti_dur_prob" #max_conti_dur_prob="ngModel" />
+                                    <small *ngIf="f.submitted && !max_conti_dur_prob.valid" class="text-danger">Max
+                                        Conti.Dur.Prob. is
+                                        required</small>
+                                </div>
+                            </div>
+                            <div class="form-group row"
+                                [ngClass]="{ 'has-error': f.submitted && !effective_from.valid }">
+                                <label for="effective_from" class="col-sm-6 ">Effective From.</label>
+                                <div class="col-sm-6 text-left">
+                                    <input type="date" class="form-control form-control-sm" placeholder="Effective From"
+                                        name="effective_from" [(ngModel)]="model.effective_from"
+                                        #effective_from="ngModel" />
+                                    <small *ngIf="f.submitted && !effective_from.valid" class="text-danger">Effective
+                                        From is
+                                        required</small>
+                                </div>
+                            </div>
+                            <div class="form-group row"
+                                [ngClass]="{ 'has-error': f.submitted && !is_carry_fwd_nextyear.valid }">
+                                <label for="is_carry_fwd_nextyear" class="col-sm-6 "></label>
+                                <div class="col-sm-6 text-left">
+                                    <label for="is_carry_fwd_nextyear"><input type="checkbox" id="is_carry_fwd_nextyear"
+                                            name="is_carry_fwd_nextyear" class="form-check-input"
+                                            [(ngModel)]="model.is_carry_fwd_nextyear"
+                                            #is_carry_fwd_nextyear="ngModel" />
+                                        Carry Forward to Next Year
+                                    </label>
+
+                                    <small *ngIf="f.submitted && !is_carry_fwd_nextyear.valid" class="text-danger">Carry
+                                        Forward Next year is
+                                        required</small>
+                                </div>
+                            </div>
+                            <div class="form-group row"
+                                [ngClass]="{ 'has-error': f.submitted && !max_leave_carry_fwd.valid }">
+                                <label for="max_leave_carry_fwd" class="col-sm-6 ">Max.Leave for Carry Fwd.</label>
+                                <div class="col-sm-6 text-left">
+                                    <input type="text" class="form-control form-control-sm"
+                                        placeholder="Max.Leave for Carry Fwd" name="max_leave_carry_fwd"
+                                        [(ngModel)]="model.max_leave_carry_fwd" #max_leave_carry_fwd="ngModel"
+                                        [disabled]="!model.is_carry_fwd_nextyear"
+                                        [required]="model.is_carry_fwd_nextyear" />
+                                    <small
+                                        *ngIf="f.submitted && model.is_carry_fwd_nextyear && !max_leave_carry_fwd.valid"
+                                        class="text-danger">
+                                        Max.Leave for Carry Fwd is
+                                        required</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !remarks.valid }">
+                        <label for="remarks" class="col-sm-2 required">Remarks</label>
+                        <div class="col-sm-8 text-left">
+                            <textarea type="text" class="form-control form-control-sm" placeholder="Remarks"
+                                name="remarks" [(ngModel)]="model.remarks" #remarks="ngModel" required></textarea>
+                            <small *ngIf="f.submitted && !remarks.valid" class="text-danger">Remarks is
+                                required</small>
+                        </div>
+                    </div>
+                    <!-- <div class="form-group row">
+                        <div class="col-sm-12 text-center">
+                          <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                        </div>
+                        
+                      </div> -->
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- </app-card> -->
+</app-modal>

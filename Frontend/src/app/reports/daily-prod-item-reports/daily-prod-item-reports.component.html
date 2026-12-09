@@ -1,0 +1,158 @@
+<div class="row" >
+    <div class="col-xl-12">
+
+        <app-card [cardTitle]="title" [options]="false" blockClass="p-0">
+
+
+            <div class="po-register-container">
+                <div class="container" style="padding-left:50px;margin-top: 20px;">
+
+
+                    <form [formGroup]="filterForm" (ngSubmit)="applyFilters(filterForm)">
+                        <div class="row">
+
+                            <!-- Start Date -->
+                            <div class="form-group col-sm-2">
+                                <label for="startDate">Start Date</label>
+                                <input id="startDate" type="date" class="form-control form-control-sm"
+                                    formControlName="startDate" />
+                            </div>
+
+                            <!-- End Date -->
+                            <div class="form-group col-sm-2">
+                                <label for="endDate">End Date</label>
+                                <input id="endDate" type="date" class="form-control form-control-sm"
+                                    formControlName="endDate" />
+                            </div>
+
+                            <!-- Tanker Fleet No -->
+                            <!-- <div class="form-group col-sm-2">
+                                <label for="wo_id" class="required">Spare Parts Item No</label>
+                                <div class="input-container input-group">
+                                    <input type="hidden" placeholder="vehicle_id" name="item_id"
+                                        formControlName="item_id" required>
+                                    <input #searchInput type="text" placeholder="Search..." class="form-control"
+                                        [value]="items?.item_no" />
+                                    <button type="button" class="btn btn-outline-primary search-icon"
+                                        (click)="openAddModal('items')">
+                                        <i class="feather icon-search"></i>
+                                    </button>
+                                </div>
+                            </div> -->
+
+                            <!-- Fuel Type Dropdown -->
+
+
+
+
+                            <!-- <div class="form-group  col-sm-2" >
+                <label for="status">Type:</label>
+                <select id="type" class="form-select form-control-sm" formControlName="type" >
+
+                <option *ngFor="let item of type_list" [value]="item">{{ item }}</option>
+                </select>
+            </div>
+            <div class="form-group  col-sm-2" >
+                <label for="search">Project ID</label>
+                <input id="project_id" class="form-control form-control-sm" formControlName="project_id" placeholder="project_id" />
+            </div> -->
+                            <div class="form-group  col-sm-2">
+                                <div >&nbsp; </div>
+                                <button type="submit" class="btn btn-sm btn-primary">Apply Filters</button>
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+
+                <div class="table-responsive" style="margin:10px;" *ngIf="enableFlg">
+                    <div class="actions">
+                        <button (click)="exportToExcel()" class="btn btn-primary btn-sm">Export to Excel</button>
+                        <button (click)="printPreview()" class="btn btn-primary btn-sm">Print</button>
+                        <button (click)="exportToPDF()" class="btn btn-info btn-sm">PDF</button>
+                    </div>
+                    <div class="actions col-sm-6">
+
+                               {{item_details?.item_no}}  {{item_details?.name}}
+
+                    </div>
+                    <div class="">
+
+                        <app-data-table id="poTable" [headers]="tableHeaders" [tableData]="dataList"></app-data-table>
+                        <!-- <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th class="w-7">Sl.No</th>
+                                    <th *ngFor="let header of tableHeaders">{{ header.display }}</th>
+                                </tr>
+                            </thead>
+                            <tbody *ngFor="let group of groupedLPOData;let i = index;">
+                                <tr *ngFor="let item of group.items;  ">
+                                    <td>
+                                        <div>{{i+1}}</div>
+                                    </td>
+                                    <td *ngFor="let header of tableHeaders">
+                                            <div>{{item[header.key]  }}</div>
+                                    </td>
+                                </tr>
+
+                            </tbody>
+                            <tr *ngIf="groupedLPOData.length==0">
+                                <td colspan="10" class="text-center">Data not available.</td>
+                            </tr>
+
+
+                        </table> -->
+                    </div>
+
+
+                    <div class="actions1 text-right">
+                        <!-- <button class="btn btn-sm btn-primary" (click)="expandAll()">Expand</button>
+                        <button class="btn btn-sm btn-secondary" (click)="collapseAll()">Collapse</button> -->
+                        <!-- <button class="btn btn-success" (click)="ok()">OK</button> -->
+                    </div>
+                </div>
+
+            </div>
+        </app-card>
+    </div>
+</div>
+
+
+
+<div>
+    <div id="printSection" class="hide">
+        <div class="header">
+            <!-- <img [src]="imageUrl" alt="Header Image" class="header-image" /> -->
+            <h2>{{title}} - {{ startDate | date: 'shortDate' }} - {{endDate | date: 'shortDate' }}</h2>
+        </div>
+
+        <table class="report-table" [border]="1">
+            <thead>
+                <tr>
+                    <th>Sl.No</th>
+                    <th *ngFor="let header of tableHeaders">{{ header.display }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let WO of dataList; let i = index;">
+                    <td>
+                        <div *ngIf="i< dataList.length-1">{{i+1}}</div>
+                    </td>
+                    <td *ngFor="let header of tableHeaders">
+
+                        <ng-container *ngIf="header.format === 'dateFormat'; else normalCell">
+                            <div class="text-right">{{WO[header.key] | date: 'shortDate' }}</div>
+                        </ng-container>
+
+                        <ng-template #normalCell>
+                            {{ WO[header.key] }}
+                        </ng-template>
+
+
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

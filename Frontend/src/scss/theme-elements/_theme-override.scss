@@ -1,0 +1,117 @@
+// =============================================================================
+//  CENTRAL THEME — Bootstrap bridge + page shell + dark-mode shell
+// -----------------------------------------------------------------------------
+//  This file owns three things and nothing else:
+//    1. the Bootstrap 5 CSS-variable bridge (so BS components follow the theme)
+//    2. `body` + the page / content wrappers
+//    3. the dark-mode shell overrides
+//
+//  ALL component skinning (buttons, forms, tables, cards, modals, dialogs,
+//  tabs, badges, pagination, alerts, dropdowns, …) lives in
+//  `_theme-components.scss`. Sidebar / header / dashboard / responsive each
+//  have their own dedicated partial. Nothing is duplicated between them.
+// =============================================================================
+
+// ---- 1 · Bootstrap 5 variable bridge --------------------------------------
+:root {
+  --bs-primary:              var(--primary-color);
+  --bs-primary-rgb:          var(--primary-rgb);
+  --bs-secondary:            var(--text-secondary);
+  --bs-success:              var(--success-color);
+  --bs-success-rgb:          var(--success-rgb);
+  --bs-danger:               var(--danger-color);
+  --bs-danger-rgb:           var(--danger-rgb);
+  --bs-warning:              var(--warning-color);
+  --bs-warning-rgb:          var(--warning-rgb);
+  --bs-info:                 var(--info-color);
+  --bs-body-bg:              var(--page-background);
+  --bs-body-color:           var(--text-primary);
+  --bs-border-color:         var(--border-color);
+  --bs-border-radius:        var(--input-radius);
+  --bs-border-radius-sm:     calc(var(--input-radius) - 2px);
+  --bs-border-radius-lg:     var(--card-radius);
+  --bs-link-color:           var(--primary-color);
+  --bs-link-hover-color:     var(--primary-dark);
+  --bs-emphasis-color:       var(--text-primary);
+  --bs-secondary-color:      var(--text-secondary);
+}
+
+// ---- 2 · Base + page shell ----------------------------------------------
+body {
+  background: var(--page-background);
+  color: var(--text-primary);
+  font-family: var(--font-family-base);
+}
+
+.pcoded-main-container { background: var(--page-background); }
+.pcoded-content { padding: 8px 12px 24px; }   // tighter L/R gutters — reclaim page width
+.main-body { margin-top: 50px !important; padding: 4px !important; }
+
+// the header is fixed at var(--header-height) (64px) on desktop; Datta's stock
+// 50px offset leaves the fixed header overlapping the top of the page / tab
+// strip. Clear it exactly on desktop.
+@media (min-width: 992px) {
+  .main-body { margin-top: var(--header-height) !important; }
+  .pcoded-content { padding-top: 6px; }
+}
+
+// page title + breadcrumb block (the crumb itself is skinned in _theme-components)
+.page-header {
+  background: transparent;
+  padding: 10px 0 4px;
+  margin-bottom: 4px;
+}
+.page-header-title h5,
+.page-header .page-block h5 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+// generic stat / KPI icon chip
+.card .stat-icon,
+.card .avtar.avtar-l,
+.card .kpi-icon {
+  border-radius: var(--card-radius);
+  background: var(--primary-soft);
+  color: var(--primary-color);
+}
+
+footer.footer p { color: var(--text-secondary); font-size: 12.5px; }
+
+// ---- 3 · Dark-mode shell (activates on <html data-theme="dark">) ---------
+:root[data-theme="dark"] {
+  body,
+  .pcoded-main-container,
+  .pcoded-content { background: var(--page-background); color: var(--text-primary); }
+
+  .pcoded-header { background: var(--header-background); border-bottom-color: var(--header-border); }
+  .pcoded-navbar { border-right-color: var(--sidebar-border); }
+
+  .card {
+    background: var(--surface-color);
+    border-color: var(--border-color);
+    .card-header,
+    .card-footer { border-color: var(--border-color); }
+  }
+
+  .table { --bs-table-color: var(--text-primary); --bs-table-bg: transparent; }
+  h1, h2, h3, h4, h5, h6 { color: var(--text-primary); }
+  .text-muted { color: var(--text-secondary) !important; }
+
+  .form-control,
+  .form-select {
+    background-color: var(--surface-color);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+  }
+  input[readonly],
+  .form-control[readonly] { background-color: rgba(255, 255, 255, 0.04); }
+  
+    input[type="date"].form-control {
+    background-color: var(--surface-color) !important;
+    color: var(--text-primary) !important;
+    color-scheme: dark;
+  }
+}

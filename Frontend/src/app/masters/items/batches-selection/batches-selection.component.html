@@ -1,0 +1,397 @@
+<!-- <app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+  <div class="container">
+
+
+    <div class="section item_contents">
+      <h4>Rows from Documents</h4>
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Doc. No.</th>
+              <th>Item Number</th>
+              <th>Item Description</th>
+              <th>Whse Code</th>
+              <th>Whse Name</th>
+              <th>Total Needed</th>
+              <th>Total Selected</th>
+              <th>Open Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of documentRows; let i = index" 
+                [ngClass]="{ 'highlight': row?.is_selected }"
+                (click)="toggleSelected($event, row, i)">
+              <td>{{ i + 1 }}</td>
+              <td>{{ row.doc_no }}</td>
+              <td>{{ row.item_no }}</td>
+              <td>{{ row.item_name }}</td>
+              <td>{{ row.warehouse_code }}</td>
+              <td>{{ row.warehouse_name }}</td>
+              <td>{{ row.total_needed }}</td>
+              <td>{{ row.total_selected_qty || 0 }}</td>
+              <td>{{ row.remaining_qty || row.total_needed }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="row col-sm-12 item_contents">
+
+      <div class="col-sm-5">
+        <h5>
+          Available Batches 
+          <small *ngIf="selectedItems1" class="text-muted">
+            ({{ selectedItems1.item_name }})
+          </small>
+        </h5>
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th style="width: 50px;">Select</th>
+                <th>Batch</th>
+                <th>Available Qty</th>
+                <th>Selected Qty</th>
+                <th>Mfr Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let batch of filteredSerialBatch; let i = index">
+                <td class="text-center">
+                  <input type="checkbox" 
+                         [(ngModel)]="batch.isChecked" 
+                         (change)="onCheckboxChange(batch, i)"
+                         [disabled]="!selectedItems1 || (getRemainingNeeded() <= 0 && !batch.isChecked)">
+                </td>
+                <td>{{ batch.batch }}</td>
+                <td>{{ batch.remaining_qty || batch.qty || batch.available_qty || 0 }}</td>
+                <td>
+                  <input type="number" 
+                         class="form-control form-control-sm" 
+                         [(ngModel)]="batch.selected_qty"
+                         (change)="onQuantityChange(batch, i)"
+                         placeholder="Qty"
+                         [disabled]="!batch.isChecked"
+                         min="0"
+                         [max]="batch.remaining_qty || batch.qty || batch.available_qty || 0">
+                </td>
+                <td>{{ batch.mfr_date }}</td>
+              </tr>
+              <tr *ngIf="filteredSerialBatch.length === 0">
+                <td colspan="5" class="text-center text-muted">
+                  {{ selectedItems1 ? 'No batches available for this warehouse' : 'Please select a document row' }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-2" *ngIf="selectedItems1">
+          <span class="badge badge-info">
+            Selected: {{ getCurrentTotalSelected() }} / {{ selectedItems1.total_needed }}
+          </span>
+          <span class="badge badge-warning ml-2" *ngIf="getRemainingNeeded() > 0">
+            Remaining: {{ getRemainingNeeded() }}
+          </span>
+          <span class="badge badge-secondary ml-2">
+            Warehouse: {{ selectedItems1.warehouse_code || 'N/A' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="col-sm-5">
+        <h5>
+          Selected Batches
+          <button class="btn btn-danger btn-sm float-right" 
+                  (click)="removeAllSelectedBatches()" 
+                  *ngIf="selectedSerialBatchList.length > 0">
+            <i class="fas fa-trash"></i> Remove All
+          </button>
+        </h5>
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Batch</th>
+                <th>Available Qty</th>
+                <th>Selected Qty</th>
+                <th>Mfr Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let batch of selectedSerialBatchList; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ batch.batch }}</td>
+                <td>{{ batch.remaining_qty || batch.qty || batch.available_qty || 0 }}</td>
+                <td>{{ batch.selected_qty || 0 }}</td>
+                <td>{{ batch.mfr_date }}</td>
+                <td>
+                  <button class="btn btn-danger btn-sm" 
+                          (click)="removeSelectedBatch(batch, i)">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="selectedSerialBatchList.length === 0">
+                <td colspan="6" class="text-center text-muted">No batches selected</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</app-modal> -->
+
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+  <div class="container-fluid p-3">
+
+    <!-- Rows from Documents Section -->
+    <div class="section mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0 text-secondary" style="font-weight: 600;">
+          <i class="fas fa-file-alt me-2" style="color: #4a6cf7;"></i>Rows from Documents
+        </h5>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span class="badge" style="background: #eef2f7; color: #5a6c7d; font-weight: 500;">
+            {{ documentRows.length }} Item(s)
+          </span>
+          <span class="badge" style="background: #e8f5e9; color: #2e7d32; font-weight: 500;" *ngIf="areAllItemsAllocated()">
+            <i class="fas fa-check-circle"></i> All Allocated
+          </span>
+        </div>
+      </div>
+      
+      <!-- Allocation Progress Bar -->
+      <div class="allocation-progress" style="margin-bottom: 12px;" *ngIf="documentRows.length > 0">
+        <span style="font-size: 0.8rem; color: #5a6c7d; min-width: 60px;">Progress:</span>
+        <div class="progress-bar" style="flex: 1; height: 6px; background: #eef2f7; border-radius: 3px; overflow: hidden;">
+          <div class="progress-fill" 
+               [style.width.%]="getAllocationProgress().percentage"
+               [style.background]="getAllocationProgress().percentage >= 100 ? '#2e7d32' : '#4a6cf7'">
+          </div>
+        </div>
+        <span style="font-size: 0.8rem; color: #5a6c7d; min-width: 50px; text-align: right;">
+          {{ getAllocationProgress().percentage }}%
+        </span>
+      </div>
+      
+      <div class="table-responsive">
+        <table class="table">
+          <thead style="background: #f8f9fc; border-bottom: 2px solid #e9edf4;">
+            <tr>
+              <th style="width: 40px; color: #5a6c7d; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.3px;">#</th>
+              <th style="color: #5a6c7d; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.3px;">Doc. No.</th>
+              <th style="color: #5a6c7d; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.3px;">Item</th>
+              <th style="color: #5a6c7d; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.3px;">Description</th>
+              <th style="color: #5a6c7d; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.3px;">Whse</th>
+              <th style="color: #5a6c7d; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.3px; text-align: center;">Needed</th>
+              <th style="color: #5a6c7d; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.3px; text-align: center;">Selected</th>
+              <th style="color: #5a6c7d; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.3px; text-align: center;">Open</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of documentRows; let i = index" 
+                [ngClass]="{ 'row-selected': row?.is_selected }"
+                (click)="toggleSelected($event, row, i)"
+                style="cursor: pointer; transition: all 0.2s ease;">
+              <td style="color: #8a9aa9; font-weight: 500;">{{ i + 1 }}</td>
+              <td><span style="color: #4a6cf7; font-weight: 500;">{{ row.doc_no }}</span></td>
+              <td><span style="font-weight: 500; color: #2c3e50;">{{ row.item_no }}</span></td>
+              <td style="color: #5a6c7d;">{{ row.item_name }}</td>
+              <td><span style="background: #eef2f7; padding: 2px 10px; border-radius: 12px; font-size: 0.8rem; color: #5a6c7d;">{{ row.warehouse_name }}</span></td>
+              <td style="text-align: center;"><span style="background: #eef2f7; padding: 2px 10px; border-radius: 12px; font-size: 0.8rem; color: #4a6cf7;">{{ row.total_needed }}</span></td>
+              <td style="text-align: center;">
+                <span style="background: #e8f5e9; padding: 2px 10px; border-radius: 12px; font-size: 0.8rem; color: #2e7d32;">
+                  {{ row.total_selected_qty || 0 }}
+                </span>
+              </td>
+              <td style="text-align: center;">
+                <span [style.background]="(row.remaining_qty || row.total_needed) === 0 ? '#e8f5e9' : '#fff3e0'" 
+                      [style.color]="(row.remaining_qty || row.total_needed) === 0 ? '#2e7d32' : '#e65100'"
+                      style="padding: 2px 10px; border-radius: 12px; font-size: 0.8rem;">
+                  {{ row.remaining_qty || row.total_needed }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Batches Selection Section -->
+    <div class="row" style="margin: 0 -8px;">
+      
+      <!-- Available Batches (Left) -->
+      <div class="col-md-6" style="padding: 0 8px;">
+        <div class="card">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="card-title">
+              <i class="fas fa-boxes me-2" style="color: #4a6cf7;"></i>Available Batches
+            </span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <!-- Auto Allocate All Items -->
+              <button class="btn-auto-allocate-all" (click)="autoAllocateAllItems()" 
+                      title="Auto allocate all items (FIFO - Oldest first)"
+                      [disabled]="isAllocatingAll">
+                <i class="fas fa-bolt me-1"></i> 
+                <span *ngIf="!isAllocatingAll">Allocate All</span>
+                <span *ngIf="isAllocatingAll"><i class="fas fa-spinner fa-spin"></i></span>
+              </button>
+              <!-- FEFO All Items -->
+              <button class="btn-auto-allocate-fefo" (click)="autoAllocateAllItemsFEFO()" 
+                      title="Auto allocate all items (FEFO - Soonest expiry first)"
+                      [disabled]="isAllocatingAll">
+                <i class="fas fa-hourglass-start me-1"></i> FEFO All
+              </button>
+              <!-- Single Item Auto Allocate (FIFO) -->
+              <button class="btn-auto-allocate" (click)="autoAllocateBatches()" 
+                      title="Auto allocate selected item (FIFO - Oldest first)">
+                <i class="fas fa-bolt me-1"></i> Auto
+              </button>
+              <!-- Single Item FEFO -->
+              <button class="btn-auto-allocate-secondary" (click)="autoAllocateBatchesFEFO()" 
+                      title="Auto allocate selected item (FEFO - Soonest expiry first)">
+                <i class="fas fa-hourglass-start me-1"></i> FEFO
+              </button>
+              <span *ngIf="selectedItems1" style="font-size: 0.8rem; color: #8a9aa9; font-weight: 400;">
+                {{ selectedItems1.item_name }}
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th style="width: 40px;"></th>
+                    <th>Batch</th>
+                    <th style="text-align: center;">Available</th>
+                    <th style="text-align: center;">Selected</th>
+                    <th>Mfr Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let batch of filteredSerialBatch; let i = index">
+                    <td style="text-align: center;">
+                      <input type="checkbox" 
+                             class="checkbox-custom"
+                             [(ngModel)]="batch.isChecked" 
+                             (change)="onCheckboxChange(batch, i)"
+                             [disabled]="!selectedItems1 || (getRemainingNeeded() <= 0 && !batch.isChecked)">
+                    </td>
+                    <td><span style="font-weight: 500; color: #2c3e50;">{{ batch.batch }}</span></td>
+                    <td style="text-align: center; color: #5a6c7d;">{{ batch.remaining_qty || batch.qty || 0 }}</td>
+                    <td style="text-align: center;">
+                      <input type="number" 
+                             class="qty-input"
+                             [(ngModel)]="batch.selected_qty"
+                             (change)="onQuantityChange(batch, i)"
+                             placeholder="0"
+                             [disabled]="!batch.isChecked"
+                             min="0"
+                             [max]="batch.remaining_qty || batch.qty || 0">
+                    </td>
+                    <td style="color: #8a9aa9; font-size: 0.85rem;">{{ batch.mfr_date | date:'dd/MM/yyyy' }}</td>
+                  </tr>
+                  <tr *ngIf="filteredSerialBatch.length === 0">
+                    <td colspan="5" style="text-align: center; padding: 30px 0; color: #b0bec5;">
+                      <i class="fas fa-inbox" style="font-size: 1.5rem; display: block; margin-bottom: 8px;"></i>
+                      {{ selectedItems1 ? 'No batches available' : 'Select a document row' }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-footer" *ngIf="selectedItems1">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;">
+              <span>
+                <span style="color: #4a6cf7; font-weight: 500;">{{ getCurrentTotalSelected() }}</span>
+                <span style="color: #8a9aa9;"> / {{ selectedItems1.total_needed }}</span>
+              </span>
+              <span *ngIf="getRemainingNeeded() > 0" style="color: #e65100;">
+                <i class="fas fa-clock me-1"></i>{{ getRemainingNeeded() }} remaining
+              </span>
+              <span *ngIf="getRemainingNeeded() <= 0" style="color: #2e7d32;">
+                <i class="fas fa-check-circle me-1"></i>Fully Allocated
+              </span>
+              <span style="color: #8a9aa9;">
+                <i class="fas fa-warehouse me-1"></i>{{ selectedItems1.warehouse_code || 'N/A' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selected Batches (Right) -->
+      <div class="col-md-6" style="padding: 0 8px;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">
+              <i class="fas fa-check-circle me-2" style="color: #2e7d32;"></i>Selected Batches
+            </span>
+            <button class="btn-remove-all" 
+                    (click)="removeAllSelectedBatches()" 
+                    *ngIf="selectedSerialBatchList.length > 0">
+              <i class="fas fa-trash-alt me-1"></i> Clear All
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th style="width: 35px;">#</th>
+                    <th>Batch</th>
+                    <th style="text-align: center;">Available</th>
+                    <th style="text-align: center;">Selected</th>
+                    <th>Mfr Date</th>
+                    <th style="width: 40px;"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let batch of selectedSerialBatchList; let i = index">
+                    <td style="text-align: center; color: #8a9aa9; font-size: 0.85rem;">{{ i + 1 }}</td>
+                    <td><span style="font-weight: 500; color: #2c3e50;">{{ batch.batch }}</span></td>
+                    <td style="text-align: center; color: #5a6c7d;">{{ batch.remaining_qty || batch.qty || 0 }}</td>
+                    <td style="text-align: center; font-weight: 500; color: #4a6cf7;">{{ batch.selected_qty || 0 }}</td>
+                    <td style="color: #8a9aa9; font-size: 0.85rem;">{{ batch.mfr_date | date:'dd/MM/yyyy' }}</td>
+                    <td>
+                      <button class="btn-remove" (click)="removeSelectedBatch(batch, i)" title="Remove">
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr *ngIf="selectedSerialBatchList.length === 0">
+                    <td colspan="6" style="text-align: center; padding: 30px 0; color: #b0bec5;">
+                      <i class="fas fa-empty-set" style="font-size: 1.5rem; display: block; margin-bottom: 8px;"></i>
+                      No batches selected
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-footer" *ngIf="selectedSerialBatchList.length > 0">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;">
+              <span style="color: #4a6cf7; font-weight: 500;">
+                <i class="fas fa-check-circle me-1"></i>{{ getCurrentTotalSelected() }} selected
+              </span>
+              <span style="color: #8a9aa9;">
+                Required: {{ selectedItems1?.total_needed || 0 }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</app-modal>

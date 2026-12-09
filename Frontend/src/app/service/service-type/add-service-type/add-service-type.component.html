@@ -1,0 +1,43 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()"> 
+  <div>
+    <div class="container">
+      <div class="form">
+        <form name="form" (ngSubmit)="f.form.valid && saveServiceTypeFormsubmit(f)" #f="ngForm" novalidate>
+          
+          <!-- Type Code -->
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !type_code.valid }">
+            <label for="type_code" class="col-sm-4 required">Type Code</label>
+            <div class="col-sm-8 text-left">
+              <input type="text" class="form-control form-control-sm" placeholder="Type Code" 
+                name="type_code" [(ngModel)]="model.type_code" #type_code="ngModel" required />
+              <small *ngIf="f.submitted && !type_code.valid" class="text-danger">Type Code is required</small>
+            </div>
+          </div>
+
+          <!-- Service Type Name -->
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !service_type_name.valid }">
+            <label for="service_type_name" class="col-sm-4 required">Contract Type <br/>Name</label>
+            <div class="col-sm-8 text-left">
+              <input type="text" class="form-control form-control-sm" placeholder="Contract Type Name" 
+                name="service_type_name" [(ngModel)]="model.service_type_name" #service_type_name="ngModel" required />
+              <small *ngIf="f.submitted && !service_type_name.valid" class="text-danger">Contract Type Name is required</small>
+            </div>
+          </div>
+
+          <!-- Status (Active Checkbox) -->
+          <div class="form-group row">
+            <label for="is_active" class="col-sm-4">Status</label>
+            <div class="col-sm-8 text-left">
+              <div class="form-check">
+                <input type="checkbox" id="is_active" name="is_active" class="form-check-input"
+                  [checked]="model.is_active == 1" (change)="onCheckboxChange($event)" />
+                <label class="form-check-label" for="is_active">Active</label>
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</app-modal>

@@ -1,0 +1,89 @@
+<div class="faq-page">
+  <div class="faq-header">
+    <span class="faq-header__title">FAQ</span>
+    @if (canAdd) {
+    <button type="button" class="btn btn-primary btn-sm" (click)="openAdd()">Add New</button>
+    }
+  </div>
+
+  @if (accessLoaded && !canList) {
+  <div class="faq-empty">You do not have access to view FAQ.</div>
+  }
+
+  @if (canList) {
+  <div class="faq-body">
+    <h4 class="faq-title">Frequently Asked Questions</h4>
+    <p class="faq-subtitle">Find answers about analytics, permissions, billing, and operational support for your team.
+    </p>
+
+    @if (showForm) {
+    <div class="faq-form">
+      <input type="text" class="form-control mb-2" placeholder="Category (e.g. Sales Enquiry)"
+        [(ngModel)]="form.category" name="category">
+      <input type="text" class="form-control mb-2" placeholder="Question" [(ngModel)]="form.question" name="question">
+      <textarea class="form-control mb-2" rows="4" placeholder="Answer" [(ngModel)]="form.answer"
+        name="answer"></textarea>
+      <div class="d-flex gap-2 justify-content-end">
+        <button type="button" class="btn btn-light btn-sm" (click)="cancel()">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" (click)="save()">
+          {{ editingId !== null ? 'Update' : 'Save' }}
+        </button>
+      </div>
+    </div>
+    }
+
+    <div class="faq-toolbar">
+      <div class="faq-search">
+        <i class="feather icon-search"></i>
+        <input type="text" placeholder="Search for a question..." [(ngModel)]="searchText" name="search">
+      </div>
+
+      <div class="faq-filters">
+        <select class="form-control" [(ngModel)]="selectedCategory" name="categoryFilter">
+          <option value="">All Modules</option>
+          @for (cat of categoryList; track cat) {
+          <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+
+        <select class="form-control" [(ngModel)]="sortOrder" name="sortOrder">
+          <option value="default">Sort: Default</option>
+          <option value="az">Question: A - Z</option>
+          <option value="za">Question: Z - A</option>
+        </select>
+
+        @if (searchText || selectedCategory || sortOrder !== 'default') {
+        <button type="button" class="btn btn-light btn-sm faq-clear-btn" (click)="clearFilters()">Clear</button>
+        }
+      </div>
+    </div>
+
+    @for (item of filteredFaqs; track item.id) {
+    <div class="faq-card">
+      <div class="faq-card__head" (click)="toggle(item)">
+        <span class="faq-card__question">{{ item.question }}</span>
+        <div class="faq-card__actions" (click)="$event.stopPropagation()">
+          @if (item.category) {
+          <span class="faq-badge">{{ item.category }}</span>
+          }
+          @if (canEdit) {
+          <button type="button" class="faq-icon-btn faq-icon-btn--edit" title="Edit" (click)="openEdit(item)">
+            <i class="feather icon-edit-2"></i>
+          </button>
+          <button type="button" class="faq-icon-btn faq-icon-btn--delete" title="Delete" (click)="remove(item)">
+            <i class="feather icon-trash-2"></i>
+          </button>
+          }
+        </div>
+        <i class="feather icon-chevron-down faq-card__chevron" [class.open]="item.open"></i>
+      </div>
+      @if (item.open) {
+      <div class="faq-card__answer">{{ item.answer }}</div>
+      }
+    </div>
+    } @empty {
+    <div class="faq-empty">No questions found.</div>
+    }
+  </div>
+  }
+</div>

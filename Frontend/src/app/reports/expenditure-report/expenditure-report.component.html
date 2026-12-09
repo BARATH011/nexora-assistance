@@ -1,0 +1,237 @@
+<div class="row">
+    <div class="col-xl-12">
+        <app-card [cardTitle]="title" [options]="false" blockClass="p-0">
+            <div class="po-register-container">
+
+                <div class=" row">
+                    <div class="form-group col-sm-2">
+                        <label for="report_type">Report Type:</label>
+                        <select id="report_type" class="form-select form-control-sm" [(ngModel)]="filters.report_type"
+                            (change)="onReportTypeChange($event)">
+                            <option *ngFor="let status of statusList" [value]="status.value">{{ status.label }}</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group col-sm-2">
+                        <label for="startDate">From Date</label>
+                        <input id="startDate" type="date" class="form-control form-control-sm"
+                            [value]="filters.startDate" [disabled]="disabled_flg"
+                            (change)="onStartDateChange($event)" />
+                    </div>
+
+                    <div class="form-group col-sm-2">
+                        <label for="endDate">To Date</label>
+                        <input id="endDate" type="date" class="form-control form-control-sm" [value]="filters.endDate"
+                            [disabled]="disabled_flg" (change)="onEndDateChange($event)" />
+                    </div>
+
+                      <div class="form-group col-sm-2">
+                        <label for="branch_id">Branch</label>
+                        <select id="branch_id" class="form-select form-control-sm" (change)="onBranchChange($event)">
+                            <option value="All">All</option>
+                            <option *ngFor="let branch of branches" [value]="branch.id">{{ branch.name }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group col-sm-2">
+                        <label for="expense_id">Expense Account</label>
+                        <select id="expense_id" class="form-select form-control-sm" (change)="onExpenseChange($event)">
+                            <option value="All">All</option>
+                            <option *ngFor="let expense of expense_accounts" [value]="expense.id">{{ expense.account_name }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- <div class="form-group col-sm-2">
+                        <label for="expense_account">Expense Account</label>
+                        <select id="expense_account" class="form-select form-control-sm"
+                            (change)="onExpenseAccountChange($event)">
+                            <option *ngFor="let acc of expense_accounts" [value]="acc.id">{{ acc.account_name }}
+                            </option>
+                        </select>
+                    </div> -->
+                    <div class="form-group col-sm-2">
+                        <label for="level">Level</label>
+                        <select id="level" class="form-select form-control-sm" (change)="changeLevel($event)">
+                            <option *ngFor="let level of level_list" [value]="level">{{ level }}</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group col-sm-2">
+                        <label>&nbsp;</label>
+                        <div><button type="button" class="btn btn-sm btn-primary" (click)="applyFilters()">Apply</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive" *ngIf="enableFlg">
+                    <!-- <div class="container" style="padding-left:50px;margin-top: 20px;">
+                        <div class="row">
+                            <div class="form-group col-sm-2">
+                                <label for="period">Period</label>
+                                <select id="period" class="form-select form-control-sm"
+                                    (change)="onPeriodChange($any($event).target.value)">
+                                    <option value="monthly">Monthly</option>
+                                    <option value="quarterly">Quarterly</option>
+                                    <option value="half-yearly">Half-Yearly</option>
+                                    <option value="yearly">Yearly</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-sm-2">
+                                <label for="level">Level</label>
+                                <select id="level" class="form-select form-control-sm" (change)="changeLevel($event)">
+                                    <option *ngFor="let level of level_list" [value]="level">{{ level }}</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div> -->
+
+                    <div class="table-responsive" style="padding:5px 50px;">
+                        <table class="table table-bordered" id="poTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Account Name</th>
+                                    <th *ngFor="let month of monthColumns">{{ month }}</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ng-container *ngFor="let item of dataList; let i = index">
+                                    <!-- Level 1 header -->
+                                    <tr>
+                                        <td class="level-1">{{ i + 1 }}</td>
+                                        <td class="level-1">
+                                            <b><span class="caret" (click)="toggleExpand(item)"
+                                                    [ngClass]="item.showChildren ? 'caret caret-down' : 'caret'"></span></b>
+                                            {{ item.account_name }}
+                                        </td>
+                                        <td class="level-1" *ngFor="let month of monthColumns">{{ getMonthValue(item,
+                                            month) | number: '1.3-3' }}</td>
+                                        <td class="level-1">{{ getTotalForItem(item) | number: '1.3-3' }}</td>
+                                    </tr>
+
+                                    <!-- Level 2 -->
+                                    <ng-container *ngIf="item.children && item.children.length">
+                                        <ng-container *ngFor="let level2 of item.children; let last2 = last">
+                                            <tr>
+                                                <td></td>
+                                                <td class="level-2">
+                                                    <b><span class="caret" (click)="toggleExpand(level2)"
+                                                            [ngClass]="level2.showChildren ? 'caret caret-down' : 'caret'"></span></b>
+                                                    {{ level2.account_name }}
+                                                </td>
+                                                <td *ngFor="let month of monthColumns">{{ getMonthValue(level2, month) |
+                                                    number: '1.3-3' }}</td>
+                                                <td>{{ getTotalForItem(level2) | number: '1.3-3' }}</td>
+                                            </tr>
+
+                                            <!-- Level 3 -->
+                                            <ng-container *ngIf="level2.children && level2.children.length">
+                                                <ng-container *ngFor="let level3 of level2.children; let last3 = last">
+                                                    <tr>
+                                                        <td></td>
+                                                        <td class="level-3">
+                                                            <b><span class="caret" (click)="toggleExpand(level3)"
+                                                                    [ngClass]="level3.showChildren ? 'caret caret-down' : 'caret'"></span></b>
+                                                            {{ level3.account_name }}
+                                                        </td>
+                                                        <td *ngFor="let month of monthColumns">{{ getMonthValue(level3,
+                                                            month) | number: '1.3-3' }}</td>
+                                                        <td>{{ getTotalForItem(level3) | number: '1.3-3' }}</td>
+                                                    </tr>
+
+                                                    <!-- Level 4 -->
+                                                    <ng-container *ngIf="level3.children && level3.children.length">
+                                                        <ng-container
+                                                            *ngFor="let level4 of level3.children; let last4 = last">
+                                                            <tr>
+                                                                <td></td>
+                                                                <td class="level-4">
+                                                                    <b><span class="caret"
+                                                                            (click)="toggleExpand(level4)"
+                                                                            [ngClass]="level4.showChildren ? 'caret caret-down' : 'caret'"></span></b>
+                                                                    {{ level4.account_name }}
+                                                                </td>
+                                                                <td *ngFor="let month of monthColumns">{{
+                                                                    getMonthValue(level4, month) | number: '1.3-3' }}
+                                                                </td>
+                                                                <td>{{ getTotalForItem(level4) | number: '1.3-3' }}</td>
+                                                            </tr>
+
+                                                            <!-- Level 5 -->
+                                                            <ng-container
+                                                                *ngIf="level4.children && level4.children.length">
+                                                                <ng-container
+                                                                    *ngFor="let level5 of level4.children; let last5 = last">
+                                                                    <tr>
+                                                                        <td></td>
+                                                                        <td class="level-5">{{ level5.account_name }}
+                                                                        </td>
+                                                                        <td *ngFor="let month of monthColumns">{{
+                                                                            getMonthValue(level5, month) | number:
+                                                                            '1.3-3' }}</td>
+                                                                        <td>{{ getTotalForItem(level5) | number: '1.3-3'
+                                                                            }}</td>
+                                                                    </tr>
+                                                                </ng-container>
+
+                                                                <tr *ngIf="level4.children.length">
+                                                                    <!-- <td colspan="2" class="text-end"><b>Total {{
+                                                                            level4.account_name }}</b></td>
+                                                                    <td *ngFor="let month of monthColumns"><b>{{
+                                                                            getMonthValue(level4, month) | number:
+                                                                            '1.3-3' }}</b></td>
+                                                                    <td><b>{{ getTotalForItem(level4) | number: '1.3-3'
+                                                                            }}</b></td> -->
+                                                                </tr>
+                                                            </ng-container>
+                                                        </ng-container>
+
+                                                        <tr *ngIf="level3.children.length">
+                                                            <!-- <td colspan="2" class="text-end"><b>Total {{
+                                                                    level3.account_name }}</b></td>
+                                                            <td *ngFor="let month of monthColumns"><b>{{
+                                                                    getMonthValue(level3, month) | number: '1.3-3'
+                                                                    }}</b></td>
+                                                            <td><b>{{ getTotalForItem(level3) | number: '1.3-3' }}</b>
+                                                            </td> -->
+                                                        </tr>
+                                                    </ng-container>
+                                                </ng-container>
+
+                                                <tr *ngIf="level2.children.length">
+                                                    <!-- <td colspan="2" class="text-end"><b>Total {{ level2.account_name
+                                                            }}</b></td>
+                                                    <td *ngFor="let month of monthColumns"><b>{{ getMonthValue(level2,
+                                                            month) | number: '1.3-3' }}</b></td>
+                                                    <td><b>{{ getTotalForItem(level2) | number: '1.3-3' }}</b></td> -->
+                                                </tr>
+                                            </ng-container>
+                                        </ng-container>
+
+                                        <tr *ngIf="item.children.length">
+                                            <!-- <td colspan="2" class="text-end"><b>Total {{ item.account_name }}</b></td>
+                                            <td *ngFor="let month of monthColumns"><b>{{ getMonthValue(item, month) |
+                                                    number: '1.3-3' }}</b></td>
+                                            <td><b>{{ getTotalForItem(item) | number: '1.3-3' }}</b></td> -->
+                                        </tr>
+                                    </ng-container>
+                                </ng-container>
+
+                                <!-- <tr>
+                                    <td colspan="2" class="text-end"><b>Grand Total</b></td>
+                                    <td *ngFor="let month of monthColumns"><b>{{ getMonthTotal(month) | number: '1.3-3' }}</b></td>
+                                    <td><b>{{ getGrandTotal() | number: '1.3-3' }}</b></td>
+                                </tr> -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="actions1 text-right"></div>
+                </div>
+            </div>
+        </app-card>
+    </div>
+</div>

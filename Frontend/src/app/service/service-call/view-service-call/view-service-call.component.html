@@ -1,0 +1,262 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="viewReport()">
+  <div class="row">
+    <div class="col-xl-12">
+      <div>
+        <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+          <div class="form">
+            <!-- Main Form Fields - Two Column Layout -->
+            <div class="row col-sm-12">
+              <!-- Left Section: Customer Information -->
+              <div class="col-sm-6 border-right">
+                <!-- Customer Code -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Customer Code</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.customer?.code || model.customer_code || '-' }}
+                  </div>
+                </div>
+
+                <!-- Customer Name -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Customer Name</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.customer_name || model.customer?.name || '-' }}
+                  </div>
+                </div>
+
+                <!-- Branch / Location -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Branch / Location</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.branch_location || '-' }}
+                  </div>
+                </div>
+
+                <!-- Contact Person -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Contact Person</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.contact_person || '-' }}
+                  </div>
+                </div>
+
+                <!-- Mobile Number -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Mobile Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.mobile_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Email ID -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Email ID</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.email_id || '-' }}
+                  </div>
+                </div>
+
+                <!-- Contract No -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Contract No</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.contract_num || '-' }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Section: Service Call Information -->
+              <div class="col-sm-6">
+                <!-- Service Call Number -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Service Call Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.service_call_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Service Call Date -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Service Call Date</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.service_call_date | dateFormat }}
+                  </div>
+                </div>
+
+                <!-- Call Type -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Call Type</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.call_type || '-' }}
+                  </div>
+                </div>
+
+                <!-- Priority -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Priority</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.priority || '-' }}
+                  </div>
+                </div>
+
+                <!-- Call Status -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Call Status</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.call_status || '-' }}
+                  </div>
+                </div>
+
+                <!-- Contract Type -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Contract Type</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.contract_type || '-' }}
+                  </div>
+                </div>
+
+                <!-- Contract Status -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Contract Status</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.contract_status || '-' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabs Section -->
+            <div class="col-sm-12 mb-3 mt-3">
+              <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+                
+                <!-- Equipment Information Tab -->
+                <li class="nav-item" [ngbNavItem]="1">
+                  <a class="nav-link" ngbNavLink>Equipment Information</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row item_contents">
+                      <div class="table-responsive">
+                        <table class="table table-bordered">
+                          <thead>
+                            <tr>
+                              <th>S.No</th>
+                              <th>Model</th>
+                              <th>Item Code</th>
+                              <th>Description</th>
+                              <th>UOM</th>
+                              <th class="text-right">SO Qty</th>
+                              <th class="text-right">Invoice Qty</th>
+                              <th>Remarks</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr *ngFor="let item of model.equipment_info; let i = index" 
+                                (contextmenu)="onRightClick($event, item)">
+                              <th scope="row">{{ i + 1 }}</th>
+                              <td>{{ item.item_no || item.model || '-' }}</td>
+                              <td>{{ item.item_code || '-' }}</td>
+                              <td>{{ item.description || '-' }}</td>
+                              <td>{{ getUOMName(item.uom) }}</td>
+                              <td class="text-right">{{ item.so_qty | numberFormat }}</td>
+                              <td class="text-right">{{ item.invoice_qty | numberFormat }}</td>
+                              <td>{{ item.remarks || '-' }}</td>
+                            </tr>
+                            <tr *ngIf="!model.equipment_info || model.equipment_info.length === 0">
+                              <td colspan="8" class="text-center">No equipment found</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+
+                <!-- Attachments Tab -->
+                <li class="nav-item" [ngbNavItem]="2">
+                  <a class="nav-link" ngbNavLink>Attachments</a>
+                  <ng-template ngbNavContent>
+                    <app-attachments [id]="model.id" [type]="types" [edit]="false"
+                      [attachData]="model.attachments?.attachments_list"></app-attachments>
+                  </ng-template>
+                </li>
+              </ul>
+              <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+            </div>
+
+            <!-- Team Information Section -->
+            <div class="row mt-3">
+              <!-- Assigned Engineer -->
+              <div class="form-group row col-sm-6">
+                <label class="col-sm-4">Assigned Engineer</label>
+                <div class="col-sm-8 text-left">
+                  {{ lastAssignedEngineerName || '-' }}
+                </div>
+              </div>
+
+              <!-- Team Size -->
+              <div class="form-group row col-sm-6">
+                <label class="col-sm-4">Team Size</label>
+                <div class="col-sm-8 text-left">
+                  {{ getTeamSize() }}
+                </div>
+              </div>
+
+              <!-- Support Team -->
+              <div class="form-group row col-sm-12 mt-2">
+                <label class="col-sm-2">Support Team</label>
+                <div class="col-sm-10 text-left">
+                  {{ getSupportTeam() }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer Information -->
+            <div class="form-group col-sm-12 row mt-4">
+              <div class="form-group row col-sm-6">
+                <div class="form-group row">
+                  <label class="col-sm-6">Created By</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.created_by?.name || model.created_by_name || '-' }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Created Date</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.created_at | dateFormat }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Updated By</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.updated_by?.name || model.updated_by_name || '-' }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Updated Date</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.updated_at | dateFormat }}
+                  </div>
+                </div>
+              </div>
+              <div class="form-group row col-sm-6">
+                <div class="form-group row">
+                  <label class="col-sm-6">Remarks</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.remarks || '-' }}
+                  </div>
+                </div>
+                <div class="form-group row" *ngIf="model.call_status === 'Cancelled' && model.cancel_reason">
+                  <label class="col-sm-6" style="color: #dc3545;">Cancellation Reason</label>
+                  <div class="col-sm-6 text-left">
+                    <span style="color: #dc3545; font-weight: 600;" title="{{model.cancel_reason}}">{{ model.cancel_reason }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</app-modal>
+
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

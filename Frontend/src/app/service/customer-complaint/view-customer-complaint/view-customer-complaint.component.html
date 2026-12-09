@@ -1,0 +1,302 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="viewReport()">
+  <div class="row">
+    <div class="col-xl-12">
+      <div>
+        <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+          <div class="form">
+            <!-- Main Form Fields - Two Column Layout -->
+            <div class="row col-sm-12">
+              <!-- Left Column - Customer Details -->
+              <div class="col-sm-6">
+                <!-- Customer Code -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Customer Code</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.customer?.code || model.customer_code || '-' }}
+                  </div>
+                </div>
+
+                <!-- Customer Name -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Customer Name</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.customer_name || model.customer?.name || '-' }}
+                  </div>
+                </div>
+
+                <!-- Branch / Location -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Branch / Location</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.branch_location || '-' }}
+                  </div>
+                </div>
+
+                <!-- Contact Person -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Contact Person</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.contact_person || '-' }}
+                  </div>
+                </div>
+
+                <!-- Mobile Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Mobile Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.mobile_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Email ID -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Email ID</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.email_id || '-' }}
+                  </div>
+                </div>
+
+                <!-- Contract Reference -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Contract Reference</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.contract?.contract_code || model.contract_reference || '-' }}
+                  </div>
+                </div>
+
+                <!-- Service Call Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Service Call Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.service_call?.service_call_num || model.service_call_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Service Completion Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Service Completion Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.service_completion?.completion_num || model.service_completion_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Invoice / Bill Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Invoice / Bill Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.invoice?.invoice_num || model.invoice_bill_num || '-' }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column - Complaint Details -->
+              <div class="col-sm-6">
+                <!-- Complaint Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Complaint Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.complaint_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Complaint Date -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Complaint Date</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.complaint_date | dateFormat }}
+                  </div>
+                </div>
+
+                <!-- Days Open -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Days Open</label>
+                  <div class="col-sm-8 text-left">
+                    <span class="badge" [ngClass]="{
+                      'badge-success': getDaysOpen() <= 2,
+                      'badge-warning': getDaysOpen() > 2 && getDaysOpen() <= 5,
+                      'badge-danger': getDaysOpen() > 5
+                    }">{{ getDaysOpen() }} days</span>
+                  </div>
+                </div>
+
+                <!-- Complaint Source -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Complaint Source</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.complaint_source || '-' }}
+                  </div>
+                </div>
+
+                <!-- Complaint Type -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Complaint Type</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.complaint_type || '-' }}
+                  </div>
+                </div>
+
+                <!-- Complaint Priority -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Complaint Priority</label>
+                  <div class="col-sm-8 text-left">
+                    <span class="badge" [ngClass]="getPriorityBadgeClass(model.complaint_priority)">
+                      {{ model.complaint_priority || '-' }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Complaint Status -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Complaint Status</label>
+                  <div class="col-sm-8 text-left">
+                    <span class="badge" [ngClass]="getStatusBadgeClass(model.complaint_status)">
+                      {{ model.complaint_status || '-' }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Resolution Date -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Resolution Date</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.resolution_date | dateFormat }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabs Section -->
+            <div class="col-sm-12 mb-3 mt-3">
+              <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+                
+                <!-- Complaint Tab -->
+                <li class="nav-item" [ngbNavItem]="1">
+                  <a class="nav-link" ngbNavLink>Complaint</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row">
+                      <!-- Complaint Description -->
+                      <div class="form-group row col-sm-12">
+                        <label class="col-sm-2">Complaint Description</label>
+                        <div class="col-sm-10 text-left">
+                          {{ getComplaintDetail('complaint_description') }}
+                        </div>
+                      </div>
+
+                      <!-- Customer Expectation -->
+                      <div class="form-group row col-sm-12">
+                        <label class="col-sm-2">Customer Expectation</label>
+                        <div class="col-sm-10 text-left">
+                          {{ getComplaintDetail('customer_expectation') }}
+                        </div>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+
+                <!-- Resolution Details Tab -->
+                <li class="nav-item" [ngbNavItem]="2">
+                  <a class="nav-link" ngbNavLink>Resolution Details</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row">
+                      <div class="form-group row col-sm-6">
+                        <label class="col-sm-4">Assigned To</label>
+                        <div class="col-sm-8 text-left">
+                          {{ getResolutionDetail('assigned_to') }}
+                        </div>
+                      </div>
+
+                      <div class="form-group row col-sm-6">
+                        <label class="col-sm-4">Resolution Date</label>
+                        <div class="col-sm-8 text-left">
+                          {{ getResolutionDetail('resolution_date') | dateFormat }}
+                        </div>
+                      </div>
+
+                      <div class="form-group row col-sm-12">
+                        <label class="col-sm-2">Resolution Details</label>
+                        <div class="col-sm-10 text-left">
+                          {{ getResolutionDetail('resolution_details') }}
+                        </div>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+
+                <!-- Remarks & Attachments Tab -->
+                <li class="nav-item" [ngbNavItem]="3">
+                  <a class="nav-link" ngbNavLink>Remarks & Attachments</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row">
+                      <div class="form-group row col-sm-12">
+                        <label class="col-sm-2">Internal Remarks</label>
+                        <div class="col-sm-10 text-left">
+                          {{ getRemarksValue('internal_remarks') }}
+                        </div>
+                      </div>
+
+                      <div class="form-group row col-sm-12" *ngIf="model.complaint_status === 'Cancelled' && model.cancel_reason">
+                        <label class="col-sm-2" style="color: #dc3545;">Cancellation Reason</label>
+                        <div class="col-sm-10 text-left">
+                          <span style="color: #dc3545; font-weight: 600;" title="{{model.cancel_reason}}">{{model.cancel_reason}}</span>
+                        </div>
+                      </div>
+
+                      <!-- Attachments Component -->
+                      <div class="col-sm-12 mt-3">
+                        <app-attachments [id]="model.id" [type]="types" [edit]="false"
+                          [attachData]="model.remarks_attachments?.attachments_list"></app-attachments>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+              </ul>
+              <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+            </div>
+
+            <!-- Footer Information -->
+            <div class="form-group col-sm-12 row mt-4">
+              <div class="form-group row col-sm-6">
+                <div class="form-group row">
+                  <label class="col-sm-6">Created By</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.created_by?.name || model.created_by_name || '-' }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Created Date</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.created_at | dateFormat }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Updated By</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.updated_by?.name || model.updated_by_name || '-' }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Updated Date</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.updated_at | dateFormat }}
+                  </div>
+                </div>
+              </div>
+              <div class="form-group row col-sm-6">
+                <div class="form-group row">
+                  <label class="col-sm-6">Status</label>
+                  <div class="col-sm-6 text-left">
+                    <span class="badge" [ngClass]="getStatusBadgeClass(model.status)">
+                      {{ model.status || '-' }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</app-modal>
+
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

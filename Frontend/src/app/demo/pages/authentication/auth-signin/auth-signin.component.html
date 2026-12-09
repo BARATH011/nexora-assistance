@@ -1,0 +1,456 @@
+<div class="nexora-login-root" [class.scene-paused]="!isPlaying">
+  <!-- Ambient Studio Aurora Glows -->
+  <div class="aurora-indigo" aria-hidden="true"></div>
+  <div class="aurora-cyan" aria-hidden="true"></div>
+
+  <!-- 60fps HTML5 2D Neural Mesh & Circuit-Packet Canvas -->
+  <canvas #neuralCanvas class="neural-canvas" aria-hidden="true"></canvas>
+
+  <!-- Full-Viewport Edge-to-Edge Executive Layout -->
+  <div class="viewport-frame">
+
+    <!-- Top Architectural Status Header -->
+    <header class="top-header">
+      <div class="brand-cluster">
+        <div class="emblem-container" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 48 48" fill="none" class="emblem-ring-svg">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#6366F1" />
+                <stop offset="50%" stop-color="#06B6D4" />
+                <stop offset="100%" stop-color="#4F46E5" />
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="24" r="21" fill="rgba(79, 70, 229, 0.16)" stroke="rgba(255, 255, 255, 0.12)"
+              stroke-width="1.2" />
+            <g class="emblem-ring-spin">
+              <circle cx="24" cy="24" r="22" stroke="url(#ringGrad)" stroke-width="1.8" stroke-dasharray="9 5 2 5" />
+              <circle cx="24" cy="2" r="2.4" fill="#06B6D4" />
+            </g>
+          </svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="icon-16 emblem-n">
+            <path d="M5.5 18.5V5.5L14.5 18.5V5.5" stroke="#F8FAFC" stroke-width="2.4" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <circle cx="19" cy="6.5" r="2" fill="#38BDF8" />
+          </svg>
+        </div>
+        <div class="brand-text-group">
+          <span class="brand-name">Nexora Assistance</span>
+          <span class="brand-edition">Techconz Nexora</span>
+        </div>
+      </div>
+
+      <div class="header-status-cluster">
+        <span class="region-tag">
+          <span class="region-label">REGION:</span>
+          <span class="region-val">AP-SOUTH-1</span>
+        </span>
+        <span class="online-pill">
+          <span class="ping-wrap">
+            <span class="status-ping"></span>
+            <span class="status-dot"></span>
+          </span>
+          <span>Neural Engine v4.2 &bull; Online</span>
+        </span>
+
+        <!-- Scene controls (play/pause + intensity) -->
+        <div class="scene-pill">
+          <button type="button" class="scene-btn scene-btn-live" (click)="toggleScene()">
+            {{ isPlaying ? 'Live Scene' : 'Paused' }}
+          </button>
+          <button type="button" class="scene-btn" [class.active]="sceneIntensity === 'cinematic'"
+            (click)="setSceneIntensity('cinematic')">Cinematic</button>
+          <button type="button" class="scene-btn" [class.active]="sceneIntensity === 'hyperdrive'"
+            (click)="setSceneIntensity('hyperdrive')">Hyper</button>
+          <button type="button" class="scene-btn" [class.active]="sceneIntensity === 'calm'"
+            (click)="setSceneIntensity('calm')">Calm</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Two-Column Split Stage -->
+    <main class="split-stage animate-card-enter">
+
+      <!-- LEFT ZONE: AI ROBOT SHOWCASE -->
+      <section class="left-showcase">
+        <div class="robot-showcase">
+          <div class="robot-status-pill">
+            <span class="robot-status-dot"></span>
+            <span class="robot-status-text">{{ robotStatusText }}</span>
+          </div>
+
+          <div class="robot-stage">
+            <svg class="hud-rings" viewBox="0 0 400 400" aria-hidden="true">
+              <defs>
+                <linearGradient id="hudGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.75" />
+                  <stop offset="50%" stop-color="#818cf8" stop-opacity="0.15" />
+                  <stop offset="100%" stop-color="#c084fc" stop-opacity="0.75" />
+                </linearGradient>
+                <linearGradient id="hudGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.6" />
+                  <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.05" />
+                </linearGradient>
+              </defs>
+              <g class="hud-spin-slow">
+                <circle cx="200" cy="200" r="182" fill="none" stroke="url(#hudGrad1)" stroke-width="1.2"
+                  stroke-dasharray="14 8 3 8" />
+                <circle cx="200" cy="18" r="3.5" fill="#22d3ee" />
+                <circle cx="200" cy="382" r="3.5" fill="#a855f7" />
+              </g>
+              <g class="hud-spin-reverse">
+                <circle cx="200" cy="200" r="150" fill="none" stroke="url(#hudGrad2)" stroke-width="1.5"
+                  stroke-dasharray="45 20 10 20" />
+              </g>
+              <circle cx="200" cy="200" r="118" fill="none" stroke="rgba(56, 189, 248, 0.14)" stroke-width="1" />
+            </svg>
+
+            <div class="robot-floor-shadow"></div>
+
+            <div class="robot-float">
+              <svg #robotSvg class="robot-svg" viewBox="0 0 380 420" fill="none" xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true">
+                <defs>
+                  <linearGradient id="armorCeramic" x1="100" y1="50" x2="280" y2="360" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#f8fafc" />
+                    <stop offset="48%" stop-color="#cbd5e1" />
+                    <stop offset="100%" stop-color="#64748b" />
+                  </linearGradient>
+                  <linearGradient id="brushedTitanium" x1="110" y1="80" x2="270" y2="340"
+                    gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#94a3b8" />
+                    <stop offset="50%" stop-color="#475569" />
+                    <stop offset="100%" stop-color="#1e293b" />
+                  </linearGradient>
+                  <linearGradient id="carbonChassis" x1="120" y1="120" x2="260" y2="360" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#1e293b" />
+                    <stop offset="100%" stop-color="#060a14" />
+                  </linearGradient>
+                  <linearGradient id="visorRecess" x1="130" y1="98" x2="250" y2="140" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#040812" />
+                    <stop offset="50%" stop-color="#0f172a" />
+                    <stop offset="100%" stop-color="#02050c" />
+                  </linearGradient>
+                  <radialGradient id="opticalIris" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#a5f3fc" />
+                    <stop offset="55%" stop-color="#22d3ee" />
+                    <stop offset="100%" stop-color="#0284c7" />
+                  </radialGradient>
+                  <radialGradient id="reactorRadial" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="40%" stop-color="#22d3ee" />
+                    <stop offset="80%" stop-color="#6366f1" />
+                    <stop offset="100%" stop-color="#312e81" />
+                  </radialGradient>
+                  <linearGradient id="cyanRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55" />
+                    <stop offset="100%" stop-color="#818cf8" stop-opacity="0.2" />
+                  </linearGradient>
+                  <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="3.5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Torso -->
+                <g>
+                  <rect x="172" y="182" width="36" height="36" rx="8" fill="url(#carbonChassis)" stroke="#334155"
+                    stroke-width="1.2" />
+                  <line x1="176" y1="186" x2="170" y2="216" stroke="url(#brushedTitanium)" stroke-width="4"
+                    stroke-linecap="round" />
+                  <line x1="204" y1="186" x2="210" y2="216" stroke="url(#brushedTitanium)" stroke-width="4"
+                    stroke-linecap="round" />
+                  <path d="M114 224 C114 206, 266 206, 266 224 L246 346 C242 364, 138 364, 134 346 Z"
+                    fill="url(#carbonChassis)" stroke="url(#cyanRim)" stroke-width="1.2" />
+                  <path d="M144 304 Q190 312 236 304 L232 318 Q190 326 148 318 Z" fill="url(#brushedTitanium)"
+                    stroke="#0f172a" stroke-width="1" />
+                  <path d="M148 323 Q190 331 232 323 L228 337 Q190 345 152 337 Z" fill="url(#brushedTitanium)"
+                    stroke="#0f172a" stroke-width="1" />
+                  <path d="M153 342 Q190 349 227 342 L222 355 Q190 361 158 355 Z" fill="url(#armorCeramic)"
+                    stroke="#334155" stroke-width="1" />
+                  <path d="M116 224 C122 210, 162 210, 184 226 L180 286 C158 292, 128 282, 122 264 Z"
+                    fill="url(#armorCeramic)" stroke="#475569" stroke-width="1" />
+                  <path d="M264 224 C258 210, 218 210, 196 226 L200 286 C222 292, 252 282, 258 264 Z"
+                    fill="url(#armorCeramic)" stroke="#475569" stroke-width="1" />
+                  <path d="M124 214 Q158 204 182 220" stroke="url(#brushedTitanium)" stroke-width="6"
+                    stroke-linecap="round" fill="none" />
+                  <path d="M256 214 Q222 204 198 220" stroke="url(#brushedTitanium)" stroke-width="6"
+                    stroke-linecap="round" fill="none" />
+                  <line x1="134" y1="242" x2="154" y2="246" stroke="#334155" stroke-width="2" stroke-linecap="round" />
+                  <line x1="134" y1="250" x2="154" y2="254" stroke="#334155" stroke-width="2" stroke-linecap="round" />
+                  <line x1="246" y1="242" x2="226" y2="246" stroke="#334155" stroke-width="2" stroke-linecap="round" />
+                  <line x1="246" y1="250" x2="226" y2="254" stroke="#334155" stroke-width="2" stroke-linecap="round" />
+                  <g class="core-pulse">
+                    <circle cx="190" cy="256" r="24" fill="#060b16" stroke="url(#brushedTitanium)" stroke-width="3.5" />
+                    <circle cx="190" cy="256" r="18" fill="none" stroke="#22d3ee" stroke-width="1.2"
+                      stroke-dasharray="6 4" />
+                    <circle cx="190" cy="256" r="14" fill="url(#reactorRadial)" filter="url(#neonGlow)" />
+                    <circle cx="190" cy="256" r="5" fill="#ffffff" />
+                  </g>
+                </g>
+
+                <!-- Left arm (waving) -->
+                <g>
+                  <circle cx="106" cy="234" r="18" fill="url(#carbonChassis)" stroke="#475569" stroke-width="1.5" />
+                  <path d="M86 226 C88 208, 122 208, 122 232 L114 252 C98 254, 86 244, 86 226 Z"
+                    fill="url(#armorCeramic)" stroke="#475569" stroke-width="1" />
+                  <g class="arm-wave">
+                    <rect x="86" y="246" width="22" height="44" rx="10" transform="rotate(14 97 268)"
+                      fill="url(#armorCeramic)" stroke="#475569" stroke-width="1" />
+                    <circle cx="88" cy="292" r="10" fill="url(#brushedTitanium)" stroke="#0f172a" stroke-width="1.5" />
+                    <path d="M76 296 L96 300 L86 346 L68 342 Z" fill="url(#armorCeramic)" stroke="#475569"
+                      stroke-width="1" />
+                    <rect x="67" y="343" width="19" height="4" rx="2" transform="rotate(12 76 345)" fill="#22d3ee"
+                      filter="url(#neonGlow)" />
+                    <path d="M66 348 L84 352 L80 370 L62 366 Z" fill="url(#carbonChassis)" stroke="#64748b"
+                      stroke-width="1" />
+                  </g>
+                </g>
+
+                <!-- Right arm -->
+                <g>
+                  <circle cx="274" cy="234" r="18" fill="url(#carbonChassis)" stroke="#475569" stroke-width="1.5" />
+                  <path d="M294 226 C292 208, 258 208, 258 232 L266 252 C282 254, 294 244, 294 226 Z"
+                    fill="url(#armorCeramic)" stroke="#475569" stroke-width="1" />
+                  <rect x="272" y="246" width="22" height="44" rx="10" transform="rotate(-14 283 268)"
+                    fill="url(#armorCeramic)" stroke="#475569" stroke-width="1" />
+                  <circle cx="292" cy="292" r="10" fill="url(#brushedTitanium)" stroke="#0f172a" stroke-width="1.5" />
+                  <path d="M304 296 L284 300 L294 346 L312 342 Z" fill="url(#armorCeramic)" stroke="#475569"
+                    stroke-width="1" />
+                  <rect x="294" y="343" width="19" height="4" rx="2" transform="rotate(-12 303 345)" fill="#22d3ee"
+                    filter="url(#neonGlow)" />
+                  <path d="M314 348 L296 352 L300 370 L318 366 Z" fill="url(#carbonChassis)" stroke="#64748b"
+                    stroke-width="1" />
+                </g>
+
+                <!-- Head -->
+                <g class="robot-head" [class.anim-nod]="robotAnim === 'nod'"
+                  [class.anim-celebrate]="robotAnim === 'celebrate'">
+                  <rect x="112" y="102" width="14" height="46" rx="6" fill="url(#brushedTitanium)" stroke="#0f172a"
+                    stroke-width="1.2" />
+                  <rect x="115" y="114" width="3.5" height="22" rx="1.5" fill="#22d3ee" />
+                  <rect x="254" y="102" width="14" height="46" rx="6" fill="url(#brushedTitanium)" stroke="#0f172a"
+                    stroke-width="1.2" />
+                  <rect x="261.5" y="114" width="3.5" height="22" rx="1.5" fill="#22d3ee" />
+
+                  <path
+                    d="M124 94 C124 44, 256 44, 256 94 L252 146 C249 168, 224 192, 190 194 C156 192, 131 168, 128 146 Z"
+                    fill="url(#armorCeramic)" stroke="#475569" stroke-width="1.2" />
+                  <path d="M156 54 L164 82 M224 54 L216 82" stroke="#64748b" stroke-width="1.2"
+                    stroke-linecap="round" />
+                  <path d="M174 68 L206 68" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" opacity="0.75" />
+                  <path d="M130 144 L158 158 L166 188 C146 180, 133 164, 130 144 Z" fill="url(#brushedTitanium)"
+                    opacity="0.65" />
+                  <path d="M250 144 L222 158 L214 188 C234 180, 247 164, 250 144 Z" fill="url(#brushedTitanium)"
+                    opacity="0.65" />
+                  <path d="M185 128 L195 128 L197 152 L183 152 Z" fill="url(#armorCeramic)" stroke="#64748b"
+                    stroke-width="0.9" />
+                  <path d="M170 176 Q190 183 210 176 L204 191 Q190 195 176 191 Z" fill="url(#brushedTitanium)"
+                    stroke="#334155" stroke-width="1" />
+
+                  <path d="M132 104 Q190 96 248 104 L244 134 Q190 142 136 134 Z" fill="url(#visorRecess)"
+                    stroke="#38bdf8" stroke-width="1.5" />
+                  <path d="M142 106 Q190 100 238 106" stroke="rgba(255,255,255,0.28)" stroke-width="2"
+                    stroke-linecap="round" />
+
+                  <!-- Eyes (track cursor + blink) -->
+                  <g>
+                    <g class="robot-eye" [style.transform]="eyeTransform">
+                      <circle cx="162" cy="119" r="14" fill="#090d16" stroke="#64748b" stroke-width="2" />
+                      <ellipse class="eye-iris" cx="162" cy="119" rx="10.5" ry="10.5" fill="url(#opticalIris)"
+                        filter="url(#neonGlow)" />
+                      <circle cx="162" cy="119" r="4.5" fill="#020617" />
+                      <circle cx="164.5" cy="116.5" r="2" fill="#ffffff" />
+                    </g>
+                    <g class="robot-eye" [style.transform]="eyeTransform">
+                      <circle cx="218" cy="119" r="14" fill="#090d16" stroke="#64748b" stroke-width="2" />
+                      <ellipse class="eye-iris" cx="218" cy="119" rx="10.5" ry="10.5" fill="url(#opticalIris)"
+                        filter="url(#neonGlow)" />
+                      <circle cx="218" cy="119" r="4.5" fill="#020617" />
+                      <circle cx="220.5" cy="116.5" r="2" fill="#ffffff" />
+                    </g>
+                  </g>
+
+                  <!-- Privacy shield (slides over the eyes on password focus) -->
+                  <g class="privacy-shield" [class.shield-on]="robotState === 'privacy'">
+                    <rect x="134" y="102" width="112" height="34" rx="10" fill="rgba(15, 23, 42, 0.96)" stroke="#a855f7"
+                      stroke-width="1.8" />
+                    <text x="190" y="123" text-anchor="middle" fill="#e9d5ff"
+                      font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600"
+                      letter-spacing="1.4">PRIVACY SHIELD</text>
+                  </g>
+
+                  <!-- Mouth -->
+                  <path [attr.d]="mouthPath" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round" fill="none"
+                    filter="url(#neonGlow)" />
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <p class="robot-speech">{{ robotSpeech }}</p>
+        </div>
+      </section>
+
+      <!-- RIGHT ZONE: DEDICATED AUTHENTICATION WORKSPACE -->
+      <div class="right-auth-zone">
+        <section #authCard class="auth-card" [class.animate-shake]="isShaking" (mousemove)="onCardMouseMove($event)"
+          aria-labelledby="signInHeading">
+          <div class="card-spotlight" aria-hidden="true"></div>
+          <div class="top-accent-line" aria-hidden="true"></div>
+
+          <!-- Card Header -->
+          <header class="card-header-block">
+            <div class="workspace-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                class="icon-14 ai-spark-pulse">
+                <path d="M12 3l1.8 4.6L18.5 9.5l-4.7 1.9L12 16l-1.8-4.6L5.5 9.5l4.7-1.9L12 3z" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+              <span>WORKSPACE AUTHENTICATION</span>
+            </div>
+            <h2 id="signInHeading" class="signin-heading">Sign In</h2>
+            <p class="signin-sub">
+              Enter your credentials to launch <span class="signin-sub-bold">Nexora Assistance</span>
+            </p>
+          </header>
+
+          <!-- Inline Validation Banner -->
+          <div *ngIf="validationError" role="alert" aria-live="polite" class="validation-banner">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              class="icon-16" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <line x1="12" y1="8" x2="12" y2="12" stroke-linecap="round" />
+              <circle cx="12" cy="16" r="0.9" fill="currentColor" stroke="none" />
+            </svg>
+            <span>{{ validationError }}</span>
+          </div>
+
+          <!-- Authentication Form (Preserves full Angular login + DB selection) -->
+          <form name="form" (ngSubmit)="login(f)" #f="ngForm" class="auth-form" novalidate>
+
+            <!-- Field 1: Username -->
+            <div class="field-group">
+              <label for="usernameInput" class="field-label">Username</label>
+              <div class="input-wrapper">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                  class="icon-18 input-left-icon" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke-linecap="round" />
+                </svg>
+                <input id="usernameInput" name="username" type="text" [(ngModel)]="model.username" #username="ngModel"
+                  autocomplete="username" spellcheck="false" autocapitalize="none" placeholder="Enter your username"
+                  (focus)="onUsernameFocus()" (input)="onUsernameInput($event)" required class="studio-input" />
+              </div>
+            </div>
+
+            <!-- Field 2: Password -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="passwordInput" class="field-label">Password</label>
+              </div>
+              <div class="input-wrapper">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                  class="icon-18 input-left-icon" aria-hidden="true">
+                  <rect x="4" y="11" width="16" height="9.5" rx="2.5" />
+                  <path d="M8 11V7.5a4 4 0 0 1 8 0V11" stroke-linecap="round" />
+                </svg>
+                <input id="passwordInput" name="password" [type]="showPassword ? 'text' : 'password'"
+                  [(ngModel)]="model.password" #password="ngModel" autocomplete="current-password"
+                  placeholder="Enter your password" (focus)="onPasswordFocus()" (blur)="onPasswordBlur()" required
+                  class="studio-input" />
+                <button type="button" (click)="togglePassword()"
+                  [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'" class="toggle-pwd-btn">
+                  <svg *ngIf="!showPassword" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.9" class="icon-18" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg *ngIf="showPassword" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.9" class="icon-18" aria-hidden="true">
+                    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                    <line x1="2" y1="2" x2="22" y2="22" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Field 3: Workspace / Database Selector -->
+            <div class="field-group" *ngIf="company_list && company_list.length > 0">
+              <label for="dbType" class="field-label">Workspace Database</label>
+              <div class="input-wrapper">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                  class="icon-18 input-left-icon" aria-hidden="true">
+                  <ellipse cx="12" cy="5" rx="8" ry="3" />
+                  <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
+                  <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" />
+                </svg>
+                <select id="dbType" class="studio-input studio-select" [(ngModel)]="db_type"
+                  (change)="onDbTypeChange($event)" name="db_type" [disabled]="true">
+                  <option *ngFor="let items of company_list" [value]="items.id">
+                    {{ items.name }} ({{ items.id }})
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Options Row -->
+            <div class="options-row">
+              <label class="keep-signed-label">
+                <input type="checkbox" name="rememberMe" [(ngModel)]="model.rememberMe" class="studio-checkbox" />
+                <span>Keep me signed in</span>
+              </label>
+              <span class="sso-tag">SSO Ready</span>
+            </div>
+
+            <!-- Authentication Progress Track -->
+            <div *ngIf="loading" class="progress-track">
+              <div class="progress-track-bg">
+                <div class="progress-fill" [style.width.%]="progressPercent"></div>
+              </div>
+            </div>
+
+            <!-- Primary CTA Button -->
+            <div class="cta-wrap">
+              <button type="submit" [disabled]="loading" class="btn-signin">
+                <svg *ngIf="loading && progressPercent < 100" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                  class="icon-16 spin-icon" aria-hidden="true">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                  <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+                </svg>
+                <svg *ngIf="loading && progressPercent >= 100" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5" class="icon-18 check-icon" aria-hidden="true">
+                  <polyline class="check-stroke" points="20 6 9 17 4 12" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+                <span>{{ submitStageText }}</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Card Security Footer -->
+          <footer class="card-security-footer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              class="icon-14 shield-icon" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Protected by Techconz Nexora Security</span>
+          </footer>
+        </section>
+      </div>
+
+    </main>
+
+    <!-- Bottom Architectural Footer Bar -->
+    <footer class="bottom-footer">
+      <span>&copy; {{ currentYear }} Techconz Nexora. All rights reserved.</span>
+      <span class="footer-edition">Nexora Assistance Enterprise Edition</span>
+    </footer>
+
+  </div>
+</div>

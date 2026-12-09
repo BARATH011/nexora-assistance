@@ -1,0 +1,152 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+
+  <div>
+    <div class="container">
+      <div class="form">
+
+        <form name="form" (ngSubmit)="f.form.valid && saveBranchFormsubmit(f)" #f="ngForm" novalidate>
+
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !code.valid }">
+            <label for="code" class="col-sm-5 required">Project Code</label>
+            <div class="col-sm-7 text-left">
+              <input type="text" class="form-control form-control-sm" placeholder="code" name="code"
+                [(ngModel)]="model.code" #code="ngModel" required readonly />
+              <small *ngIf="f.submitted && !code.valid" class="text-danger">Code is required</small>
+            </div>
+          </div>
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !name.valid }">
+            <label for="name" class="col-sm-5 required">Project Name</label>
+            <div class="col-sm-7 text-left">
+              <input type="text" class="form-control form-control-sm" placeholder="Name" name="name"
+                [(ngModel)]="model.name" #name="ngModel" required />
+              <small *ngIf="f.submitted && !name.valid" class="text-danger">UoM group name is required</small>
+            </div>
+          </div>
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !location_id.valid }">
+            <label for="location_id" class="col-sm-5 ">Location</label>
+            <div class="col-sm-7 text-left">
+              <select class="form-select" placeholder="Location" name="location_id" [(ngModel)]="model.location_id"
+                #location_id="ngModel" [disabled]="is_disabled">
+                <option *ngFor="let items of  location_list" [value]="items.id">{{
+                  items.name }}</option>
+              </select>
+              <small *ngIf="f.submitted && !location_id.valid" class="text-danger">Location is required</small>
+            </div>
+          </div>
+           <!-- New Scope of Supply Field -->
+         <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !scope_of_supply.valid }">
+            <label for="scope_of_supply" class="col-sm-5 ">Scope of Supply</label>
+            <div class="col-sm-7 text-left">
+              <input type="text" class="form-control form-control-sm" placeholder="Scope of Supply" 
+                name="scope_of_supply" [(ngModel)]="model.scope_of_supply" #scope_of_supply="ngModel" />
+              <small *ngIf="f.submitted && !scope_of_supply.valid" class="text-danger">Scope of Supply is required</small>
+            </div>
+          </div>
+          
+          <!-- New Project Value Field -->
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !project_value.valid }">
+            <label for="project_value" class="col-sm-5 ">Project Value</label>
+            <div class="col-sm-7 text-left">
+              <div class="input-group">
+              
+                <input type="number" class="form-control form-control-sm" placeholder="0.00" 
+                  name="project_value" [(ngModel)]="model.project_value" #project_value="ngModel" 
+                  min="0" step="0.01" />
+              </div>
+              <small *ngIf="f.submitted && !project_value.valid" class="text-danger">Project Value is required</small>
+            </div>
+          </div>
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !valid_from.valid }">
+            <label for="valid_from" class="col-sm-5 ">Start Date</label>
+            <div class="col-sm-7 text-left">
+              <input type="date" class="form-control form-control-sm" placeholder="valid_from" name="valid_from"
+                [(ngModel)]="model.valid_from" #valid_from="ngModel" />
+              <small *ngIf="f.submitted && !valid_from.valid" class="text-danger">Start Date is required</small>
+            </div>
+          </div>
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !valid_to.valid }">
+            <label for="valid_to" class="col-sm-5 ">End Date</label>
+            <div class="col-sm-7 text-left">
+              <input type="date" class="form-control form-control-sm" placeholder="valid_from" name="valid_from"
+                [(ngModel)]="model.valid_to" #valid_to="ngModel" />
+              <small *ngIf="f.submitted && !valid_to.valid" class="text-danger">End Date is required</small>
+            </div>
+          </div>
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+            <label for="remarks" class="col-sm-5 ">Status </label>
+            <div class="col-sm-7 text-left">
+              <label for="is_active"><input type="checkbox" id="is_active" name="is_active" class="form-check-input"
+                  [(ngModel)]="model.is_active" #is_active="ngModel" />
+                Active
+              </label>
+
+              <small *ngIf="f.submitted && !is_active.valid" class="text-danger">Status is
+                required</small>
+            </div>
+          </div>
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !purchase_tax_id.valid }">
+            <label for="purchase_tax_id" class="col-sm-5 ">Purchase Tax </label>
+            <div class="col-sm-7 text-left">
+              <select class="form-select" name="purchase_tax_id" [(ngModel)]="model.purchase_tax_id"
+                #purchase_tax_id="ngModel" [disabled]="is_disabled">
+                <option *ngFor="let center of tax_group_list" [value]="center.id">
+                  {{ center.name }} - {{ center.rate_percentage }}%
+                </option>
+              </select>
+              <small *ngIf="f.submitted && !purchase_tax_id.valid" class="text-danger">Purchase Tax is required</small>
+            </div>
+          </div>
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !sales_tax_id.valid }">
+            <label for="sales_tax_id" class="col-sm-5 ">Sales Tax </label>
+            <div class="col-sm-7 text-left">
+              <select class="form-select" name="sales_tax_id" [(ngModel)]="model.sales_tax_id" #sales_tax_id="ngModel"
+                [disabled]="is_disabled">
+                <option *ngFor="let center of output_taxgroup_list" [value]="center.id">
+                  {{ center.name }} - {{ center.rate_percentage }}%
+                </option>
+              </select>
+              <small *ngIf="f.submitted && !sales_tax_id.valid" class="text-danger">Sales Tax is required</small>
+            </div>
+          </div>
+
+          <div class="form-group row">
+            <div class="col-sm-12 text-center">
+              <!-- <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button> -->
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- <div class="table-responsive" style="padding:5px;">
+          <table class="table table-bordered" [border]="1" [cellPadding]="2" [cellSpacing]="2">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Project Name</th>
+                <th>Code</th>
+                <th>Valid From</th>
+                <th>Valid To</th>
+
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let input of inputs; let i = index">
+                <th scope="row">{{i+1}}</th>
+                <td><input style="border: none;" #inputField type="text" name="name" [(ngModel)]="input.name" [value]="input.name" (input)="onInputChange($event, i, 'name')" (keydown.enter)="addInput(input)"></td>
+                <td><input style="border: none;" #inputCodeField type="text" name="code" [(ngModel)]="input.code" [value]="input.code" (input)="onInputChange($event, i, 'code')" (keydown.enter)="addInput(input)"></td>
+                <td><input style="border: none;" #inputCodeField type="date" name="valid_from" [(ngModel)]="input.valid_from" [value]="input.valid_from" (input)="onInputChange($event, i, 'valid_from')" (keydown.enter)="addInput(input)"></td>
+                <td><input style="border: none;" #inputCodeField type="date" name="valid_to" [(ngModel)]="input.valid_to" [value]="input.valid_to" (input)="onInputChange($event, i, 'valid_to')" (keydown.enter)="addInput(input)"></td>
+
+
+              </tr>
+              <tr *ngIf="!(inputs && inputs.length > 0)">
+                <td colspan="6" class="text-center">No data available</td>
+              </tr>
+            </tbody>
+          </table>
+
+      </div> -->
+</app-modal>

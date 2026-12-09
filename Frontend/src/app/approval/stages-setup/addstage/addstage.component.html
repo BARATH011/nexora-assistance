@@ -1,0 +1,162 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+
+    <div class="row">
+        <div class="col-xl-12">
+
+            <app-card cardTitle="{{''}}" [options]="false" loadCard="true" [iconButtonConfig]="iconButtonConfig"
+                #contentToDisplay blockClass="p-0">
+
+                <div>
+
+                    <div class="container" #printContent>
+                        <div class="form">
+                            <h2> </h2>
+                            <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+                                <div class="row col-sm-12">
+                                    <div class="form-container">
+                                        <div class="left-column">
+
+
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !stage_name.valid }">
+                                                <label for="stage_name" class="col-sm-4 required">Stage Name</label>
+                                                <div class="col-sm-8 text-left">
+                                                    <input type="text" id="stage_name" name="stage_name"
+                                                        class="form-control form-control-sm"
+                                                        [(ngModel)]="model.stage_name" #stage_name="ngModel" required />
+                                                    <small *ngIf="f.submitted && !stage_name.valid"
+                                                        class="text-danger">Stage Name is
+                                                        required</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !stage_description.valid }">
+                                                <label for="stage_description" class="col-sm-4 ">Stage
+                                                    Description</label>
+                                                <div class="col-sm-8 text-left">
+                                                    <input type="text" id="bill-to" name="bill-to"
+                                                        class="form-control form-control-sm"
+                                                        [(ngModel)]="model.stage_description"
+                                                        #stage_description="ngModel" />
+                                                    <small *ngIf="f.submitted && !stage_description.valid"
+                                                        class="text-danger">Stage Description
+                                                        is required</small>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !no_of_approval.valid }">
+                                                <label for="no_of_approval" class="col-sm-8 required">No.of Approval
+                                                    Required</label>
+                                                <div class="col-sm-4 text-left">
+                                                    <input type="text" id="number" name="no_of_approval"
+                                                        [(ngModel)]="model.no_of_approval" #no_of_approval="ngModel"
+                                                        class="form-control form-control-sm"  required />
+                                                    <small *ngIf="f.submitted && !no_of_approval.valid"
+                                                        class="text-danger">No.of Approval
+                                                        is required</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !no_of_rejection.valid }">
+                                                <label for="no_of_rejection" class="col-sm-8 required">No.of Rejections
+                                                    Required</label>
+                                                <div class="col-sm-4 text-left">
+                                                    <input type="text" id="number" name="no_of_rejection"
+                                                        [(ngModel)]="model.no_of_rejection" #no_of_rejection="ngModel"
+                                                        class="form-control form-control-sm"  required />
+                                                    <small *ngIf="f.submitted && !no_of_rejection.valid"
+                                                        class="text-danger">No.of Rejections
+                                                        is required</small>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+                                    <div class=" col-sm-12 row item_contents">
+                                        <div class="table-wrapper">
+
+
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered">
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th class="required">Authorizer</th>
+                                                        <th>Department</th>
+                                                        <th></th>
+                                                    </tr>
+                                                    <tr (contextmenu)="onRightClick($event, item)"
+                                                        *ngFor="let item of model.items; let i = index"
+                                                        [ngClass]="{ 'table-success': '' }">
+
+                                                        <th scope="row">{{ i + 1 }}</th>
+                                                        <td>
+                                                            <div class="input-group">
+                                                                <input #searchInput type="text" placeholder="Search..."
+                                                                    class="form-control form-control-sm"
+                                                                    (keydown)="onKeyDown($event, 'users', i)"
+                                                                    [value]="item.authorizer?.name"
+                                                                    (focus)="toggleSearchIcon(true)"
+                                                                    (blur)="toggleSearchIcon(false)">
+                                                                <button type="button"
+                                                                    class="btn btn-outline-primary search-icon"
+                                                                    [class.active]="searchIconActive"
+                                                                    (click)="openAddModal('users', i)"><i
+                                                                        class="feather icon-search"></i></button>
+                                                            </div>
+                                                        </td>
+
+                                                        <td>
+                                                            <select class="form-select" name="department_{{i}}"
+                                                                [(ngModel)]="item.department_id">
+                                                                <option *ngFor="let center of department_list"
+                                                                    [value]="center.id"
+                                                                    [selected]="center.id === item.department_id">{{
+                                                                    center.name
+                                                                    }} </option>
+                                                            </select>
+                                                        </td>
+                                                        <td><button type="button" class="btn btn-sm btn-link-danger"
+                                                            *ngIf="  item.authorizer_id != '' "
+                                                            (click)="deleteItem(item, i)"
+                                                            ><i
+                                                                class="fas fa-trash-alt"></i></button></td>
+                                                    </tr>
+                                                    <tr *ngFor="let i of emptyRows; let last = last">
+                                                        <th>&nbsp;</th>
+                                                        <td>&nbsp;</td>
+                                                        <td>&nbsp;</td>
+                                                        <td>&nbsp;</td>
+                                                    </tr>
+
+                                                </table>
+
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+
+
+                                </div>
+                                <div class="form-group row">
+                                    <!-- <div class="col-sm-12 text-center">
+                                    <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i
+                                            class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+
+                                </div> -->
+
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </app-card>
+        </div>
+    </div>
+    <app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>
+
+</app-modal>

@@ -1,0 +1,303 @@
+// =============================================================================
+//  DYNAMIC TAB STRIP — visual redesign to the central theme.
+//  Presentation only: the template + component logic (ngbNav, selectTab,
+//  closeTab, kebab / "Close All Tabs") are unchanged. All colours come from
+//  the theme CSS custom properties (_theme-root.scss).
+// =============================================================================
+
+.show { display: block; }
+.hide { display: none; }
+
+// ---- Strip container -------------------------------------------------------
+//  NB: .tab-container wraps BOTH the tab strip and every tab's content panel,
+//  so it is as tall as the page — it must NOT be the sticky element. Only
+//  .tabs-row (the ~39px header) is pinned; see below.
+.tab-container {
+  margin: 0 -15px;                       // keep the existing full-bleed layout
+  max-width: calc(100% + 30px);          // …but never wider than the viewport
+  background: var(--surface-color);
+  z-index: 99;
+
+  // drop the Bootstrap column gutter so the pinned .tabs-row spans the full
+  // strip width (no page-background slivers beside it once it is stuck)
+  .col-sm-12 { margin-bottom: 0 !important; padding-left: 0; padding-right: 0; }
+}
+
+// ---- Tab row (horizontal scroll when many tabs) ---------------------------
+//  Pinned just below the fixed .pcoded-header (--header-height = 64px, header
+//  is position:fixed at top:0 on every breakpoint) so the strip never scrolls
+//  away with the module content. The window stays the single vertical scroll
+//  container — no new scroll box, no second scrollbar. Requires <body> to keep
+//  `overflow: visible` (see _theme-responsive.scss §1).
+.tabs-row {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 99;                           // above page cards, below header (1028) / sidebar (1029)
+  display: flex;
+  align-items: stretch;
+  overflow: visible;                     // let the kebab dropdown escape
+  min-width: 0;                          // allow the inner scroller to shrink
+  background: var(--surface-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+// ---- Left / right scroll controls ---------------------------------------
+.tab-scroll-btn {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  align-self: stretch;
+  padding: 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: var(--surface-color);
+  color: var(--text-secondary);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background: var(--primary-soft);
+    color: var(--primary-color);
+  }
+  span { pointer-events: none; }
+
+  &.tab-scroll-left  { box-shadow: 6px 0 6px -6px rgba(0, 0, 0, 0.18); }
+  &.tab-scroll-right { box-shadow: -6px 0 6px -6px rgba(0, 0, 0, 0.18); }
+}
+
+.nav.nav-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;                          // allow the scroll area to shrink
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  margin: 0 !important;
+  padding: 0 6px;
+  border: none;
+  background: var(--surface-color);
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  // NB: no `scroll-behavior: smooth` here — it would also animate the component's
+  // programmatic scrolls, which then get dropped whenever the tab/pane is hidden.
+  // The scroll buttons pass `behavior: 'smooth'` explicitly instead.
+  overscroll-behavior-x: contain;        // never let the strip's overflow bleed onto the page body
+
+  // Scrollbar hidden so the strip stays ~39px. Many-tab overflow is reached
+  // via the ◀ / ▶ controls, the mouse wheel (Chromium maps vertical→horizontal),
+  // trackpad / touch drag, and auto scroll-into-view of the active tab.
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar { display: none; width: 0; height: 0; }
+}
+
+.nav-tabs .nav-item {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+// ---- Tab ------------------------------------------------------------------
+.nav-tabs .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 10px 0 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    color: var(--primary-color);
+    background: var(--primary-soft);
+  }
+}
+
+.nav-tabs .nav-item.show .nav-link,
+.nav-tabs .nav-link.active {
+  color: var(--primary-color) !important;
+  font-weight: 600;
+  background: var(--primary-soft);
+  border-color: transparent transparent transparent transparent !important;
+  position: relative;
+
+  // gradient underline — one colour on single palettes, both on "X + Y" combos
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  }
+}
+
+.tab-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+.tab-header span {
+  flex-grow: 1;
+  text-align: left;
+  margin-right: 8px;
+}
+
+.ellipsis-tooltip {
+  display: inline-block;
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+// tighter tab titles on small screens so more tabs stay reachable
+@media (max-width: 768px) {
+  .ellipsis-tooltip { max-width: 110px; }
+  .nav-tabs .nav-link { padding: 0 8px; }
+}
+
+// ---- Close icon (small, muted, hover = danger) ---------------------------
+.close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 2px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background: rgba(211, 47, 47, 0.12);
+    color: var(--danger-color);
+  }
+  &:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+  span { pointer-events: none; }
+}
+
+// ---- Kebab (More options → Close All Tabs) ------------------------------
+//  Two possible placements:
+//  1. OUTSIDE the <ul> — .tabs-row > .kebab-wrapper
+//  2. INSIDE the <ul> as a nav-item — .nav-tabs .kebab-nav-item
+//  Both are styled below; use whichever the template uses.
+.tabs-row > .kebab-wrapper,
+.kebab-nav-item .kebab-wrapper {
+  position: relative;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 0 6px;
+}
+
+.tabs-row > .kebab-wrapper .kebab-btn,
+.kebab-nav-item .kebab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface-color);
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: var(--primary-soft);
+    color: var(--primary-color);
+    border-color: rgba(var(--primary-rgb), 0.4);
+  }
+}
+
+.tabs-row > .kebab-wrapper .kebab-dropdown,
+.kebab-nav-item .kebab-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: auto;
+  z-index: 99999;
+  min-width: 168px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: var(--card-shadow);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover { background: rgba(211, 47, 47, 0.1); color: var(--danger-color); }
+
+    span { font-size: 11px; color: var(--danger-color); }
+  }
+}
+
+// When the kebab sits INSIDE the <ul> as a nav-item, it must not become a
+// scrollable tab itself — keep it pinned to the right end of the strip.
+.kebab-nav-item {
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  border-bottom: 2px solid transparent;
+  position: sticky;
+  right: 0;
+  background: var(--surface-color);
+}
+
+// Flip the dropdown's anchor when the kebab is pinned right so it opens
+// leftwards and doesn't fall off the viewport edge.
+.kebab-nav-item .kebab-dropdown {
+  right: 0;
+  left: auto;
+}
+
+// ---- Content area --------------------------------------------------------
+.tab-content {
+  padding: 14px 12px 0;
+  min-height: 400px;
+  background: transparent;              // let the themed page background show
+  box-shadow: none;
+}

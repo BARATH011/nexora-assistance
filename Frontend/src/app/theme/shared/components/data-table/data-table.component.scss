@@ -1,0 +1,418 @@
+@import '../../../../../scss/variables';
+
+// =============================================================================
+//  TOOLBAR  (search · export · print · page-size)
+//  Same class names / look as dynamic-datatable.component.scss's dt-toolbar —
+//  duplicated here (not shared) because Angular's emulated view encapsulation
+//  does not let one component's styles reach another component's template.
+// =============================================================================
+:host {
+  --dt-control-h: 32px;
+  --dt-radius: var(--input-radius);
+  --dt-gap: 8px;
+}
+
+.controls-container {
+  display: block;
+  margin-bottom: 10px;
+  text-align: right;   // kept from file 2 (harmless when using flex toolbar)
+}
+
+.dt-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--dt-gap);
+  padding: 10px 0;
+
+  &__spacer { flex: 1 1 auto; }
+
+  &__size {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+}
+
+// ---- Legacy search / page-count containers (kept for backwards compatibility) ----
+.search-container {
+  margin-right: 10px;
+  padding-left: 10px;
+
+  input {
+    padding: 5px;
+    _width: 150px;
+    line-height: 15px;
+  }
+}
+
+.page-count-container {
+  margin-left: 10px;
+
+  select { padding: 5px; }
+}
+
+// ---- Search (new dt-search) ----------------------------------------------
+.dt-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 240px;
+  max-width: 360px;
+  min-width: 160px;
+
+  &__icon {
+    position: absolute;
+    left: 10px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+  &__input {
+    width: 100%;
+    height: var(--dt-control-h);
+    padding: 0 12px 0 30px;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--dt-radius);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &::placeholder { color: var(--text-secondary); }
+    &:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+  }
+  &.is-active .dt-search__icon { color: var(--primary-color); }
+}
+
+// ---- Toolbar buttons ------------------------------------------------------
+.dt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--dt-control-h);
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-primary);
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--dt-radius);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  i { font-size: 12px; color: var(--text-secondary); }
+
+  &:hover {
+    background: var(--primary-soft);
+    border-color: var(--primary-color);
+    color: var(--primary-dark);
+    i { color: var(--primary-dark); }
+  }
+  &:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  &.is-on {
+    background: var(--primary-soft);
+    border-color: var(--primary-color);
+    color: var(--primary-dark);
+    i { color: var(--primary-dark); }
+  }
+
+  &__label { display: inline; }
+}
+
+// ---- Export dropdown menu --------------------------------------------------
+.dt-menu-wrap { position: relative; }
+
+.dt-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 1000;
+  min-width: 200px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--dt-radius);
+  box-shadow: var(--shadow-md);
+
+  &--end { left: auto; right: 0; }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 8px;
+    font-size: 13px;
+    color: var(--text-primary);
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+
+    i { width: 14px; font-size: 12px; color: var(--text-secondary); }
+
+    &:hover { background: var(--primary-soft); }
+    &:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
+    &:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    &--check { cursor: pointer; }
+    &--check input { accent-color: var(--primary-color); width: 15px; height: 15px; }
+  }
+}
+
+// ---- Links (Reset) ---------------------------------------------------------
+.dt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--primary-color);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:hover { background: var(--primary-soft); }
+  &:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+}
+
+// ---- Select (rows-per-page) ------------------------------------------------
+.dt-select {
+  height: var(--dt-control-h);
+  padding: 0 6px;
+  font-size: 13px;
+  color: var(--text-primary);
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--dt-radius);
+
+  &:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+}
+
+// ---- Responsive (same breakpoints as dynamic-datatable) -------------------
+@media (max-width: 1024px) {
+  .dt-toolbar { flex-wrap: wrap; row-gap: 8px; }
+  .dt-search  { flex: 1 1 220px; max-width: 100%; }
+  .dt-menu { max-width: calc(100vw - 32px); }
+}
+
+@media (max-width: 768px) {
+  .dt-toolbar { flex-wrap: wrap; row-gap: 8px; padding: 8px 0; }
+  .dt-toolbar__spacer { display: none; }
+  .dt-search { order: -1; flex-basis: 100%; max-width: 100%; min-width: 0; }
+  .dt-btn__label { display: none; } // icon-only toolbar buttons
+  .dt-btn { padding: 0 10px; gap: 0; }
+  .dt-menu { min-width: 180px; max-width: calc(100vw - 20px); }
+  .dt-menu--end { right: 0; left: auto; }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .dt-btn { height: 36px; }
+  .dt-search__input,
+  .dt-select { height: 36px; }
+  .dt-menu__item { padding: 10px 8px; }
+}
+
+// =============================================================================
+//  TABLE
+// =============================================================================
+.table-container {
+  margin: 10px 10px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table thead th {
+  font-weight: bold;
+  _background-color: #ccc;
+  background-color: var(--table-header-background);
+  color: var(--table-header-text-color);
+  text-align: center;
+}
+
+.table th,
+.table td {
+  border: 1px solid var(--border-color);
+  padding: 8px;
+}
+
+// =============================================================================
+//  PAGINATION FOOTER  —  same classes/design as dynamic-datatable.component.scss
+//  (pager methods in the .ts — firstPage/prevPage/nextPage/lastPage/totalPages() —
+//  and the filterChanged-free local-pagination contract are unchanged)
+// =============================================================================
+.dt-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 12px 4px 6px;
+  border-top: 1px solid var(--border-color);
+
+  &__size {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  &__count {
+    font-size: 12px;
+    color: var(--text-secondary);
+    strong { color: var(--text-primary); font-weight: 600; }
+  }
+}
+
+.dt-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  &__status {
+    padding: 0 10px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    strong { color: var(--text-primary); font-weight: 600; }
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 8px;
+    font-size: 13px;
+    color: var(--primary-color);
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--dt-radius);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+    i { font-size: 13px; }
+
+    &:hover:not(:disabled) {
+      background: var(--primary-soft);
+      border-color: var(--primary-color);
+    }
+    &:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+
+    &:disabled {
+      color: var(--text-secondary);
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// ---- Legacy pagination (kept for backwards compatibility with file 2) ------
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 10px;
+
+  button,
+  span {
+    margin: 0 5px;
+  }
+}
+
+@media (max-width: 768px) {
+  .dt-footer { justify-content: center; gap: 8px 12px; }
+  .dt-footer__count { order: 3; width: 100%; text-align: center; }
+  .dt-pager__status { padding: 0 6px; font-size: 12px; }
+}
+
+// =============================================================================
+//  SCROLLABLE TABLE BODY  (sticky header + sticky footer row)
+// =============================================================================
+.single-table-container {
+  max-height: 473px;
+  overflow: auto;                 // vertical + horizontal scroll live HERE, never on the page
+  -webkit-overflow-scrolling: touch;
+}
+
+// .single-table-container table {
+//   table-layout: fixed;
+//   width: 100%;
+// }
+
+.single-table-container th {
+  position: sticky;
+  top: 0;
+}
+
+.single-table-container tfoot .footer-row {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+}
+
+.single-table-container tfoot .footer-row td {
+  background-color: var(--table-header-background) !important;
+  color: var(--table-header-text-color) !important;
+}
+
+// .single-table-container th:nth-child(1),
+// .single-table-container td:nth-child(1) { width: 5%; }
+
+// Safety net: no column can balloon past this even if `width` isn't set
+.single-table-container td,
+.single-table-container th {
+  max-width: 250px;
+}
+
+.truncate-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wrap-cell {
+  white-space: normal;
+  word-break: break-word;
+}
+
+// Print uses a dedicated off-screen iframe (see printTable() in the component) so the browser
+// print dialog only ever sees the title + table — this is a defensive fallback, reusing the same
+// `.table-container .controls-container { display:none }` convention already used by several
+// report screens, in case this component is ever printed directly (e.g. a raw browser Ctrl+P).
+@media print {
+  .table-container .controls-container,
+  .dt-footer {
+    display: none !important;
+  }
+}

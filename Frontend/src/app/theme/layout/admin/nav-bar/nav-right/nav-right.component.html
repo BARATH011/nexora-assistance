@@ -1,0 +1,237 @@
+<ul class="navbar-nav header-right">
+  <li><span class="db-badge">{{ db_name }}</span></li>
+  <li>
+    <app-network-indicator></app-network-indicator>
+  </li>
+
+  <!-- Divider between status group and icon group -->
+  <li class="header-divider" aria-hidden="true"></li>
+
+  <!-- Language -->
+  <li class="nav-item dropdown" ngbDropdown placement="bottom-end" *ngIf="currentUser?.id == 1">
+    <a href="javascript:" class="nav-icon-btn notranslate" ngbDropdownToggle title="Language">
+      <i class="feather icon-globe"></i>
+    </a>
+    <div ngbDropdownMenu class="dropdown-menu dropdown-menu-end language-menu notranslate">
+      <h6 class="dropdown-header">Language</h6>
+      <a href="javascript:" class="dropdown-item" *ngFor="let lang of languages"
+        [class.active]="currentLang === lang.code"
+        (click)="setLanguage(lang.code)">
+        <i class="feather icon-check" [style.visibility]="currentLang === lang.code ? 'visible' : 'hidden'"></i>
+        <span>{{ lang.label }}</span>
+      </a>
+    </div>
+  </li>
+
+  <!-- Theme / colour palette -->
+  <li class="nav-item dropdown" ngbDropdown placement="bottom-end">
+    <a href="javascript:" class="nav-icon-btn" ngbDropdownToggle title="Theme colour">
+      <i class="feather icon-droplet"></i>
+    </a>
+    <div ngbDropdownMenu class="dropdown-menu dropdown-menu-end palette-menu">
+      <h6 class="dropdown-header">Theme colour</h6>
+      <a href="javascript:" class="dropdown-item palette-option" *ngFor="let p of palettes"
+        [class.active]="currentPalette === p.name" (click)="setPalette(p.name)">
+        <span class="palette-swatch" [ngClass]="'palette-swatch--' + p.name"></span>
+        <span class="palette-label">{{ p.label }}</span>
+        <i class="feather icon-check ms-auto" *ngIf="currentPalette === p.name"></i>
+      </a>
+      <div class="dropdown-divider"></div>
+    </div>
+  </li>
+
+  <!-- Dark mode -->
+  <li class="nav-item" *ngIf="currentUser?.id === 1">
+    <a href="javascript:" class="nav-icon-btn" (click)="toggleDarkMode()"
+      [title]="isDark ? 'Switch to light mode' : 'Switch to dark mode'">
+      <i class="feather" [ngClass]="isDark ? 'icon-sun' : 'icon-moon'"></i>
+    </a>
+  </li>
+
+  <!-- Notification -->
+  <li>
+    <!-- <div class="dropdown" ngbDropdown placement="auto">
+      <a ngbDropdownToggle href="javascript:" data-toggle="dropdown"><i class="icon feather icon-bell"></i> <span
+          *ngIf="newNotificationCount > 0" class="notification-badge">
+          {{ newNotificationCount }}
+        </span>
+      </a>
+      <div ngbDropdownMenu class="dropdown-menu dropdown-menu-end notification"> -->
+
+    <app-notification></app-notification>
+
+    <!-- <ul class="notification-body">
+          <li class="n-title">
+            <p class="m-b-0">NEW</p>
+          </li>
+          <li class="notification">
+            <div class="d-flex">
+              <img
+                class="img-radius"
+                src="assets/images/user/avatar-1.jpg"
+                alt="Generic placeholder image"
+              />
+              <div class="flex-grow-1">
+                <p>
+                  <strong>John Doe</strong
+                  ><span class="n-time text-muted"
+                    ><i class="icon feather icon-clock m-r-10"></i>now</span
+                  >
+                </p>
+                <p>New ticket Added</p>
+              </div>
+            </div>
+          </li>
+          <li class="n-title">
+            <p class="m-b-0">EARLIER</p>
+          </li>
+          <li class="notification">
+            <div class="d-flex">
+              <img
+                class="img-radius"
+                src="assets/images/user/avatar-2.jpg"
+                alt="Generic placeholder image"
+              />
+              <div class="flex-grow-1">
+                <p>
+                  <strong>Joseph William</strong
+                  ><span class="n-time text-muted"
+                    ><i class="icon feather icon-clock m-r-10"></i>10 min</span
+                  >
+                </p>
+                <p>Prchace New Theme and make payment</p>
+              </div>
+            </div>
+          </li>
+          <li class="notification">
+            <div class="d-flex">
+              <img
+                class="img-radius"
+                src="assets/images/user/avatar-3.jpg"
+                alt="Generic placeholder image"
+              />
+              <div class="flex-grow-1">
+                <p>
+                  <strong>Sara Soudein</strong
+                  ><span class="n-time text-muted"
+                    ><i class="icon feather icon-clock m-r-10"></i>30 min</span
+                  >
+                </p>
+                <p>currently login</p>
+              </div>
+            </div>
+          </li>
+        </ul> -->
+    <!-- <div class="notification-footer">
+          <a href="javascript:">show all</a>
+        </div>
+      </div>
+    </div> -->
+  </li>
+
+  <!-- Divider between icon group and user profile -->
+  <li class="header-divider" aria-hidden="true"></li>
+
+  <!-- User dropdown -->
+  <li>
+    <div class="dropdown drp-user" ngbDropdown placement="bottom-end">
+      <a href="javascript:" ngbDropdownToggle data-toggle="dropdown" class="user-chip">
+        <img class="user-chip__avatar" *ngIf="currentUser?.profile_url; else uAvatar" [src]="currentUser?.profile_url"
+          alt="User avatar">
+        <ng-template #uAvatar>
+          <img class="user-chip__avatar" src="assets/images/user/avatar-1.jpg" alt="User avatar">
+        </ng-template>
+        <span class="user-chip__meta">
+          <span class="user-chip__name">{{ currentUser?.name || 'User' }}</span>
+          <span class="user-chip__role" *ngIf="departmentName">{{ departmentName }}</span>
+        </span>
+        <i class="feather icon-chevron-down user-chip__caret"></i>
+      </a>
+      <div class="dropdown-menu dropdown-menu-end profile-notification" ngbDropdownMenu>
+        <div class="pro-head">
+
+          <!-- Profile Image -->
+          <img class="img-radius" *ngIf="currentUser?.profile_url; else defaultImage" [src]="currentUser?.profile_url"
+            alt="Profile Image">
+
+          <!-- Default Fallback Image -->
+          <ng-template #defaultImage>
+            <img src="assets/images/user/avatar-1.jpg" class="img-radius" alt="User Profile Image">
+          </ng-template>
+
+          <span>{{ currentUser?.name }} ({{ currentUser?.email }})</span>
+          <a href="javascript:" (click)="onLogout()" class="dud-logout" title="Logout">
+            <i class="feather icon-log-out"></i>
+          </a>
+        </div>
+        <ul class="pro-body">
+
+          <!--  selvi edited  -->
+          <li>
+            <a href="javascript:" (click)="changemenu('Profile', '/settings/profile')" class="dropdown-item"><i
+                class="feather icon-user"></i> Profile</a>
+          </li>
+
+          <li
+            *ngIf="menuSortingOrderAccess && currentUser?.email != 'bala@gmail.com' && currentUser?.email != 'mani@gmail.com' && currentUser?.email != 'superadmin@gmail.com'">
+            <a href="javascript:" class="dropdown-item" (click)="openMenuSortingOrder()">
+              <i class="feather icon-settings"></i>Menu Sorting Order
+            </a>
+            </li>
+            <li
+              *ngIf="(faqAccess?.is_list || faqAccess?.is_fullaccess) && currentUser?.email != 'bala@gmail.com' && currentUser?.email != 'mani@gmail.com' && currentUser?.email != 'superadmin@gmail.com'">
+            <a href="javascript:" (click)="changemenu('FAQ', '/settings/faq')" class="dropdown-item">
+              <i class="feather icon-help-circle"></i> FAQ
+            </a>
+          </li>
+          <!-- <li *ngIf="spareListPageAccess && currentUser?.email != 'bala@gmail.com' && currentUser?.email != 'mani@gmail.com' && currentUser?.email != 'superadmin@gmail.com'">
+            <a href="javascript:" class="dropdown-item" (click)="openSpareListPage()">
+              <i class="feather icon-settings"></i>Spare List Page
+            </a>
+          </li> -->
+
+          @if(currentUser?.email == 'bala@gmail.com' || currentUser?.email == 'mani@gmail.com' || currentUser?.email
+          =='superadmin@gmail.com')
+          {
+          <li>
+            <a href="javascript:" (click)="changemenu('Settings', '/settings/websettings')" class="dropdown-item"><i
+                class="feather icon-settings"></i>
+              Settings</a>
+          </li>
+          <li>
+            <a href="javascript:" (click)="changemenu('Query', '/settings/table-list')" class="dropdown-item">
+              <i class="feather icon-user"></i> Query</a>
+          </li>
+
+          <li>
+            <a href="javascript:" (click)="changemenu('Excel Upload', '/settings/excel-upload')" class="dropdown-item">
+              <i class="feather icon-lock"></i> Excel Upload</a>
+          </li>
+          <li>
+            <a href="javascript:" (click)="changemenu('Theme Settings', '/settings/colors')" class="dropdown-item"><i
+                class="feather icon-user"></i> Theme Settings</a>
+          </li>
+          <li>
+            <a href="javascript:" (click)="changemenu('FAQ', '/settings/faq')" class="dropdown-item"><i
+                class="feather icon-help-circle"></i> FAQ</a>
+          </li>
+          }
+          <!-- <li>
+            <a href="javascript:" (click)="changeCompany()" class="dropdown-item"><i
+                class="feather icon-user"></i> Change Company</a>
+          </li> -->
+          <!-- <li>
+            <a href="javascript:" class="dropdown-item"
+              ><i class="feather icon-mail"></i> My Messages</a
+            >
+          </li>
+          <li>
+            <a href="javascript:" class="dropdown-item"
+              ><i class="feather icon-lock"></i> Lock Screen</a
+            >
+          </li> -->
+        </ul>
+      </div>
+    </div>
+  </li>
+</ul>

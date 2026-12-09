@@ -1,0 +1,41 @@
+<div class="table-responsive">
+  <div class="col-sm-6" style="margin-left:30px;" *ngIf="editMode">
+    <!-- <input type='file' class="form-control" name="fileToUpload" [multiple]="(maxFiles > 1)"
+      (change)="onFileChange($event)" #fileInput required /> -->
+      <input
+  type="file"
+  class="form-control"
+  name="fileToUpload"
+  [multiple]="(maxFiles > 1)"
+  (change)="onFileChange($event)"
+  (click)="onFileInputClick()"
+  #fileInput
+  required
+  accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.gif"
+/>
+
+    <div class="row error text-danger" *ngIf="errors.length > 0">
+      <ul>
+        <li *ngFor="let err of errors">{{err}}</li>
+      </ul>
+    </div>
+  </div>
+  <app-data-table [headers]="tableHeaders" [tableData]="attachData" [buttonConfig]="rowBtnConfig"></app-data-table>
+</div>
+<!-- <table class="table">
+      <tr><th>#</th><th>File Name</th><th>File Path</th><th>Attachment Date</th><th>Action</th></tr>
+      <tr  *ngFor="let fileList of attachData;let i=index">
+        <th scope="row">{{i+1}}</th>
+        <td>{{fileList.filename}}</td>
+        <td>{{fileList.filepath}}</td>
+        <td>{{fileList.created_at}}</td>
+        <td>
+          <a href="{{fileUrl}}{{fileList.filepath}}"  target="_blank" class="btn btn-sm btn-danger">View</a>
+          <button class="btn btn-sm btn-danger" type="button" (click)="deleteFile(fileList.id, id)">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="!(attachData && attachData.length > 0)">
+        <td colspan="5" class="text-center">No data available</td>
+      </tr>
+      
+    </table> -->

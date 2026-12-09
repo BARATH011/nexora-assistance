@@ -1,0 +1,155 @@
+  
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+    <div class="row">
+        
+        
+        <div class="col-sm-12">
+            <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+            
+          
+              <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !current_name.valid }">
+                <label for="title" class="col-sm-4 ">Title</label>
+                <div class="col-sm-8 text-left">
+                    <input type="text" class="form-control form-control-sm" placeholder="Title" name="current_name" [(ngModel)]="model.title" #current_name="ngModel" required />
+                <small *ngIf="f.submitted && !current_name.valid" class="text-danger">Title  is required</small>
+                </div>
+              </div>
+             
+              <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !type.valid }">
+                <label for="type" class="col-sm-4 ">Type</label>
+                <div class="col-sm-8 text-left">
+                    <select class="form-select " [ngClass]="{'readonly-select': disabled_flg}" placeholder="type" name="Type" [(ngModel)]="model.type" #type="ngModel" required (change)="changeLevel($event)" readonly>
+                      <option [value]="1">Main Menu</option>
+                        <option *ngFor="let items of  ['group', 'collapse', 'item']" [value]="items">{{ items }}</option>
+                    </select>
+                <small *ngIf="f.submitted && !type.valid" class="text-danger">Type is required</small>
+                </div>
+              </div>
+              <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !url.valid }">
+                <label for="url" class="col-sm-4 ">URL</label>
+                <div class="col-sm-8 text-left">
+                    <input type="text" class="form-control form-control-sm" placeholder="URL" name="url" [(ngModel)]="model.url" #url="ngModel"   />
+                <small *ngIf="f.submitted && !url.valid" class="text-danger">URL is required</small>
+                </div>
+              </div>
+              <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !icon.valid }">
+                <label for="icon" class="col-sm-4 ">Icon</label>
+                <div class="col-sm-8 text-left">
+                    <input type="text" class="form-control form-control-sm" placeholder="Icon" name="icon" [(ngModel)]="model.icon" #icon="ngModel"   />
+                <small *ngIf="f.submitted && !icon.valid" class="text-danger">Icon is required</small>
+                </div>
+              </div>
+               <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !parent_id.valid }">
+                <label for="parent_id" class="col-sm-4 ">Parent</label>
+                <div class="col-sm-8 text-left"> 
+                  <!-- [ngClass]="{'readonly-select': disabled_flg}" -->
+                    <select class="form-select "  placeholder="Parent" name="parent_id" [(ngModel)]="model.parent_id" #parent_id="ngModel" required >
+                        <option *ngFor="let items of  menu_parent_child_list" [value]="items.id">{{ items.name }}</option>
+                    </select>
+                <small *ngIf="f.submitted && !parent_id.valid" class="text-danger">Parent is required</small>
+                </div>
+              </div>
+              <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && model.is_approval =='' }">
+                <label for="is_approval" class="col-sm-4">Set Approval</label>
+                <div class="col-sm-8 text-left"> 
+                  <label>
+                    <input 
+                      type="radio" 
+                      id="is_approval_yes" 
+                      name="is_approval" 
+                      class="form-check-input"
+                      [(ngModel)]="model.is_approval" 
+                      [value]="1" 
+                    
+                      required
+                    />
+                    Yes
+                  </label>
+                  <label>
+                    <input 
+                      type="radio" 
+                      id="is_approval_no" 
+                      name="is_approval" 
+                      class="form-check-input"
+                      [(ngModel)]="model.is_approval" 
+                      [value]="0"
+                      
+                      required
+                    />
+                    No
+                  </label>
+                  <!-- Validation message -->
+                  <small *ngIf="f.submitted && model.is_approval == ''" class="text-danger">
+                    Set Approval is required
+                  </small>
+                </div>
+              </div>
+             
+              <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && model.is_serial_no == '' }">
+                <label for="is_serial_no" class="col-sm-4">Set Serial No</label>
+                <div class="col-sm-8 text-left"> 
+                  <label>
+                    <input 
+                      type="radio" 
+                      id="is_serial_yes" 
+                      name="is_serial_no" 
+                      class="form-check-input"
+                      [(ngModel)]="model.is_serial_no" 
+                      [value]="1" 
+                      required
+                    />
+                    Yes
+                  </label>
+                  <label>
+                    <input 
+                      type="radio" 
+                      id="is_serial_no" 
+                      name="is_serial_no" 
+                      class="form-check-input"
+                      [(ngModel)]="model.is_serial_no" 
+                      [value]="0"
+                      required
+                    />
+                    No
+                  </label>
+                  <!-- Validation message -->
+                  <small *ngIf="f.submitted && model.is_serial_no == ''" class="text-danger">
+                    Set Serial No is required
+                  </small>
+                </div>
+              </div>
+
+              <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+                <label for="is_active" class="col-sm-6">Status</label>
+
+                <div class="col-sm-6 text-left">
+                  <label for="is_active">
+                    <input
+                      type="checkbox"
+                      id="is_active"
+                      name="is_active"
+                      class="form-check-input"
+                      [(ngModel)]="model.is_active"
+                      #is_active="ngModel"
+                    />
+                    Active
+                  </label>
+
+                  <small *ngIf="f.submitted && !is_active.valid" class="text-danger">
+                    Status is required
+                  </small>
+                </div>
+              </div>
+              
+              <!-- <div class="form-group row">
+                <div class="col-sm-12 text-center">
+                  <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                  <button type="button" [disabled]="loading" class="btn btn-sm btn-primary" (click)="resetForm()">Reset <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                </div>
+                  
+              </div> -->
+            </form>
+        </div>
+    </div>
+
+</app-modal>

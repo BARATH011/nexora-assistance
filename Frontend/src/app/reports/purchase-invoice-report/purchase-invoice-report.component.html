@@ -1,0 +1,145 @@
+<div class="row">
+    <div class="col-xl-12">
+        <app-card cardTitle="Purchase Invoice Report" [options]="false" blockClass="p-0">
+            <div class="purchase-invoice-container p-3">
+                <!-- Filter Form -->
+                <form name="form" (ngSubmit)="f.form.valid && applyFilters()" #f="ngForm" novalidate>
+                    <div class="row g-2 align-items-end filter-toolbar mb-3">
+
+                        <!-- From Date -->
+                        <div class="col-sm-4 col-md-2">
+                            <label for="startDate" class="form-label mb-1">From Date</label>
+                            <input id="startDate" type="date" name="startDate" class="form-control form-control-sm"
+                                [(ngModel)]="model.startDate" #startDate="ngModel" (change)="validateDates()" required />
+                            <small *ngIf="f.submitted && !startDate.valid" class="text-danger" style="font-size:10px;">Required</small>
+                            <small *ngIf="dateError" class="text-danger" style="font-size:10px;">{{ dateError }}</small>
+                        </div>
+
+                        <!-- To Date -->
+                        <div class="col-sm-4 col-md-2">
+                            <label for="endDate" class="form-label mb-1">To Date</label>
+                            <input id="endDate" type="date" name="endDate" class="form-control form-control-sm"
+                                [(ngModel)]="model.endDate" #endDate="ngModel" (change)="validateDates()" required />
+                            <small *ngIf="f.submitted && !endDate.valid" class="text-danger" style="font-size:10px;">Required</small>
+                        </div>
+
+                        <!-- Item No Search -->
+                        <div class="col-sm-4 col-md-2">
+                            <label class="form-label mb-1">Item No</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" name="item_no" class="form-control form-control-sm"
+                                    placeholder="Search Item..." [(ngModel)]="model.item_no" readonly
+                                    (click)="openAddModal('items')" style="cursor:pointer;" />
+                                <button type="button" class="btn btn-outline-secondary" *ngIf="model.item_no"
+                                    (click)="clearItemNo(); $event.stopPropagation()" title="Clear">
+                                    <i class="feather icon-x"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-primary" (click)="openAddModal('items')" title="Search Item">
+                                    <i class="feather icon-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Vendor Name Search -->
+                        <div class="col-sm-6 col-md-3">
+                            <label class="form-label mb-1">Vendor Name</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control form-control-sm" placeholder="Search Vendor..."
+                                    [value]="model.vendor?.name || ''" readonly (click)="openAddModal('vendor')"
+                                    style="cursor:pointer;" />
+                                <button type="button" class="btn btn-outline-secondary" *ngIf="model.vendor_id"
+                                    (click)="clearVendor(); $event.stopPropagation()" title="Clear">
+                                    <i class="feather icon-x"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-primary" (click)="openAddModal('vendor')" title="Search Vendor">
+                                    <i class="feather icon-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Company Dropdown -->
+                        <div class="col-sm-6 col-md-3">
+                            <label for="company_id" class="form-label mb-1">Company</label>
+                            <select id="company_id" name="company_id" class="form-select form-select-sm"
+                                [(ngModel)]="model.company_id" (change)="applyFilters()">
+                                <option value="">All</option>
+                                <option *ngFor="let c of company_list" [value]="c.id">{{ c.name }}</option>
+                            </select>
+                        </div>
+
+                        <!-- Action Toolbar -->
+                        <div class="col-12 text-end d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2">
+                            <div>
+                                <span class="text-muted small" *ngIf="enableFlg"><strong>Total Records:</strong> {{ dataList.length }}</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="submit" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1"
+                                    [disabled]="isLoading">
+                                    <i class="feather icon-search" *ngIf="!isLoading"></i>
+                                    <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                    {{ isLoading ? 'Loading...' : 'Apply' }}
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-1"
+                                    (click)="showHelp = !showHelp">
+                                    <i class="feather icon-info"></i>
+                                    {{ showHelp ? 'Hide report guide' : 'Show report guide' }}
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                                    (click)="resetFilters()" title="Reset Filters">
+                                    <i class="feather icon-rotate-ccw"></i> Reset
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1"
+                                    (click)="exportToExcel()" [disabled]="isLoading || !dataList.length" title="Export to Excel">
+                                    <i class="feather icon-file-text"></i> Export Excel
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                                    (click)="printPreview()" [disabled]="isLoading || !dataList.length" title="Print Report">
+                                    <i class="feather icon-printer"></i> Print
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
+                                    (click)="exportToPDF()" [disabled]="isLoading || !dataList.length" title="Export to PDF">
+                                    <i class="feather icon-file-text"></i> PDF
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </form>
+
+                <!-- Report Guide -->
+                <div class="card mb-3" *ngIf="showHelp">
+                    <div class="card-body p-3">
+                        <h6 class="mb-2">About this report</h6>
+                        <ul class="mb-3 small">
+                            <li *ngFor="let note of reportNotes">{{ note }}</li>
+                        </ul>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered mb-0 small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width:18%">Column</th>
+                                        <th style="width:18%">Taken from</th>
+                                        <th>What it shows / how it is calculated</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let col of columnGuide">
+                                        <td><strong>{{ col.column }}</strong></td>
+                                        <td>{{ col.source }}</td>
+                                        <td>{{ col.explanation }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div *ngIf="enableFlg" class="mt-2">
+                    <app-data-table id="poTable" [headers]="tableHeaders" [tableData]="dataList"
+                        [buttonConfig]="rowBtnConfig"></app-data-table>
+                </div>
+            </div>
+        </app-card>
+    </div>
+</div>

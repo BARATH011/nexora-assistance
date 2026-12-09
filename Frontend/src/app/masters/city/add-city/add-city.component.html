@@ -1,0 +1,59 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+    <div>
+        <div class="container">
+            <div class="form">
+                <form name="form" (ngSubmit)="f.form.valid && saveCityFormsubmit(f)" #f="ngForm" novalidate>
+
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !country_id.valid }">
+                        <label for="country_id" class="col-sm-4 required">Country</label>
+                        <div class="col-sm-8 text-left">
+                            <select class="form-control form-control-sm" name="country_id" [(ngModel)]="model.country_id" #country_id="ngModel"
+                                (change)="onCountryChange()" required>
+                                <option value="">-- Select Country --</option>
+                                <option *ngFor="let item of country_list" [value]="item.id">
+                                    {{ item.name }}
+                                </option>
+                            </select>
+                            <small *ngIf="f.submitted && !country_id.valid" class="text-danger">Country is
+                                required</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !state_id.valid }">
+                        <label for="state_id" class="col-sm-4 required">State</label>
+                        <div class="col-sm-8 text-left">
+                            <select class="form-control form-control-sm" name="state_id" [(ngModel)]="model.state_id" #state_id="ngModel" required>
+                                <option value="">-- Select State --</option>
+                                <option *ngFor="let item of state_list" [value]="item.id">
+                                    {{ item.name }}
+                                </option>
+                            </select>
+                            <small *ngIf="f.submitted && !state_id.valid" class="text-danger">State is required</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !city_name.valid }">
+                        <label for="city_name" class="col-sm-4 required">City</label>
+                        <div class="col-sm-8 text-left">
+                            <input type="text" class="form-control form-control-sm" placeholder="City" name="city_name"
+                                [(ngModel)]="model.city_name" #city_name="ngModel" required />
+                            <small *ngIf="f.submitted && !city_name.valid" class="text-danger">City is required</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label for="is_active" class="col-sm-4">Status</label>
+                        <div class="col-sm-8 text-left">
+                            <label>
+                                <input type="checkbox" id="is_active" name="is_active" class="form-check-input"
+                                    [(ngModel)]="model.is_active" />
+                                Active
+                            </label>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</app-modal>

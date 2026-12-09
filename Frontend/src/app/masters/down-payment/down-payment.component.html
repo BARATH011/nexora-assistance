@@ -1,0 +1,58 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+    <div class=" col-sm-12 row item_contents">
+
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <tr>
+                    <th>#</th>
+                    <th>Select</th>
+                    <th>Document No</th>
+                    <th>Customer/Vendor Name</th>
+                    <th>Customer/Vendor Code</th>
+                    <th>Advance Amount</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Remaining Amount</th>
+                </tr>
+                <tr *ngFor="let item of advance_payment; let i = index">
+                    <th scope="row">{{ i + 1 }}</th>
+
+                    <td class="sticky-column"><input type="checkbox" class="border_none " [checked]="item.is_selected"
+                            [value]="item.is_selected" [disabled]="item.document_no==''"
+                            (input)="onInputChange($event, i, 'is_selected')"></td>
+                    <td class="sticky-column">
+                        <!-- <button *ngIf="item.document_no" type="button" class="btn btn-sm btn-link-warning btn-eye"
+                            (click)="viewDocument(item?.document_type, item.invoice_id)"><i
+                                class="fas fa-eye text-right"></i></button>  -->
+                        {{item.document_no}}
+                    </td>
+                    <td>{{item.vendor_name}}</td>
+                    <td>{{item.vendor_code}}</td>
+
+
+                    <td class="text-right">
+                        {{ item.total_advance_amount | numberFormat }}
+                    </td>
+
+                    <td>
+                        <input type="number" class="border_none form-control form-control-sm text-right" min="0"
+                            name="amount_{{i}}" [(ngModel)]="item.amount" (blur)="onInputChange($event, i, 'amount')">
+                    </td>
+
+                    <td>{{getStatus(item.payment_status)}}</td>
+                    <td>{{item?.remaining_amount | numberFormat}}</td>
+
+                </tr>
+
+                <tr>
+                    <td colspan="6" class="text-right">Total</td>
+
+                    <th class="text-right">{{ total_amount | number: '1.3-3' }}</th>
+                    <td colspan="2" class="text-right"> </td>
+                </tr>
+            </table>
+
+        </div>
+
+    </div>
+</app-modal>

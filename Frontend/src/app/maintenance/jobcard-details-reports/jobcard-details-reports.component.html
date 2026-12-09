@@ -1,0 +1,98 @@
+<div class="row">
+    <div class="col-xl-12">
+
+        <app-card [cardTitle]="title" [options]="false" blockClass="p-0">
+            <div class="po-register-container">
+                <div class="container" style="padding-left:50px;margin-top: 20px;">
+                    <form [formGroup]="filterForm" (ngSubmit)="applyFilters(filterForm)">
+                        <div class=" row">
+                            <div class="form-group  col-sm-2">
+                                <label for="startDate">Start Date</label>
+                                <input id="startDate" type="date" class="form-control form-control-sm"
+                                    formControlName="startDate" />
+                            </div>
+                            <div class="form-group  col-sm-2">
+                                <label for="endDate">End Date</label>
+                                <input id="endDate" type="date" class="form-control form-control-sm"
+                                    formControlName="endDate" />
+                            </div>
+                            <!-- <div class="form-group  col-sm-2" >
+                <label for="status">Type:</label>
+                <select id="type" class="form-select form-control-sm" formControlName="type" >
+                    
+                <option *ngFor="let item of formtype_list" [value]="item">{{ item }}</option>
+                </select>
+            </div> -->
+                            <div class="form-group  col-sm-2">
+                                <label for="type_id">Type:</label>
+                                <select id="type_id" class="form-select form-control-sm" formControlName="type_id">
+
+                                    <option *ngFor="let item of type_list" [value]="item.id">{{ item.name}}</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-sm-2">
+                                <label for="vehicle_id" class="required">Fleet No</label>
+                                <div class="input-container input-group">
+                                    <input type="hidden" placeholder="vehicle_id" name="vehicle_id"
+                                        formControlName="vehicle_id" required>
+                                    <input #searchInput type="text" placeholder="Search..." class="form-control"
+                                        [value]="vehicle?.items?.item_no"
+                                        (blur)="changeItems(vehicle?.items?.item_no)" />
+                                    <button type="button" class="btn btn-outline-primary search-icon"
+                                        (click)="openAddModal('vehicles')">
+                                        <i class="feather icon-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- <div class="form-group  col-sm-2" >
+                <label for="search">Project ID</label>
+                <input id="project_id" class="form-control form-control-sm" formControlName="project_id" placeholder="project_id" />
+            </div> -->
+                            <div class="form-group  col-sm-2">
+                                <div for="status" class="col-sm-12">&nbsp;</div>
+                                <button type="submit" class="btn btn-sm btn-primary">Apply Filters</button>
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+
+
+                <div class="table-responsive">
+                    <div class="actions">
+                        <button (click)="exportToExcel()" class="btn btn-primary btn-sm">Export to Excel</button>
+                        <button (click)="printPreview()" class="btn btn-primary btn-sm">Print</button>
+                        <button (click)="exportToPDF()" class="btn btn-info btn-sm">PDF</button>
+                    </div>
+                    <app-data-table id="poTable" [headers]="tableHeaders" [tableData]="dataList"
+                        [buttonConfig]="rowBtnConfig"></app-data-table>
+                </div>
+
+            </div>
+        </app-card>
+    </div>
+</div>
+
+
+<div>
+    <div id="printSection" class="hide">
+        <div class="header">
+            <!-- <img [src]="imageUrl" alt="Header Image" class="header-image" /> -->
+            <h2>{{title}}</h2>
+        </div>
+        <table class="report-table" [border]="1">
+            <thead>
+                <tr>
+                    <th *ngFor="let header of tableHeaders">{{ header.display }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let vehicle of dataList">
+                    <td *ngFor="let header of tableHeaders">
+                        {{ vehicle[header.key] }}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

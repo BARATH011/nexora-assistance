@@ -1,0 +1,132 @@
+{
+  "customer_account_balance": {
+    "description": "Total outstanding receivable balance for a customer",
+    "table": "journal_entry_accounting",
+    "join": "journal_entry_accounting.gl_account_id = businesspartners.id",
+    "expression": "SUM(ISNULL(journal_entry_accounting.debit, 0) - ISNULL(journal_entry_accounting.credit, 0))",
+    "filter": "journal_entry_accounting.gl_account_id = @customerId",
+    "format": "currency",
+    "synonyms": ["customer balance", "receivable balance", "balance of customer", "due from customer", "outstanding balance", "customer ledger balance"]
+  },
+  "vendor_account_balance": {
+    "description": "Total payable balance to a vendor or supplier",
+    "table": "journal_entry_accounting",
+    "join": "journal_entry_accounting.gl_account_id = businesspartners.id",
+    "expression": "SUM(ISNULL(journal_entry_accounting.credit, 0) - ISNULL(journal_entry_accounting.debit, 0))",
+    "filter": "journal_entry_accounting.gl_account_id = @vendorId",
+    "format": "currency",
+    "synonyms": ["vendor balance", "supplier balance", "payable balance", "due to vendor", "amount payable", "supplier ledger balance"]
+  },
+  "customer_receivable_aging": {
+    "description": "Aging breakdown of customer receivables across buckets (0-30, 31-60, 61-90, 91-120, >120 days)",
+    "storedProcedure": "sp_GetCustomerReceivableAging",
+    "parameters": ["@customerId", "@fromDate", "@toDate"],
+    "alternativeSP": "getCustomerAging",
+    "format": "table_aging",
+    "synonyms": ["customer aging", "aging report", "receivable aging", "overdue aging", "debtor aging"]
+  },
+  "supplier_payable_aging": {
+    "description": "Aging breakdown of supplier payables across aging intervals",
+    "storedProcedure": "sp_GetSupplierReceivableAging",
+    "parameters": ["@vendorId", "@fromDate", "@toDate"],
+    "format": "table_aging",
+    "synonyms": ["supplier aging", "vendor aging", "payable aging", "creditor aging"]
+  },
+  "stock_available": {
+    "description": "Current available inventory quantity for an item across warehouses",
+    "table": "stocks",
+    "expression": "SUM(ISNULL(stocks.in_qty, 0)) - SUM(ISNULL(stocks.out_qty, 0))",
+    "filter": "stocks.item_id = @itemId",
+    "storedProcedure": "GetWarehouseStocksByItemId",
+    "format": "quantity",
+    "synonyms": ["stock", "stock level", "inventory", "available stock", "stock in hand", "quantity available", "stock of item"]
+  },
+  "general_ledger": {
+    "description": "Detailed general ledger transaction audit report",
+    "storedProcedure": "sp_GetGeneralLedgerReport",
+    "table": "journal_entry_accounting",
+    "format": "table_ledger",
+    "synonyms": ["general ledger", "gl report", "account ledger", "statement of account"]
+  },
+  "profit_loss": {
+    "description": "Profit & Loss statement summary / income statement",
+    "storedProcedure": "sp_GetProfitLossStatement",
+    "format": "financial_statement",
+    "synonyms": ["profit and loss", "p&l", "income statement", "net profit", "loss"]
+  },
+  "sales_order_total": {
+    "description": "Total monetary value of sales orders booked",
+    "table": "sales_orders",
+    "expression": "SUM(sales_orders.total)",
+    "filter": "sales_orders.order_date BETWEEN @fromDate AND @toDate",
+    "format": "currency",
+    "synonyms": ["total sales orders", "order value", "sales booking", "orders total", "so total"]
+  },
+  "sales_order_count": {
+    "description": "Total count of sales orders created",
+    "table": "sales_orders",
+    "expression": "COUNT(sales_orders.id)",
+    "filter": "sales_orders.order_date BETWEEN @fromDate AND @toDate",
+    "format": "integer",
+    "synonyms": ["order count", "number of orders", "how many orders"]
+  },
+  "sales_enquiry_count": {
+    "description": "Count of customer enquiries and prospective leads",
+    "table": "sales_enquiry",
+    "expression": "COUNT(sales_enquiry.id)",
+    "storedProcedure": "sp_SalesEnquiryMonthlyReport",
+    "filter": "sales_enquiry.enquiry_date BETWEEN @fromDate AND @toDate",
+    "format": "integer",
+    "synonyms": ["enquiry count", "lead count", "number of enquiries", "total enquiries"]
+  },
+  "sales_invoiced_total": {
+    "description": "Total invoiced revenue recognized from sales invoices",
+    "table": "sales_invoice",
+    "expression": "SUM(sales_invoice.total)",
+    "storedProcedure": "sp_GetSalesInvoiceRegisterReport",
+    "filter": "sales_invoice.invoice_date BETWEEN @fromDate AND @toDate",
+    "format": "currency",
+    "synonyms": ["total sales", "invoiced sales", "sales revenue", "turnover", "sales register total"]
+  },
+  "sales_quotation_total": {
+    "description": "Total quoted value across sales quotations",
+    "table": "sales_quotation",
+    "expression": "SUM(sales_quotation.total)",
+    "storedProcedure": "sp_GetSalesQuotationReport",
+    "filter": "sales_quotation.quotation_date BETWEEN @fromDate AND @toDate",
+    "format": "currency",
+    "synonyms": ["quotation total", "quote total", "value of quotations"]
+  },
+  "purchase_order_total": {
+    "description": "Total value of purchase orders committed to vendors",
+    "table": "purchase_orders",
+    "expression": "SUM(purchase_orders.total)",
+    "filter": "purchase_orders.order_date BETWEEN @fromDate AND @toDate",
+    "format": "currency",
+    "synonyms": ["total purchase orders", "po total", "purchases booked"]
+  },
+  "purchase_invoiced_total": {
+    "description": "Total value of vendor bills and purchase invoices",
+    "table": "purchase_invoice",
+    "expression": "SUM(purchase_invoice.total)",
+    "filter": "purchase_invoice.invoice_date BETWEEN @fromDate AND @toDate",
+    "format": "currency",
+    "synonyms": ["purchase bills total", "purchase expenses", "total purchase"]
+  },
+  "employee_target": {
+    "description": "Assigned monthly or annual sales target quota for an employee",
+    "table": "employee_targets",
+    "expression": "employee_targets.monthly_target",
+    "filter": "employee_targets.employee_id = @employeeId AND employee_targets.financial_year = @financialYear",
+    "format": "currency",
+    "synonyms": ["employee target", "sales target", "monthly target", "annual target", "quota"]
+  },
+  "employee_target_achievement": {
+    "description": "Percentage achievement of employee sales target against invoiced sales",
+    "table": "employee_targets",
+    "join": "employee_targets.employee_id = employee.id JOIN businesspartners ON businesspartners.sales_emp_id = employee.id JOIN sales_invoice ON sales_invoice.customer_id = businesspartners.id",
+    "expression": "(SUM(sales_invoice.total) / NULLIF(employee_targets.monthly_target, 0)) * 100",
+    "format": "percentage",
+    "synonyms": ["target achievement", "target vs actual", "achievement percentage", "performance"]
+  }
+}

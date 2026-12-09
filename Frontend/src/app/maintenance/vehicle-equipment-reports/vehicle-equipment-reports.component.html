@@ -1,0 +1,121 @@
+<div class="row" >
+    <div class="col-xl-12">
+       
+      <app-card
+        cardTitle="Vehicle / Equipment Details - Reports"
+        [options]="false"
+       
+        blockClass="p-0"
+      >
+
+
+<div class="po-register-container">
+    
+<div class="container" style="padding-left:50px;margin-top: 20px;">
+    
+    <form [formGroup]="filterForm" (ngSubmit)="applyFilters(filterForm)">
+        <div class=" row">
+           
+            <!-- <div class="form-group  col-sm-2" >
+            <label for="startDate">Start Date</label>
+            <input id="startDate" type="date" class="form-control form-control-sm" formControlName="startDate" />
+            </div>
+            <div class="form-group  col-sm-2" >
+            <label for="endDate">End Date</label>
+            <input id="endDate" type="date" class="form-control form-control-sm" formControlName="endDate" />
+            </div> -->
+            <div class="form-group  col-sm-2" >
+                <label for="type_id">Type:</label>
+                <select id="type_id" class="form-select form-control-sm" formControlName="type_id" >
+                    
+                <option *ngFor="let item of type_list" [value]="item.id">{{ item.name}}</option>
+                </select>
+            </div>
+            <div class="form-group  col-sm-2" >
+                <label for="search">Fleet No</label>
+                <input id="search" class="form-control form-control-sm" formControlName="search" placeholder="search" />
+            </div>
+            <div class="form-group  col-sm-2">
+                <label for="status" class="col-sm-12">&nbsp;</label>
+                <button type="submit" class="btn btn-sm btn-primary">Apply Filters</button>
+            </div>
+        </div>
+      </form>
+       
+      </div>
+       
+    <div class="table-responsive">
+        <div class="actions">
+            <button (click)="exportToExcel()" class="btn btn-primary btn-sm">Export to Excel</button>
+            <button (click)="printPreview()" class="btn btn-primary btn-sm">Print</button>
+            <button (click)="exportToPDF()" class="btn btn-info btn-sm">PDF</button>
+          </div>
+        <app-data-table id="poTable"
+        [headers]="tableHeaders"   
+        [tableData]="dataList" 
+        [buttonConfig]="rowBtnConfig"
+      ></app-data-table>
+      </div>
+    <!-- <table id="poTable">
+      <thead>
+        <tr>
+          <th>SO Number</th>
+          <th>Date</th>
+          <th>Supplier</th>
+          <th>Item Description</th>
+          <th>Quantity</th>
+          <th>Unit Price</th>
+          <th>Total Amount</th>
+          <th>Status</th>
+          <th>Expected Delivery Date</th>
+          <th>Delivery Status</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let po of purchaseOrders">
+          <td>{{ po.order_no }}</td>
+          <td>{{ po.order_date | date}}</td>
+          <td>{{ po.vendor_id }}</td>
+          <td>{{ po.item_no }}</td>
+          <td>{{ po.quantity }}</td>
+          <td>{{ po.unit_price  }}</td>
+          <td>{{ po.total }}</td>
+          <td>{{ po.status }}</td>
+          <td>{{ po.expectedDeliveryDate }}</td>
+          <td>{{ po.deliveryStatus }}</td>
+          <td>{{ po.remarks }}</td>
+        </tr>
+        <tr *ngIf="purchaseOrders.length == 0">
+            <td colspan="11" class="text-center">Data not available.</td>
+        </tr>
+      </tbody>
+    </table> -->
+  </div>
+  </app-card>
+  </div>
+  </div>
+
+<div > 
+  <div id="printSection"  class="hide">
+    <div class="header">
+      <!-- <img [src]="imageUrl" alt="Header Image" class="header-image" /> -->
+      <h2>Fleet Vehicle / Equipment Details Report</h2>
+    </div>
+  <table class="report-table" [border]="1">
+    <thead>
+      <tr>
+        <th *ngFor="let header of tableHeaders">{{ header.display }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let vehicle of dataList">
+        <td *ngFor="let header of tableHeaders">
+          {{ vehicle[header.key] }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+  

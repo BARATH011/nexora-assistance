@@ -1,0 +1,172 @@
+<div class="row">
+    <div class="col-xl-12">
+        <app-card cardTitle="Sales Credit Memo - Reports" [options]="false" blockClass="p-0">
+            <div class="sales-report-container">
+                <div class="container" style="padding-left:50px;margin-top: 20px;">
+                    <form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+
+                        <!-- Row 1 -->
+                        <div class="row">
+                            <div class="form-group col-sm-2">
+                                <label for="fromDate" class="required">From Date</label>
+                                <input id="fromDate" type="date" class="form-control form-control-sm"
+                                    formControlName="fromDate" (change)="validateDates()" />
+                            </div>
+
+                            <div class="form-group col-sm-2">
+                                <label for="toDate" class="required">To Date</label>
+                                <input id="toDate" type="date" class="form-control form-control-sm"
+                                    formControlName="toDate" (change)="validateDates()" />
+                            </div>
+
+                            <!-- Customer -->
+                            <div class="form-group col-sm-2">
+                                <label for="customer_name">Customer</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control form-control-sm"
+                                        placeholder="Search Customer..." formControlName="customer_name"
+                                        (click)="openCustomerModal()" readonly
+                                        style="cursor: pointer; background-color: #f8f9fa;" />
+                                    <button type="button" class="btn btn-outline-primary search-icon btn-sm"
+                                        (click)="openCustomerModal()">
+                                        <i class="feather icon-search"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm"
+                                        *ngIf="filterForm.get('customer_id')?.value" (click)="clearCustomer()">
+                                        <i class="feather icon-x"></i>
+                                    </button>
+                                </div>
+                                <input type="hidden" formControlName="customer_id" />
+                            </div>
+
+                            <!-- Item -->
+                            <div class="form-group col-sm-2">
+                                <label for="item_no">Item No</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control form-control-sm" placeholder="Search Item..."
+                                        formControlName="item_no" (click)="openItemModal()" readonly
+                                        style="cursor: pointer; background-color: #f8f9fa;" />
+                                    <button type="button" class="btn btn-outline-primary search-icon btn-sm"
+                                        (click)="openItemModal()">
+                                        <i class="feather icon-search"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm"
+                                        *ngIf="filterForm.get('item_no')?.value" (click)="clearItem()">
+                                        <i class="feather icon-x"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Company -->
+                            <div class="form-group col-sm-2">
+                                <label for="company_id">Company</label>
+                                <select class="form-select form-select-sm" formControlName="company_id">
+                                    <option value="">All</option>
+                                    <option *ngFor="let c of company_list" [value]="c.id">{{ c.name }}</option>
+                                </select>
+                            </div>
+
+                            <!-- Sales Executive -->
+                            <div class="form-group col-sm-2">
+                                <label for="executive_name">Sales Executive</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control form-control-sm"
+                                        placeholder="Search Executive..." formControlName="executive_name"
+                                        (click)="openExecutiveModal()" readonly
+                                        style="cursor: pointer; background-color: #f8f9fa;" />
+                                    <button type="button" class="btn btn-outline-primary search-icon btn-sm"
+                                        (click)="openExecutiveModal()">
+                                        <i class="feather icon-search"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm"
+                                        *ngIf="filterForm.get('executive_id')?.value" (click)="clearExecutive()">
+                                        <i class="feather icon-x"></i>
+                                    </button>
+                                </div>
+                                <input type="hidden" formControlName="executive_id" />
+                            </div>
+                        </div>
+
+                        <!-- Row 2 -->
+                        <div class="row">
+                            <div class="form-group col-sm-2">
+                                <label for="branch_id">Branch</label>
+                                <select class="form-select form-select-sm" formControlName="branch_id">
+                                    <option value="">All</option>
+                                    <option *ngFor="let b of branch_list" [value]="b.id">{{ b.name }}</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group col-sm-2">
+                                <label for="status">Status</label>
+                                <select class="form-select form-select-sm" formControlName="status">
+                                    <option *ngFor="let s of statusOptions" [value]="s.value">{{ s.label }}</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group col-sm-4 d-flex align-items-end">
+                                <div>
+                                    <button type="submit" class="btn btn-sm btn-primary me-1">Apply</button>
+                                    <button type="button" class="btn btn-sm btn-secondary me-1"
+                                        (click)="resetFilters()">Reset</button>
+                                    <button type="button" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-1"
+                                        (click)="showHelp = !showHelp">
+                                        <i class="feather icon-info"></i>
+                                        {{ showHelp ? 'Hide report guide' : 'Show report guide' }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row" *ngIf="dateError">
+                            <div class="col-12">
+                                <div class="alert alert-danger alert-sm mt-2">{{ dateError }}</div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Report Guide -->
+                <div class="card mb-3 mx-2" *ngIf="showHelp">
+                    <div class="card-body p-3">
+                        <h6 class="mb-2">About this report</h6>
+                        <ul class="mb-3 small">
+                            <li *ngFor="let note of reportNotes">{{ note }}</li>
+                        </ul>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered mb-0 small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width:18%">Column</th>
+                                        <th style="width:15%">Taken from</th>
+                                        <th>What it shows / how it is calculated</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let col of columnGuide">
+                                        <td><strong>{{ col.column }}</strong></td>
+                                        <td>{{ col.source }}</td>
+                                        <td>{{ col.explanation }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive" style="margin:10px;" *ngIf="enableFlg">
+                    <div class="actions mb-2">
+                        <button (click)="exportToExcel()" class="btn btn-primary btn-sm">Export to Excel</button>
+                        <button (click)="printPreview()" class="btn btn-primary btn-sm">Print</button>
+                        <button (click)="exportToPDF()" class="btn btn-info btn-sm">PDF</button>
+                    </div>
+
+                    <app-data-table id="salesCreditMemoReportTable" [headers]="tableHeaders" [tableData]="dataList"
+                        [buttonConfig]="rowBtnConfig" [options]="options" [showIndexColumn]="false">
+                    </app-data-table>
+                </div>
+            </div>
+        </app-card>
+    </div>
+</div>

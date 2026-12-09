@@ -1,0 +1,1457 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="send()">
+    <div class="row">
+        <div class="col-xl-12">
+            <!-- <app-card 
+          [cardTitle]="title"  
+          [options]="false"
+          loadCard="true"
+          [iconButtonConfig] = "iconButtonConfig" #contentToDisplay blockClass="p-0"> -->
+            <div><!-- <img id="bgImg" src="assets/images/homebg1.jpg"> -->
+                <div class="container item-view" #printContent>
+                    <div class="form">
+                        <!-- <div class="logo"><img src="assets/images/logo6.png" height="77px" width="150px" alt="Logo" /><span> </span></div> -->
+                        <h2> </h2>
+
+                        <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+                            <fieldset [disabled]="isViewOnly" class="view-only-form">
+                                <div class="row col-sm-12">
+
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !item_code.valid }">
+                                    <label for="item_code" class="col-sm-4 ">Item No</label>
+                                    <div class="col-sm-3 text-left">
+                                        <select class="form-select" placeholder="item code" name="item_code"
+                                            [(ngModel)]="model.item_code" #item_code="ngModel" required>
+                                            <option value="1" selected>Manual</option>
+                                        </select>
+
+                                        <small *ngIf="f.submitted && !item_code.valid" class="text-danger">Item code is
+                                            required</small>
+                                    </div>
+                                    <div class="col-sm-5 text-left">
+                                        <input type="text" #findNo class="form-control form-control-sm"
+                                            placeholder="Item No" name="item_no" [(ngModel)]="model.item_no"
+                                            #item_no="ngModel" required />
+                                        <small *ngIf="f.submitted && !item_no.valid" class="text-danger">Item No is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !name.valid }">
+                                    <label for="name" class="col-sm-4 ">Description</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="text" class="form-control form-control-sm"
+                                            placeholder="Description" name="name" [(ngModel)]="model.name"
+                                            #name="ngModel" required />
+                                        <small *ngIf="f.submitted && !name.valid" class="text-danger">Description is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !foreign_name.valid }">
+                                    <label for="foreign_name" class="col-sm-4 ">Foreign Name</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="text" class="form-control form-control-sm"
+                                            placeholder="Foreign name" name="foreign_name"
+                                            [(ngModel)]="model.foreign_name" #foreign_name="ngModel" />
+                                        <small *ngIf="f.submitted && !foreign_name.valid" class="text-danger">Foreign
+                                            name is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !item_group_id.valid }">
+                                    <label for="item_group_id" class="col-sm-4 ">Item Group</label>
+                                    <div class="col-sm-8 text-left">
+                                        <select class="form-select" placeholder="item_group" name="item_group"
+                                            [(ngModel)]="model.item_group_id" #item_group_id="ngModel">
+                                            <option *ngFor="let items of  item_groups_list" [value]="items.id">{{
+                                                items.name }}</option>
+                                        </select>
+                                        <small *ngIf="f.submitted && !item_group_id.valid" class="text-danger">Item
+                                            group is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !uom_group_id.valid }">
+                                    <label for="uom_group_id" class="col-sm-4 ">UoM Group</label>
+                                    <div class="col-sm-8 text-left">
+                                        <select class="form-select" placeholder="uom_group" name="uom_group_id"
+                                            [(ngModel)]="model.uom_group_id" #uom_group_id="ngModel" required>
+                                            <option *ngFor="let items of  uom_groups_list" [value]="items.id">{{
+                                                items.name }}</option>
+                                        </select>
+                                        <small *ngIf="f.submitted && !uom_group_id.valid" class="text-danger">UOM Group
+                                            is required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !price_list_id.valid }">
+                                    <label for="price_list_id" class="col-sm-4 ">Price List</label>
+                                    <div class="col-sm-8 text-left">
+                                        <select class="form-select" placeholder="price list" name="price_list_id"
+                                            [(ngModel)]="model.price_list_id" #price_list_id="ngModel"
+                                            (change)="changePriceList(model.price_list_id, model.id)">
+                                            <option *ngFor="let items of  price_list" [value]="items.id">{{ items.name
+                                                }}</option>
+                                        </select>
+                                        <small *ngIf="f.submitted && !price_list_id.valid" class="text-danger">Price
+                                            list is
+                                            required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !unit_price.valid }">
+                                    <label for="unit_price" class="col-sm-4 ">Unit Price</label>
+                                    <div class="col-sm-8 text-left">
+                                        <input type="text" class="form-control form-control-sm" placeholder="Unit Price"
+                                            name="unit_price" [(ngModel)]="model.unit_price" #unit_price="ngModel" />
+                                        <small *ngIf="f.submitted && !unit_price.valid" class="text-danger">Unit Price
+                                            is required</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6"
+                                    [ngClass]="{ 'has-error': f.submitted && !item_listed.valid }">
+                                    <label class="col-sm-4 " for="superuser">Item Listed In</label>
+                                    <div class="col-sm-8 text-left row">
+                                        <input type="hidden" class="form-control form-control-sm"
+                                            placeholder="item_listed" name="item_listed" [(ngModel)]="model.item_listed"
+                                            #item_listed="ngModel" required />
+                                        <div class="col-sm-4 mb-3 form-check">
+                                            <label><input type="checkbox" class="form-check-input" name="selected_1"
+                                                    value="1" [disabled]="editMode" [checked]="isCheckboxSelected(1)"
+                                                    (change)="onCheckboxChange($event, 1)" /> Inventory</label>
+                                        </div>
+                                        <div class="col-sm-4 mb-3 form-check">
+                                            <label> <input type="checkbox" class="form-check-input" name="selected_2"
+                                                    value="2" [disabled]="editMode" [checked]="isCheckboxSelected(2)"
+                                                    (change)="onCheckboxChange($event, 2)" /> Sales</label>
+                                        </div>
+                                        <div class="col-sm-4 mb-3 form-check">
+                                            <label> <input type="checkbox" class="form-check-input" name="selected_3"
+                                                    value="3" [disabled]="editMode" [checked]="isCheckboxSelected(3)"
+                                                    (change)="onCheckboxChange($event, 3)" /> Purchase</label>
+                                        </div>
+                                        <small *ngIf="f.submitted && model.item_listed.length === 0"
+                                            class="text-danger">At least one item
+                                            type
+                                            must be selected</small>
+                                    </div>
+                                </div>
+                                <div class="form-group row col-sm-6">
+                                    <label class="col-sm-4" for="installation_required">Installation Required</label>
+                                    <div class="col-sm-8 text-left row">
+                                        <div class="col-sm-4 mb-1 form-check">
+                                            <label>
+                                                <input type="radio" class="form-check-input"
+                                                    name="installation_required" [value]="1"
+                                                    [(ngModel)]="model.installation_required" />
+                                                Yes
+                                            </label>
+                                        </div>
+                                        <div class="col-sm-4 mb-1 form-check">
+                                            <label>
+                                                <input type="radio" class="form-check-input"
+                                                    name="installation_required" [value]="0"
+                                                    [(ngModel)]="model.installation_required" />
+                                                No
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 mb-3">
+
+
+                                <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav" (navChange)="onItemNavChange($event)">
+                                    <li class="nav-item" [ngbNavItem]="1">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">General</a>
+                                        <ng-template ngbNavContent>
+                                            <div class="row col-sm-12">
+                                                <div class="form-group row col-sm-6"
+                                                    [ngClass]="{ 'has-error': f.submitted && !manufacturer_id.valid }">
+                                                    <label for="manufacturer_id" class="col-sm-4 ">Manufacturer</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <select class="form-select" placeholder="manufacturer"
+                                                            name="manufacturer" [(ngModel)]="model.manufacturer_id"
+                                                            #manufacturer_id="ngModel">
+                                                            <option *ngFor="let items of manufacturers_list"
+                                                                [value]="items.id">{{ items.name }}
+                                                            </option>
+                                                        </select>
+                                                        <small *ngIf="f.submitted && !manufacturer_id.valid"
+                                                            class="text-danger">Manufacturer is
+                                                            required</small>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row col-sm-6"
+                                                    [ngClass]="{ 'has-error': f.submitted && !additional_identifier.valid }">
+                                                    <label for="additional_identifier" class="col-sm-4 ">Additional
+                                                        Identifier</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <input type="text" class="form-control form-control-sm"
+                                                            placeholder="additional_identifier"
+                                                            name="additional_identifier"
+                                                            [(ngModel)]="model.additional_identifier"
+                                                            #additional_identifier="ngModel" />
+                                                        <small *ngIf="f.submitted && !additional_identifier.valid"
+                                                            class="text-danger">Additional
+                                                            identifier is required</small>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row col-sm-6"
+                                                    [ngClass]="{ 'has-error': f.submitted && !shipping_type_id.valid }">
+                                                    <label for="shipping_type_id" class="col-sm-4 ">Shipping
+                                                        type</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <select class="form-select" placeholder="Shipping type"
+                                                            name="shipping_type_id" [(ngModel)]="model.shipping_type_id"
+                                                            #shipping_type_id="ngModel">
+                                                            <option *ngFor="let items of  shippingtype_list"
+                                                                [value]="items.id">{{ items.name }}
+                                                            </option>
+
+                                                        </select>
+                                                        <small *ngIf="f.submitted && !shipping_type_id.valid"
+                                                            class="text-danger">Shipping type is
+                                                            required</small>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row col-sm-6"
+                                                    [ngClass]="{ 'has-error': f.submitted && !manage_itemby_id.valid }">
+                                                    <label for="manage_itemby_id" class="col-sm-4 ">Manage Item
+                                                        by</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <select class="form-select" placeholder="manage_item_by"
+                                                            name="manage_itemby_id" [(ngModel)]="model.manage_itemby_id"
+                                                            #manage_itemby_id="ngModel">
+                                                            <option *ngFor="let items of  manage_itemby_list"
+                                                                [value]="items.id">{{ items.name }}
+                                                            </option>
+                                                        </select>
+                                                        <small *ngIf="f.submitted && !manage_itemby_id.valid"
+                                                            class="text-danger">Manage item by is
+                                                            required</small>
+                                                    </div>
+                                                </div>
+
+
+                                                <div class="form-group row  col-sm-6"
+                                                    [ngClass]="{ 'has-error': f.submitted   }">
+                                                    <label class="col-sm-4 " for="status">Status </label>
+                                                    <div class="col-sm-8 text-left row">
+                                                        <div class="col-sm-4 mb-3 form-check">
+                                                            <label><input type="radio" class="form-check-input"
+                                                                    id="inventory" name="status_1" [value]="1"
+                                                                    [checked]="model.is_active == 1"
+                                                                    [(ngModel)]="model.is_active" />
+                                                                Active</label>
+                                                        </div>
+                                                        <div class="col-sm-4 mb-3 form-check">
+                                                            <label><input type="radio" class="form-check-input"
+                                                                    id="sales" name="status_0" [value]="0"
+                                                                    [checked]="model.is_active == 0"
+                                                                    [(ngModel)]="model.is_active" /> Inactive</label>
+                                                        </div>
+                                                        <div class="col-sm-4 mb-3 form-check">
+                                                            <label><input type="radio" class="form-check-input"
+                                                                    id="purchase" name="status_2" [value]="2"
+                                                                    [checked]="model.is_active == 2"
+                                                                    [(ngModel)]="model.is_active" />
+                                                                Advanced</label>
+                                                        </div>
+                                                        <!-- <small *ngIf="f.submitted && !status.valid" class=" text-danger">Status is required</small> -->
+                                                    </div>
+                                                </div>
+
+                                                <div *ngIf="model.manage_itemby_id!=1" class="form-group row col-sm-6"
+                                                    [ngClass]="{ 'has-error': f.submitted && !manage_method.valid }">
+                                                    <label for="manage_method" class="col-sm-4 ">Manage Method</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <select class="form-select" placeholder="manage_method"
+                                                            name="manage_method" [(ngModel)]="model.manage_method"
+                                                            #manage_method="ngModel">
+                                                            <option *ngFor="let items of  manage_mehtod_list"
+                                                                [value]="items">{{ items }}</option>
+                                                        </select>
+                                                        <small *ngIf="f.submitted && !manage_method.valid"
+                                                            class="text-danger">Manage Method is
+                                                            required</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                    <li class="nav-item" [ngbNavItem]="2">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Purchasing</a>
+                                        <ng-template ngbNavContent>
+                                            <div class="row col-sm-12">
+                                                <div class=" col-sm-6">
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_prefered_vendor_id.valid }">
+                                                        <label for="p_prefered_vendor_id" class="col-sm-4 ">Preferred
+                                                            Vendor</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <select class="form-select" placeholder="Prefered vendor"
+                                                                name="p_prefered_vendor_id"
+                                                                [(ngModel)]="model.p_prefered_vendor_id"
+                                                                #p_prefered_vendor_id="ngModel">
+                                                                <option *ngFor="let items of  vendor_list"
+                                                                    [value]="items.id">{{ items.name }}</option>
+                                                            </select>
+                                                            <small *ngIf="f.submitted && !p_prefered_vendor_id.valid"
+                                                                class="text-danger">Prefered
+                                                                Vendor
+                                                                by is required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_catalog_no.valid }">
+                                                        <label for="p_catalog_no" class="col-sm-4 ">Mfr Catalog
+                                                            No.</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Catalog No" name="p_catalog_no"
+                                                                [(ngModel)]="model.p_catalog_no" #p_catalog_no="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !p_catalog_no.valid"
+                                                                class="text-danger">Catalog No is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_uom_name.valid }">
+                                                        <label for="p_uom_name" class="col-sm-4 ">Purchasing UoM
+                                                            Name</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="UoM Name" name="p_uom_name"
+                                                                [(ngModel)]="model.p_uom_name" #p_uom_name="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !p_uom_name.valid"
+                                                                class="text-danger">UoM Name is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_items_per_unit.valid }">
+                                                        <label for="p_items_per_unit" class="col-sm-4 ">Items per
+                                                            Purchase Unit</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Items per purchase unit"
+                                                                name="p_items_per_unit"
+                                                                [(ngModel)]="model.p_items_per_unit"
+                                                                #p_items_per_unit="ngModel" required />
+                                                            <small *ngIf="f.submitted && !p_items_per_unit.valid"
+                                                                class="text-danger">Items per
+                                                                purchase
+                                                                unit is required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_pakcaging_uom_name.valid }">
+                                                        <label for="p_pakcaging_uom_name" class="col-sm-4 ">Packaging
+                                                            UoM Name</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="p_pakcaging_uom_name"
+                                                                name="p_pakcaging_uom_name"
+                                                                [(ngModel)]="model.p_pakcaging_uom_name"
+                                                                #p_pakcaging_uom_name="ngModel" required />
+                                                            <small *ngIf="f.submitted && !p_pakcaging_uom_name.valid"
+                                                                class="text-danger">Pakcaging
+                                                                UoM
+                                                                name is required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_quantity_per_pack.valid }">
+                                                        <label for="p_quantity_per_pack" class="col-sm-4 ">Quantity per
+                                                            Package</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="p_quantity_per_pack"
+                                                                name="p_quantity_per_pack"
+                                                                [(ngModel)]="model.p_quantity_per_pack"
+                                                                #p_quantity_per_pack="ngModel" required />
+                                                            <small *ngIf="f.submitted && !p_quantity_per_pack.valid"
+                                                                class="text-danger">Quantity per
+                                                                pack
+                                                                is required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_customs_group_id.valid }">
+                                                        <label for="p_customs_group_id" class="col-sm-4 ">Customs
+                                                            Group</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <select class="form-select" placeholder="p_customs_group_id"
+                                                                name="p_customs_group_id"
+                                                                [(ngModel)]="model.p_customs_group_id"
+                                                                #p_customs_group_id="ngModel">
+                                                                <option *ngFor="let items of  customs_groups_list"
+                                                                    [value]="items.id">{{ items.name }}
+                                                                </option>
+                                                            </select>
+                                                            <small *ngIf="f.submitted && !p_customs_group_id.valid"
+                                                                class="text-danger">Customs group
+                                                                is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_tax_group_id.valid }">
+                                                        <label for="p_tax_group_id" class="col-sm-4 ">Tax Group</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <select class="form-select" placeholder="p_tax_group_id"
+                                                                name="p_tax_group_id" [(ngModel)]="model.p_tax_group_id"
+                                                                #p_tax_group_id="ngModel">
+                                                                <option *ngFor="let items of  tax_groups_list"
+                                                                    [value]="items.id">{{ items.name }}
+                                                                </option>
+                                                            </select>
+                                                            <small *ngIf="f.submitted && !p_tax_group_id.valid"
+                                                                class="text-danger">Tax Group is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class=" col-sm-6">
+
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_length.valid }">
+                                                        <label for="p_length" class="col-sm-4 ">Length</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="p_length" name="p_length"
+                                                                [(ngModel)]="model.p_length" #p_length="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !p_length.valid"
+                                                                class="text-danger">Length is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_width.valid }">
+                                                        <label for="p_width" class="col-sm-4 ">Width</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="p_width" name="p_width"
+                                                                [(ngModel)]="model.p_width" #p_width="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !p_width.valid"
+                                                                class="text-danger">Width is required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_height.valid }">
+                                                        <label for="p_height" class="col-sm-4 ">Height</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="p_height" name="p_height"
+                                                                [(ngModel)]="model.p_height" #p_height="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !p_height.valid"
+                                                                class="text-danger">Height is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_volume.valid }">
+                                                        <label for="p_volume" class="col-sm-4 ">Volume</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Volume" name="p_volume"
+                                                                [(ngModel)]="model.p_volume" #p_volume="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !p_volume.valid"
+                                                                class="text-danger">Volume is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_weight.valid }">
+                                                        <label for="p_weight" class="col-sm-4 ">Weight</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Weight" name="p_weight"
+                                                                [(ngModel)]="model.p_weight" #p_weight="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !p_weight.valid"
+                                                                class="text-danger">Weight is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_factor1.valid }">
+                                                        <label for="p_factor1" class="col-sm-4 ">Factor 1</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Factor 1" name="p_factor1"
+                                                                [(ngModel)]="model.p_factor1" #p_factor1="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !p_factor1.valid"
+                                                                class="text-danger">Factor 1 is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_factor2.valid }">
+                                                        <label for="additional_identifier" class="col-sm-4 ">Factor
+                                                            2</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Factor2" name="p_factor2"
+                                                                [(ngModel)]="model.p_factor2" #p_factor2="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !p_factor2.valid"
+                                                                class="text-danger">Factor2 is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_factor3.valid }">
+                                                        <label for="p_factor3" class="col-sm-4 ">Factor 3</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Factor3" name="p_factor3"
+                                                                [(ngModel)]="model.p_factor3" #p_factor3="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !p_factor3.valid"
+                                                                class="text-danger">Factor3 is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !p_factor4.valid }">
+                                                        <label for="p_factor4" class="col-sm-4 ">Factor 4</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Factor 4" name="p_factor4"
+                                                                [(ngModel)]="model.p_factor4" #p_factor4="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !p_factor4.valid"
+                                                                class="text-danger">Factor 4 is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                    <li class="nav-item" [ngbNavItem]="3">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Sales</a>
+                                        <ng-template ngbNavContent>
+                                            <div class="row col-sm-12">
+                                                <div class="col-sm-6">
+
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !s_tax_group_id.valid }">
+                                                        <label for="s_tax_group_id" class="col-sm-4 ">Tax Group</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <select class="form-select" placeholder="s_tax_group_id"
+                                                                name="s_tax_group_id" [(ngModel)]="model.s_tax_group_id"
+                                                                #s_tax_group_id="ngModel">
+                                                                <option *ngFor="let items of  tax_groups_list"
+                                                                    [value]="items.id">{{ items.name }}
+                                                                </option>
+                                                            </select>
+                                                            <small *ngIf="f.submitted && !s_tax_group_id.valid"
+                                                                class="text-danger">Tax Group is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !s_uom_name.valid }">
+                                                        <label for="s_uom_name" class="col-sm-4 ">Sales UoM Name</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Sales UoM Name" name="s_uom_name"
+                                                                [(ngModel)]="model.s_uom_name" #s_uom_name="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !s_uom_name.valid"
+                                                                class="text-danger">Sales UoM Name is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !s_item_per_unit.valid }">
+                                                        <label for="s_item_per_unit" class="col-sm-4 ">Items per Sales
+                                                            Unit</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Items per Sales Unit"
+                                                                name="s_item_per_unit"
+                                                                [(ngModel)]="model.s_item_per_unit"
+                                                                #s_item_per_unit="ngModel" required />
+                                                            <small *ngIf="f.submitted && !s_item_per_unit.valid"
+                                                                class="text-danger">Items per Sales
+                                                                Unit
+                                                                is required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !s_packaging_uom_name.valid }">
+                                                        <label for="s_packaging_uom_name" class="col-sm-4 ">Packaging
+                                                            UoM Name</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Packaging UoM Name"
+                                                                name="s_packaging_uom_name"
+                                                                [(ngModel)]="model.s_packaging_uom_name"
+                                                                #s_packaging_uom_name="ngModel" required />
+                                                            <small *ngIf="f.submitted && !s_packaging_uom_name.valid"
+                                                                class="text-danger">Packaging
+                                                                UoM
+                                                                Name is required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !s_quantity_per_pack.valid }">
+                                                        <label for="s_quantity_per_pack" class="col-sm-4 ">Quantity per
+                                                            Package</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Quantity per Package"
+                                                                name="s_quantity_per_pack"
+                                                                [(ngModel)]="model.s_quantity_per_pack"
+                                                                #s_quantity_per_pack="ngModel" required />
+                                                            <small *ngIf="f.submitted && !s_quantity_per_pack.valid"
+                                                                class="text-danger">Quantity per
+                                                                Package is required</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !s_width.valid }">
+                                                        <label for="s_width" class="col-sm-4 ">Width</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Width" name="s_width"
+                                                                [(ngModel)]="model.s_width" #s_width="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !s_width.valid"
+                                                                class="text-danger">Width is required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !s_height.valid }">
+                                                        <label for="s_height" class="col-sm-4 ">Height</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Height" name="s_height"
+                                                                [(ngModel)]="model.s_height" #s_height="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !s_height.valid"
+                                                                class="text-danger">Height is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !s_volume.valid }">
+                                                        <label for="s_volume" class="col-sm-4 ">Volume</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Volume" name="s_volume"
+                                                                [(ngModel)]="model.s_volume" #s_volume="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !s_volume.valid"
+                                                                class="text-danger">Volume is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !s_weight.valid }">
+                                                        <label for="s_weight" class="col-sm-4 ">Weight</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Weight" name="s_weight"
+                                                                [(ngModel)]="model.s_weight" #s_weight="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !s_weight.valid"
+                                                                class="text-danger">Weight is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !s_factor1.valid }">
+                                                        <label for="s_factor1" class="col-sm-4 ">Factor 1</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Factor 1" name="s_factor1"
+                                                                [(ngModel)]="model.s_factor1" #s_factor1="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !s_factor1.valid"
+                                                                class="text-danger">Factor 1 is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !s_factor2.valid }">
+                                                        <label for="s_factor2" class="col-sm-4 ">Factor 2</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Factor 2" name="s_factor2"
+                                                                [(ngModel)]="model.s_factor2" #s_factor2="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !s_factor2.valid"
+                                                                class="text-danger">Factor 2 is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !s_factor3.valid }">
+                                                        <label for="s_factor3" class="col-sm-4 ">Factor 3</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Factor 3" name="s_factor3"
+                                                                [(ngModel)]="model.s_factor3" #s_factor3="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !s_factor3.valid"
+                                                                class="text-danger">Factor 3 is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !s_factor4.valid }">
+                                                        <label for="s_factor4" class="col-sm-4 ">Factor 4</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Factor 4" name="s_factor4"
+                                                                [(ngModel)]="model.s_factor4" #s_factor4="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !s_factor4.valid"
+                                                                class="text-danger">Factor 4 is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                    <li class="nav-item" [ngbNavItem]="4">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Inventroy</a>
+                                        <ng-template ngbNavContent>
+                                            <div class="row col-sm-12">
+                                                <div class="col-sm-6">
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !i_gl_account_id.valid }">
+                                                        <label for="i_gl_account_id" class="col-sm-4 ">Set G/L Accounts
+                                                            By</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <select class="form-select" placeholder="i_gl_account_id"
+                                                                name="i_gl_account_id"
+                                                                [(ngModel)]="model.i_gl_account_id"
+                                                                #i_gl_account_id="ngModel">
+                                                                <option *ngFor="let items of  gl_accounts_list"
+                                                                    [value]="items.id">{{ items.name }}
+                                                                </option>
+                                                            </select>
+                                                            <small *ngIf="f.submitted && !i_gl_account_id.valid"
+                                                                class="text-danger">Set G/L Accounts
+                                                                By
+                                                                is required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !i_uom_name.valid }">
+                                                        <label for="i_uom_name" class="col-sm-4 ">UoM Name</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="UoM Name" name="i_uom_name"
+                                                                [(ngModel)]="model.i_uom_name" #i_uom_name="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !i_uom_name.valid"
+                                                                class="text-danger">UoM Name is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !i_weight.valid }">
+                                                        <label for="i_weight" class="col-sm-4 ">Weight</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Weight" name="i_weight"
+                                                                [(ngModel)]="model.i_weight" #i_weight="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !i_weight.valid"
+                                                                class="text-danger">Weight is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !i_valuation_method_id.valid }">
+                                                        <label for="i_valuation_method_id" class="col-sm-4 ">Valuation
+                                                            Method</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <select class="form-select" placeholder="Valuation Method"
+                                                                name="i_valuation_method_id"
+                                                                [(ngModel)]="model.i_valuation_method_id"
+                                                                #i_valuation_method_id="ngModel">
+                                                                <option *ngFor="let items of  valuation_method_list"
+                                                                    [value]="items.id">{{ items.name }}
+                                                                </option>
+                                                            </select>
+                                                            <small *ngIf="f.submitted && !i_valuation_method_id.valid"
+                                                                class="text-danger">Valuation
+                                                                Method by is required</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !i_manage_warehouse.valid }">
+                                                        <label for="i_manage_warehouse" class="col-sm-12 ">
+
+                                                            <input type="checkbox" placeholder="i_manage_warehouse"
+                                                                name="i_manage_warehouse"
+                                                                [(ngModel)]="model.i_manage_warehouse"
+                                                                #i_manage_warehouse="ngModel" /> Manage Inventroy
+                                                            by
+                                                            Warehouse
+
+                                                        </label>
+                                                        <small *ngIf="f.submitted && !i_manage_warehouse.valid"
+                                                            class="text-danger">Manage inventory
+                                                            by
+                                                            warehouse is required</small>
+
+                                                    </div>
+
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !i_purchasing_uom.valid }">
+                                                        <label class="col-sm-12 text-left">Inventroy Level</label>
+                                                        <label for="i_purchasing_uom" class="col-sm-4 ">Required
+                                                            (Purchasing UoM)</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Required (Purchasing UoM)"
+                                                                name="i_purchasing_uom"
+                                                                [(ngModel)]="model.i_purchasing_uom"
+                                                                #i_purchasing_uom="ngModel" required />
+                                                            <small *ngIf="f.submitted && !i_purchasing_uom.valid"
+                                                                class="text-danger">Required
+                                                                (Purchasing
+                                                                UoM) is required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !i_minimum.valid }">
+                                                        <label for="i_minimum" class="col-sm-4 ">Minimum</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Minimum" name="i_minimum"
+                                                                [(ngModel)]="model.i_minimum" #i_minimum="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !i_minimum.valid"
+                                                                class="text-danger">Minimum is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row col-sm-12"
+                                                        [ngClass]="{ 'has-error': f.submitted && !i_maximum.valid }">
+                                                        <label for="i_maximum" class="col-sm-4 ">Maximum</label>
+                                                        <div class="col-sm-8 text-left">
+                                                            <input type="text" class="form-control form-control-sm"
+                                                                placeholder="Maximum" name="i_maximum"
+                                                                [(ngModel)]="model.i_maximum" #i_maximum="ngModel"
+                                                                required />
+                                                            <small *ngIf="f.submitted && !i_maximum.valid"
+                                                                class="text-danger">Maximum is
+                                                                required</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-12 table-responsive">
+
+                                                    <table class="table table-bordered" [border]="1" [cellPadding]="2"
+                                                        [cellSpacing]="2">
+                                                        <tr class="stuckHead">
+                                                            <th>#</th>
+                                                            <th>Whse Code</th>
+                                                            <th>Whse Name</th>
+                                                            <th>Locked</th>
+                                                            <th>In Stock</th>
+                                                            <th>Committed</th>
+                                                            <th>Ordered</th>
+                                                            <th>Available</th>
+                                                            <th>Sailing Qty 1</th>
+                                                            <th>Sailing Qty 2</th>
+                                                            <th *ngIf="model.i_manage_warehouse==true">Min.Inventory
+                                                            </th>
+                                                            <th *ngIf="model.i_manage_warehouse==true">Max.Inventory
+                                                            </th>
+                                                            <th *ngIf="model.i_manage_warehouse==true">Req.Inv.Level
+                                                            </th>
+                                                            <th>Item Cost</th>
+                                                            <th>Default</th>
+                                                        </tr>
+                                                        <tr *ngFor="let item of model.warehouse_list;let i=index"
+                                                            [ngClass]="{ 'highlight': item.is_default}">
+                                                            <td>{{i+1}}</td>
+                                                            <td>
+                                                                <div class="input-group">
+                                                                    <input #searchInput type="text"
+                                                                        placeholder="Search..."
+                                                                        class="form-control form-control-sm"
+                                                                        [readOnly]="true"
+                                                                        [value]="item.warehouse.warehouse_code"
+                                                                        (focus)="toggleSearchIcon(true)"
+                                                                        (blur)="toggleSearchIcon(false)">
+                                                                    <button type="button"
+                                                                        class="btn btn-outline-primary search-icon"
+                                                                        [class.active]="searchIconActive"
+                                                                        (click)="openAddWhseModal(i)"><i
+                                                                            class="feather icon-search"></i></button>
+                                                                </div>
+                                                                <!-- <div class="input-container"> 
+                                  <input #searchInput type="text" 
+                                         placeholder="Search..." 
+                                        [readOnly]="true"
+                                         [value]="item.warehouse.warehouse_code"
+                                         (focus)="toggleSearchIcon(true)" 
+                                         (blur)="toggleSearchIcon(false)">
+                                  <button type="button" class="search-icon" [class.active]="searchIconActive"  (click)="openAddWhseModal(i)" ><i   class="feather icon-search"></i></button>
+                                </div> -->
+                                                                <!-- <div class="search-div">
+                                  <input #searchInput  class="search" type="text" [(ngModel)]="item.code" [value]="item.code" >
+                                  <a href="#" (click)="openAddWhseModal(model.country_id)" ><i class="feather icon-search"></i></a></div>
+                                <div > -->
+
+
+                                                                <!-- <button class="btn btn-outline-primary" type="button" (click)="openAddWhseModal(model.country_id)"><i class="feather icon-plus"></i></button> -->
+
+                                                            </td>
+                                                            <td>{{item.warehouse.warehouse_name }}</td>
+                                                            <td> <input type="checkbox" name="item_locked"
+                                                                    [checked]="item.is_locked" [value]="item.is_locked"
+                                                                    (change)="toggleLock($event, item.is_locked)"></td>
+                                                            <td class="td_gray">{{item.stock_available || 0}}</td>
+                                                            <td class="td_gray">{{item.committed_qty || 0}}</td>
+                                                            <td class="td_gray">{{(item.stock_available || 0) -
+                                                                (item.committed_qty || 0)}}</td>
+                                                            <td class="td_gray">{{item.ordered_qty || 0}}</td>
+                                                            <td class="td_gray text-center" style="min-width: 145px;">
+                                                              <ng-container *ngIf="item.sailing_qty_1; else noViewSailing1">
+                                                                <div style="font-size: 14px; font-weight: 700; color: #0f172a;">{{ item.sailing_qty_1 }}</div>
+                                                                <div *ngIf="item.container_dispatch_date_1 || item.container_arrival_date_1"
+                                                                  style="font-size: 12px; font-weight: 600; line-height: 1.45; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px; margin-top: 4px; text-align: left; display: inline-block;">
+                                                                  <div *ngIf="item.container_dispatch_date_1" style="white-space: nowrap;">
+                                                                    <span style="color: #64748b; font-size: 11px;">Disp: </span><strong style="color: #0f172a;">{{ item.container_dispatch_date_1 | dateFormat }}</strong>
+                                                                  </div>
+                                                                  <div *ngIf="item.container_arrival_date_1" style="white-space: nowrap;">
+                                                                    <span style="color: #64748b; font-size: 11px;">Arr: </span><strong style="color: #1e40af;">{{ item.container_arrival_date_1 | dateFormat }}</strong>
+                                                                  </div>
+                                                                </div>
+                                                              </ng-container>
+                                                              <ng-template #noViewSailing1>-</ng-template>
+                                                            </td>
+                                                            <td class="td_gray text-center" style="min-width: 145px;">
+                                                              <ng-container *ngIf="item.sailing_qty_2; else noViewSailing2">
+                                                                <div style="font-size: 14px; font-weight: 700; color: #0f172a;">{{ item.sailing_qty_2 }}</div>
+                                                                <div *ngIf="item.container_dispatch_date_2 || item.container_arrival_date_2"
+                                                                  style="font-size: 12px; font-weight: 600; line-height: 1.45; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px; margin-top: 4px; text-align: left; display: inline-block;">
+                                                                  <div *ngIf="item.container_dispatch_date_2" style="white-space: nowrap;">
+                                                                    <span style="color: #64748b; font-size: 11px;">Disp: </span><strong style="color: #0f172a;">{{ item.container_dispatch_date_2 | dateFormat }}</strong>
+                                                                  </div>
+                                                                  <div *ngIf="item.container_arrival_date_2" style="white-space: nowrap;">
+                                                                    <span style="color: #64748b; font-size: 11px;">Arr: </span><strong style="color: #1e40af;">{{ item.container_arrival_date_2 | dateFormat }}</strong>
+                                                                  </div>
+                                                                </div>
+                                                              </ng-container>
+                                                              <ng-template #noViewSailing2>-</ng-template>
+                                                            </td>
+                                                            <td *ngIf="model.i_manage_warehouse==true"></td>
+                                                            <td *ngIf="model.i_manage_warehouse==true"></td>
+                                                            <td *ngIf="model.i_manage_warehouse==true"></td>
+                                                            <td class="td_gray">{{item?.item_cost}}</td>
+                                                            <td> <input type="checkbox" name="is_default"
+                                                                    [checked]="item.is_default"
+                                                                    [value]="item.is_default"
+                                                                    (change)="toggleDefault($event, item)"></td>
+
+                                                        </tr>
+                                                        <!-- <tr>
+                              <td></td><td></td><td></td><td></td><td  class="td_gray"></td><td  class="td_gray"></td>
+                              <td  class="td_gray"></td><td  class="td_gray"></td>
+                              <td *ngIf="model.i_manage_warehouse==true"></td>
+                              <td *ngIf="model.i_manage_warehouse==true"></td>
+                              <td *ngIf="model.i_manage_warehouse==true"></td>
+                              <td class="td_gray"></td>
+                            </tr>
+                            <tr>
+                              <td></td><td></td><td></td><td></td><td  class="td_gray"></td><td  class="td_gray"></td>
+                              <td  class="td_gray"></td><td  class="td_gray"></td>
+                              <td *ngIf="model.i_manage_warehouse==true"></td>
+                              <td *ngIf="model.i_manage_warehouse==true"></td>
+                              <td *ngIf="model.i_manage_warehouse==true"></td>
+                              <td class="td_gray"></td>
+                            </tr>
+                            <tr>
+                              <td></td><td></td><td></td><td></td><td  class="td_gray"></td><td  class="td_gray"></td>
+                              <td  class="td_gray"></td><td  class="td_gray"></td>
+                              <td *ngIf="model.i_manage_warehouse==true"></td>
+                              <td *ngIf="model.i_manage_warehouse==true"></td>
+                              <td *ngIf="model.i_manage_warehouse==true"></td>
+                              <td class="td_gray"></td>
+                            </tr>
+                            <tr>
+                              <td></td><td></td><td></td><td></td><td  class="td_gray"></td><td  class="td_gray"></td>
+                              <td  class="td_gray"></td><td  class="td_gray"></td>
+                              <td *ngIf="model.i_manage_warehouse==true"></td>
+                              <td *ngIf="model.i_manage_warehouse==true"></td>
+                              <td *ngIf="model.i_manage_warehouse==true"></td>
+                              <td class="td_gray"></td>
+                            </tr> -->
+                                                        <!-- <tr>
+                              <td colspan="11">Data not available.</td>
+                            </tr> -->
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                    <li class="nav-item" [ngbNavItem]="5">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Planning </a>
+                                        <ng-template ngbNavContent>
+                                            <div class="row col-sm-12">
+                                                <div class="form-group row col-sm-12"
+                                                    [ngClass]="{ 'has-error': f.submitted && !pl_planning_method_id.valid }">
+                                                    <label for="pl_planning_method_id" class="col-sm-4 ">Planning
+                                                        Method</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <select class="form-select" placeholder="Planning Method"
+                                                            name="pl_planning_method_id"
+                                                            [(ngModel)]="model.pl_planning_method_id"
+                                                            #pl_planning_method_id="ngModel">
+                                                            <option *ngFor="let items of  planning_method_list"
+                                                                [value]="items.id">{{ items.name }}
+                                                            </option>
+                                                        </select>
+                                                        <small *ngIf="f.submitted && !pl_planning_method_id.valid"
+                                                            class="text-danger">Planning
+                                                            Method
+                                                            is required</small>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group row col-sm-12"
+                                                    [ngClass]="{ 'has-error': f.submitted && !pl_procurement_method_id.valid }">
+                                                    <label for="pl_procurement_method_id" class="col-sm-4 ">Procurement
+                                                        Method</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <select class="form-select" placeholder="Valuation Method"
+                                                            name="pl_procurement_method_id"
+                                                            [(ngModel)]="model.pl_procurement_method_id"
+                                                            #pl_procurement_method_id="ngModel">
+                                                            <option *ngFor="let items of  procurement_method_list"
+                                                                [value]="items.id">{{ items.name }}
+                                                            </option>
+                                                        </select>
+                                                        <small *ngIf="f.submitted && !pl_procurement_method_id.valid"
+                                                            class="text-danger">Procurement
+                                                            Method is required</small>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row col-sm-12"
+                                                    [ngClass]="{ 'has-error': f.submitted && !pl_order_interval_id.valid }">
+                                                    <label for="pl_order_interval_id" class="col-sm-4 ">Order
+                                                        Interval</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <select class="form-select" placeholder="Order Interval"
+                                                            name="pl_order_interval_id"
+                                                            [(ngModel)]="model.pl_order_interval_id"
+                                                            #pl_order_interval_id="ngModel">
+                                                            <option *ngFor="let items of  order_intervals_list"
+                                                                [value]="items.id">{{ items.name }}
+                                                            </option>
+                                                        </select>
+                                                        <small *ngIf="f.submitted && !pl_order_interval_id.valid"
+                                                            class="text-danger">Order Interval
+                                                            is
+                                                            required</small>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row col-sm-12"
+                                                    [ngClass]="{ 'has-error': f.submitted && !pl_order_multiple.valid }">
+                                                    <label for="pl_order_multiple" class="col-sm-4 ">Order
+                                                        Multiple</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <input type="text" class="form-control form-control-sm"
+                                                            placeholder="Order Multiple" name="pl_order_multiple"
+                                                            [(ngModel)]="model.pl_order_multiple"
+                                                            #pl_order_multiple="ngModel" required />
+                                                        <small *ngIf="f.submitted && !pl_order_multiple.valid"
+                                                            class="text-danger">Order Multiple is
+                                                            required</small>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row col-sm-12"
+                                                    [ngClass]="{ 'has-error': f.submitted && !pl_minimum_order_qty.valid }">
+                                                    <label for="pl_minimum_order_qty" class="col-sm-4 ">Minimum Order
+                                                        Qty</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <input type="text" class="form-control form-control-sm"
+                                                            placeholder="Minimum Order Qty" name="pl_minimum_order_qty"
+                                                            [(ngModel)]="model.pl_minimum_order_qty"
+                                                            #pl_minimum_order_qty="ngModel" required />
+                                                        <small *ngIf="f.submitted && !pl_minimum_order_qty.valid"
+                                                            class="text-danger">Minimum Order
+                                                            Qty
+                                                            is required</small>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row col-sm-12"
+                                                    [ngClass]="{ 'has-error': f.submitted && !pl_lead_time.valid }">
+                                                    <label for="pl_lead_time" class="col-sm-4 ">Lead Time</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <input type="text" class="form-control form-control-sm"
+                                                            placeholder="Lead Time" name="pl_lead_time"
+                                                            [(ngModel)]="model.pl_lead_time" #pl_lead_time="ngModel"
+                                                            required />
+                                                        <small *ngIf="f.submitted && !pl_lead_time.valid"
+                                                            class="text-danger">Lead Time is
+                                                            required</small>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row col-sm-12"
+                                                    [ngClass]="{ 'has-error': f.submitted && !pl_tolerance_days.valid }">
+                                                    <label for="pl_tolerance_days" class="col-sm-4 ">Tolerance
+                                                        Days</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <input type="text" class="form-control form-control-sm"
+                                                            placeholder="Tolerance Days" name="pl_tolerance_days"
+                                                            [(ngModel)]="model.pl_tolerance_days"
+                                                            #pl_tolerance_days="ngModel" required />
+                                                        <small *ngIf="f.submitted && !pl_tolerance_days.valid"
+                                                            class="text-danger">Tolerance Days is
+                                                            required</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                    <li class="nav-item" [ngbNavItem]="6">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Production</a>
+                                        <ng-template ngbNavContent>
+                                            <div class="row col-sm-12">
+                                                <div class="form-group row col-sm-12"
+                                                    [ngClass]="{ 'has-error': f.submitted && !pr_issue_method_id.valid }">
+                                                    <label for="pr_issue_method_id" class="col-sm-4 ">Issue
+                                                        Method</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <select class="form-select" placeholder="Issue Method"
+                                                            name="pr_issue_method_id"
+                                                            [(ngModel)]="model.pr_issue_method_id"
+                                                            #pr_issue_method_id="ngModel">
+                                                            <option *ngFor="let items of issue_method_list"
+                                                                [value]="items.id">{{ items.name }}
+                                                            </option>
+                                                        </select>
+                                                        <small *ngIf="f.submitted && !pr_issue_method_id.valid"
+                                                            class="text-danger">Issue Method is
+                                                            required</small>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row col-sm-12"
+                                                    [ngClass]="{ 'has-error': f.submitted && !pr_bom_type.valid }">
+                                                    <label for="pr_bom_type" class="col-sm-4 ">BoM Type</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <input type="text" class="form-control form-control-sm"
+                                                            placeholder="BoM Type" name="pr_bom_type"
+                                                            [(ngModel)]="model.pr_bom_type" #pr_bom_type="ngModel"
+                                                            required />
+                                                        <small *ngIf="f.submitted && !pr_bom_type.valid"
+                                                            class="text-danger">BoM Type is
+                                                            required</small>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row col-sm-12"
+                                                    [ngClass]="{ 'has-error': f.submitted && !pr_item_components_no.valid }">
+                                                    <label for="pr_item_components_no" class="col-sm-4 ">No.of Item
+                                                        Components</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <input type="text" class="form-control form-control-sm"
+                                                            placeholder="No.of Item Components"
+                                                            name="pr_item_components_no"
+                                                            [(ngModel)]="model.pr_item_components_no"
+                                                            #pr_item_components_no="ngModel" required />
+                                                        <small *ngIf="f.submitted && !pr_item_components_no.valid"
+                                                            class="text-danger">No.of Item
+                                                            Components is required</small>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row col-sm-12"
+                                                    [ngClass]="{ 'has-error': f.submitted && !pr_resource_components_no.valid }">
+                                                    <label for="pr_resource_components_no" class="col-sm-4 ">No.of
+                                                        Resource Components</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <input type="text" class="form-control form-control-sm"
+                                                            placeholder="No.of Resource Components"
+                                                            name="pr_resource_components_no"
+                                                            [(ngModel)]="model.pr_resource_components_no"
+                                                            #pr_resource_components_no="ngModel" required />
+                                                        <small *ngIf="f.submitted && !pr_resource_components_no.valid"
+                                                            class="text-danger">No.of
+                                                            Resource Components is required</small>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row col-sm-12"
+                                                    [ngClass]="{ 'has-error': f.submitted && !pr_route_stages_no.valid }">
+                                                    <label for="pr_route_stages_no" class="col-sm-4 ">No.of Route
+                                                        Stages</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <input type="text" class="form-control form-control-sm"
+                                                            placeholder="No.of Route Stages" name="pr_route_stages_no"
+                                                            [(ngModel)]="model.pr_route_stages_no"
+                                                            #pr_route_stages_no="ngModel" required />
+                                                        <small *ngIf="f.submitted && !pr_route_stages_no.valid"
+                                                            class="text-danger">No.of Route
+                                                            Stages
+                                                            is required</small>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row col-sm-12"
+                                                    [ngClass]="{ 'has-error': f.submitted && !pr_production_std_cost.valid }">
+                                                    <label for="pr_production_std_cost" class="col-sm-4 ">Production Std
+                                                        Cost</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <input type="text" class="form-control form-control-sm"
+                                                            placeholder="Production Std Cost" name="pr_bom_type"
+                                                            [(ngModel)]="model.pr_production_std_cost"
+                                                            #pr_production_std_cost="ngModel" required />
+                                                        <small *ngIf="f.submitted && !pr_production_std_cost.valid"
+                                                            class="text-danger">Production
+                                                            Std
+                                                            Cost is required</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                    <!--<li class="nav-item" [ngbNavItem]="7">
+                  <a
+                    class="nav-link"
+                    ngbNavLink
+                    aria-controls="pills-home"
+                    aria-selected="true"
+                    >Properties</a
+                  >
+                  <ng-template ngbNavContent>
+                    <div class="row col-sm-12">
+                      <div class="col-sm-8">
+                        <table class="table ">
+                          <tr><th>#</th><th>Property Name</th><th>Action</th></tr>
+                          <tr *ngFor="let list of propertyList; let i = index">
+                            <th scope="row">{{list.id}}</th>
+                            <td>{{list.name}}</td>
+                            <td> </td>
+                          </tr>
+                          <tr *ngIf="!(propertyList && propertyList.length > 0)">
+                            <td colspan="3" class="text-center">No data available</td>
+                          </tr>
+                        </table>
+                      </div>
+                      <div class="col-sm-4"></div>
+                     
+                    </div>
+                  </ng-template>
+                </li> -->
+                                    <li class="nav-item" [ngbNavItem]="8">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                            aria-selected="true">Remarks</a>
+                                        <ng-template ngbNavContent>
+                                            <div class="row col-sm-12">
+                                                <div class="form-group row col-sm-12"
+                                                    [ngClass]="{ 'has-error': f.submitted && !remarks.valid }">
+                                                    <label for="remarks" class="col-sm-4 ">Remarks</label>
+                                                    <div class="col-sm-8 text-left">
+                                                        <textarea class="form-control form-control-sm"
+                                                            placeholder="Remarks" name="pr_bom_type"
+                                                            [(ngModel)]="model.remarks" #remarks="ngModel"></textarea>
+                                                        <small *ngIf="f.submitted && !remarks.valid"
+                                                            class="text-danger">Remarks is required</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                    <li class="nav-item" [ngbNavItem]="9">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Attachments</a>
+                                        <ng-template ngbNavContent>
+                                            <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+                                                [attachData]="model.attachments_list"></app-attachments>
+                                    
+                                        </ng-template>
+                                    </li>
+                                    <li class="nav-item" [ngbNavItem]="10">
+                                        <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">History</a>
+                                        <ng-template ngbNavContent>
+                                            <div class="row col-sm-12 history-wrapper">
+                                    
+                                                <div class="col-sm-12 history-filter-bar">
+                                                    <div class="row align-items-end g-2">
+                                                        <div class="col-auto">
+                                                            <label class="form-label small mb-1">From Date</label>
+                                                            <input type="date" class="form-control form-control-sm" [(ngModel)]="itemHistoryFromDate"
+                                                                name="itemHistoryFromDate" [ngModelOptions]="{standalone: true}"
+                                                                (change)="applyItemHistoryFilter()" />
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <label class="form-label small mb-1">To Date</label>
+                                                            <input type="date" class="form-control form-control-sm" [(ngModel)]="itemHistoryToDate"
+                                                                name="itemHistoryToDate" [ngModelOptions]="{standalone: true}"
+                                                                (change)="applyItemHistoryFilter()" />
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <label class="form-label small mb-1">Doc Type</label>
+                                                            <select class="form-select form-select-sm" [(ngModel)]="itemHistoryDocType"
+                                                                name="itemHistoryDocType" [ngModelOptions]="{standalone: true}"
+                                                                (change)="applyItemHistoryFilter()">
+                                                                <option value="">All Types</option>
+                                                                <option *ngFor="let t of itemHistoryDocTypes" [value]="t">{{ t }}</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <label class="form-label small mb-1">Warehouse</label>
+                                                            <select class="form-select form-select-sm" [(ngModel)]="itemHistoryWarehouseId"
+                                                                name="itemHistoryWarehouseId" [ngModelOptions]="{standalone: true}"
+                                                                (change)="applyItemHistoryFilter()">
+                                                                <option [ngValue]="''">All Warehouses</option>
+                                                                <option *ngFor="let w of model.warehouse_list" [value]="w.warehouse_id || w.warehouse?.id">
+                                                                    {{ w.warehouse?.warehouse_name }}</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <button type="button" class="btn btn-sm btn-primary" (click)="applyItemHistoryFilter()">
+                                                                <i class="feather icon-filter"></i> Apply
+                                                            </button>
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                                (click)="clearItemHistoryFilter()">
+                                                                <i class="feather icon-x"></i> Clear
+                                                            </button>
+                                                        </div>
+                                                        <div class="col-auto ms-auto">
+                                                            <button type="button" class="btn btn-sm btn-outline-primary" (click)="getItemHistory(true)">
+                                                                <i class="feather icon-refresh-cw"></i> Refresh
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                    
+                                                <div class="col-sm-12">
+                                                    <div *ngIf="itemHistoryLoading" class="text-center p-4 history-loading">
+                                                        <i class="fa fa-spinner fa-spin fa-fw"></i> Loading history...
+                                                    </div>
+                                    
+                                                    <div class="history-table-scroll" *ngIf="!itemHistoryLoading">
+                                                        <table class="table table-sm table-bordered history-table mb-0">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Doc Type</th>
+                                                                    <th>Doc No</th>
+                                                                    <th>Date</th>
+                                                                    <th>Warehouse</th>
+                                                                    <th>Party</th>
+                                                                    <th class="text-end">Qty In</th>
+                                                                    <th class="text-end">Qty Out</th>
+                                                                    <th class="text-end">Running Stock</th>
+                                                                    <th class="text-end">Rate</th>
+                                                                    <th>Status</th>
+                                                                    <th>Remarks</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr *ngFor="let h of filteredItemHistoryList">
+                                                                    <td>
+                                                                        <span class="badge doc-badge" [ngClass]="getItemDocBadgeClass(h.doc_type)">
+                                                                            {{ h.doc_type }}
+                                                                        </span>
+                                                                    </td>
+                                                                    <td class="fw-semibold">
+                                                                        {{ h.doc_no }}
+                                                                        <button type="button" class="btn btn-link btn-sm p-0 ms-1" title="View Document"
+                                                                            (click)="viewItemHistoryDocument(h)">
+                                                                            <i class="feather icon-eye"></i>
+                                                                        </button>
+                                                                    </td>
+                                                                    <td>{{ h.document_date | date:'dd/MM/yyyy' }}</td>
+                                                                    <td>{{ h.warehouse_name }}</td>
+                                                                    <td>{{ h.party_name }}</td>
+                                                                    <td class="text-end text-success">{{ h.qty_in ? (h.qty_in | number:'1.2-2') : '-' }}
+                                                                    </td>
+                                                                    <td class="text-end text-danger">{{ h.qty_out ? (h.qty_out | number:'1.2-2') : '-' }}
+                                                                    </td>
+                                                                    <td class="text-end fw-semibold">{{ h.running_stock | number:'1.2-2' }}</td>
+                                                                    <td class="text-end">{{ h.rate ? (h.rate | number:'1.2-2') : '-' }}</td>
+                                                                    <td>
+                                                                        <span class="badge status-badge" [ngClass]="getItemStatusBadgeClass(h.status)">
+                                                                            {{ h.status ? h.status : '' }}
+                                                                        </span>
+                                                                    </td>
+                                                                    <td class="remarks-cell" [title]="h.remarks">{{ h.remarks }}</td>
+                                                                </tr>
+                                                                <tr *ngIf="!(filteredItemHistoryList && filteredItemHistoryList.length > 0)">
+                                                                    <td colspan="11" class="text-center text-muted py-4">No history found</td>
+                                                                </tr>
+                                                            </tbody>
+                                                            <tfoot *ngIf="filteredItemHistoryList && filteredItemHistoryList.length > 0">
+                                                                <tr class="history-totals">
+                                                                    <td colspan="5" class="text-end fw-bold">Totals</td>
+                                                                    <td class="text-end fw-bold text-success">{{ getItemTotalQtyIn() | number:'1.2-2' }}
+                                                                    </td>
+                                                                    <td class="text-end fw-bold text-danger">{{ getItemTotalQtyOut() | number:'1.2-2' }}
+                                                                    </td>
+                                                                    <td class="text-end fw-bold">{{ getItemClosingStock() | number:'1.2-2' }}</td>
+                                                                    <td colspan="3"></td>
+                                                                </tr>
+                                                            </tfoot>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                    </ul>
+                                <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                            </div>
+
+
+                            <div class="form-group row">
+                                <!-- <div class="col-sm-2 text-left">
+                                    <button [disabled]="loading" class="btn btn-sm btn-primary">{{btnName}} <i
+                                            class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                                    <button type="button" [disabled]="loading" class="btn btn-sm btn-danger"
+                                        (click)="back()">Cancel <i class="fa fa-spinner fa-spin fa-fw"
+                                            *ngIf="loading"></i></button>
+                                </div> -->
+
+                                <!-- <div class="col-sm-12 text-center">
+                        <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i
+                            class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                      </div> -->
+                            </div>
+
+                        </fieldset>
+                        </form>
+                        </div>
+                        </div>
+                        </div>
+
+            <!-- </app-card> -->
+        </div>
+    </div>
+
+</app-modal>

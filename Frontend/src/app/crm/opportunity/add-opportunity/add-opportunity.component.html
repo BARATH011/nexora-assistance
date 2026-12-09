@@ -1,0 +1,767 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+
+    <div>
+        <div class="container">
+            <div class="form">
+
+                <form name="form" (ngSubmit)="f.form.valid && saveBranchFormsubmit(f)" #f="ngForm" novalidate>
+                    <div class="row">
+                        <div class="form-group row " [ngClass]="{ 'has-error': f.submitted   }">
+                            <label class="col-sm-5 " for="status">Opportunity Type </label>
+                            <div class="col-sm-7 text-left row">
+                                <div class="col-sm-6 mb-3 form-check">
+                                    <label><input type="radio" class="form-check-input" id="inventory" name="status_1"
+                                            [value]="1" [checked]="model.round_up == 1" [(ngModel)]="model.round_up" />
+                                        Sales</label>
+                                </div>
+                                <div class="col-sm-6 mb-3 form-check">
+                                    <label><input type="radio" class="form-check-input" id="sales" name="status_0"
+                                            [value]="0" [checked]="model.round_up == 0" [(ngModel)]="model.round_up" />
+                                        Purchasing</label>
+                                </div>
+
+                                <!-- <small *ngIf="f.submitted && !status.valid" class=" text-danger">Status is required</small> -->
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                            <label for="conversion_factor" class="col-sm-5 required">Business Partner Code</label>
+                            <div class="col-sm-7 text-left">
+                                <input type="number" class="form-control form-control-sm" placeholder="Number"
+                                    name="conversion_factor" [(ngModel)]="model.conversion_factor"
+                                    #conversion_factor="ngModel" required readonly />
+                                <small *ngIf="f.submitted && !conversion_factor.valid" class="text-danger">Conversion
+                                    Factor
+                                    is required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                            <label for="conversion_factor" class="col-sm-5 required">Opportunity Name</label>
+                            <div class="col-sm-7 text-left">
+                                <input type="number" class="form-control form-control-sm" placeholder="Number"
+                                    name="conversion_factor" [(ngModel)]="model.conversion_factor"
+                                    #conversion_factor="ngModel" required readonly />
+                                <small *ngIf="f.submitted && !conversion_factor.valid" class="text-danger">Conversion
+                                    Factor
+                                    is required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                            <label for="conversion_factor" class="col-sm-5 required">Business Partner Name</label>
+                            <div class="col-sm-7 text-left">
+                                <input type="number" class="form-control form-control-sm" placeholder="Number"
+                                    name="conversion_factor" [(ngModel)]="model.conversion_factor"
+                                    #conversion_factor="ngModel" required readonly />
+                                <small *ngIf="f.submitted && !conversion_factor.valid" class="text-danger">Conversion
+                                    Factor
+                                    is required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                            <label for="conversion_factor" class="col-sm-5 required">Opportunity No</label>
+                            <div class="col-sm-7 text-left">
+                                <input type="number" class="form-control form-control-sm" placeholder="Number"
+                                    name="conversion_factor" [(ngModel)]="model.conversion_factor"
+                                    #conversion_factor="ngModel" required readonly />
+                                <small *ngIf="f.submitted && !conversion_factor.valid" class="text-danger">Conversion
+                                    Factor
+                                    is required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !base_uom_id.valid }">
+                            <label for="base_uom_id" class="col-sm-5 required">Contact Person</label>
+                            <div class="col-sm-7 text-left">
+                                <select class="form-select" placeholder="base_uom_id" name="base_uom_id"
+                                    [(ngModel)]="model.base_uom_id" #base_uom_id="ngModel" required>
+                                    <option *ngFor="let items of  campaign_type_list" [value]="items.id">{{ items.name
+                                        }}
+                                    </option>
+                                </select>
+                                <small *ngIf="f.submitted && !base_uom_id.valid" class="text-danger">Base UOM Group is
+                                    required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                            <label for="conversion_factor" class="col-sm-5 required">Status</label>
+                            <div class="col-sm-7 text-left">
+                                <input type="number" class="form-control form-control-sm" placeholder="Number"
+                                    name="conversion_factor" [(ngModel)]="model.conversion_factor"
+                                    #conversion_factor="ngModel" required readonly />
+                                <small *ngIf="f.submitted && !conversion_factor.valid" class="text-danger">Conversion
+                                    Factor
+                                    is required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !additional_uom_id.valid }">
+                            <label for="additional_uom_id" class="col-sm-5 required">Total Amount Invoiced</label>
+                            <div class="col-sm-7 text-left">
+                                <input type="number" class="form-control form-control-sm" placeholder="Number"
+                                    name="conversion_factor" [(ngModel)]="model.conversion_factor"
+                                    #conversion_factor="ngModel" required readonly />
+                                <small *ngIf="f.submitted && !additional_uom_id.valid" class="text-danger">Additional
+                                    UOM
+                                    Group is required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !additional_uom_id.valid }">
+                            <label for="additional_uom_id" class="col-sm-5 required">Start Date</label>
+                            <div class="col-sm-7 text-left">
+                                <input type="date" class="form-control form-control-sm" placeholder="Number"
+                                    name="conversion_factor" [(ngModel)]="model.conversion_factor"
+                                    #conversion_factor="ngModel" required readonly />
+                                <small *ngIf="f.submitted && !additional_uom_id.valid" class="text-danger">Additional
+                                    UOM
+                                    Group is required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !additional_uom_id.valid }">
+                            <label for="additional_uom_id" class="col-sm-5 required">Business Partner Territory</label>
+                            <div class="col-sm-7 text-left">
+                                <input type="text" class="form-control form-control-sm" placeholder="Number"
+                                    name="conversion_factor" [(ngModel)]="model.conversion_factor"
+                                    #conversion_factor="ngModel" required readonly />
+                                <small *ngIf="f.submitted && !additional_uom_id.valid" class="text-danger">Additional
+                                    UOM
+                                    Group is required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !additional_uom_id.valid }">
+                            <label for="additional_uom_id" class="col-sm-5 required">End Date</label>
+                            <div class="col-sm-7 text-left">
+                                <input type="date" class="form-control form-control-sm" placeholder="Number"
+                                    name="conversion_factor" [(ngModel)]="model.conversion_factor"
+                                    #conversion_factor="ngModel" required readonly />
+                                <small *ngIf="f.submitted && !additional_uom_id.valid" class="text-danger">Additional
+                                    UOM
+                                    Group is required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !additional_uom_id.valid }">
+                            <label for="additional_uom_id" class="col-sm-5 required">Sales Employee</label>
+                            <div class="col-sm-7 text-left">
+                                <select class="form-select" placeholder="additional_uom_id" name="additional_uom_id"
+                                    [(ngModel)]="model.additional_uom_id" #additional_uom_id="ngModel" required>
+                                    <option *ngFor="let items of  status_list" [value]="items.id">{{ items.name }}
+                                    </option>
+                                </select>
+                                <small *ngIf="f.submitted && !additional_uom_id.valid" class="text-danger">Additional
+                                    UOM
+                                    Group is required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                            <label for="conversion_factor" class="col-sm-5 required">Open Activities</label>
+                            <div class="col-sm-7 text-left">
+                                <input type="text" class="form-control form-control-sm" placeholder="BP Code"
+                                    name="conversion_factor" [(ngModel)]="model.conversion_factor"
+                                    #conversion_factor="ngModel" required />
+                                <small *ngIf="f.submitted && !conversion_factor.valid" class="text-danger">Conversion
+                                    Factor
+                                    is required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                            <label for="conversion_factor" class="col-sm-5 required">Owner</label>
+                            <div class="col-sm-7 text-left">
+                                <input type="text" class="form-control form-control-sm" placeholder="BP Code"
+                                    name="conversion_factor" [(ngModel)]="model.conversion_factor"
+                                    #conversion_factor="ngModel" required />
+                                <small *ngIf="f.submitted && !conversion_factor.valid" class="text-danger">Conversion
+                                    Factor
+                                    is required</small>
+                            </div>
+                        </div>
+                        <div class="form-group row col-sm-6"
+                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                            <label for="conversion_factor" class="col-sm-5 required">Closing %</label>
+                            <div class="col-sm-7 text-left">
+                                <input type="text" class="form-control form-control-sm" placeholder="BP Code"
+                                    name="conversion_factor" [(ngModel)]="model.conversion_factor"
+                                    #conversion_factor="ngModel" required />
+                                <small *ngIf="f.submitted && !conversion_factor.valid" class="text-danger">Conversion
+                                    Factor
+                                    is required</small>
+                            </div>
+                        </div>
+
+                        <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+
+                            <div class="col-sm-12 text-left">
+                                <label for="is_active"><input type="checkbox" id="is_active" name="is_active"
+                                        class="form-check-input" [(ngModel)]="model.is_active" #is_active="ngModel" />
+                                    Display in System Currency
+                                </label>
+
+                                <small *ngIf="f.submitted && !is_active.valid" class="text-danger">Status is
+                                    required</small>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="col-sm-12 mb-3">
+
+
+                        <!-- Tabs Section -->
+                        <ul class="nav nav-tabs mt-4" ngbNav #nav1="ngbNav">
+
+                            <li class="nav-item" [ngbNavItem]="1">
+
+                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                    aria-selected="true">Potential</a>
+                                <ng-template ngbNavContent>
+
+                                    <div class=" col-sm-12 row item_contents">
+                                        <div class="col-sm-6">
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                                <label for="conversion_factor" class="col-sm-5 required">Predicted
+                                                    Closing In</label>
+                                                <div class="col-sm-7 text-left">
+                                                    <input type="text" class="form-control form-control-sm"
+                                                        placeholder="BP Code" name="conversion_factor"
+                                                        [(ngModel)]="model.conversion_factor"
+                                                        #conversion_factor="ngModel" required />
+                                                    <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                        class="text-danger">Conversion
+                                                        Factor
+                                                        is required</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                                <label for="conversion_factor" class="col-sm-5 required">Predicted
+                                                    Closing Date</label>
+                                                <div class="col-sm-7 text-left">
+                                                    <input type="date" class="form-control form-control-sm"
+                                                        placeholder="BP Code" name="conversion_factor"
+                                                        [(ngModel)]="model.conversion_factor"
+                                                        #conversion_factor="ngModel" required />
+                                                    <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                        class="text-danger">Conversion
+                                                        Factor
+                                                        is required</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                                <label for="conversion_factor" class="col-sm-5 required">Potential
+                                                    Amount
+                                                </label>
+                                                <div class="col-sm-7 text-left">
+                                                    <input type="number" class="form-control form-control-sm"
+                                                        placeholder="BP Code" name="conversion_factor"
+                                                        [(ngModel)]="model.conversion_factor"
+                                                        #conversion_factor="ngModel" required />
+                                                    <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                        class="text-danger">Conversion
+                                                        Factor
+                                                        is required</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                                <label for="conversion_factor" class="col-sm-5 required">Weighted Amount
+                                                </label>
+                                                <div class="col-sm-7 text-left">
+                                                    <input type="number" class="form-control form-control-sm"
+                                                        placeholder="BP Code" name="conversion_factor"
+                                                        [(ngModel)]="model.conversion_factor"
+                                                        #conversion_factor="ngModel" required />
+                                                    <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                        class="text-danger">Conversion
+                                                        Factor
+                                                        is required</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                                <label for="conversion_factor" class="col-sm-5 required">Gross Profit %
+                                                </label>
+                                                <div class="col-sm-7 text-left">
+                                                    <input type="number" class="form-control form-control-sm"
+                                                        placeholder="BP Code" name="conversion_factor"
+                                                        [(ngModel)]="model.conversion_factor"
+                                                        #conversion_factor="ngModel" required />
+                                                    <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                        class="text-danger">Conversion
+                                                        Factor
+                                                        is required</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                                <label for="conversion_factor" class="col-sm-5 required">Gross Profit
+                                                    Total
+                                                </label>
+                                                <div class="col-sm-7 text-left">
+                                                    <input type="number" class="form-control form-control-sm"
+                                                        placeholder="BP Code" name="conversion_factor"
+                                                        [(ngModel)]="model.conversion_factor"
+                                                        #conversion_factor="ngModel" required />
+                                                    <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                        class="text-danger">Conversion
+                                                        Factor
+                                                        is required</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                                <label for="conversion_factor" class="col-sm-5 required">Level Of
+                                                    Interest
+                                                </label>
+                                                <div class="col-sm-7 text-left">
+                                                    <input type="number" class="form-control form-control-sm"
+                                                        placeholder="BP Code" name="conversion_factor"
+                                                        [(ngModel)]="model.conversion_factor"
+                                                        #conversion_factor="ngModel" required />
+                                                    <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                        class="text-danger">Conversion
+                                                        Factor
+                                                        is required</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 table-responsive mt-3">
+                                            <table class="table table-bordered table-sm">
+
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Description</th>
+                                                    <th>Primary</th>
+
+                                                    <th class="text-end"></th>
+                                                </tr>
+
+                                                <tr *ngFor="let item of model.interestrange; let i = index">
+                                                    <td>{{ i + 1 }}</td>
+                                                    <td><input type="text" class="form-control form-control-sm border-0"
+                                                            [(ngModel)]="item.bp_code" name="bp_code_{{i}}">
+                                                    </td>
+                                                    <td class="text-center"><input type="checkbox"
+                                                            class="form-check form-check-input "
+                                                            [(ngModel)]="item.primary" name="internal_{{i}}">
+                                                    </td>
+
+                                                    <td></td>
+                                                </tr>
+
+
+                                            </table>
+
+                                        </div>
+                                    </div>
+                                </ng-template>
+                            </li>
+
+                            <li class="nav-item" [ngbNavItem]="2">
+
+                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                    aria-selected="true">General</a>
+                                <ng-template ngbNavContent>
+                                    <div class=" col-sm-12 row item_contents">
+                                        <div class="form-group row col-sm-6"
+                                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                            <label for="conversion_factor" class="col-sm-5 required">BP Channel Code
+                                            </label>
+                                            <div class="col-sm-7 text-left">
+                                                <input type="number" class="form-control form-control-sm"
+                                                    placeholder="BP Code" name="conversion_factor"
+                                                    [(ngModel)]="model.conversion_factor" #conversion_factor="ngModel"
+                                                    required />
+                                                <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                    class="text-danger">Conversion
+                                                    Factor
+                                                    is required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-6"
+                                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                            <label for="conversion_factor" class="col-sm-5 required">Business Partner
+                                                Project
+                                            </label>
+                                            <div class="col-sm-7 text-left">
+                                                <input type="number" class="form-control form-control-sm"
+                                                    placeholder="BP Code" name="conversion_factor"
+                                                    [(ngModel)]="model.conversion_factor" #conversion_factor="ngModel"
+                                                    required />
+                                                <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                    class="text-danger">Conversion
+                                                    Factor
+                                                    is required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-6"
+                                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                            <label for="conversion_factor" class="col-sm-5 required">BP Channel Name
+                                            </label>
+                                            <div class="col-sm-7 text-left">
+                                                <input type="number" class="form-control form-control-sm"
+                                                    placeholder="BP Code" name="conversion_factor"
+                                                    [(ngModel)]="model.conversion_factor" #conversion_factor="ngModel"
+                                                    required />
+                                                <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                    class="text-danger">Conversion
+                                                    Factor
+                                                    is required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-6"
+                                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                            <label for="conversion_factor" class="col-sm-5 required">Information Source
+                                            </label>
+                                            <div class="col-sm-7 text-left">
+                                                <input type="number" class="form-control form-control-sm"
+                                                    placeholder="BP Code" name="conversion_factor"
+                                                    [(ngModel)]="model.conversion_factor" #conversion_factor="ngModel"
+                                                    required />
+                                                <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                    class="text-danger">Conversion
+                                                    Factor
+                                                    is required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-6"
+                                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                            <label for="conversion_factor" class="col-sm-5 required">BP Channel Contact
+                                            </label>
+                                            <div class="col-sm-7 text-left">
+                                                <input type="number" class="form-control form-control-sm"
+                                                    placeholder="BP Code" name="conversion_factor"
+                                                    [(ngModel)]="model.conversion_factor" #conversion_factor="ngModel"
+                                                    required />
+                                                <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                    class="text-danger">Conversion
+                                                    Factor
+                                                    is required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-6"
+                                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                            <label for="conversion_factor" class="col-sm-5 required">Industry
+                                            </label>
+                                            <div class="col-sm-7 text-left">
+                                                <input type="number" class="form-control form-control-sm"
+                                                    placeholder="BP Code" name="conversion_factor"
+                                                    [(ngModel)]="model.conversion_factor" #conversion_factor="ngModel"
+                                                    required />
+                                                <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                    class="text-danger">Conversion
+                                                    Factor
+                                                    is required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-6"
+                                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                            <label for="conversion_factor" class="col-sm-5 required">Remarks</label>
+                                            <div class="col-sm-7 text-left">
+                                                <textarea class="form-control form-control-sm" placeholder="BP Name"
+                                                    name="conversion_factor" [(ngModel)]="model.conversion_factor"
+                                                    #conversion_factor="ngModel"></textarea>
+                                                <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                    class="text-danger">Conversion
+                                                    Factor
+                                                    is required</small>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </ng-template>
+                            </li>
+                            <li class="nav-item" [ngbNavItem]="3">
+
+                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                    aria-selected="true">Stages</a>
+                                <ng-template ngbNavContent>
+
+                                    <div class="table-responsive mt-3 item_contents">
+                                        <table class="table table-bordered table-sm">
+
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Start Date</th>
+                                                <th>Closing Date</th>
+                                                <th>Sales Employee</th>
+                                                <th>Stage</th>
+                                                <th>%</th>
+                                                <th>Potential Amount</th>
+                                                <th>Activities</th>
+                                                <th class="text-end"></th>
+                                            </tr>
+
+                                            <tr *ngFor="let item of model.items; let i = index">
+                                                <td>{{ i + 1 }}</td>
+                                                <td><input type="text" class="form-control form-control-sm border-0"
+                                                        [(ngModel)]="item.match_group" name="match_group_{{i}}">
+                                                </td>
+                                                <td><input type="text" class="form-control form-control-sm border-0"
+                                                        [(ngModel)]="item.date" name="date_{{i}}"></td>
+                                                <td><input type="text" class="form-control form-control-sm border-0"
+                                                        [(ngModel)]="item.type" name="type_{{i}}"></td>
+                                                <td><input type="text" class="form-control form-control-sm border-0"
+                                                        [(ngModel)]="item.tran_no" name="tran_no_{{i}}"></td>
+                                                <td><input type="text" class="form-control form-control-sm border-0"
+                                                        [(ngModel)]="item.name" name="name_{{i}}"></td>
+                                                <td><input type="text" class="form-control form-control-sm border-0"
+                                                        [(ngModel)]="item.name" name="name_{{i}}"></td>
+                                                <td><input type="text" class="form-control form-control-sm border-0"
+                                                        [(ngModel)]="item.name" name="name_{{i}}"></td>
+                                            </tr>
+
+
+                                        </table>
+
+                                    </div>
+                                </ng-template>
+                            </li>
+
+                            <li class="nav-item" [ngbNavItem]="4">
+
+                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                    aria-selected="true">Partners</a>
+                                <ng-template ngbNavContent>
+                                    <!-- <div class="form-group row">
+                                        <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+                                            
+                                            <div class="col-sm-12 text-left">
+                                                <label for="is_active"><input type="checkbox" id="is_active" name="is_active"
+                                                        class="form-check-input" [(ngModel)]="model.is_active" #is_active="ngModel" />
+                                                    Link Draft
+                                                </label>
+                    
+                                                <small *ngIf="f.submitted && !is_active.valid" class="text-danger">Status is
+                                                    required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-6"
+                                            [ngClass]="{ 'has-error': f.submitted && !additional_uom_id.valid }">
+                                            <label for="additional_uom_id" class="col-sm-5 required">Document Type</label>
+                                            <div class="col-sm-7 text-left">
+                                                <select class="form-select" placeholder="additional_uom_id"
+                                                    name="additional_uom_id" [(ngModel)]="model.additional_uom_id"
+                                                    #additional_uom_id="ngModel" required>
+                                                    <option *ngFor="let items of  uom_groups_list" [value]="items.id">{{
+                                                        items.name }}
+                                                    </option>
+                                                </select>
+                                                <small *ngIf="f.submitted && !additional_uom_id.valid"
+                                                    class="text-danger">Additional
+                                                    UOM
+                                                    Group is required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-6"
+                                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                            <label for="conversion_factor" class="col-sm-5 required">Source Object Type</label>
+                                            <div class="col-sm-7 text-left">
+                                                <input type="number" class="form-control form-control-sm"
+                                                    placeholder="Remarks" name="conversion_factor"
+                                                    [(ngModel)]="model.conversion_factor" #conversion_factor="ngModel"
+                                                    required />
+                                                <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                    class="text-danger">Conversion
+                                                    Factor
+                                                    is required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-6"
+                                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                            <label for="conversion_factor" class="col-sm-5 required">Document Number</label>
+                                            <div class="col-sm-7 text-left">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    placeholder="BP Name" name="conversion_factor"
+                                                    [(ngModel)]="model.conversion_factor" #conversion_factor="ngModel"
+                                                    required />
+                                                <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                    class="text-danger">Conversion
+                                                    Factor
+                                                    is required</small>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="form-group row col-sm-6"
+                                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                            <label for="conversion_factor" class="col-sm-5 required">Source Object No</label>
+                                            <div class="col-sm-7 text-left">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    placeholder="BP Name" name="conversion_factor"
+                                                    [(ngModel)]="model.conversion_factor" #conversion_factor="ngModel"
+                                                    required />
+                                                <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                    class="text-danger">Conversion
+                                                    Factor
+                                                    is required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+                                            
+                                            <div class="col-sm-12 text-left">
+                                                <label for="is_active"><input type="checkbox" id="is_active" name="is_active"
+                                                        class="form-check-input" [(ngModel)]="model.is_active" #is_active="ngModel" />
+                                                    Show Documents Related to the BP
+                                                </label>
+                    
+                                                <small *ngIf="f.submitted && !is_active.valid" class="text-danger">Status is
+                                                    required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-6"
+                                            [ngClass]="{ 'has-error': f.submitted && !additional_uom_id.valid }">
+                                            <label for="additional_uom_id" class="col-sm-5 required">Previous Activity
+                                                Location</label>
+                                            <div class="col-sm-7 text-left">
+                                                <select class="form-select" placeholder="additional_uom_id"
+                                                    name="additional_uom_id" [(ngModel)]="model.additional_uom_id"
+                                                    #additional_uom_id="ngModel" required>
+                                                    <option *ngFor="let items of  uom_groups_list" [value]="items.id">{{
+                                                        items.name }}
+                                                    </option>
+                                                </select>
+                                                <small *ngIf="f.submitted && !additional_uom_id.valid"
+                                                    class="text-danger">Additional
+                                                    UOM
+                                                    Group is required</small>
+                                            </div>
+                                        </div>
+                                        
+                                    </div> -->
+                                </ng-template>
+                            </li>
+                            <li class="nav-item" [ngbNavItem]="5">
+
+                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                    aria-selected="true">Competitors</a>
+                                <ng-template ngbNavContent>
+                                </ng-template>
+                            </li>
+                            <li class="nav-item" [ngbNavItem]="6">
+
+                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                    aria-selected="true">Summary</a>
+                                <ng-template ngbNavContent>
+                                    <div class="row">
+                                        <div class="form-group row " [ngClass]="{ 'has-error': f.submitted   }">
+                            <label class="col-sm-5 " for="status">Opportunity Status </label>
+                            <div class="col-sm-7 text-left row">
+                                <div class="col-sm-6 mb-3 form-check">
+                                    <label><input type="radio" class="form-check-input" id="inventory" name="status_1"
+                                            [value]="1" [checked]="model.round_up == 1" [(ngModel)]="model.round_up" />
+                                        Open</label>
+                                </div>
+                                <div class="col-sm-6 mb-3 form-check">
+                                    <label><input type="radio" class="form-check-input" id="sales" name="status_0"
+                                            [value]="2" [checked]="model.round_up == 0" [(ngModel)]="model.round_up" />
+                                        Won</label>
+                                </div>
+                                <div class="col-sm-6 mb-3 form-check">
+                                    <label><input type="radio" class="form-check-input" id="sales" name="status_0"
+                                            [value]="3" [checked]="model.round_up == 0" [(ngModel)]="model.round_up" />
+                                        Lost</label>
+                                </div>
+                                <!-- <small *ngIf="f.submitted && !status.valid" class=" text-danger">Status is required</small> -->
+                            </div>
+                        </div>
+                                    <div class="form-group row col-sm-6"
+                                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                            <label for="conversion_factor" class="col-sm-5 required">Document Type</label>
+                                            <div class="col-sm-7 text-left">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    placeholder="BP Name" name="conversion_factor"
+                                                    [(ngModel)]="model.conversion_factor" #conversion_factor="ngModel"
+                                                    required />
+                                                <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                    class="text-danger">Conversion
+                                                    Factor
+                                                    is required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-6"
+                                            [ngClass]="{ 'has-error': f.submitted && !conversion_factor.valid }">
+                                            <label for="conversion_factor" class="col-sm-5 required">Document No</label>
+                                            <div class="col-sm-7 text-left">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    placeholder="BP Name" name="conversion_factor"
+                                                    [(ngModel)]="model.conversion_factor" #conversion_factor="ngModel"
+                                                    required />
+                                                <small *ngIf="f.submitted && !conversion_factor.valid"
+                                                    class="text-danger">Conversion
+                                                    Factor
+                                                    is required</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ng-template>
+                            </li>
+
+                            <li class="nav-item" [ngbNavItem]="7">
+                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                    aria-selected="true">Attachment</a>
+
+                                <ng-template ngbNavContent>
+                                    <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+                                        [attachData]="model.attachments_list"
+                                        (attachmentsChanged)="updateAttachments($event)"></app-attachments>
+                                </ng-template>
+                            </li>
+                        </ul>
+
+                        <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+
+                    </div>
+                    <!-- 
+                    <div class="form-group row " [ngClass]="{ 'has-error': f.submitted   }">
+                        <label class="col-sm-5 " for="status">Round Up </label>
+                        <div class="col-sm-7 text-left row">
+                            <div class="col-sm-6 mb-3 form-check">
+                                <label><input type="radio" class="form-check-input" id="inventory" name="status_1"
+                                        [value]="1" [checked]="model.round_up == 1" [(ngModel)]="model.round_up" />
+                                    Yes</label>
+                            </div>
+                            <div class="col-sm-6 mb-3 form-check">
+                                <label><input type="radio" class="form-check-input" id="sales" name="status_0"
+                                        [value]="0" [checked]="model.round_up == 0" [(ngModel)]="model.round_up" />
+                                    No</label>
+                            </div>
+
+                              <small *ngIf="f.submitted && !status.valid" class=" text-danger">Status is required</small> 
+                        </div>
+                    </div>
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+                        <label for="remarks" class="col-sm-5 ">Status </label>
+                        <div class="col-sm-7 text-left">
+                            <label for="is_active"><input type="checkbox" id="is_active" name="is_active"
+                                    class="form-check-input" [(ngModel)]="model.is_active" #is_active="ngModel" />
+                                Active
+                            </label>
+
+                            <small *ngIf="f.submitted && !is_active.valid" class="text-danger">Status is
+                                required</small>
+                        </div>
+                    </div> -->
+
+                    <div class="form-group row">
+                        <div class="col-sm-12 text-center">
+                            <!-- <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button> -->
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- </app-card> -->
+
+</app-modal>

@@ -1,0 +1,29 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName"
+  (onSubmitForm)="onSubmitForm()">
+  <ng-container modal-header-buttons>
+    <div class="d-flex justify-content-end w-100">
+      <button type="button" class="btn btn-info btn-sm" (click)="openAddItemModal()">
+        <i class="fas fa-plus"></i> Add Item
+      </button>
+    </div>
+  </ng-container>
+  <div class="table-responsive">
+    
+           <div *ngIf="method=='Single'">
+            <app-data-table #datatable
+            [headers]="tableHeaders" 
+            [tableData]="filteredWarehouses" 
+            [buttonConfig]="buttonConfig">
+              ></app-data-table>
+          </div>    
+    
+          <div *ngIf="method=='multipleSelect'">
+            <app-data-table #datatable 
+            [type]="'multipleSelect'"
+            [headers]="tableHeaders"
+            [tableData]="filteredWarehouses"
+              (selectedItemsChange)="handleSelectedItems($event)">
+            </app-data-table>
+          </div>
+  </div>
+</app-modal>

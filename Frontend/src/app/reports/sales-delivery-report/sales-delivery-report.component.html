@@ -1,0 +1,139 @@
+<div class="row">
+    <div class="col-xl-12">
+        <app-card cardTitle="Sales Delivery - Reports" [options]="false" blockClass="p-0">
+            <div class="po-register-container" style="padding: 20px 25px;">
+
+                <!-- ── Filters ── -->
+                <form name="form" (ngSubmit)="f.form.valid && applyFilters()" #f="ngForm" novalidate>
+                    <div class="row" style="margin-bottom: 12px;">
+
+                        <!-- From Date -->
+                        <div class="col" style="flex: 0 0 120px; padding-right: 8px;">
+                            <label for="startDate"
+                                style="font-size: 11px; margin-bottom: 2px; font-weight: 400; display: block; color: #333;">From
+                                Date</label>
+                            <input id="startDate" type="date" name="startDate" class="form-control form-control-sm"
+                                [(ngModel)]="model.startDate" #startDate="ngModel" (change)="validateDates()" required
+                                style="font-size: 11px; padding: 3px 6px; height: 26px; width: 100%; border: 1px solid #ddd; border-radius: 3px;" />
+                            <small *ngIf="f.submitted && !startDate.valid" class="text-danger"
+                                style="font-size: 10px;">Required</small>
+                            <small *ngIf="dateError" class="text-danger" style="font-size: 10px;">{{ dateError
+                                }}</small>
+                        </div>
+
+                        <!-- To Date -->
+                        <div class="col" style="flex: 0 0 120px; padding-right: 8px;">
+                            <label for="endDate"
+                                style="font-size: 11px; margin-bottom: 2px; font-weight: 400; display: block; color: #333;">To
+                                Date</label>
+                            <input id="endDate" type="date" name="endDate" class="form-control form-control-sm"
+                                [(ngModel)]="model.endDate" #endDate="ngModel" (change)="validateDates()" required
+                                style="font-size: 11px; padding: 3px 6px; height: 26px; width: 100%; border: 1px solid #ddd; border-radius: 3px;" />
+                            <small *ngIf="f.submitted && !endDate.valid" class="text-danger"
+                                style="font-size: 10px;">Required</small>
+                        </div>
+
+                        <!-- Customer Search -->
+                        <div class="col" style="flex: 0 0 190px; padding-right: 8px;">
+                            <label
+                                style="font-size: 11px; margin-bottom: 2px; font-weight: 400; display: block; color: #333;">Customer</label>
+                            <div class="input-group" style="height: 26px;">
+                                <input type="text" class="form-control form-control-sm" placeholder="Search Customer..."
+                                    [value]="model.customer?.name || ''" readonly
+                                    style="font-size: 11px; padding: 3px 6px; height: 26px; border: 1px solid #ddd; border-radius: 3px 0 0 3px;" />
+                                <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="model.customer_id"
+                                    (click)="clearCustomer()" title="Clear"
+                                    style="padding: 0 6px; height: 26px; font-size: 11px; border: 1px solid #ddd; border-left: none; border-radius: 0;">
+                                    <i class="feather icon-x" style="font-size: 11px;"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                    (click)="openAddModal('customer')"
+                                    style="padding: 0 6px; height: 26px; font-size: 11px; border: 1px solid #ddd; border-left: none; border-radius: 0 3px 3px 0;">
+                                    <i class="feather icon-search" style="font-size: 11px;"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Item No Search -->
+                        <div class="col" style="flex: 0 0 170px; padding-right: 8px;">
+                            <label
+                                style="font-size: 11px; margin-bottom: 2px; font-weight: 400; display: block; color: #333;">Item
+                                No</label>
+                            <div class="input-group" style="height: 26px;">
+                                <input type="text" name="item_no" class="form-control form-control-sm"
+                                    placeholder="Search Item No..." [(ngModel)]="model.item_no"
+                                    (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)"
+                                    style="font-size: 11px; padding: 3px 6px; height: 26px; border: 1px solid #ddd; border-radius: 3px 0 0 3px;" />
+                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                    [class.active]="searchIconActive" (click)="openAddModal('items')"
+                                    style="padding: 0 6px; height: 26px; font-size: 11px; border: 1px solid #ddd; border-left: none; border-radius: 0 3px 3px 0;">
+                                    <i class="feather icon-search" style="font-size: 11px;"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Company Dropdown -->
+                        <div class="col" style="flex: 0 0 170px; padding-right: 8px;">
+                            <label for="company_id"
+                                style="font-size: 11px; margin-bottom: 2px; font-weight: 400; display: block; color: #333;">Company</label>
+                            <select id="company_id" name="company_id" class="form-select form-control-sm"
+                                [(ngModel)]="model.company_id"
+                                style="font-size: 11px; padding: 3px 6px; height: 26px; width: 100%; border: 1px solid #ddd; border-radius: 3px; background-color: #fff;">
+                                <option value="">All</option>
+                                <option *ngFor="let c of company_list" [value]="c.id">{{ c.name }}</option>
+                            </select>
+                        </div>
+
+                        <!-- Branch Dropdown -->
+                        <div class="col" style="flex: 0 0 170px; padding-right: 8px;">
+                            <label for="branch_id"
+                                style="font-size: 11px; margin-bottom: 2px; font-weight: 400; display: block; color: #333;">Branch</label>
+                            <select id="branch_id" name="branch_id" class="form-select form-control-sm"
+                                [(ngModel)]="model.branch_id"
+                                style="font-size: 11px; padding: 3px 6px; height: 26px; width: 100%; border: 1px solid #ddd; border-radius: 3px; background-color: #fff;">
+                                <option value="">All</option>
+                                <option *ngFor="let b of branch_list" [value]="b.id">{{ b.name }}</option>
+                            </select>
+                        </div>
+
+                        <!-- Status Dropdown -->
+                        <div class="col" style="flex: 0 0 100px; padding-right: 8px;">
+                            <label for="status"
+                                style="font-size: 11px; margin-bottom: 2px; font-weight: 400; display: block; color: #333;">Status</label>
+                            <select id="status" name="status" class="form-select form-control-sm"
+                                [(ngModel)]="model.status"
+                                style="font-size: 11px; padding: 3px 6px; height: 26px; width: 100%; border: 1px solid #ddd; border-radius: 3px; background-color: #fff;">
+                                <option *ngFor="let s of statusOptions" [value]="s.value">{{ s.label }}</option>
+                            </select>
+                        </div>
+
+                        <!-- Apply Button -->
+                        <div class="col" style="flex: 0 0 55px; padding-right: 0;">
+                            <label style="font-size: 11px; margin-bottom: 2px; display: block;">&nbsp;</label>
+                            <button type="submit" class="btn btn-sm btn-primary"
+                                style="font-size: 11px; padding: 3px 10px; height: 26px; width: 100%; border-radius: 3px;">Apply</button>
+                        </div>
+
+                    </div>
+                </form>
+
+                <!-- ── Export Buttons + Table ── -->
+                <div *ngIf="enableFlg" style="margin-top: 12px;">
+                    <div style="margin-bottom: 8px;">
+                        <button (click)="exportToExcel()" class="btn btn-primary btn-sm"
+                            style="font-size: 11px; padding: 3px 12px; border-radius: 3px;">Export to Excel</button>
+                        <button (click)="printPreview()" class="btn btn-primary btn-sm ms-1"
+                            style="font-size: 11px; padding: 3px 12px; border-radius: 3px;">Print</button>
+                        <button (click)="exportToPDF()" class="btn btn-info btn-sm ms-1"
+                            style="font-size: 11px; padding: 3px 12px; border-radius: 3px;">PDF</button>
+                    </div>
+
+                    <app-data-table id="sdTable" [headers]="tableHeaders" [tableData]="dataList"
+                        [buttonConfig]="rowBtnConfig">
+                    </app-data-table>
+                </div>
+
+            </div>
+        </app-card>
+    </div>
+</div>

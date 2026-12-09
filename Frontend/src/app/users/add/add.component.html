@@ -1,0 +1,124 @@
+<app-card
+cardTitle="Add New User"
+[options]="false"
+#contentToDisplay
+blockClass="p-0"
+>
+<div ><!-- <img id="bgImg" src="assets/images/homebg1.jpg"> -->
+    <div class="container">
+      <div class="form">
+        <!-- <div class="logo"><img src="assets/images/logo6.png" height="77px" width="150px" alt="Logo" /><span> </span></div> -->
+         <h2> </h2> 
+             
+            <form name="form" (ngSubmit)="f.form.valid" #f="ngForm" novalidate>
+                <!-- <form name="form" (ngSubmit)="f.form.valid && login()" #f="ngForm" novalidate> -->
+                    <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !superuser.valid }">
+                         <label class="col-sm-4 text-right" for="superuser">Super User</label>
+                         <div class="col-sm-8 text-left">
+                            <input type="checkbox"   name="superuser" [(ngModel)]="model.superuser" #superuser="ngModel" required />
+                         <small *ngIf="f.submitted && !superuser.valid" class=" text-danger">Superuser is required</small>
+                         </div>
+                         
+                     </div>
+                     <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !usercode.valid }">
+                        <label for="usercode" class="col-sm-4 text-right">User Code</label>
+                        <div class="col-sm-8 text-left">
+                            <input type="text" class="form-control form-control-sm" placeholder="usercode" name="usercode" [(ngModel)]="model.usercode" #usercode="ngModel" required />
+                        <small *ngIf="f.submitted && !usercode.valid" class="text-danger">Usercode is required</small>
+                        </div>
+                    </div>
+                  <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !username.valid }">
+                      <label for="username" class="col-sm-4 text-right">Username</label>
+                      <div class="col-sm-8 text-left">
+                      <input type="text" class="form-control form-control-sm" placeholder="Username" name="username" [(ngModel)]="model.username" #username="ngModel" required />
+                      <small *ngIf="f.submitted && !username.valid" class=" text-danger">Username is required</small>
+                    </div>
+                  </div>
+                  <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !password.valid }">
+                      <label for="password" class="col-sm-4 text-right">Password</label>
+                      <div class="col-sm-8 text-left">
+                      <input type="password" class="form-control form-control-sm" placeholder="Password" name="password" [(ngModel)]="model.password" #password="ngModel" required />
+                      <small *ngIf="f.submitted && !password.valid" class=" text-danger">Password is required</small>
+                    </div>
+                  </div>
+                  <div class="form-group row" >
+                    <label for="empId" class="col-sm-4 text-right">Employee</label>  
+                    <div class="col-sm-8 text-left">
+                        <!-- <select class="form-select" (change)="onEmployeeChange($event)">
+                            <option value="">Select Employee</option>
+                            <option *ngFor="let employee of empList" [ngValue]="employee">{{ employee.emp_name }}</option>
+                          </select> -->
+                    <select class="form-control form-control-sm" placeholder="Select Employee" name="empId" [ngModel]="model.empId" #empId="ngModel" required [ngClass]="{ 'form-control-danger': f.submitted && !empId.valid }" (change)="onEmployeeChange($event)">
+                        <option value="">Select Employee</option>
+                        <option *ngFor="let employee of empList" [value]="employee.id">{{ employee.emp_name }}</option>
+                        
+                    </select> 
+                      <small *ngIf="f.submitted && !empId.valid" class=" text-danger">Please select employee</small>
+                    </div>
+                </div>
+                <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !username.valid }">
+                    <label for="emp_name" class="col-sm-4 text-right">Employee Name</label>
+                    <div class="col-sm-8 text-left">
+                    <input type="text" class="form-control form-control-sm" placeholder="Employee name" name="emp_name" [(ngModel)]="model.emp_name" #emp_name="ngModel" required />
+                    <small *ngIf="f.submitted && !emp_name.valid" class=" text-danger">Employee name is required</small>
+                  </div>
+                </div>
+                <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !email.valid }">
+                    <label for="email" class="col-sm-4 text-right">Email</label>
+                    <div class="col-sm-8 text-left">
+                    <input type="text" class="form-control form-control-sm" placeholder="Email" name="email" [(ngModel)]="model.email" #email="ngModel" required />
+                    <small *ngIf="f.submitted && !email.valid" class=" text-danger">email is required</small>
+                  </div>
+                </div>
+                <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !username.valid }">
+                    <label for="mobile" class="col-sm-4 text-right">Mobile</label>
+                    <div class="col-sm-8 text-left">
+                    <input type="text" class="form-control form-control-sm" placeholder="Mobile" name="mobile" [(ngModel)]="model.mobile" #mobile="ngModel" required />
+                    <small *ngIf="f.submitted && !mobile.valid" class=" text-danger">mobile is required</small>
+                  </div>
+                </div>
+                <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !mobile_device_id.valid }">
+                    <label for="mobile_device_id" class="col-sm-4 text-right">Mobile Device ID</label>
+                    <div class="col-sm-8 text-left">
+                    <input type="text" class="form-control form-control-sm" placeholder="Mobile Device ID" name="mobile_device_id" [(ngModel)]="model.mobile_device_id" #mobile_device_id="ngModel" required />
+                    <small *ngIf="f.submitted && !mobile_device_id.valid" class=" text-danger">Mobile Device ID is required</small>
+                  </div>
+                </div>
+                <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !department.valid }">
+                    <label for="department" class="col-sm-4 text-right">Department</label>
+                    <div class="col-sm-8 text-left">
+                        <select class="form-control form-control-sm" placeholder="Select Department" name="department" [(ngModel)]="model.department" #department="ngModel" required [ngClass]="{ 'form-control-danger': f.submitted && !empId.valid }">
+                            <option value="" selected>Select department</option>
+                             
+                              <option *ngFor="let list of departmentList" value= "{{list.id}}">
+                                 {{list.name}}
+                               </option>
+                             
+                         </select> 
+                    <small *ngIf="f.submitted && !department.valid" class=" text-danger">Department is required</small>
+                  </div>
+                </div>
+                <div class="form-group">
+                    <table width="100%" border="1">
+                        <tr><th>#</th><th>Branch Code</th><th>Bracnch Name</th><th>Select</th></tr>
+                        <tr *ngFor="let list of branchList">
+                            <td>{{list.id}}</td>
+                            <td>{{list.branch_code}}</td>
+                            <td>{{list.branch_name}}</td>
+                            <td><input type="checkbox"></td>
+                        </tr>
+                    </table>
+                </div>
+                  <div class="form-group row">
+                    <div class="col-sm-12 text-center">
+                      <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                    </div>
+                      <!-- <p class="message">Not registered? <a [routerLink]="['/register']" class="btn btn-link">Create an account</a></p>
+                       <p class="message"><a [routerLink]="['/forget-pwd']" class="btn btn-link">Forgot password?</a></p> -->
+                  </div>
+              </form>
+    </div>
+      </div>
+    </div>
+    
+    </app-card>

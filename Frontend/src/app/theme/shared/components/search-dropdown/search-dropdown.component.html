@@ -1,0 +1,121 @@
+<!-- search-dropdown.component.html -->
+
+  <!-- <div id="main-search" class="main-search dropdown">
+    <div class="input-group">
+      <input
+        type="text"
+        id="m-search"
+        [(ngModel)]="searchText"
+        class="form-control"
+        placeholder="Search . . ."
+        [style.width]="'200px'"
+      />
+      <ul *ngIf="filterItems().length && searchText.length > 0" >
+        <li *ngFor="let item of filterItems()" (click)="onItemSelect(item)">
+          {{ item.name }}
+        </li>
+      </ul>
+      <p *ngIf="!filterItems().length">No results found</p>
+       
+    </div>
+  </div> -->
+<!-- 
+  <div class="dropdown main-search">
+    <div class="input-group"> 
+    <input type="text" [(ngModel)]="searchText" [placeholder]="placeholder" 
+           class="form-control" (focus)="toggleDropdown()" (click)="toggleDropdown()" />
+  
+    
+    <ul *ngIf="dropdownOpen && filterItems().length">
+      <li *ngFor="let item of filterItems()" (click)="onItemSelect(item)">
+        {{ item.name }}
+      </li>
+    </ul>
+    <p *ngIf="dropdownOpen && !filterItems().length">No results found</p>
+
+    <span
+      class="input-group-append search-btn btn btn-primary"
+      (click)="searchOn()"
+    >
+      <i class="feather icon-search input-group-text"></i>
+    </span>
+    </div>
+  </div> -->
+
+
+    <div
+      id="main-search"
+      class="dropdown main-search"
+      [class.search-open]="dropdownOpen">
+      <div class="input-group">
+      <input
+        type="text"
+        id="m-search"
+        class="form-control"
+        [(ngModel)]="searchText"  
+         (focus)="toggleDropdown()"
+          (click)="toggleDropdown()"
+          (ngModelChange)="onSearchTextChange()"
+        (keydown)="onSearchKeydown($event)"
+        placeholder="Search . . ."
+        autocomplete="off"
+      />
+      <!-- <ul *ngIf="dropdownOpen && filterItems().length">
+        <li *ngFor="let item of filterItems()" (click)="onItemSelect(item)">
+          {{ item.title }}
+        </li>
+        <li *ngIf="dropdownOpen && !filterItems().length">No results found</li>
+      </ul> -->
+
+      <!-- <ul *ngIf="dropdownOpen && filterItems().length"
+          class="search-results">
+
+        <li
+          *ngFor="let item of filterItems(); let i = index"
+          #searchResult
+          [class.active]="selectedIndex === i"
+          (mouseenter)="selectedIndex = i"
+          (click)="onItemSelect(item)">
+
+          {{ item.title }}
+
+        </li>
+
+      </ul> -->
+
+      <ul
+        class="search-results"
+        [class.open]="dropdownOpen && filterItems().length > 0">
+
+        <li
+          *ngFor="let item of filterItems(); let i = index"
+          #searchResult
+          [class.active]="selectedIndex === i"
+          (mouseenter)="selectedIndex = i"
+          (click)="onItemSelect(item)">
+
+          {{ item.title }}
+
+        </li>
+      </ul>
+
+      <p *ngIf="dropdownOpen && !filterItems().length">
+        No results found
+      </p>
+       
+      <a
+        href="javascript:"
+        class="input-group-append search-close"
+        (click)="searchOff()"
+      >
+        <i class="feather icon-x input-group-text"></i>
+      </a>
+      <span
+        class="input-group-append search-btn btn btn-primary"
+        (click)="searchOn()"
+      >
+        <i class="feather icon-search input-group-text"></i>
+      </span>
+    </div>
+  </div>
+  

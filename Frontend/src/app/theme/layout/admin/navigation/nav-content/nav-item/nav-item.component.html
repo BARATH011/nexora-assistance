@@ -1,0 +1,79 @@
+@if (!item.hidden) {
+@if (item.url && !item.external) {
+<li [ngClass]="item.classes" [routerLinkActive]="['active']">
+
+  @if(userMenuView == 'tabview')
+  {
+    <a class="nav-link"
+       [target]="item.target ? '_blank' : '_self'"
+       (click)="openTab(item, item.title, item.url)"
+       (mouseenter)="showTooltip($event)"
+       (mouseleave)="hideTooltip()">
+      @if (item.icon) {
+      <span class="pcoded-micon"><i class="feather" [ngClass]="item.icon"></i></span>
+      }
+      @if (item.icon) {
+      <span class="pcoded-mtext">{{ item.title }}</span>
+      } @else {
+      {{ item.title }}
+      }
+    </a>
+  }
+  @if(userMenuView == 'menuview')
+  {
+    @if (isNexoraAssistanceItem(item)) {
+    <a class="nav-link"
+       href="javascript:void(0)"
+       (click)="openChatbotFromMenu($event)"
+       (mouseenter)="showTooltip($event)"
+       (mouseleave)="hideTooltip()">
+      @if (item.icon) {
+      <span class="pcoded-micon"><i class="feather" [ngClass]="item.icon"></i></span>
+      }
+      @if (item.icon) {
+      <span class="pcoded-mtext">{{ item.title }}</span>
+      } @else {
+      {{ item.title }}
+      }
+    </a>
+    } @else {
+    <a class="nav-link"
+       [target]="item.target ? '_blank' : '_self'"
+       [routerLink]="[item.url]"
+       (mouseenter)="showTooltip($event)"
+       (mouseleave)="hideTooltip()">
+      <!-- [routerLink]="[item.url]" -->
+      <!-- (click)="openTab(item, item.title, item.url)" -->
+      <!-- (click)="closeOtherMenu($event)" -->
+      @if (item.icon) {
+      <span class="pcoded-micon"><i class="feather" [ngClass]="item.icon"></i></span>
+      }
+      @if (item.icon) {
+      <span class="pcoded-mtext">{{ item.title }}</span>
+      } @else {
+      {{ item.title }}
+      }
+    </a>
+    }
+  }
+</li>
+}
+
+@if (item.url && item.external) {
+<li [ngClass]="item.classes">
+  <a [target]="item.target ? '_blank' : '_self'"
+     [href]="item.url"
+     (mouseenter)="showTooltip($event)"
+     (mouseleave)="hideTooltip()">
+    @if (item.icon) {
+    <span class="pcoded-micon"><i class="feather" [ngClass]="item.icon"></i></span>
+    }
+    @if (item.icon) {
+    <span class="pcoded-mtext">{{ item.title }}</span>
+    } @else {
+    {{ item.title }}
+    }
+  </a>
+</li>
+}
+}

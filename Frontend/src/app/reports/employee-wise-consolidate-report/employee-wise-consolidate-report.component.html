@@ -1,0 +1,329 @@
+<div class="row">
+  <div class="col-xl-12">
+    <app-card [cardTitle]="title || 'Employee Wise Consolidate'" [options]="false" blockClass="p-0">
+      <div class="employee-wise-consolidate-container p-3">
+        <!-- Filter Form Container -->
+        <form [formGroup]="filterForm" (ngSubmit)="applyFilters(filterForm)">
+          <div class="row g-2 align-items-end filter-toolbar mb-3">
+            <div class="col-sm-6 col-md-3 col-lg-2">
+              <label for="fromDate" class="form-label mb-1">From Date</label>
+              <input
+                id="fromDate"
+                type="date"
+                class="form-control form-control-sm"
+                formControlName="fromDate"
+              />
+            </div>
+
+            <div class="col-sm-6 col-md-3 col-lg-2">
+              <label for="toDate" class="form-label mb-1">To Date</label>
+              <input
+                id="toDate"
+                type="date"
+                class="form-control form-control-sm"
+                formControlName="toDate"
+              />
+            </div>
+
+            <div class="col-sm-6 col-md-3 col-lg-4">
+              <label for="sales_employee" class="form-label mb-1">Sales Employee</label>
+              <div class="input-group input-group-sm">
+                <input
+                  type="text"
+                  class="form-control form-control-sm"
+                  placeholder="Search Employee..."
+                  formControlName="sales_employee_name"
+                  (click)="openSalesEmployeeModal()"
+                  readonly
+                  style="cursor: pointer;"
+                />
+                <button
+                  *ngIf="filterForm.value.sales_employee_name"
+                  type="button"
+                  class="btn btn-outline-danger"
+                  (click)="clearEmployee(); $event.stopPropagation()"
+                  title="Clear"
+                >
+                  <i class="feather icon-x"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  (click)="openSalesEmployeeModal()"
+                  title="Search Employee"
+                >
+                  <i class="feather icon-search"></i>
+                </button>
+              </div>
+              <input type="hidden" formControlName="sales_employee_id" />
+            </div>
+
+            <div class="col-sm-6 col-md-3 col-lg-4">
+              <label for="branch_id" class="form-label mb-1">Branch</label>
+              <select class="form-select form-select-sm" id="branch_id" formControlName="branch_id">
+                <option value="All">All</option>
+                <option *ngFor="let branch of branch_list" [value]="branch.id">
+                  {{ branch.name }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Toolbar Buttons -->
+            <div class="col-12 d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
+              <div>
+                <button type="button" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-1"
+                  (click)="showHelp = !showHelp">
+                  <i class="feather icon-info"></i>
+                  {{ showHelp ? 'Hide report guide' : 'Show report guide' }}
+                </button>
+              </div>
+              <div class="d-flex justify-content-end gap-2 ms-auto">
+                <button type="submit" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" [disabled]="isLoading">
+                  <i class="feather icon-search" *ngIf="!isLoading"></i>
+                  <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                  {{ isLoading ? 'Loading...' : 'Apply Filters' }}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                  (click)="resetFilters()" title="Reset Filters">
+                  <i class="feather icon-refresh-cw"></i> Reset
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1"
+                  (click)="exportToExcel()" [disabled]="isLoading || !filteredData.length" title="Export to Excel">
+                  <i class="feather icon-file-text"></i> Export Excel
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                  (click)="printPreview()" [disabled]="isLoading || !filteredData.length" title="Print Report">
+                  <i class="feather icon-printer"></i> Print
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
+                  (click)="exportToPDF()" [disabled]="isLoading || !filteredData.length" title="Export to PDF">
+                  <i class="feather icon-file"></i> PDF
+                </button>
+              </div>
+            </div>
+
+            <div class="col-12" *ngIf="dateError">
+              <div class="alert alert-danger alert-sm mt-2 mb-0 py-1 px-2">
+                {{ dateError }}
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- Report Guide -->
+        <div class="card mb-3" *ngIf="showHelp">
+          <div class="card-body p-3">
+            <h6 class="mb-2">About this report</h6>
+            <ul class="mb-3 small">
+              <li *ngFor="let note of reportNotes">{{ note }}</li>
+            </ul>
+
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered mb-0 small">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width:18%">Column</th>
+                    <th style="width:15%">Taken from</th>
+                    <th>What it shows / how it is calculated</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let col of columnGuide">
+                    <td><strong>{{ col.column }}</strong></td>
+                    <td>{{ col.source }}</td>
+                    <td>{{ col.explanation }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Container (Shown only after applying filters) -->
+        <div class="table-responsive" *ngIf="enableFlg">
+          <!-- Live Search Bar -->
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="search-box" style="width: 250px;">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white border-end-0">
+                  <i class="feather icon-search text-muted"></i>
+                </span>
+                <input
+                  type="text"
+                  class="form-control border-start-0 ps-0"
+                  placeholder="Search..."
+                  [(ngModel)]="searchTerm"
+                  (input)="applySearchFilter()"
+                />
+              </div>
+            </div>
+            <div class="text-muted small">
+              Total: <strong>{{ filteredData.length }}</strong> record(s)
+            </div>
+          </div>
+
+          <!-- Structured 2-Tier Header Table -->
+          <div class="report-table-scroll border rounded">
+            <table class="table table-bordered mb-0 consolidate-grid-table" id="consolidateReportTable">
+              <thead>
+                <!-- Top-Level Group Header Row -->
+                <tr class="thead-row-1">
+                  <th rowspan="2" class="th-cell th-rowspan th-sno text-center">SNO</th>
+                  <th rowspan="2" class="th-cell th-rowspan th-emp text-start cursor-pointer" (click)="setSort('employee_name')">
+                    EMPLOYEE NAME
+                    <i class="feather" [ngClass]="sortBy === 'employee_name' ? (sortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down') : ''"></i>
+                  </th>
+                  <th rowspan="2" class="th-cell th-rowspan th-branch th-grp-end text-start cursor-pointer" (click)="setSort('branch_name')">
+                    BRANCH
+                    <i class="feather" [ngClass]="sortBy === 'branch_name' ? (sortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down') : ''"></i>
+                  </th>
+                  <th colspan="5" class="th-cell th-grp-header th-grp-inv text-center">
+                    INVOICE DOCUMENT
+                  </th>
+                  <th colspan="5" class="th-cell th-grp-header th-grp-credit text-center">
+                    SALES CREDIT MEMO DOCUMENT
+                  </th>
+                  <th rowspan="2" class="th-cell th-rowspan th-net text-end cursor-pointer" (click)="setSort('net_sales')">
+                    NET SALES
+                    <i class="feather" [ngClass]="sortBy === 'net_sales' ? (sortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down') : ''"></i>
+                  </th>
+                </tr>
+                <!-- Sub-Level Column Header Row -->
+                <tr class="thead-row-2">
+                  <th class="th-cell th-sub text-end cursor-pointer" (click)="setSort('inv_gross_amount')">
+                    GROSS AMOUNT <i class="feather" [ngClass]="sortBy === 'inv_gross_amount' ? (sortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down') : ''"></i>
+                  </th>
+                  <th class="th-cell th-sub text-end cursor-pointer" (click)="setSort('inv_special_discount')">
+                    SPECIAL DISCOUNT <i class="feather" [ngClass]="sortBy === 'inv_special_discount' ? (sortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down') : ''"></i>
+                  </th>
+                  <th class="th-cell th-sub text-end cursor-pointer" (click)="setSort('inv_freight_amount')">
+                    FREIGHT <i class="feather" [ngClass]="sortBy === 'inv_freight_amount' ? (sortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down') : ''"></i>
+                  </th>
+                  <th class="th-cell th-sub text-end cursor-pointer" (click)="setSort('inv_tax_amount')">
+                    TAX <i class="feather" [ngClass]="sortBy === 'inv_tax_amount' ? (sortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down') : ''"></i>
+                  </th>
+                  <th class="th-cell th-sub th-grp-end text-end cursor-pointer" (click)="setSort('inv_total_amount')">
+                    TOTAL <i class="feather" [ngClass]="sortBy === 'inv_total_amount' ? (sortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down') : ''"></i>
+                  </th>
+                  <th class="th-cell th-sub text-end cursor-pointer" (click)="setSort('credit_gross_amount')">
+                    GROSS AMOUNT <i class="feather" [ngClass]="sortBy === 'credit_gross_amount' ? (sortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down') : ''"></i>
+                  </th>
+                  <th class="th-cell th-sub text-end cursor-pointer" (click)="setSort('credit_special_discount')">
+                    SPECIAL DISCOUNT <i class="feather" [ngClass]="sortBy === 'credit_special_discount' ? (sortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down') : ''"></i>
+                  </th>
+                  <th class="th-cell th-sub text-end cursor-pointer" (click)="setSort('credit_freight_amount')">
+                    FREIGHT <i class="feather" [ngClass]="sortBy === 'credit_freight_amount' ? (sortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down') : ''"></i>
+                  </th>
+                  <th class="th-cell th-sub text-end cursor-pointer" (click)="setSort('credit_tax_amount')">
+                    TAX <i class="feather" [ngClass]="sortBy === 'credit_tax_amount' ? (sortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down') : ''"></i>
+                  </th>
+                  <th class="th-cell th-sub th-grp-end text-end cursor-pointer" (click)="setSort('credit_total_amount')">
+                    TOTAL <i class="feather" [ngClass]="sortBy === 'credit_total_amount' ? (sortDirection === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down') : ''"></i>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of pagedData; let i = index">
+                  <td class="text-center td-sno">{{ rangeStart + i }}</td>
+                  <td class="text-start td-emp">{{ item.employee_name }}</td>
+                  <td class="text-start td-branch td-grp-end">{{ item.branch_name || '-' }}</td>
+                  <td class="text-end td-num">{{ item.inv_gross_amount | indianCurrency:2:2 }}</td>
+                  <td class="text-end td-num">{{ item.inv_special_discount | indianCurrency:2:2 }}</td>
+                  <td class="text-end td-num">{{ item.inv_freight_amount | indianCurrency:2:2 }}</td>
+                  <td class="text-end td-num">{{ item.inv_tax_amount | indianCurrency:2:2 }}</td>
+                  <td class="text-end td-num td-grp-end fw-semibold text-primary">{{ item.inv_total_amount | indianCurrency:2:2 }}</td>
+                  <td class="text-end td-num">{{ item.credit_gross_amount | indianCurrency:2:2 }}</td>
+                  <td class="text-end td-num">{{ item.credit_special_discount | indianCurrency:2:2 }}</td>
+                  <td class="text-end td-num">{{ item.credit_freight_amount | indianCurrency:2:2 }}</td>
+                  <td class="text-end td-num">{{ item.credit_tax_amount | indianCurrency:2:2 }}</td>
+                  <td class="text-end td-num td-grp-end fw-semibold text-danger">{{ item.credit_total_amount | indianCurrency:2:2 }}</td>
+                  <td class="text-end td-num td-net fw-bold text-success">{{ item.net_sales | indianCurrency:2:2 }}</td>
+                </tr>
+                <tr *ngIf="pagedData.length === 0">
+                  <td colspan="14" class="text-center py-4 text-muted">
+                    No data available.
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot *ngIf="filteredData.length > 0">
+                <tr class="tfoot-total-row">
+                  <td colspan="3" class="text-end fw-bold td-grp-end">Grand Total:</td>
+                  <td class="text-end fw-bold">{{ getGrandTotal('inv_gross_amount') | indianCurrency:2:2 }}</td>
+                  <td class="text-end fw-bold">{{ getGrandTotal('inv_special_discount') | indianCurrency:2:2 }}</td>
+                  <td class="text-end fw-bold">{{ getGrandTotal('inv_freight_amount') | indianCurrency:2:2 }}</td>
+                  <td class="text-end fw-bold">{{ getGrandTotal('inv_tax_amount') | indianCurrency:2:2 }}</td>
+                  <td class="text-end fw-bold td-grp-end">{{ getGrandTotal('inv_total_amount') | indianCurrency:2:2 }}</td>
+                  <td class="text-end fw-bold">{{ getGrandTotal('credit_gross_amount') | indianCurrency:2:2 }}</td>
+                  <td class="text-end fw-bold">{{ getGrandTotal('credit_special_discount') | indianCurrency:2:2 }}</td>
+                  <td class="text-end fw-bold">{{ getGrandTotal('credit_freight_amount') | indianCurrency:2:2 }}</td>
+                  <td class="text-end fw-bold">{{ getGrandTotal('credit_tax_amount') | indianCurrency:2:2 }}</td>
+                  <td class="text-end fw-bold td-grp-end">{{ getGrandTotal('credit_total_amount') | indianCurrency:2:2 }}</td>
+                  <td class="text-end fw-bold">{{ getGrandTotal('net_sales') | indianCurrency:2:2 }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Pagination Bar -->
+          <div class="d-flex justify-content-between align-items-center mt-2 px-1">
+            <div class="d-flex align-items-center gap-2">
+              <span class="small text-muted">Rows per page:</span>
+              <select
+                class="form-select form-select-sm"
+                style="width: 75px;"
+                [(ngModel)]="itemsPerPage"
+                (change)="onItemsPerPageChange()"
+              >
+                <option *ngFor="let opt of itemsPerPageOptions" [value]="opt">{{ opt }}</option>
+              </select>
+            </div>
+
+            <div class="small text-muted">
+              {{ rangeStart }}-{{ rangeEnd }} of <strong>{{ filteredData.length }}</strong>
+            </div>
+
+            <div class="d-flex align-items-center gap-1">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary py-0 px-2"
+                [disabled]="currentPage === 1"
+                (click)="goToPage(1)"
+                title="First Page"
+              >
+                &laquo;
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary py-0 px-2"
+                [disabled]="currentPage === 1"
+                (click)="goToPage(currentPage - 1)"
+                title="Previous Page"
+              >
+                &lsaquo;
+              </button>
+              <span class="small px-2">Page {{ currentPage }} of {{ totalPages }}</span>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary py-0 px-2"
+                [disabled]="currentPage === totalPages"
+                (click)="goToPage(currentPage + 1)"
+                title="Next Page"
+              >
+                &rsaquo;
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary py-0 px-2"
+                [disabled]="currentPage === totalPages"
+                (click)="goToPage(totalPages)"
+                title="Last Page"
+              >
+                &raquo;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </app-card>
+  </div>
+</div>

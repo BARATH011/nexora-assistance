@@ -1,0 +1,85 @@
+<div class="modal-header">
+    <h5 class="modal-title">
+        {{ title }}
+        <small *ngIf="documentNo" class="text-muted ms-2">(Document No: {{ documentNo }})</small>
+    </h5>
+    <button type="button" class="btn-close" (click)="cancel()"></button>
+</div>
+<div class="modal-body">
+    <div class="controls-container row mb-2">
+        <div class="col-sm-6">
+            <input type="text" class="form-control form-control-sm" placeholder="Search..." [(ngModel)]="searchTerm"
+                (input)="onSearchChange()">
+        </div>
+        <div class="col-sm-6 text-end page-size-select">
+            <span>Show </span>
+            <select [(ngModel)]="itemsPerPage" (change)="changePageSize($event)">
+                <option *ngFor="let option of itemsPerPageOptions" [value]="option">{{ option }}</option>
+            </select>
+            <span> per page</span>
+        </div>
+    </div>
+
+    <div class="table-scroll-container">
+        <table class="table table-bordered table-sm select-source-table">
+            <thead>
+                <tr>
+                    <th class="text-center">
+                        <input type="checkbox" [checked]="isAllSelected()" (change)="toggleAll($event)">
+                    </th>
+                    <th>Item No.</th>
+                    <th>Name</th>
+                    <th>Qty</th>
+                      <ng-container *ngIf="displayMode === 'full'">
+                    <th>Available Qty</th>
+                    <th>Unit Price {{ currencySymbol ? '(' + currencySymbol + ')' : '' }}</th>
+                    <th>Status</th>
+                     </ng-container>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of pagedItems" [class.text-muted]="isDisabled(item)">
+                    <td class="text-center">
+                        <input type="checkbox" [checked]="selectedIds[item.id]" [disabled]="isDisabled(item)"
+                            (change)="toggle(item)">
+                    </td>
+                    <td>{{ item.item_no }}</td>
+                    <td>{{ item.item_name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <ng-container *ngIf="displayMode === 'full'">
+                        <td>{{ item.available_for_credit_qty }}</td>
+                        <td>{{ currencySymbol }}{{ formatPrice(item.unit_price) }}</td>
+                    <td>
+                        <span *ngIf="isDisabled(item)" class="badge bg-secondary">{{ usedLabel }}</span>
+                        <span *ngIf="!isDisabled(item)" class="badge bg-success">{{ availableLabel }}</span>
+                    </td>
+                    </ng-container>
+
+                </tr>
+                <tr *ngIf="pagedItems.length === 0">
+                    <td colspan="7" class="text-center">No data available</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+            <div class="pagination">
+                <button type="button" class="btn btn-sm btn-primary" (click)="firstPage()"
+                    [disabled]="currentPage === 1">First</button>
+                <button type="button" class="btn btn-sm btn-primary" (click)="prevPage()"
+                    [disabled]="currentPage === 1">Previous</button>
+                <span>Page {{ currentPage }} of {{ totalPages }}</span>
+                <button type="button" class="btn btn-sm btn-primary" (click)="nextPage()"
+                    [disabled]="currentPage === totalPages">Next</button>
+                <button type="button" class="btn btn-sm btn-primary" (click)="lastPage()"
+                    [disabled]="currentPage === totalPages">Last</button>
+            </div>
+            <div class="text-center text-muted mt-1">
+                Showing {{ pagedItems.length }} of {{ filteredItems.length }} items
+            </div>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-sm btn-primary" [disabled]="!areAnySelected()"
+        (click)="confirmSelection()">Choose</button>
+    <button type="button" class="btn btn-sm btn-danger" (click)="cancel()">Cancel</button>
+</div>

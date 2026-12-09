@@ -1,0 +1,46 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+
+  <div>
+    <div class="container">
+      <div class="form">
+        <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+
+          <!-- HSN Code Field -->
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !hsn_code.valid }">
+            <label for="hsn_code" class="col-sm-6 required">HSN Code</label>
+            <div class="col-sm-6 text-left">
+              <input type="text" class="form-control form-control-sm" placeholder="Enter HSN Code" name="hsn_code"
+                [(ngModel)]="model.hsn_code" #hsn_code="ngModel" required />
+              <small *ngIf="f.submitted && !hsn_code.valid" class="text-danger">HSN Code is required</small>
+            </div>
+          </div>
+
+          <!-- HSN Description Field -->
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !hsn_description.valid }">
+            <label for="hsn_description" class="col-sm-6 required">HSN Description</label>
+            <div class="col-sm-6 text-left">
+              <textarea class="form-control form-control-sm" placeholder="Enter HSN Description" name="hsn_description"
+                [(ngModel)]="model.hsn_description" #hsn_description="ngModel" required rows="3"></textarea>
+              <small *ngIf="f.submitted && !hsn_description.valid" class="text-danger">HSN Description is required</small>
+            </div>
+          </div>
+
+          <!-- Status Checkbox -->
+          <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+            <label for="remarks" class="col-sm-6">Status</label>
+            <div class="col-sm-6 text-left">
+              <label for="is_active">
+                <input type="checkbox" id="is_active" name="is_active" class="form-check-input"
+                  [(ngModel)]="model.is_active" #is_active="ngModel" />
+                Active
+              </label>
+              <small *ngIf="f.submitted && !is_active.valid" class="text-danger">Status is required</small>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+</app-modal>

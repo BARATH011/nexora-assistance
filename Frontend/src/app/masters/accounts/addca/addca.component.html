@@ -1,0 +1,140 @@
+
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false">
+    <div class="row">
+
+        <div class="col-sm-6" style=" max-height:600px;overflow: auto;">
+
+            <app-tree-node [treeData]="treeData" (nodeSelected)="selectedNode($event)"></app-tree-node>
+        </div>
+        <div class="col-sm-6">
+            <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+            <h6>G/L Account Details</h6>
+            <div class="form-group row col-sm-12" >
+                <div class="col-sm-6 text-left titleaccount">
+                    <input type="radio" id="category_type1" name="category_type1" [checked]="model.category_type==1" (change)="changeRadio($event)"  value="1"  required>
+                    <label for="category_type1" > Title</label>
+                </div>
+                <div class="col-sm-6 text-left activeaccount">
+                    <input type="radio" id="category_type2" name="category_type2" [checked]="model.category_type==2"  (change)="changeRadio($event)"  value="2" required>
+                    <label for="category_type2" > Active Account</label>
+                </div>
+
+                <!-- <small *ngIf="f.submitted && !category_type.valid" class="text-danger">Type is required</small> -->
+
+              </div>
+              <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !account_no.valid }">
+                <label for="account_no" class="col-sm-4 ">G/L Account</label>
+                <div class="col-sm-8 text-left">
+                    <input type="text" class="form-control form-control-sm" placeholder="G/L Account" name="account_no" [(ngModel)]="model.account_no" #account_no="ngModel" required />
+                <small *ngIf="f.submitted && !account_no.valid" class="text-danger">G/L Account  is required</small>
+                </div>
+              </div>
+              <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !account_name.valid }">
+                <label for="account_name" class="col-sm-4 ">Account Name</label>
+                <div class="col-sm-8 text-left">
+                    <input type="text" class="form-control form-control-sm" placeholder="Account Name" name="account_name" [(ngModel)]="model.account_name" #account_name="ngModel" required />
+                <small *ngIf="f.submitted && !account_name.valid" class="text-danger">Account name is required</small>
+                </div>
+              </div>
+              <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !level.valid }">
+                <label for="level" class="col-sm-4 ">Level</label>
+                <div class="col-sm-8 text-left">
+                    <select class="form-select" placeholder="level" name="Level" [(ngModel)]="model.level" #level="ngModel" required (change)="changeLevel($event)">
+                        <option *ngFor="let items of  [1,2,3,4,5]" [value]="items">{{ items }}</option>
+                    </select>
+                <small *ngIf="f.submitted && !level.valid" class="text-danger">Level is required</small>
+                </div>
+              </div>
+              <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !parent_id.valid }">
+                <label for="parent_id" class="col-sm-4 ">Parent</label>
+                <div class="col-sm-8 text-left">
+                    <select class="form-select" placeholder="parent" name="parent_id" [(ngModel)]="model.parent_id" #parent_id="ngModel" required>
+                        <!-- <option [ngValue]="null">--select--</option> -->
+                        <option *ngFor="let items of parent_list" [value]="items.id" [selected]="model.parent_id == items.id">{{ items.name }}</option>
+                    </select>
+                <small *ngIf="f.submitted && !parent_id.valid" class="text-danger">Parent is required</small>
+                </div>
+              </div>
+              <!-- Balance field with eye icon to open GL Ledger modal -->
+              <div *ngIf="model.category_type==2" class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !balance.valid }">
+                <label for="balance" class="col-sm-4">Balance</label>
+                <div class="col-sm-8 text-right">
+                  <div class="input-group">
+                    <input type="text" class="form-control form-control-sm text-right"
+                      placeholder="Balance" name="balance"
+                      appFormatOnBlur [formatOptions]="{decimalPlaces: 3, useGrouping: false}"
+                      [(ngModel)]="model.balance" #balance="ngModel" readonly />
+                    <!-- Eye icon: only active when an account is selected (model.id exists) -->
+                    <button type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      [disabled]="!model.id"
+                      (click)="openGLLedger()"
+                      title="View GL Ledger">
+                      <i class="feather icon-eye"></i>
+                    </button>
+                  </div>
+                  <small *ngIf="f.submitted && !balance.valid" class="text-danger">Balance is required</small>
+                </div>
+              </div>
+
+
+
+                   <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !currency_id.valid }">
+              <label for="currency_id" class="col-sm-4 required">Currency</label>
+              <div class="col-sm-8 text-left">
+                <select class="form-select form-control-sm" placeholder="Currency" name="currency_id"
+                  [(ngModel)]="model.currency_id" #currency_id="ngModel" required>
+                   <!-- <option  [ngValue]="0">All</option> -->
+                  <option *ngFor="let items of currency_list" [ngValue]="items.id">{{ items.name }}</option>
+                </select>
+                <small *ngIf="f.submitted && !currency_id.valid" class="text-danger">Currency is required</small>
+              </div>
+            </div>
+
+                     <!-- <div class="form-group row col-sm-12" *ngIf="model.category_type==2">
+                <div class="col-sm-6 text-left contraaccount">
+                    <input type="radio" id="contra_radio" name="account_type"
+                           [checked]="model.account_type=='contra'"
+                           (change)="model.account_type='contra'"
+                           [disabled]="model.category_type != 2"
+                           value="contra">
+                    <label for="contra_radio"> Contra</label>
+                </div>
+                <div class="col-sm-6 text-left journalaccount">
+                    <input type="radio" id="bank_radio" name="account_type"
+                           [checked]="model.account_type=='bank'"
+                           (change)="model.account_type='bank'"
+                           [disabled]="model.category_type != 2"
+                           value="bank">
+                    <label for="bank_radio"> Bank</label>
+                </div>
+              </div> -->
+
+     <div class="form-group row col-sm-12" *ngIf="model.category_type == 2">
+    <div class="form-check col-sm-6 text-left contraaccount contra-shift">
+        <input class="form-check-input" type="checkbox" id="contra_checkbox"
+               [checked]="isAccountTypeSelected('contra')"
+               (change)="onAccountTypeChange('contra', $event)"
+               [disabled]="model.category_type != 2">
+        <label class="form-check-label" for="contra_checkbox">Contra</label>
+    </div>
+    <div class="form-check col-sm-6 text-left journalaccount contra-shift">
+        <input class="form-check-input" type="checkbox" id="bank_checkbox"
+               [checked]="isAccountTypeSelected('bank')"
+               (change)="onAccountTypeChange('bank', $event)"
+               [disabled]="model.category_type != 2">
+        <label class="form-check-label" for="bank_checkbox">Bank</label>
+    </div>
+</div>
+              <div class="form-group row">
+                <div class="col-sm-12 text-center">
+                  <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                  <button type="button" [disabled]="loading" class="btn btn-sm btn-primary" (click)="resetForm()">Reset <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                </div>
+
+              </div>
+            </form>
+        </div>
+    </div>
+
+</app-modal>

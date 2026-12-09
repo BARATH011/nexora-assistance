@@ -1,0 +1,60 @@
+<app-modal 
+  [modalHeader]="title" 
+  [loading]="loading" 
+  [footer]="footer_flg" 
+  [btnName]="btnName" 
+  (onSubmitForm)="onSubmitForm()">
+  
+  <!-- Search Input -->
+  <div class="row mb-3">
+    <div class="col-sm-12">
+      <div class="input-group">
+        <input 
+          type="text" 
+          class="form-control form-control-sm" 
+          placeholder="Search by Request No, Customer, SO No, Address..." 
+          [(ngModel)]="search" 
+          (ngModelChange)="filterInstallReqs()">
+        <button 
+          *ngIf="search" 
+          class="btn btn-outline-secondary" 
+          type="button" 
+          (click)="clearSearch()">
+          <i class="feather icon-x"></i>
+        </button>
+        <button 
+          class="btn btn-outline-secondary" 
+          type="button">
+          <i class="feather icon-search"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="table-responsive">
+
+    <div *ngIf="selection_type === 'Single'">
+      <app-data-table 
+        [headers]="tableHeaders" 
+        [tableData]="filteredInstallReqs" 
+        [buttonConfig]="buttonConfig">
+      </app-data-table>
+    </div>
+
+ 
+    <div *ngIf="selection_type === 'multipleSelect'">
+      <app-data-table 
+        [type]="'multipleSelect'"
+        [headers]="tableHeaders" 
+        [tableData]="filteredInstallReqs"
+        (selectedItemsChange)="handleSelectedItems($event)">
+      </app-data-table>
+    </div>
+
+    <!-- No Data Message -->
+    <div *ngIf="!loading && (!filteredInstallReqs || filteredInstallReqs.length === 0)" class="text-center p-4">
+      <p class="text-muted mb-0">No installation requests found</p>
+    </div>
+  </div>
+</app-modal>

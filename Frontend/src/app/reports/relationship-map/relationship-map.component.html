@@ -1,0 +1,94 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="closeModal()">
+  <div class="row" style="height: 600px;">
+    <div class="col-xl-12">
+
+
+
+      <div class="container">
+        <div class="form">
+          <!-- <div class="relationship-map">
+    <div *ngFor="let node of nodes" class="node" [id]="node.id" [ngStyle]="{'left.px': node.x, 'top.px': node.y}">
+      <div class="header" (click)="toggleCollapse(node)">
+        {{ node.type }} 
+        <span class="caret" (click)="toggleCollapse(node)" [ngClass]="node.collapsed ? 'caret caret-down' : 'caret'"></span>
+      </div>
+      <div *ngIf="!node.collapsed">
+        <div *ngFor="let key of objectKeys(node.data)">
+          <div>{{ key }}: {{ node.data[key] }}</div>
+        </div>
+      </div>
+    </div>
+    <svg class="connections">
+      <line *ngFor="let line of lines"
+            [attr.x1]="line.x1" [attr.y1]="line.y1"
+            [attr.x2]="line.x2" [attr.y2]="line.y2"
+            stroke="blue"/>
+    </svg>
+  </div>
+   -->
+
+          <div class="map-hint">
+            <i class="feather icon-info"></i>
+            Double-click a document card (or click the <i class="feather icon-eye"></i> icon) to open it. Drag cards to
+            rearrange.
+          </div>
+
+          <div class="relationship-map" [style.width.px]="mapWidth" [style.height.px]="mapHeight"
+            [style.transform]="'scale(' + scale + ')'">
+            <div *ngFor="let group of groups" class="group" [id]="group.id"
+              [ngStyle]="{'left.px': group.x, 'top.px': group.y, 'transform': group.id != 'bp' ? 'translateY(-50%)' : 'none'}">
+
+              <div *ngIf="!group.collapsed">
+                <div *ngFor="let node of group.nodes" class="node" [id]="node.id"
+                  [ngStyle]="{'width': (group.id != 'bp'? '200px' : '400px')}">
+                  <div class="header" title="Double-click to open this document"
+                    (dblclick)="openViewModel(group.type, node)">
+                    {{ group.type }}
+                    <i class="feather icon-eye view-icon" title="Open document"
+                      (click)="openViewModel(group.type, node); $event.stopPropagation()"
+                      (dblclick)="$event.stopPropagation()"></i>
+                  </div>
+                  <div>
+                    <div>
+                      <div class="text-left" *ngIf="group.id != 'bp'"> Doc No : {{node.data_id}}</div>
+                      <div class="text-left" *ngIf="group.id == 'bp'"> Customer Code: {{node.data_id}} <br>
+                        Customer Name : {{node.data_name}}</div>
+                      <div class="text-left" *ngIf="group.id != 'bp'"> Doc Date : {{node.data_date | date}}</div>
+                      <!-- <div class="text-left" *ngIf="group.id != 'bp'"> Total Qty : {{node.data_amount}}</div> -->
+                      <div class="text-left" *ngIf="group.id != 'bp'"> Doc Total : {{node.data_amount}}</div>
+                    </div>
+                    <!-- <div *ngFor="let key of objectKeys(node.data)">
+              <div>{{ key }}: {{ node.data[key] }}</div>
+            </div> -->
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- <svg class="connections">
+      <line *ngFor="let line of lines"
+            [attr.x1]="line.x1" [attr.y1]="line.y1"
+            [attr.x2]="line.x2" [attr.y2]="line.y2"
+            stroke="blue" />
+    </svg> -->
+
+            <svg class="connections" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                  <polygon points="0 0, 10 3.5, 0 7" fill="#4a90d9" />
+                </marker>
+              </defs>
+              <g *ngFor="let line of lines">
+                <path *ngIf="line.elbow" fill="none" style="stroke:#4a90d9; stroke-width:2" marker-end="url(#arrowhead)"
+                  [attr.d]="'M' + line.x1 + ',' + line.y1 + ' V' + ((line.y1 + line.y2) / 2) + ' H' + line.x2 + ' V' + line.y2" />
+                <line *ngIf="!line.elbow" [attr.x1]="line.x1" [attr.y1]="line.y1" [attr.x2]="line.x2"
+                  [attr.y2]="line.y2" style="stroke:#4a90d9; stroke-width:2" marker-end="url(#arrowhead)" />
+              </g>
+            </svg>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</app-modal>

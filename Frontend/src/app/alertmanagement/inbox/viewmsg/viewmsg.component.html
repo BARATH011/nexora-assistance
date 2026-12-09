@@ -1,0 +1,51 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="closeModel()">
+
+  <div class="row">
+    <div class="col-xl-12">
+
+      <div class="msg-detail-card">
+        <div class="msg-detail-row">
+          <span class="msg-detail-label">From</span>
+          <span class="msg-detail-value">{{model.from_user_name}}</span>
+        </div>
+        <div class="msg-detail-row">
+          <span class="msg-detail-label">Date</span>
+          <span class="msg-detail-value">{{model.created_at | date:'MM/dd/yyyy HH:mm:ss'}}</span>
+        </div>
+        <div class="msg-detail-row">
+          <span class="msg-detail-label">Subject</span>
+          <span class="msg-detail-value msg-subject">{{model.subject}}</span>
+        </div>
+        <div class="msg-detail-row msg-message-row">
+          <span class="msg-detail-label">Message</span>
+          <div class="msg-detail-value msg-message-content">
+            <span [innerHTML]="model.message"></span>
+
+              <button *ngIf="model.document_type && (model.message_type == 'Assignment' || model.message_type == 'Reminder')"
+              type="button"
+              class="msg-goto-btn"
+              ngbTooltip="Open the related document"
+              (click)="editItem(model)">
+              <span>View Document</span>
+              <svg width="14" height="12" viewBox="0 0 22 18">
+                <path d="M1 6 H11 V2 L21 9 L11 16 V12 H1 Z" fill="currentColor"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section item_contents" *ngIf="model.message_type == 'Approval'">
+        <button class="label theme-bg3 text-white f-12 rounded-pill" (click)="viewApprovalItem(model)">View Approval
+          Item</button>&nbsp;
+      </div>
+
+      <div class="section item_contents" *ngIf="model.message_type == 'Alert'">
+        <div class="table-responsive">
+          <app-data-table [headers]="selectedMessageHeader" [tableData]="selectedMessage"></app-data-table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</app-modal>

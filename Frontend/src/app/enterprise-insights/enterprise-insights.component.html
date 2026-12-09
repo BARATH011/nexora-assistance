@@ -1,0 +1,138 @@
+<div class="ai-insights-panel">
+  <!-- Header & AI Command Bar -->
+  <div class="ai-header-row">
+    <div class="ai-title-group">
+      <div class="ai-icon-badge">
+        <i class="feather icon-cpu"></i>
+      </div>
+      <div>
+        <div class="ai-title-line">
+          <h4 class="ai-title">Nexora AI Insights</h4>
+          <span class="ai-live-badge">Live ERP Intelligence</span>
+        </div>
+        <p class="ai-subtitle">Real-time executive insights across Sales, Purchase, Inventory &amp; Finance powered by Nexora Assistance.</p>
+      </div>
+    </div>
+
+    <div class="ai-header-controls">
+      <select class="ai-branch-select" [(ngModel)]="selectedBranchId" (change)="onBranchChange()">
+        <option value="all">All Branches</option>
+        <option *ngFor="let b of branches" [value]="b.id">{{ b.name }}</option>
+      </select>
+
+      <button type="button" class="ai-btn-outline" (click)="loadOverview()" [disabled]="isLoading" title="Refresh AI Insights">
+        <i class="feather icon-refresh-cw" [class.spin]="isLoading"></i>
+        <span>{{ isLoading ? 'Syncing...' : 'Refresh' }}</span>
+      </button>
+
+      <button type="button" class="ai-btn-primary" (click)="openNexoraAssistance()">
+        <i class="feather icon-message-square"></i>
+        <span>Open Nexora Assistance</span>
+      </button>
+
+      <button type="button" class="ai-btn-collapse" (click)="isCollapsed = !isCollapsed"
+        [title]="isCollapsed ? 'Expand AI Insights' : 'Collapse AI Insights'">
+        <i class="feather" [ngClass]="isCollapsed ? 'icon-chevron-down' : 'icon-chevron-up'"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="ai-body" *ngIf="!isCollapsed">
+    <!-- AI Ask Bar -->
+    <div class="ai-ask-bar">
+      <div class="ai-ask-input-wrap">
+        <i class="feather icon-search ai-ask-icon"></i>
+        <input
+          type="text"
+          class="ai-ask-input"
+          [(ngModel)]="aiQuestion"
+          (keydown.enter)="askCustomQuestion()"
+          placeholder="Ask Nexora AI anything... e.g. Total sales this month, Pending sales orders, Customer balance"
+        />
+        <button type="button" class="ai-ask-submit" (click)="askCustomQuestion()">
+          <span>Ask AI</span>
+          <i class="feather icon-arrow-up-right"></i>
+        </button>
+      </div>
+
+      <div class="ai-quick-chips">
+        <span class="quick-label">Quick Ask:</span>
+        <button type="button" class="quick-chip" *ngFor="let q of quickAiPrompts" (click)="openNexoraAssistance(q)">
+          {{ q }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Error Banner -->
+    <div class="ai-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+    <!-- Drill-down Detail View -->
+    <div class="ai-detail-box" *ngIf="selectedGroup">
+      <div class="detail-top">
+        <div class="detail-title-wrap">
+          <span class="ai-tag">{{ selectedGroup.badge }}</span>
+          <h5 class="detail-title">{{ selectedGroup.title }}</h5>
+        </div>
+        <button type="button" class="ai-btn-outline" (click)="closeGroupDetail()">
+          <i class="feather icon-arrow-left"></i>
+          <span>All Insights</span>
+        </button>
+      </div>
+
+      <div class="detail-loading" *ngIf="isLoadingDetail">Loading live ERP metrics...</div>
+
+      <div *ngIf="!isLoadingDetail && groupDetail">
+        <div class="detail-kpi-grid">
+          <div class="detail-kpi-card" *ngFor="let kpi of groupDetail.kpis" [class.highlight]="kpi.highlight">
+            <span class="detail-kpi-label">{{ kpi.label }}</span>
+            <span class="detail-kpi-value">{{ kpi.value }}</span>
+          </div>
+        </div>
+
+        <div class="detail-prompts-wrap">
+          <span class="prompts-heading">
+            <i class="feather icon-zap"></i> Ask Nexora Assistance about {{ groupDetail.title }}:
+          </span>
+          <div class="detail-prompts-list">
+            <button type="button" class="detail-prompt-btn" *ngFor="let p of groupDetail.chatbotPrompts"
+              (click)="openNexoraAssistance(p)">
+              <span>{{ p }}</span>
+              <i class="feather icon-arrow-up-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 AI Insight Cards -->
+    <div class="ai-cards-grid" *ngIf="!selectedGroup">
+      <div class="ai-insight-card" *ngFor="let group of groups" [ngClass]="'accent-' + group.accent"
+        (click)="openGroup(group)">
+        <div class="card-accent-line"></div>
+        <div class="card-top-meta">
+          <div class="card-icon-pill">
+            <i [ngClass]="group.icon"></i>
+          </div>
+          <span class="ai-tag">{{ group.badge }}</span>
+        </div>
+
+        <h5 class="card-title">{{ group.title }}</h5>
+        <p class="card-desc">{{ group.description }}</p>
+
+        <div class="card-metric-box" *ngIf="group.highlightMetric">
+          <span class="metric-main">{{ group.highlightMetric }}</span>
+          <span class="metric-sub">{{ group.highlightLabel }}</span>
+        </div>
+
+        <div class="card-bottom">
+          <span class="card-count">{{ group.dashboardCountLabel }}</span>
+          <button type="button" class="card-open-btn" title="Explore {{ group.title }}"
+            (click)="$event.stopPropagation(); openGroup(group)">
+            <i class="feather icon-arrow-up-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

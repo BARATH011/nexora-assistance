@@ -1,0 +1,644 @@
+<div class="row" style="margin-top:50px ;padding:10px;">
+    <div class="col-xl-12">
+
+        <app-card cardTitle="Purchase Order" [options]="false" blockClass="p-0"  [buttonConfig]="buttonConfig">
+
+
+<div class="invoice-container" #content style="margin-top: 50px;">
+    
+    <table width="100%" style=" border-collapse: collapse;"  >
+        <tr>
+         
+                <td width="50%" >
+                    <header>
+                        <h2>Purchase Order</h2>
+                
+                    </header></td>
+                <td width="50%" >
+                    <div class="doc-info1">
+                        <table width="100%">
+                            <tr>
+                                <td><strong>Purchase Order Number </strong></td>
+                                <td>:</td>
+                                <td> {{ reportData?.order_no }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Purchase Order Date </strong></td>
+                                <td>:</td>
+                                <td>{{reportData?.order_date | date}}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Reference Number </strong></td>
+                                <td>:</td>
+                                <td>{{ reportData?.vendor_ref_no }}</td>
+                            </tr>
+                            
+                            <tr>
+                                <td><strong>Supp. DO Number </strong></td>
+                                <td>:</td>
+                                <td> {{ reportData?.vendor?.code }}</td>
+                            </tr>
+                            
+                        </table>
+
+
+                    </div>
+                </td>
+            </tr>
+            </table>
+    <div class="header" >
+
+        <table width="100%" style="border:1px solid #000; border-collapse: collapse;"  >
+            
+                <tr>
+                <td width="50%" style="padding: 10px!important;">
+                    <div class="company-info">
+
+                        <p><strong>Customer :</strong><br> {{reportData.company?.company_name}}</p>
+                        <p [ngStyle]="{'white-space': 'pre-wrap'}">{{reportData.company?.full_address}} </p>
+                    </div>
+                    
+                </td>
+                <td width="50%" style="padding: 10px!important;border-left:1px solid #000;">
+                    <div class="company-info">
+
+                        <p><strong>Supplier :</strong> <br>{{reportData.vendor?.name}}</p>
+                        <p [ngStyle]="{'white-space': 'pre-wrap'}">{{reportData.vendor?.address}}</p>
+                    </div>
+                    
+                </td>
+                </tr>
+
+
+            </table>
+            <br>
+            <table width="100%" cellpadding="5px" cellspacing="5px" style="border:1px solid #000; border-collapse: collapse;"  >
+            <tr>
+                <td width="10%">
+                    Delivery Address
+                </td>
+                <td width="5%">:</td>
+                <td>{{reportData.company?.company_name}} <br>
+                    <p [ngStyle]="{'white-space': 'pre-wrap'}">{{reportData.company?.full_address}}</p></td>
+            </tr>
+            </table>
+            <br>
+           
+            <table width="100%" cellpadding="5px" cellspacing="5px" style="border:1px solid #000; border-collapse: collapse;"  >
+                <tr>
+                    <td width="50%">
+                        Method of Shipment : {{reportData?.shipment_type}}
+                    </td>
+                     
+                    <td>INCO TERMS : {{reportData?.inco_terms}}</td>
+                </tr>
+                <tr>
+                    <td width="50%">
+                        PAYMENT TERMS : {{reportData?.payment_terms?.name}}
+                    </td>
+                     
+                    <td>CURRENCY : {{reportData?.currency}}</td>
+                </tr>
+                </table>
+                <br>
+
+                    <table class="item-table" cellspacing="5px" cellpadding="5px" style="border: 1px solid black; border-collapse: collapse;">
+                        <thead>
+                            <tr>
+                                <th>SL NO</th>
+                                <th>PART NO</th>
+                                <th>ITEM DESCRIPTION</th>
+                                <th>REQ. DEL DATE</th>
+                                <th>UOM</th>
+                                <th>QTY</th>
+                                <th> UNIT PRICE</th>
+                                <th>DIS</th>
+                                <th>TOTAL PRICE (EXCL TAX)</th>
+                                <th>TAX %</th>
+                                <th>TOTAL PRICE (INCL TAX)</th>
+                                
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of reportData.items; let i=index">
+                                <td style="border-bottom: 1px solid black !important;">{{ i+1 }}</td>
+                                <td style="border-bottom: 1px solid black !important;">{{ item?.item_no }}</td>
+                                <td style="border-bottom: 1px solid black !important;">{{ item?.item_name }}</td>
+                                <td style="border-bottom: 1px solid black !important;">{{ reportData?.delivery_date }}</td>
+                                <td style="border-bottom: 1px solid black !important;">{{ item?.uom_name }}</td>
+                                <td class="text-center" style="border-bottom: 1px solid black !important;">{{ item.quantity }}</td>
+                                <td class="text-center" style="border-bottom: 1px solid black !important;">{{ item?.unit_price }}</td>
+                                <td class="text-center" style="border-bottom: 1px solid black !important;">{{ item?.discount }}</td>
+                                <td class="text-center" style="border-bottom: 1px solid black !important;">{{ item?.total }}</td>
+                                <td class="text-center" style="border-bottom: 1px solid black !important;">{{ item?.tax_rate }}</td>
+                                <td class="text-right" style="border-bottom: 1px solid black !important;">{{ sumof(item?.total, item?.tax_amount) }}</td>
+                            </tr>
+                            <!-- <tr *ngFor="let i of emptyRows; let last = last">
+                                <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                    &nbsp;</td>
+                                <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                    &nbsp;</td>
+                                <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                    &nbsp;</td>
+                                <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                    &nbsp;</td>
+                            </tr> -->
+                            <tr>
+                                <td colspan="7" rowspan="4">
+                                    Amount in Words : {{ setAmountInWords(reportData.total|| 0)  }}
+                                </td>
+                      
+                        <td colspan="3" class="text-right" >Total Before Tax:</td>
+                        <td class="text-right" >{{ reportData.sub_total | currency }}</td>
+                    </tr>
+                    <!-- <tr>
+                        <td colspan="3" class="text-right" >Total Before Tax :</td>
+                        <td class="text-right" >{{ reportData.sub_total | currency }}</td>
+                    </tr> -->
+                    <tr>
+                        <td colspan="3" class="text-right" >Discount ({{ reportData.discount_percent }}%):</td>
+                        <td class="text-right" >{{ reportData.discount | currency }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="text-right" >Total Tax Amount:</td>
+                        <td class="text-right" >{{ reportData.tax | currency }}</td>
+                    </tr>
+                    <tr>
+                        <th colspan="3" class="text-right" ><strong>Total Amount:</strong></th>
+                        <th class="text-right" ><strong>{{ reportData.total | currency }}</strong></th>
+                    </tr>
+                        </tbody>
+                    </table>
+               <br>
+            <table width="100%"    >
+            
+            <tr>
+                <td colspan="2">
+                    <p><strong>Comments :</strong> {{reportData.remarks}} </p>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="signature">
+
+
+        <div class="sign-area">
+            <table width="100%" style="text-align: center !important;margin-top: 100px!important;"><tr>
+                <td> <div class="prepared">
+                    <p>Prepared By</p>
+                    <p>Name: [Prepared Name]</p>
+                  </div></td>
+                  <td><div class="verified">
+                    <p>Verified By</p>
+                    <p>Name: [Verified Name]</p>
+                  </div></td>
+                  <td><div class="approved">
+                    <p>Approved By</p>
+                    <p>Name: [Approved Name]</p>
+                  </div></td>
+                  <td><div class="authorized">
+                    <p>Authorized By</p>
+                    <p>Name: [Authorized Name]</p>
+                  </div></td>
+            </tr></table>
+        </div>
+    </div>
+
+    <div class="terms-container new-page" style="margin-top: 20px;">
+        <h2 style=" text-align: center;">GENERAL TERMS AND CONDITIONS OF PURCHASE</h2>
+
+        <p>
+            <strong>NOTICE:</strong> Sale of any Products or Services is expressly conditioned on Buyer’s assent to
+            these Terms and Conditions...
+        </p>
+
+        <h2>1. DEFINITIONS</h2>
+        <ul>
+            <li>
+                (a) “The Contract” means the agreement between the Seller and the Buyer for the Products/Services
+                offered in the quotation...
+            </li>
+            <li>
+                (b) “Products” means the equipment, parts, materials, supplies, and other goods which Seller has agreed
+                to supply to the Buyer...
+            </li>
+            <li>(c) “Seller” means the entity providing Products/Services under the scope of contract or Purchase Order.
+            </li>
+            <li>(d) “Buyer” means the entity to which Seller is providing Products or Services under the contract...
+            </li>
+            <li>(e) “Terms and Conditions” means these “General Terms and Conditions for the Sale of Products or
+                Services”...</li>
+        </ul>
+
+        <h2>2. SCOPE</h2>
+        <ul>
+            <li>(a) These General Conditions set out the standard terms on which the Seller supplies the
+                Products/Services to the Buyer, and they shall apply to all quotations unless otherwise agreed in
+                writing. The Seller shall
+                not be bound by conflicting purchasing conditions or reservations made by the Buyer even if the Seller
+                has not explicitly contradicted the conditions or reservations. The Buyer may
+                not assign his rights and obligations under these General Conditions.
+            </li>
+            <li>
+                (b) The legality, validity and enforceability of other clauses in these General conditions will not be
+                affected if one of the clauses is or becomes illegal, invalid or unenforceable
+            </li>
+        </ul>
+        <h2>3. QUOTATIONS AND ORDERS</h2>
+        <ul>
+            <li>(a) The Seller’s quotation for Products/Services is valid for 30 days from the date when the Buyer
+                receives the quotation unless otherwise agreed in writing. The quotation shall be void if the Buyer
+                doesnot
+                accept the quotation unconditionally by placing a written order within 30 days.
+            </li>
+            <li>
+                (b) The Seller is only bound by an order if he accepts it in writing or delivers the Products ordered to
+                the Buyer</li>
+        </ul>
+
+        <h2>4. PRICE</h2>
+        <ul>
+            <li>(a) The prices in the Seller’s price list or quotations shall be applicable on the date of conclusion of
+                the contract shall apply, unless otherwise agreed in writing.
+            </li>
+            <li>(b) All Prices are exclusive of all sales, use and excise taxes, and any other similar taxes, duties and
+                charges of any kind imposed by any governmental authority on any amounts payable by Buyer. Buyer shall
+                be
+                responsible for all such charges, costs and taxes; provided, that, Buyer shall not be responsible for
+                any taxes imposed on, or with respect to, Seller’s income, revenues, gross receipts, personnel or real
+                or
+                personal property or other assets.
+            </li>
+            <li>(c) Prices are based on present material, shop and freight costs. In the event of an increase of more
+                than five per cent (5%) in aforementioned factors within the period between the conclusion of the
+                contract
+                and the time of actual delivery, the Seller reserves the right to adjust the prices to directly reflect
+                such changes. connection with this contract will be imposed only with the knowledge
+                and acceptance of the Buyer.
+            </li>
+            <li>(d) Mobilization/De-mobilization from Muscat to Muscat shall be applicable as per the agreed terms in
+                the quotation. All charges in connection with this contract will be imposed only with the knowledge and
+                acceptance of Buyer
+            </li>
+        </ul>
+        <h2>5. PAYMENTS, TERMINATION, SUSPENSION</h2>
+        <ul>
+            <li>(a) Payment must be made in the currency specified in the invoice.
+            </li>
+            <li>(b) The Buyer must pay the full invoice amount within 30 days from the date of the invoice unless
+                otherwise agreed in writing. The Seller is entitled to charge interest on overdue payments at the
+                greater of the
+                following two rates:
+                (i) 1.5% monthly above the current monthly base rate of the Seller’s bank, or (ii) 2% annually above the
+                annual discount rate of the Central Bank in the country of the Seller’s domicile.
+                The Buyer shall indemnify the Seller for all costs and expenses that the Seller incurs in collecting
+                overdue amounts.
+            </li>
+            <li>(c) The Seller is entitled to terminate the contract immediately by written notice to the Buyer if the
+                Buyer is in material breach of his obligations under the contract or any other agreement with the
+                Seller.
+                According to these General Conditions, material breach shall include, but not be limited to, situations
+                where:
+                <ul>
+                    <li>(i) the Buyer fails to meet his liabilities when they fall due,
+                    </li>
+                    <li> (ii) the Buyer seeks a composition with his creditors,
+                    </li>
+                    <li>(iii) all or part of the Buyer’s property is subject to receivership,
+                    </li>
+                    <li> (iv) a petition for liquidation, winding-up or administration is filed in respect of the Buyer.
+                    </li>
+                </ul>
+            <li>(d) In the event that the Seller gives notice of termination according to the terms of clause 5, all
+                outstanding payments shall be paid immediately. However, in such circumstances the Seller shall be
+                obliged to
+                give a discount for early payment. The discount shall be calculated at the greater of the following two
+                rates: (i) 1.5% monthly above the current monthly base rate of the Seller’s bank, or (ii) 2% annually
+                above the annual discount rate of the Central Bank in the country of the Seller’s domicile.The Seller
+                shall be released from his obligations under the Contract from the time he gives notice of termination,
+                except for warranties for Products supplied and fully paid for before the date of termination.
+            </li>
+            <li> (e) The Buyer may not withhold, set off or deduct claims against the Seller from any amount that he
+                owes the Seller under the contract or any other agreement with the Seller.
+            </li>
+            <li> (f) The Seller’s obligation to deliver the Products/Services shall terminate if the Buyer fails to make
+                due payments of all amounts that he owes the Seller at the date of delivery under the contract or any
+                other
+                agreement with the Seller. Furthermore, the Seller shall be entitled to suspend delivery of the
+                Products/Services if the Buyer is in default and such suspension of delivery shall not affect the
+                Seller’s other
+                rights under the contract or any other agreement with the Buyer. The Seller is not obliged to resume
+                deliveries until the Buyer has paid all overdue amounts, including all expenses and accrued interest.
+            </li>
+            <li> (g) It is the Buyer’s exclusive responsibility to obtain the required license, exchange control
+                documents and other consents needed for the export and import and use of the Products/Services. The
+                Buyer shall
+                not be discharged from his obligations under these general conditions if he fails to obtain a license or
+                other consents
+            </li>
+        </ul>
+        <h2>6. DELIVERY AND FORCE MAJEURE</h2>
+        <ul>
+            <li> (a) Delivery of Goods, Products/Services shall be subject to these terms and conditions along with
+                delivery terms in the Seller’s quotation and acceptance of the purchase order from the buyer.
+            </li>
+            <li>(b) Seller is responsible to deliver the products or services as per the agreed terms in purchase order
+                acceptance from the buyer and holds the responsibility for any damage of goods in transit until the
+                material is delivered at client premises.
+            </li>
+            <li>(c) Buyer is responsible for any damage for goods in transit if Buyer is collecting the materials from
+                Seller’s warehouse or office.
+            </li>
+            <li>(d) The buyer shall pay all costs incurred by the Seller as a result of the Buyer’s failure to take
+                delivery either:
+                <ul>
+                    <li>(I) on the date stated in the invoice or the Seller’s confirmation or
+                    </li>
+                    <li>(II) When the products are ready, if the Seller has notified the Buyer in writing of their
+                        readiness and the Buyer has not taken delivery within seven days thereof, but never later than
+                        the date stated in the above
+                        unless otherwise agreed in writing.
+                    </li>
+                    <li>(f) If the Seller agrees to deliver the Products/Services on a specific date and fails to do so,
+                        the Buyer shall be entitled to cancel the whole order, or any part thereof, which has not been
+                        delivered. The Buyer
+                        accepts such right to cancel as his only remedy and expressly waives any other rights.
+                    </li>
+                    <li>(f) If agreed between the parties that the Products shall be transported at the Seller’s risk,
+                        the Buyer must thoroughly inspect such Products upon delivery. The Buyer shall notify the Seller
+                        within 48 hours from
+                        delivery of any damage to, loss or shortage of the Products. If the Buyer does not receive the
+                        Products on the agreed date of delivery, he must notify the Seller within 48 hours of the agreed
+                        date of
+                        delivery. The Seller disclaims all liability, and the Buyer waives his rights of recovery, under
+                        this provision unless the Buyer’s information is sufficient to allow the Seller to make a valid
+                        claim against the
+                        carrier of the Products for such damage, loss or shortage.
+                    </li>
+                    <li>(g) The Seller is released from his obligation to deliver the Products on the original delivery
+                        date, and is allowed to extend the date of delivery, if events beyond his reasonable control
+                        (force majeure) prevent
+                        him from performing the contract. Should such events continue to prevent the Seller from
+                        performing the contract, the Seller may cancel the contract.
+                    </li>
+                    <li>(i) Buyer desires for Seller to perform any inspection or installation work, said work will be
+                        performed pursuant to the agreed terms in the proposal accepted by the Seller and if any
+                        deviations or changes shall
+                        be amended in a separate agreement in writing by both Buyer and Seller detailing the terms of
+                        said work.
+                    </li>
+                    <li>(j) Custom Product: Prices and /or schedules for Custom Products are subject to change by Seller
+                        if any specifications are revised or supplemented or there are unforeseen difficulties with the
+                        design.
+                    </li>
+                    <li>(k) Custom made Products/other products ordered or delivered exclusively as per buyer’s
+                        requirement is not returnable and orders cannot be cancelled under any circumstances.
+                    </li>
+                </ul>
+            </li>
+        </ul>
+
+        <h2>7. PASSING OF RISK, AND TITLE AND RETURNS</h2>
+        <ul>
+            <li>(a) The Seller’s liability for the Products passes from the Seller to the Buyer at the earlier of the
+                following two points in time:
+                <ul>
+                    <li>(i) when the Products are delivered to the Buyer, the Buyer’s agent, or a person that the Buyer
+                        has authorised to accept delivery, or
+                    </li>
+                    <li>(ii) the agreed date of delivery, if the Buyer fails to take delivery as required under the
+                        contract.
+                    </li>
+                </ul>
+            </li>
+            <li>(b) The Seller remains the owner of the Products until he receives the full payment for all Products
+                even after the
+                Products have been delivered to the Buyer. If the Buyer resells the Products to a third party before the
+                Seller receives full payment, the proceeds of the sale shall first apply to pay all amounts due to the
+                Seller. If the Buyer has not paid the full purchase price or if insolvency proceedings are commenced
+                against the Buyer, the Seller or his representative is entitled to recover or resell the Products and to
+                enter
+                the Buyer’s premises for that purpose and such steps shall not affect the Seller’s other rights.
+            </li>
+            <li>(c) All sales are final. The Buyer is not entitled to credit for returned products or services whether
+                he has made a complaint or a claim, unless otherwise agreed in writing in which case the buyer is
+                obliged to
+                return such products
+                promptly and in good condition, carriage paid.
+            </li>
+        </ul>
+        <h2>8. THE SELLER’S WARRANTY AND LIMITATIONS OF LIBILITY</h2>
+        <ul>
+            <li>(a) Seller warrants its product(s) to the original purchaser and in the case of original equipment
+                manufacturers, to their original customer, to be free from defects in material and workmanship, and to
+                be made
+                only in accordance with Seller’s standard published catalog specifications for the product(s) as
+                published at the time of purchase, for a period of one year from the date of shipment. For products not
+                manufactured by the Seller, it extends to Buyer the warranties of the manufacturer only, without
+                modification. Warranty or performance to any other specifications is not covered by this warranty unless
+                otherwise agreed to in writing by Seller and documented as part of any and all contracts, including but
+                not limited to purchase orders, sales orders, order confirmations, purchase contracts and purchase
+                agreements. In no event shall Seller be liable or have any responsibility under such warranty if the
+                product(s) has been improperly stored, installed, used or maintained, or if Buyer has permitted any
+                unauthorized modifications, adjustments and/or repairs to such product(s)/service(s). Seller’s
+                obligation hereunder is limited solely to repairing or replacing (at its opinion), at the factory any
+                product(s), or
+                parts thereof, which prove to Seller’s satisfaction to be defective as a result of defective materials,
+                or workmanship and within the period of time, in accordance with the Seller’s stated product warranty
+                (per
+                above.), provided, however, that written notice of claimed defects shall have been given to Seller
+                within thirty (30) days from the date of any such defect is first discovered.
+                The product(s) claimed to be defective must be returned to Seller, transportation prepaid by Buyer, with
+                written specification of the claimed defect. Evidence acceptable to Seller must be furnished that the
+                claimed defects were not caused by misuse, abuse, or neglect by anyone other than Seller.
+                If any modification, alteration or removal of any part or product performed by someone other than Seller
+                or not authorized in writing by Seller, results in any injury to a person or damage to property,
+                then no warranty herein shall apply, and Buyer shall indemnify Seller against any claim, demand, loss,
+                expense, or liability, including attorneys’ fees, in any way related to such injury or damage. Buyer
+                agrees to indemnify, defend and hold harmless Seller from any claims, loss or damages arising out of or
+                related to Seller’s compliance with Buyer’s designs, specifications or instructions in the furnishing of
+                products to Buyer, whether based on infringement of patents, copyrights, trademark or other right of
+                others, breach of warranty, negligence, or strict liability or other tort.
+                Seller’s maximum liability with respect to these terms and conditions and any resulting sale, arising
+                from any cause whatsoever, including without limitation, breach of contract or negligence, shall not
+                exceed the price specified of the product(s) giving rise to the claim, and in no event shall Seller be
+                liable under this warranty otherwise for special, incidental or consequential damages, whether similar
+                or
+                dissimilar, of any nature arising or resulting from the purchase, installation, removal, repair,
+                operation, use or breakdown of the product(s) or any other cause whatsoever, including negligence.
+                The foregoing warranty shall also apply to products or parts which have been repaired or replaced
+                pursuant to such warranty, and within the period of time, in accordance with Seller’s stated warranty.
+                NO PERSON INCLUDING ANY AGENT OR REPRESENTATIVE OF SELLER IS AUTHORIZED TO MAKE ANY REPRESENTATION OR
+                WARRANTY ON BEHALF OF SELLER CONCERNING ANY PRODUCTS SOLD BY SELLER,
+                EXCEPT TO REFER PURCHASERS TO THIS WARRANTY.
+                Any description of the products, whether made orally or in writing by Seller or Seller’s agents,
+                specifications, samples, models, bulletins, drawings, diagrams or similar materials used in connection
+                with
+                Buyer’s order are for the sole purpose of identifying the products and shall not be construed as an
+                express warranty. Any suggestions by Seller or Seller’s agents regarding use, application or suitability
+                of
+                the products shall not be construed as an express warranty unless confirmed to be such in writing by
+                Seller.
+                THIS WARRANTY IS EXCLUSIVE AND IN LIEU OF ALL OTHER REPRESENTATIONS AND WARRANTIES, EXPRESS OR IMPLIED,
+                AND SELLER EXPRESSLY DISCLAIMS AND EXCLUDES ANY IMPLIED WARRANTY OF
+                MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE
+            </li>
+        </ul>
+        <h2>9. ADEQUATE ASSURANCE</h2>
+        <ul>
+            <li>Seller reserves the right by written notice to cancel any order or require full or partial payment or
+                adequate assurance of performance from Buyer without liability to Seller in the event of: (i) Buyer’s
+                insolvency, (ii) Buyer’s filing of a voluntary petition in bankruptcy, (iii) the appointment of a
+                receiver or trustee for Buyer or (iv) the execution by Buyer of an assignment for the benefit of
+                creditors. Seller
+                reserves its right to suspend its performance until payment or adequate assurance of performance is
+                received and reserves its right to cancel Buyer’s credit at any time for any reason.
+            </li>
+        </ul>
+        <h2>10. INTELLECTUAL PROPERTY RIGHTS</h2>
+        <ul>
+            <li>(a) Seller is unable to guarantee that no patent rights, copyrights, trademarks, (user) rights, trade
+                models or any other rights of third parties are infringed by goods received from suppliers and/or buyers
+                via
+                Seller or third parties via them, including but not limited to goods, models and drawings for the
+                manufacture and/or delivery of certain Products.
+            </li>
+            <li>(b) In the absence of written agreement to the contrary, Seller holds the copyrights and all rights of
+                (industrial) property to the offers it has made and the designs, images, drawings (test) models,
+                software,
+                templates and other goods that it has issued.</li>
+        </ul>
+        <h2>11. COMPLIANCE WITH LAWS.</h2>
+        <ul>
+            <li>(a) Seller shall take reasonable steps to ensure the Products or Services are in conformity with
+                applicable laws and regulations in Sultanate of Oman; however, Buyer acknowledges that Products or
+                Services may
+                be used in various jurisdictions for various applications subject to disparate regulations and therefore
+                that Seller cannot warrant compliance with all applicable laws and regulations. Seller disclaims any
+                representation or warranty that the Products or Services conform to federal, state or local laws,
+                regulations, ordinances, codes or standards, except as expressly set forth by Seller in writing. Buyer
+                shall
+                comply with all applicable laws, regulations and ordinances.
+                Seller may terminate this Contract if any governmental authority imposes antidumping or countervailing
+                duties or any other penalties on Products or Services.
+            </li>
+            <li>(b) Buyer represents and warrants that it complies and shall comply with all applicable anti-bribery and
+                anti-corruption laws and has not directly or indirectly, offered, paid, promised, or authorized the
+                giving
+                of money or anything of value to any government official for the purpose of influencing any act or
+                decision of such government official.
+                Buyer is not on, nor is Buyer associated with any organization that is on, any list of entities
+                maintained by the Sultanate of Oman government that identifies parties to which the sale of goods or
+                services is
+                restricted or prohibited.</li>
+        </ul>
+        <h2>12. TERMINATION.</h2>
+        <ul>
+            <li>In addition to any remedies that may be provided under these Terms and Conditions, Seller may terminate
+                this contract with immediate effect upon written notice to Buyer, if Buyer: (i) fails to pay any amount
+                when due under this Contract and such failure continue.
+            </li>
+        </ul>
+        <h2>13. AMENDMENT AND MODIFICATION.</h2>
+        <ul>
+            <li>These Terms and Conditions may only be amended or modified in a writing which specifically states that
+                it amends these Terms and Conditions and is signed by an authorized representative of each party.
+            </li>
+        </ul>
+        <h2>14. WAIVER.</h2>
+        <ul>
+            <li>No waiver by Seller of any of the provisions of this Contract is effective unless explicitly set forth
+                in writing and signed by Seller. No failure to exercise, or delay in exercising, any right, remedy,
+                power or
+                privilege arising from this Contract operates, or may be construed, as a waiver thereof. No single or
+                partial exercise of any right, remedy, power or privilege hereunder precludes any other or further
+                exercise thereof or the exercise of any other right, remedy, power or privilege.
+            </li>
+        </ul>
+        <h2>15. CONFIDENTIAL INFORMATION.</h2>
+        <ul>
+            <li>All non-public, confidential or proprietary information of Seller, including but not limited to
+                specifications, samples, patterns, designs, plans, drawings, documents, data, business operations,
+                customer lists,
+                pricing, discounts or rebates, disclosed by Seller to Buyer, whether disclosed orally or disclosed or
+                accessed in written, electronic or other form or media, and whether or not marked, designated or
+                otherwise identified as “confidential” in connection with this Contract is confidential, solely for the
+                use of performing this Contract and may not be disclosed or copied unless authorized in advance by
+                Seller in writing. Upon Seller’s request, Buyer shall promptly return all documents and other materials
+                received from Seller. Seller shall be entitled to injunctive relief for any violation of this Section.
+                This
+                Section does not apply to information that is: (a) in the public domain; (b) known to Buyer at the time
+                of disclosure; or (c) rightfully obtained by Buyer on a non-confidential basis from a third party.
+            </li>
+        </ul>
+        <h2>16. ASSIGNMENT.</h2>
+        <ul>
+            <li>Buyer shall not assign any of its rights or delegate any of its obligations under this Contract without
+                the prior written consent of Seller. Any purported assignment or delegation in violation of this Section
+                is
+                null and void. No assignment or delegation relieves Buyer of any of its obligations under this Contract
+                or agreement.</li>
+        </ul>
+        <h2>17. RELATIONSHIP OF THE PARTIES.</h2>
+        <ul>
+            <li>The relationship between the parties is that of independent contractors. Nothing contained in this
+                Contract shall be construed as creating any agency, partnership, joint venture or other form of joint
+                enterprise, employment or fiduciary relationship between the parties, and neither party shall have
+                authority to contract for or bind the other party in any manner whatsoever.
+            </li>
+        </ul>
+        <h2>18. GOVERNING LAW AND JURISDICTION</h2>
+        <ul>
+            <li>This contract is governed by and construed in accordance with the laws of the Sultanate of Oman</li>
+        </ul>
+        <h2>19. NOTICES.</h2>
+        <ul>
+            <li>All notices, requests, consents, claims, demands, waivers and other communications hereunder (each, a
+                “Notice”) shall be in writing and addressed to the parties at the addresses set forth on the face of
+                the Contract or to such other address that may be designated by the receiving party in writing. All
+                Notices shall be delivered by personal delivery, nationally recognized overnight courier (with all fees
+                prepaid), facsimile (with confirmation of transmission) or certified or registered mail (in each case,
+                return receipt requested, postage prepaid). Except as otherwise provided in this Contract, a Notice is
+                effective
+                only (a) upon receipt of the receiving party, and (b) if the party giving the Notice has complied with
+                the requirements of this Section.
+            </li>
+        </ul>
+        <h2>20. SEVERABILITY.</h2>
+        <ul>
+            <li>If any term or provision of this Contract is invalid, illegal or unenforceable in any jurisdiction, such
+                invalidity, illegality or unenforceability shall not affect any other term or provision of this Contract
+                or
+                invalidate or render unenforceable such term or provision in any other jurisdiction.</li>
+        </ul>
+        <h2>21. SURVIVAL.</h2>
+        <ul>
+            <li>Provisions of these Terms and Conditions which by their nature should apply beyond their terms will
+                remain in force after any termination or expiration of these Terms and Conditions including, but not
+                limited to, the following provisions: Insurance, Compliance with Laws, Confidential Information,
+                Governing Law, Indemnification, Submission to Jurisdiction/Arbitration and Survival.
+            </li>
+        </ul>
+        <h2>22. COMPLETE AGREEMENT</h2>
+        <ul>
+            <li>These General Terms and Conditions constitute the entire agreement between Buyer and Seller
+                relating to the subject matter hereof, and supersede all prior and contemporaneous discussions,
+                understandings and agreements related to the subject matter hereof.</li>
+        </ul>
+        <h2>23. LANGUAGE.</h2>
+        <ul>
+            <li>The parties have expressly requested that this Contract and all related documents be drafted in
+                the English language.</li>
+        </ul>
+
+
+    </div>
+</div>
+<div class="text-center">
+<button class="btn btn-primary" (click)="print()">Print</button>
+ <button class="btn btn-primary" (click)="generatePDF()">Download PDF</button> 
+</div>
+</app-card>
+</div>
+</div>

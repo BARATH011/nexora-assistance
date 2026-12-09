@@ -1,0 +1,40 @@
+<app-modal 
+  [modalHeader]="title" 
+  [loading]="loading" 
+  [footer]="false">
+  
+  <!-- Search -->
+  <div class="row mb-3">
+    <div class="col-sm-12">
+      <div class="input-group">
+        <input 
+          type="text" 
+          class="form-control form-control-sm" 
+          placeholder="Search by Allocation No, Customer or Engineer..." 
+          [(ngModel)]="search" 
+          (ngModelChange)="filterAllocations()">
+        <button 
+          *ngIf="search" 
+          class="btn btn-outline-secondary" 
+          type="button" 
+          (click)="clearSearch()">
+          <i class="feather icon-x"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-responsive">
+    <app-data-table 
+      [headers]="tableHeaders" 
+      [tableData]="filteredAllocations" 
+      [buttonConfig]="buttonConfig">
+    </app-data-table>
+
+    <!-- No Data -->
+    <div *ngIf="!loading && filteredAllocations.length === 0" class="text-center p-4">
+      <p class="text-muted">No engineer allocations found</p>
+    </div>
+  </div>
+</app-modal>

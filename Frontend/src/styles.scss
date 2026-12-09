@@ -1,0 +1,422 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import "scss/variables";
+
+/* third-party libraries */
+@import '~quill/dist/quill.snow.css';
+
+/* fonts-icon */
+@import "scss/fonts/fontawesome/scss/fontawesome";
+@import "scss/fonts/feather/iconfont";
+
+@import "scss/general";
+@import "scss/generic";
+@import "scss/mixins/function";
+
+/* important element */
+@import "scss/menu/menu-lite";
+
+/* basic elements */
+@import "scss/theme-elements/theme-elements";
+
+/* third party modules style*/
+@import "scss/plugins/plugins";
+
+/* centralised theme — emits the :root CSS custom properties once */
+@import "scss/theme-elements/theme.root";
+/* centralised theme — selectable colour palettes (data-palette) */
+@import "scss/theme-elements/theme.palettes";
+
+@import "scss/custom";
+//@import url(https://verveo.design/cprofit/style.css);
+@import "scss/style.css";
+
+/* sticky table columns across the app */
+@import './scss/sticky-table.scss';
+
+/* centralised theme — shell / component skin (reads the CSS variables above) */
+@import "scss/theme-elements/theme-override";
+/* centralised theme — left sidebar (dedicated reusable partial) */
+@import "scss/theme-elements/theme-sidebar";
+/* centralised theme — top header (dedicated reusable partial) */
+@import "scss/theme-elements/theme.header";
+/* centralised theme — dashboard presentation (dedicated reusable partial) */
+@import "scss/theme-elements/theme-dashboard";
+/* centralised theme — application-wide shared component skin */
+@import "scss/theme-elements/theme-component";
+/* centralised theme — cross-breakpoint responsive hardening */
+@import "scss/theme-elements/theme-responsive";
+
+/* ── Modal shell ─────────────────────────────────────────────────────── */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  /* Align title and close button to opposite ends */
+}
+
+.close-button {
+  align-self: flex-start;
+  /* Align button to the top of the modal header */
+}
+
+/* ── Tables ──────────────────────────────────────────────────────────── */
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+// th, td {
+//   padding: 8px 16px;
+//   border: 1px solid #ccc;
+// }
+
+.table td {
+  padding: 2px 5px !important;
+  line-height: 30px !important;
+}
+
+.item_contents {
+  .table input[type='number'] {
+    text-align: right;
+  }
+
+  .table>tr>th {
+    background-color: var(--table-header-background);
+    color: var(--table-header-text-color);
+    font-weight: bold;
+    box-shadow: 5px -3px 5px 0 rgba(0, 0, 0, 0.33);
+  }
+
+  .table>tr>th,
+  .table>tr>td {
+    border-color: #000000;
+  }
+
+  .table th {
+    padding: 8px !important;
+    text-align: center;
+  }
+
+  .table td {
+    padding: 0px 3px !important;
+  }
+}
+
+.table-container {
+  overflow-x: auto;
+  padding-left: 10px;
+}
+
+.sticky-col {
+  position: -webkit-sticky;   /* for Safari */
+  position: sticky;
+  left: 0;
+  background-color: #f9f9f9;
+  z-index: 1;
+}
+
+.sticky-col+.sticky-col {
+  left: 50px;                 /* adjust based on your table column widths */
+  z-index: 2;                 /* ensure it's above the first sticky column */
+}
+
+.sticky-col:first-child {
+  left: 0;
+  z-index: 3;                 /* ensure it's above the subsequent sticky column */
+}
+
+.border_none {
+  border: none;
+}
+
+.item_contents input {
+  width: 100px;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+.btn>i {
+  margin-right: 0px !important;
+}
+
+/* ── Modal / maximise ────────────────────────────────────────────────── */
+.modal.maximized {
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  top: 0;
+  left: 0;
+}
+
+.modal-body {
+  height: calc(100% - 56px - 56px);   /* Adjusted height for header and footer */
+  overflow-y: auto;
+}
+
+/* ── Forms ───────────────────────────────────────────────────────────── */
+.form-control,
+.form-select {
+  line-height: 20px !important;
+  padding: 3px 5px !important;
+  font-size: 12px !important;
+  _background-color: #f4f7fa;
+}
+
+.input-group>input,
+.input-group> :not(:first-child):not(.dropdown-menu):not(.valid-tooltip):not(.valid-feedback):not(.invalid-tooltip):not(.invalid-feedback) {
+  line-height: 20px !important;
+  padding: 3px 5px !important;
+  font-size: 12px !important;
+}
+
+input[readonly] {
+  background-color: #f4f7fa;
+  _color: white;             /* Optional: Adjust text color for readability */
+  cursor: not-allowed;       /* Optional: Show a not-allowed cursor */
+}
+
+.form-group label {
+  font-size: 14px !important;
+  font-weight: bold !important;
+}
+
+/* ── SweetAlert2 ─────────────────────────────────────────────────────── */
+.swal2-container {
+  z-index: 9999 !important;
+}
+
+.swal2-container.nexora-swal-container {
+  z-index: 100010 !important;
+}
+
+/* ── Highlight rows ──────────────────────────────────────────────────── */
+.highlight {
+  font-weight: bold !important;
+  background-color: rgb(99 228 217) !important;
+}
+
+.highlight input,
+.highlight .input-group {
+  font-weight: bold !important;
+  background-color: rgb(99 228 217) !important;
+}
+
+/* ── Spacing utilities (mb / me / mt / pl / w) ───────────────────────── */
+$spacing-values: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10;
+
+@each $value in $spacing-values {
+  // Margin Bottom
+  .mb-#{$value} {
+    margin-bottom: #{$value * 5}px !important;   // You can adjust the multiplier as needed
+  }
+
+  // Margin End (right in LTR, left in RTL)
+  .me-#{$value} {
+    margin-inline-end: #{$value * 5}px !important; // Adjust the multiplier as needed
+  }
+
+  // Margin Top
+  .mt-#{$value} {
+    margin-top: #{$value * 5}px !important;      // You can adjust the multiplier as needed
+  }
+
+  .w-#{$value} {
+    width: #{$value}rem !important;
+  }
+
+  .pl-#{$value} {
+    padding: #{$value * 5}px !important;
+  }
+}
+
+/* ── Card colour helpers ─────────────────────────────────────────────── */
+.card-red    { background: #FF8079 !important; }
+.card-blue   { background: #91C5E6 !important; }
+.card-yellow { background: #FFD664 !important; }
+.card-green  { background: #7BDCB5 !important; }
+.card-purple { background: #C4A7E7 !important; }
+.card-cyan   { background: #6ED3CF !important; }
+
+/* ── Required-field asterisk ─────────────────────────────────────────── */
+.required:after {
+  content: " *";
+  color: red;
+}
+
+/* ── Number inputs: hide spinners ────────────────────────────────────── */
+input[type='number'] {
+  /* Remove arrows for Chrome, Safari, Edge */
+  -moz-appearance: textfield;   /* For Firefox */
+  -webkit-appearance: none;     /* For Chrome and Safari */
+  appearance: none;
+}
+
+/* Remove arrows for Chrome, Safari, and Edge */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;                    /* Optional: removes margin if any */
+}
+
+/* ── Layout helpers ──────────────────────────────────────────────────── */
+.main-body {
+  margin-top: 50px !important;
+  padding: 5px !important;
+}
+
+.search-icon {
+  padding: 3px;
+}
+
+.readonly-select {
+  pointer-events: none;
+  background-color: #e9ecef;
+  opacity: 1;
+}
+
+/* ── Autofill overrides ──────────────────────────────────────────────── */
+/* Hide the autofill bubble */
+input::-webkit-contacts-auto-fill-button,
+input::-webkit-credentials-auto-fill-button {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+}
+
+/* Prevent yellow background */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px white inset !important;
+  box-shadow: 0 0 0 1000px white inset !important;
+  -webkit-text-fill-color: #333 !important;
+  caret-color: #333 !important;
+  transition: background-color 5000s ease-in-out 0s;
+  animation-name: onAutoFillStart;
+}
+
+/* Remove the datalist dropdown arrow */
+input::-webkit-calendar-picker-indicator {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  display: block !important;
+  opacity: 1 !important;
+  cursor: pointer !important;
+}
+
+input[type="date"] {
+  display: block;
+}
+
+input[type="date"].form-control {
+  background-color: white !important;
+  pointer-events: auto !important;
+}
+
+/* ── Custom modal width ──────────────────────────────────────────────── */
+.custom-modal-width .modal-dialog {
+  max-width: 90%;
+  width: 1200px;
+}
+
+/* ── Quill editor list fixes ─────────────────────────────────────────── */
+.ql-editor ol li:is([data-list="bullet"])::before {
+  content: "•";
+}
+
+.ql-editor ul {
+  list-style-type: disc !important;
+}
+
+.ql-editor ol {
+  list-style-type: decimal !important;
+}
+
+@media (min-width: 992px) {
+  .custom-modal-width .modal-dialog {
+    max-width: 1200px;
+    width: 90%;
+  }
+}
+
+/* ── Google Translate Clean Integration ──────────────────────────────── */
+body {
+  top: 0px !important;
+  position: static !important;
+}
+
+body > .skiptranslate,
+.goog-te-banner-frame,
+iframe.goog-te-banner-frame,
+.goog-te-balloon-frame,
+#goog-gt-tt,
+.goog-te-spinner-pos {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  width: 0 !important;
+  border: none !important;
+}
+
+#google_translate_element {
+  display: none !important;
+  visibility: hidden !important;
+  position: absolute !important;
+  top: -9999px !important;
+  left: -9999px !important;
+}
+
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+}
+
+.goog-text-highlight {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* ── Typography & Indic Font Clarity ─────────────────────────────────── */
+html,
+body,
+button,
+input,
+optgroup,
+select,
+textarea,
+.pcoded-mtext,
+.pcoded-header,
+.card,
+.nav-link,
+table,
+th,
+td {
+  font-family: 'Inter', 'Noto Sans Tamil', 'Noto Sans Malayalam', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Ensure Google Translate injected <font> elements inherit typography and align properly */
+font {
+  font-family: inherit !important;
+  vertical-align: baseline !important;
+  letter-spacing: 0.012em;
+}
+
+/* Enhanced contrast & readability for Indic text */
+.pcoded-mtext font,
+.card font,
+.nav-link font,
+h1 font, h2 font, h3 font, h4 font, h5 font, h6 font,
+span font, p font, label font {
+  font-weight: inherit;
+  line-height: 1.45;
+}

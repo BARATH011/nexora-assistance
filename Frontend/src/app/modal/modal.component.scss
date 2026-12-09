@@ -1,0 +1,88 @@
+@import 'src/scss/_variables.scss';
+
+.modal-border {
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.modal-header {
+  height: 50px;
+  background-color: var(--primary-color);
+  border-bottom: 3px solid var(--primary-dark);
+  color: var(--text-on-primary, #fff);
+  font-weight: bold;
+
+  .modal-title span,
+  .close-button span,
+  .btn-minimize span {
+    color: var(--text-on-primary, #fff);
+  }
+}
+
+/* ── Maximized modal settings ─────────────────────────────────────────── */
+.modal-border.maximized {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;  /* Full viewport width */
+  height: 100vh; /* Full viewport height */
+  margin: 0;
+  padding: 0;
+  z-index: 1050; /* Ensure it is above other elements */
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-color);
+}
+
+/* Prevent shrinking of header/footer when maximized */
+.modal-border .modal-header,
+.modal-border .modal-footer {
+  flex-shrink: 0;
+}
+
+/* Allow body to grow and take up available space */
+.modal-border .modal-body {
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+/* ── Minimized modal settings ─────────────────────────────────────────── */
+.modal-border.minimized {
+  position: fixed;          /* Fix to bottom of the screen */
+  bottom: 0;
+  left: 10px;
+  width: 300px;             /* Set width */
+  height: auto;             /* Allow height to adjust based on content */
+  border-radius: 8px 8px 0 0; /* Rounded top corners */
+  overflow: hidden;
+  z-index: 1050;            /* Ensure it's above other content */
+  background: var(--surface-color);
+  pointer-events: auto;     /* keep the minimized bar itself clickable */
+}
+
+/* Minimized modal header */
+.modal-border.minimized .modal-header {
+  padding: 5px;
+}
+
+/* Hide body and footer when minimized */
+.modal-border.minimized .modal-body,
+.modal-border.minimized .modal-footer {
+  display: none;
+}
+
+/* Button styles for close and minimize */
+.modal-header-buttons button {
+  cursor: pointer;
+}
+
+/* Close button styles */
+.close-button {
+  align-self: flex-start;
+}
+
+/* Optional: For smooth transitions */
+body.modal-open .modal {
+  overflow-x: hidden;
+  overflow-y: auto;
+}

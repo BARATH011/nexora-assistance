@@ -1,0 +1,140 @@
+<div class="row" >
+    <div class="col-xl-12">
+
+        <app-card [cardTitle]="title" [options]="false" blockClass="p-0">
+
+
+            <div class="po-register-container">
+                <div class="container" style="padding-left:50px;margin-top: 20px;">
+
+
+          <form name="form" (ngSubmit)="f.form.valid && applyFilters()" #f="ngForm" novalidate>
+                      <div class="row">
+
+                        <!-- From Year -->
+                        <div class="form-group col-sm-2">
+                          <label for="fromYear">From Year</label>
+                          <select id="fromYear" class="form-select form-control-sm" name="fromYear" [(ngModel)]="model.fromYear" required>
+                            <option *ngFor="let year of yearList" [value]="year">{{ year }}</option>
+                          </select>
+                        </div>
+
+                        <!-- To Year -->
+                        <div class="form-group col-sm-2">
+                          <label for="toYear">To Year</label>
+                          <select id="toYear" class="form-select form-control-sm" name="toYear" [(ngModel)]="model.toYear" required>
+                            <option *ngFor="let year of yearList" [value]="year">{{ year }}</option>
+                          </select>
+                        </div>
+
+                        <!-- Month -->
+                        <div class="form-group col-sm-2">
+                          <label for="month">Month</label>
+                          <select id="month" class="form-select form-control-sm" name="month" [(ngModel)]="model.month">
+                            <option value="">-- All Months --</option>
+                            <option *ngFor="let month of monthList" [value]="month.id">{{ month.name }}</option>
+                          </select>
+                        </div>
+
+                        <!-- Group By -->
+                        <div class="form-group col-sm-2">
+                          <label for="groupBy">Group By</label>
+                          <select id="groupBy" class="form-select form-control-sm" name="groupBy" [(ngModel)]="model.groupBy">
+                            <option value="yearly">Yearly</option>
+                            <option value="monthly">Monthly</option>
+                          </select>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="form-group col-sm-4 d-flex align-items-end gap-2">
+                          <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+                          <button type="button" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-1"
+                            (click)="showHelp = !showHelp">
+                            <i class="feather icon-info"></i>
+                            {{ showHelp ? 'Hide report guide' : 'Show report guide' }}
+                          </button>
+                        </div>
+
+                      </div>
+                    </form>
+
+                </div>
+
+          <!-- Report Guide -->
+          <div class="card mb-3 mx-3" *ngIf="showHelp">
+            <div class="card-body p-3">
+              <h6 class="mb-2">About this report</h6>
+              <ul class="mb-3 small">
+                <li *ngFor="let note of reportNotes">{{ note }}</li>
+              </ul>
+              <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-0 small">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="width:20%">Column</th>
+                      <th style="width:20%">Taken from</th>
+                      <th>What it shows / how it is calculated</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let col of columnGuide">
+                      <td><strong>{{ col.column }}</strong></td>
+                      <td>{{ col.source }}</td>
+                      <td>{{ col.explanation }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="table-responsive" *ngIf="enableFlg">
+            <div class="actions">
+              <button (click)="exportToExcel()" class="btn btn-primary btn-sm">Export to Excel</button>
+                        <button (click)="printPreview()" class="btn btn-primary btn-sm">Print</button>
+                        <button (click)="exportToPDF()" class="btn btn-info btn-sm">PDF</button>
+
+            </div>
+             <div class="actions col-sm-6">
+
+                               {{item_details?.item_no}}  {{item_details?.name}}
+
+                    </div>
+                 <app-data-table id="poTable" [headers]="tableHeaders" [tableData]="dataList"></app-data-table>
+
+          </div>
+
+            </div>
+        </app-card>
+    </div>
+</div>
+
+
+<div>
+    <!-- <div id="printSection" class="hide">
+        <div class="header">
+
+            <h2>{{title}} - {{ monthyear }}</h2>
+        </div>
+
+        <table class="report-table" [border]="1">
+            <thead>
+                <tr>
+                    <th class="w-7">Sl.No</th>
+                    <th *ngFor="let header of tableHeaders">{{ header }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let row of dataList; let i = index;">
+                    <td>
+                        <div *ngIf="i< dataList.length-1">{{i+1}}</div>
+                    </td>
+
+                    <td *ngFor="let header of tableHeaders">{{ row[header] }}</td>
+
+                </tr>
+            </tbody>
+        </table>
+    </div> -->
+</div>

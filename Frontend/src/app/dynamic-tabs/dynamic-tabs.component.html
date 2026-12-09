@@ -1,0 +1,62 @@
+<div class="tab-container">
+    <div class="col-sm-12 mb-3">
+
+        <div class="tabs-row">
+            <!-- left scroll control — only when the strip overflows to the left -->
+            <button type="button" class="tab-scroll-btn tab-scroll-left" *ngIf="canScrollLeft"
+                (click)="scrollTabs(-1)" title="Scroll tabs left" aria-label="Scroll tabs left">
+                <span inert>&#8249;</span>
+            </button>
+
+            <ul #tabScroller class="nav nav-tabs" ngbNav #nav1="ngbNav" [(activeId)]="activeTabId"
+                (scroll)="updateScrollButtons()">
+                <li class="nav-item" *ngFor="let tab of tabs; let i = index" [ngbNavItem]="tab.id">
+                    <a class="nav-link" href="javascript:void(0)" ngbNavLink (click)="selectTab(tab)">
+                        <div class="tab-header">
+                            <span class="ellipsis-tooltip" title="{{ tab.title }}">{{ tab.title }}</span>
+                            <button type="button" class="close-btn" [disabled]="tab.is_default"
+                                (mousedown)="$event.stopPropagation()"
+                                (click)="$event.stopPropagation(); closeTab(tab.id)" title="Close Tab">&nbsp;
+                                <span inert *ngIf="!tab.is_default">&times;</span>
+                            </button>
+                        </div>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Kebab — moved OUT of the <ul> so .nav.nav-tabs { overflow-y: hidden }
+                 cannot clip the dropdown. Lives as a sibling of the <ul>, inside
+                 .tabs-row (which has overflow: visible). -->
+            <div class="kebab-wrapper" #kebabWrapper *ngIf="tabs.length > 1">
+                <button type="button" class="kebab-btn" (click)="toggleKebab($event)" title="More options">
+                    &#8942;
+                </button>
+                <ul class="kebab-dropdown" *ngIf="kebabOpen">
+                    <li *ngIf="hasClosableTabs()" (click)="$event.stopPropagation(); closeOthers(activeTabId)">
+                        <span>&#10005;</span> Close Other Tabs
+                    </li>
+                    <li (click)="$event.stopPropagation(); closeAllTabs()">
+                        <span>&#10005;</span> Close All Tabs
+                    </li>
+                </ul>
+            </div>
+
+            <!-- right scroll control — only when there is more strip to the right -->
+            <button type="button" class="tab-scroll-btn tab-scroll-right" *ngIf="canScrollRight"
+                (click)="scrollTabs(1)" title="Scroll tabs right" aria-label="Scroll tabs right">
+                <span inert>&#8250;</span>
+            </button>
+        </div>
+
+        <div class="tab-content">
+            <div *ngFor="let tab of tabs">
+                <div [ngClass]="{'show': tab.id === activeTabId, 'hide': tab.id !== activeTabId}">
+                    <ng-container
+                        *ngComponentOutlet="tab.component; inputs: {tabId: tab.id, state: tab.state, itemId: tab.item_id, title: tab.title, menuId: tab.menuId}">
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

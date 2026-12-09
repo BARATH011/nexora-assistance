@@ -1,0 +1,41 @@
+
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="closeModal()">
+
+    <div class="modal-body item_contents">
+
+    <div class="table-responsive" style="padding:5px;">
+      <table class="table table-bordered" [border]="1" [cellPadding]="2" [cellSpacing]="2">
+        
+          <tr>
+            <th>#</th>
+            <th>Credit Card Name</th>
+            <th>G/L Account</th>
+            <th>Company ID</th>
+            <th>Telephone</th>
+          </tr>
+        
+      
+          <tr *ngFor="let input of inputs; let i = index">
+            <th scope="row">{{i+1}}</th>
+            <td><input style="border: none;" #inputField type="text" [value]="input.cc_name" (input)="onInputChange($event, i, 'cc_name')" (keydown.enter)="addInput(input)"></td>
+            <td><input style="border: none;" #inputField type="text" [value]="input.gl_account" (input)="onInputChange($event, i,'gl_account')" (keydown.enter)="addInput(input)"></td>
+            <td><input style="border: none;" #inputField type="text" [value]="input.company_id" (input)="onInputChange($event, i,'company_id')" (keydown.enter)="addInput(input)"></td>
+            <td><input style="border: none;" #inputField type="text" [value]="input.telephone" (input)="onInputChange($event, i, 'telephone')" (keydown.enter)="addInput(input)"></td>
+           
+            <!-- <td><div class="input-group   mb-3">
+                <input type="text" class="form-control form-control-sm" [(ngModel)] = "list.name">
+                <button class="btn btn-outline-secondary" type="button" (click)="addNew()" ><i class="feather icon-plus"></i></button>
+              </div></td> -->
+          </tr>
+          <tr *ngIf="!(inputs && inputs.length > 0)">
+            <td colspan="6" class="text-center">No data available</td>
+          </tr>
+        
+      </table>
+      <div>
+        
+        
+      </div>
+    </div>
+  </div>
+</app-modal>

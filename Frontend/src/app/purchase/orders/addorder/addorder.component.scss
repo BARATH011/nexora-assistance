@@ -1,0 +1,227 @@
+.container-visual {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0b1220 0%, #1e293b 100%);
+  perspective: 700px;
+
+  .container-interior-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  // Top & bottom steel beams (ISO corner-casting rail look)
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: repeating-linear-gradient(90deg, #475569 0px, #475569 9px, #334155 9px, #334155 12px);
+    z-index: 4;
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.6);
+  }
+
+  &::before {
+    top: 0;
+  }
+
+  &::after {
+    bottom: 0;
+  }
+
+  // Vertical locking bar + handle ears at the center seam
+  .container-door-lock {
+    position: absolute;
+    top: 14%;
+    bottom: 14%;
+    left: 50%;
+    width: 5px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #f1f5f9 0%, #94a3b8 50%, #f1f5f9 100%);
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.6), 1px 0 0 rgba(255, 255, 255, 0.35);
+    border-radius: 2px;
+    z-index: 5;
+    opacity: 1;
+    transition: opacity 0.2s ease 0.1s;
+    pointer-events: none;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      width: 16px;
+      height: 6px;
+      background: #334155;
+      border: 1px solid #64748b;
+      border-radius: 1px;
+      transform: translateX(-50%);
+    }
+
+    &::before {
+      top: 22%;
+    }
+
+    &::after {
+      bottom: 22%;
+    }
+  }
+
+  .container-door {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    z-index: 3;
+    background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0px, rgba(255, 255, 255, 0.07) 1px, transparent 1px, transparent 8px),
+      linear-gradient(180deg, #3b82f6 0%, #2563eb 45%, #1d4ed8 100%);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.5), inset 0 0 2px rgba(255, 255, 255, 0.15);
+    transition: transform 0.5s ease, opacity 0.5s ease;
+    transform-style: preserve-3d;
+
+    // subtle weathering / wear patches
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at 20% 30%, rgba(15, 23, 42, 0.18) 0%, transparent 35%),
+        radial-gradient(circle at 75% 65%, rgba(15, 23, 42, 0.15) 0%, transparent 30%),
+        radial-gradient(circle at 40% 85%, rgba(255, 255, 255, 0.08) 0%, transparent 25%);
+      pointer-events: none;
+    }
+
+    // panel frame + corner rivets
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 2px;
+      box-shadow: 6px 6px 0 -5px rgba(255, 255, 255, 0.35), calc(100% - 6px) 6px 0 -5px rgba(255, 255, 255, 0.35),
+        6px calc(100% - 6px) 0 -5px rgba(255, 255, 255, 0.35), calc(100% - 6px) calc(100% - 6px) 0 -5px rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+  }
+
+  .container-door-left {
+    left: 0;
+    border-right: 2px solid #1e3a8a;
+    transform-origin: left center;
+  }
+
+  .container-door-right {
+    right: 0;
+    border-left: 2px solid #1e3a8a;
+    transform-origin: right center;
+  }
+
+  &.is-open {
+    .container-door-left {
+      transform: rotateY(-112deg);
+      opacity: 0.6;
+    }
+
+    .container-door-right {
+      transform: rotateY(112deg);
+      opacity: 0.6;
+    }
+
+    .container-door-lock {
+      opacity: 0;
+    }
+  }
+}
+
+.container-fab-btn {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35) !important;
+  }
+}
+
+.custom-quill-editor .ql-container {
+  min-height: 200px;
+  /* Set desired height */
+  max-height: 400px;
+  overflow-y: auto;
+  /* Enable scrolling */
+}
+
+.item_contents {
+  .table-responsive {
+    max-height: 550px;
+    overflow-y: auto;
+
+    table {
+      border-collapse: separate !important;
+      border-spacing: 0;
+    }
+  }
+
+  /* When table-responsive is nested inside the new table-vscroll-wrapper,
+       let the outer wrapper own vertical scrolling — this selector is more
+       specific (3 classes vs 2) so it overrides the block above for those
+       tables only. Tables that don't use table-vscroll-wrapper are untouched. */
+  .table-vscroll-wrapper .table-responsive {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+.currency-input-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+
+  .currency-prefix {
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 600;
+    color: #495057;
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+
+  &.has-symbol input {
+    padding-left: 16px;
+  }
+}
+
+.currency-input-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+
+  .currency-prefix {
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 700;
+    color: #1a7a3c;
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+
+  &.has-symbol input {
+    padding-left: 16px;
+  }
+}
+
+.cur-symbol {
+  font-weight: 700;
+  margin-right: 2px;
+}
+
+.cur-symbol.usd {
+  color: #1a7a3c;
+}
+
+.cur-symbol.inr {
+  color: #b8860b;
+}

@@ -1,0 +1,166 @@
+<app-modal [modalHeader]="'View Internal Reconciliation — ' + (model.reconcile_no || '') + (isCancelled ? ' (Cancelled)' : '')" [loading]="loading" [footer]="false">
+  <div class="container py-2">
+
+    <!-- Cancellation Notice Alert Banner -->
+    <div *ngIf="isCancelled" class="alert alert-danger cancelled-alert d-flex align-items-center mb-3 py-2 px-3 rounded shadow-sm">
+      <i class="fas fa-ban fa-2x mr-3 me-3 text-danger"></i>
+      <div class="flex-grow-1">
+        <div class="font-weight-bold text-danger" style="font-size: 0.95rem;">
+          This Internal Reconciliation is Cancelled
+        </div>
+        <div class="small text-muted mb-0">
+          All reconciled amounts have been reversed, and linked document balances have been restored to open status.
+        </div>
+      </div>
+      <div *ngIf="model.updated_at" class="text-right text-end small pl-3 ps-3 border-left border-start">
+        <span class="d-block font-weight-bold text-dark">Cancelled On</span>
+        <span class="text-muted">{{ model.updated_at | dateFormat }}</span>
+      </div>
+    </div>
+
+    <div class="row mb-3">
+      <!-- Left Column: Header Fields (Stacked matching Bank Reconciliation styles) -->
+      <div class="col-sm-6 border-right">
+        <div class="form-group row mb-2">
+          <label class="col-sm-5 font-weight-bold">{{ model.bp_type === 'Account' ? 'Type:' : 'BP Type:' }}</label>
+          <div class="col-sm-7">{{ model.bp_type || 'Customer' }}</div>
+        </div>
+        <div class="form-group row mb-2">
+          <label class="col-sm-5 font-weight-bold">{{ model.bp_type === 'Account' ? 'Account Name:' : 'BP Name:' }}</label>
+          <div class="col-sm-7">{{ model.bp_name }} ({{ model.bp_id }})</div>
+        </div>
+        <div class="form-group row mb-2">
+          <label class="col-sm-5 font-weight-bold">Reconciliation Date:</label>
+          <div class="col-sm-7">{{ model.reconciliation_date | dateFormat }}</div>
+        </div>
+        <div class="form-group row mb-2">
+          <label class="col-sm-5 font-weight-bold">Currency:</label>
+          <div class="col-sm-7">{{ model.reconciliation_currency }}</div>
+        </div>
+        <div class="form-group row mb-2">
+          <label class="col-sm-5 font-weight-bold">Status:</label>
+          <div class="col-sm-7 d-flex align-items-center">
+            <span class="badge status-badge" [ngClass]="isCancelled ? 'bg-danger text-white' : 'bg-success text-white'">
+              <i class="fas mr-1 me-1" [ngClass]="isCancelled ? 'fa-ban' : 'fa-check-circle'"></i>
+              {{ statusLabel }}
+            </span>
+          </div>
+        </div>
+        <div class="form-group row mb-2" *ngIf="model.journal_id">
+          <label class="col-sm-5 font-weight-bold">Journal Entry No:</label>
+          <div class="col-sm-7 d-flex align-items-center">
+            <button type="button" class="btn btn-sm btn-link-warning btn-eye p-0 mr-2"
+                (click)="viewJournal(model.journal_id)">
+                <i class="fas fa-eye"></i>
+            </button>
+            <span>{{ model.journal_no }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Summary Blocks / Cancellation Stamp -->
+      <div class="col-sm-6 d-flex flex-column justify-content-center align-items-center align-items-sm-end text-sm-right text-sm-end pr-sm-4 pe-sm-4 pt-2 pt-sm-0">
+        <div *ngIf="isCancelled" class="cancelled-stamp mb-3">
+          <i class="fas fa-ban mr-1 me-1"></i> CANCELLED
+        </div>
+        <div>
+          <div class="text-uppercase text-secondary font-weight-bold small mb-1">Total Reconciled Amount</div>
+          <div class="font-weight-bold" [ngClass]="isCancelled ? 'text-muted' : 'text-success'" style="font-size: 1.35rem;">
+            <span [class.text-decoration-line-through]="isCancelled">{{ model.total_reconciled | number: '1.3-3' }}</span>
+            <small class="text-muted ml-1 ms-1" style="font-size: 0.85rem;">{{ model.reconciliation_currency }}</small>
+          </div>
+          <small *ngIf="isCancelled" class="text-danger d-block font-italic mt-1">
+            <i class="fas fa-undo-alt mr-1 me-1"></i> Values restored to original documents
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Details/Items & Review Tabs Section -->
+    <div class="col-sm-12 mb-3 px-0">
+      <ul class="nav nav-tabs mt-4" ngbNav #nav1="ngbNav">
+        <!-- Reconcile Grid Tab -->
+        <li class="nav-item" [ngbNavItem]="1">
+          <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Reconcile</a>
+          <ng-template ngbNavContent>
+            <div class="col-sm-12 row item_contents mx-0 px-0">
+              <div class="table-responsive mt-3 border rounded">
+                <table class="table table-bordered table-sm mb-0">
+                  <thead>
+                    <tr>
+                      <th style="width: 50px;">S.No</th>
+                      <th style="width: 80px;">Selected</th>
+                      <th style="width: 80px;">Origin</th>
+                      <th style="width: 120px;">Origin No</th>
+                      <th style="width: 110px;">Posting Date</th>
+                      <th style="width: 120px;" class="text-right">Amount</th>
+                      <th style="width: 120px;" class="text-right">Balance Due</th>
+                      <th style="width: 150px;" class="text-right">
+                        Amount Reconciled
+                        <span *ngIf="isCancelled" class="badge bg-danger text-white ml-1 ms-1" style="font-size: 9px; vertical-align: middle;">Cancelled</span>
+                      </th>
+                      <th>Details / Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of model.items; let i = index">
+                      <td>{{ i + 1 }}</td>
+                      <td class="text-center">
+                        <input type="checkbox" class="border_none" [checked]="item.selected" disabled />
+                      </td>
+                      <td>{{ item.origin }}</td>
+                      <td>{{ item.origin_no }}</td>
+                      <td>{{ item.posting_date | dateFormat }}</td>
+                      <td class="text-right">{{ item.amount | number: '1.3-3' }}</td>
+                      <td class="text-right">{{ item.balance_due | number: '1.3-3' }}</td>
+                      <td class="text-right font-weight-bold" [ngClass]="isCancelled ? 'text-muted' : 'text-success'">
+                        <span [class.text-decoration-line-through]="isCancelled">
+                          {{ (item.selected ? item.amount_to_reconcile : 0) | number: '1.3-3' }}
+                        </span>
+                      </td>
+                      <td>{{ item.details }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </ng-template>
+        </li>
+
+        <!-- Review Notes Tab -->
+        <li class="nav-item" [ngbNavItem]="2">
+          <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Review</a>
+          <ng-template ngbNavContent>
+            <div class="form-group mt-3">
+              <label class="font-weight-bold text-secondary">Review Notes</label>
+              <p class="text-secondary bg-light p-3 rounded border mb-0" style="white-space: pre-wrap; line-height: 1.5; font-size: 0.9rem;">
+                {{ model.review_notes || 'No review notes concerning this reconciliation.' }}
+              </p>
+            </div>
+          </ng-template>
+        </li>
+      </ul>
+
+      <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+    </div>
+
+    <!-- Modal Footer Actions -->
+    <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-3">
+      <div>
+        <span *ngIf="isCancelled" class="text-danger small font-weight-bold d-flex align-items-center">
+          <i class="fas fa-info-circle mr-1 me-1"></i> This reconciliation is cancelled and read-only.
+        </span>
+      </div>
+      <div class="d-flex align-items-center">
+        <button type="button" class="btn btn-sm btn-primary mr-2" (click)="closeModal()">
+          Close
+        </button>
+        <button type="button" class="btn btn-sm btn-danger" *ngIf="!isCancelled" (click)="confirmCancelReconciliation()" [disabled]="cancelling">
+          <i class="fa fa-spinner fa-spin mr-1" *ngIf="cancelling"></i>
+          Cancel
+        </button>
+      </div>
+    </div>
+
+  </div>
+</app-modal>

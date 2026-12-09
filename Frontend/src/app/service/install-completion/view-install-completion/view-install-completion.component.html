@@ -1,0 +1,408 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="viewReport()">
+  <div class="row">
+    <div class="col-xl-12">
+      <div>
+        <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+          <div class="form">
+            <!-- Main Form Fields - Two Column Layout -->
+            <div class="row col-sm-12">
+              <!-- Left Column -->
+              <div class="col-sm-6">
+                <!-- Customer Code -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Customer Code</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.customer?.code || model.customer_code || '-' }}
+                  </div>
+                </div>
+
+                <!-- Customer Name -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Customer Name</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.customer_name || model.customer?.name || '-' }}
+                  </div>
+                </div>
+
+                <!-- Contact Person -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Contact Person</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.contact_person || '-' }}
+                  </div>
+                </div>
+
+                <!-- Contact Number -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Contact Number</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.contact_number || '-' }}
+                  </div>
+                </div>
+
+                <!-- Email ID -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Email ID</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.email_id || '-' }}
+                  </div>
+                </div>
+
+                <!-- Installation Address -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Installation Address</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.installation_address || '-' }}
+                  </div>
+                </div>
+
+                <!-- Branch -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Branch</label>
+                  <div class="col-sm-8 text-left">
+                    {{ getBranchName(model.branch) || '-' }}
+                  </div>
+                </div>
+
+                <!-- Installation Assignment Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Installation Assignment Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.installation_assignment_num || model.install_assign?.assignment_num || '-' }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column -->
+              <div class="col-sm-6">
+                <!-- Completion Num -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Completion Num</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.completion_num || '-' }}
+                  </div>
+                </div>
+
+                <!-- Completion Date -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Completion Date</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.completion_date | dateFormat }}
+                  </div>
+                </div>
+
+                <!-- Installation Start Date -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Installation Start Date</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.installation_start_date | dateFormat }}
+                  </div>
+                </div>
+
+                <!-- Installation End Date -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Installation End Date</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.installation_end_date | dateFormat }}
+                  </div>
+                </div>
+
+                <!-- Status -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Status</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.status || '-' }}
+                  </div>
+                </div>
+
+                <!-- Sales Employee -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Sales Employee</label>
+                  <div class="col-sm-8 text-left">
+                    {{ model.sales_employee?.name || model.sales_employee_name || '-' }}
+                  </div>
+                </div>
+
+                <!-- Pre Installation Status -->
+                <div class="form-group row">
+                  <label class="col-sm-4">Pre Installation Status</label>
+                  <div class="col-sm-8 text-left">
+                    {{ getPreInstallationStatusLabel(model.pre_installation_status) }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabs Section -->
+            <div class="col-sm-12 mb-3 mt-3">
+              <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+                
+                <!-- Items Tab -->
+                <li class="nav-item" [ngbNavItem]="1">
+                  <a class="nav-link" ngbNavLink>Items</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row item_contents">
+                      <div class="table-responsive">
+                        <table class="table table-bordered">
+                          <thead>
+                            <tr>
+                              <th>S.No</th>
+                              <th>Model</th>
+                              <th>Item Code</th>
+                              <th>Description</th>
+                              <th>UOM</th>
+                              <th class="text-right">SO Qty</th>
+                              <th class="text-right">Invoice Qty</th>
+                              <th class="text-right">Installed Qty</th>
+                              <th>Remarks</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr *ngFor="let item of model.items; let i = index" 
+                                (contextmenu)="onRightClick($event, item)">
+                              <th scope="row">{{ i + 1 }}</th>
+                              <td>{{ item.item_no || item.model || '-' }}</td>
+                              <td>{{ item.item_code || '-' }}</td>
+                              <td>{{ item.description || '-' }}</td>
+                              <td>{{ getUOMName(item.uom_code) }}</td>
+                              <td class="text-right">{{ item.so_qty | numberFormat }}</td>
+                              <td class="text-right">{{ item.invoice_qty | numberFormat }}</td>
+                              <td class="text-right">{{ item.installed_qty | numberFormat }}</td>
+                              <td>{{ item.remarks || '-' }}</td>
+                            </tr>
+                            <tr *ngIf="!model.items || model.items.length === 0">
+                              <td colspan="9" class="text-center">No items found</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+
+                <!-- Installation Check List Tab -->
+                <li class="nav-item" [ngbNavItem]="2">
+                  <a class="nav-link" ngbNavLink>Installation Check List - Completion Confirmation</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row mt-3">
+                      <div class="table-responsive">
+                        <table class="table table-bordered">
+                          <thead>
+                            <tr>
+                              <th>Check Item</th>
+                              <th>Status</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td>Equipment Installed as per Layout</td>
+                              <td>{{ getInstallationChecklistValue('equipment_installed_as_per_layout') }}</td>
+                            </tr>
+                            <tr>
+                              <td>Equipment Levelled & Secured</td>
+                              <td>{{ getInstallationChecklistValue('equipment_levelled_secured') }}</td>
+                            </tr>
+                            <tr>
+                              <td>Electrical Connections Completed</td>
+                              <td>{{ getInstallationChecklistValue('electrical_connections_completed') }}</td>
+                            </tr>
+                            <tr>
+                              <td>Calibration / Testing Done</td>
+                              <td>{{ getInstallationChecklistValue('calibration_testing_done') }}</td>
+                            </tr>
+                            <tr>
+                              <td>Trial Run Successful</td>
+                              <td>{{ getInstallationChecklistValue('trial_run_successful') }}</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+
+                <!-- Safety & Quality Check Tab -->
+                <li class="nav-item" [ngbNavItem]="3">
+                  <a class="nav-link" ngbNavLink>Safety & Quality Check</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row mt-3">
+                      <div class="table-responsive">
+                        <table class="table table-bordered">
+                          <thead>
+                            <tr>
+                              <th>Check Item</th>
+                              <th>Status</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td>Safety Guards / Covers Fixed</td>
+                              <td>{{ getSafetyQualityValue('safety_guards_fixed') }}</td>
+                            </tr>
+                            <tr>
+                              <td>No Physical Damage Observed</td>
+                              <td>{{ getSafetyQualityValue('no_physical_damage') }}</td>
+                            </tr>
+                            <tr>
+                              <td>Noise / Vibration within Limit</td>
+                              <td>{{ getSafetyQualityValue('noise_vibration_within_limit') }}</td>
+                            </tr>
+                            <tr>
+                              <td>Area Cleaned After Installation</td>
+                              <td>{{ getSafetyQualityValue('area_cleaned') }}</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+
+                <!-- User Training & Handover Tab -->
+                <li class="nav-item" [ngbNavItem]="4">
+                  <a class="nav-link" ngbNavLink>User Training & Handover</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row mt-3">
+                      <div class="table-responsive">
+                        <table class="table table-bordered">
+                          <thead>
+                            <tr>
+                              <th>Check Item</th>
+                              <th>Status / Value</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td>User Training Provided</td>
+                              <td>{{ getUserTrainingValue('user_training_provided') }}</td>
+                            </tr>
+                            <tr>
+                              <td>Training Duration (Hours)</td>
+                              <td>{{ model.user_training_handover?.training_duration || '0' }}</td>
+                            </tr>
+                            <tr>
+                              <td>User Manual / Documents Handed Over</td>
+                              <td>{{ getUserTrainingValue('user_manual_handed_over') }}</td>
+                            </tr>
+                            <tr>
+                              <td>Warranty Card Explained</td>
+                              <td>{{ getUserTrainingValue('warranty_card_explained') }}</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+
+                <!-- Pending Issues Tab -->
+                <li class="nav-item" [ngbNavItem]="5">
+                  <a class="nav-link" ngbNavLink>Pending Issues (If Any)</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row mt-3">
+                      <div class="form-group row">
+                        <label class="col-sm-3">Issue Exists</label>
+                        <div class="col-sm-9 text-left">
+                          {{ getPendingIssuesValue('issue_exists') }}
+                        </div>
+                      </div>
+                      <div class="form-group row mt-3">
+                        <label class="col-sm-3">Issue Details</label>
+                        <div class="col-sm-9 text-left">
+                          {{ model.pending_issues?.issue_details || '-' }}
+                        </div>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+
+                <!-- Installation Details Tab -->
+                <li class="nav-item" [ngbNavItem]="6">
+                  <a class="nav-link" ngbNavLink>Installation Details</a>
+                  <ng-template ngbNavContent>
+                    <div class="col-sm-12 row mt-3">
+                      <div class="form-group row col-sm-6">
+                        <label class="col-sm-4">Engineer Name</label>
+                        <div class="col-sm-8 text-left">
+                          {{ model.installation_details?.engineer_name || '-' }}
+                        </div>
+                      </div>
+                      <div class="form-group row col-sm-6">
+                        <label class="col-sm-4">Customer Confirmation</label>
+                        <div class="col-sm-8 text-left">
+                          {{ getInstallationDetailsValue('customer_confirmation') }}
+                        </div>
+                      </div>
+                      <div class="form-group row col-sm-6 mt-3">
+                        <label class="col-sm-4">Customer Acknowledgement</label>
+                        <div class="col-sm-8 text-left">
+                          {{ getInstallationDetailsValue('customer_acknowledgement') }}
+                        </div>
+                      </div>
+                    </div>
+                  </ng-template>
+                </li>
+
+                <!-- Attachments Tab (if needed) -->
+                <li class="nav-item" [ngbNavItem]="7">
+                  <a class="nav-link" ngbNavLink>Attachments</a>
+                  <ng-template ngbNavContent>
+                    <app-attachments [id]="model.id" [type]="types" [edit]="false"
+                      [attachData]="model.attachments_list"></app-attachments>
+                  </ng-template>
+                </li>
+              </ul>
+              <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+            </div>
+
+            <!-- Footer Information -->
+            <div class="form-group col-sm-12 row mt-4">
+              <div class="form-group row col-sm-6">
+                <div class="form-group row">
+                  <label class="col-sm-6">Created By</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.created_by?.name || model.created_by_name || '-' }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Created Date</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.created_at | dateFormat }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Updated By</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.updated_by?.name || model.updated_by_name || '-' }}
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <label class="col-sm-6">Updated Date</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.updated_at | dateFormat }}
+                  </div>
+                </div>
+              </div>
+              <div class="form-group row col-sm-6">
+                <div class="form-group row">
+                  <label class="col-sm-6">Remarks</label>
+                  <div class="col-sm-6 text-left">
+                    {{ model.remarks || '-' }}
+                  </div>
+                </div>
+              </div>
+              <div class="form-group row" *ngIf="model.status === 'Cancelled' && model.cancel_reason">
+                <label class="col-sm-2" style="color: #dc3545;">Cancellation Reason</label>
+                <div class="col-sm-6 text-left">
+                  <span style="color: #dc3545; font-weight: 600;" title="{{model.cancel_reason}}">{{model.cancel_reason}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</app-modal>
+
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

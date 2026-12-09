@@ -1,0 +1,38 @@
+<app-navigation class="pcoded-navbar" [ngClass]="{
+    'navbar-collapsed': navCollapsed,
+    'mob-open': navCollapsedMob
+  }" [navCollapsed]="navCollapsed" (NavCollapse)="this.navCollapsed = !this.navCollapsed" (NavCollapsedMob)="navMobClick()"></app-navigation>
+
+<app-nav-bar class="navbar pcoded-header navbar-expand-lg navbar-light"
+  [navCollapsed]="navCollapsed"
+  (NavCollapsedMob)="navMobClick()"
+  (NavCollapse)="this.navCollapsed = !this.navCollapsed"></app-nav-bar>
+
+<!-- mobile drawer backdrop — tap anywhere outside the menu to close it -->
+<div class="pc-menu-backdrop" *ngIf="navCollapsedMob" (click)="navCollapsedMob = false"></div>
+
+<div class="pcoded-main-container">
+  <div class="pcoded-wrapper">
+    <div class="pcoded-content">
+      <div class="pcoded-inner-content">
+        <app-breadcrumbs></app-breadcrumbs>
+        <div class="main-body">
+          <div class="page-wrapper">
+            <!-- <app-dynamic-tabs></app-dynamic-tabs> -->
+            <router-outlet></router-outlet>
+
+            <footer class="footer">
+              <p>Copyright © {{ currentYear }} Circle Smart Computer Systems LLC. All Rights Reserved.</p>
+            </footer>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-configuration></app-configuration>
+
+<!-- Nexora Chatbot - Global Floating Widget (visible for all logged-in users) -->
+<app-nexora-ai-chatbot *ngIf="isChatbotVisible"></app-nexora-ai-chatbot>

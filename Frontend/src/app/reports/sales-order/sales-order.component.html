@@ -1,0 +1,207 @@
+<div class="row" style="margin-top:50px ;padding:10px;">
+    <div class="col-xl-12">
+
+        <app-card cardTitle="Sales Order" [options]="false" blockClass="p-0"  [buttonConfig]="buttonConfig">
+
+
+
+<div class="quotation-container" #content style="margin-top: 50px;">
+    <header>
+        <h1>Sales Order</h1>
+
+    </header>
+    <div class="header">
+        <table width="100%" class="table-bottom-highlight">
+            <tr>
+                <td width="50%" style="border-bottom: 2px solid lightblue !important;">
+                    <div class="">
+                        <p class="title"><strong>To :</strong>{{reportData.customer?.name}}</p>
+                        <p>{{reportData.customer?.address}}</p>
+                    </div>
+                </td>
+                <td width="50%" style="border-bottom: 2px solid lightblue !important;">
+                    <div class="">
+                        <table class="table-bottom-highlight" width="100%" >
+                            <tbody>
+                            <tr>
+                                <td colspan="3" style="border-bottom: 2px solid lightblue !important;">
+                                    <p><b>Orginal</b> </p> 
+                                </td>
+                                <td><b>Order Confirmation</b></td>
+                            </tr>
+                            <tr>
+                                <td style="border-bottom: 2px solid lightblue !important;">
+                                    <div>Document Number: </div>
+                                    <div><b>{{ reportData.order_no }}</b></div>
+                                </td>
+                                <td style="border-bottom: 2px solid lightblue !important;">
+                                    <div>Document Date: </div>
+                                    <div><b>{{ reportData.order_date | date }}</b></div>
+                                </td>
+                                <td style="border-bottom: 2px solid lightblue !important;">
+                                    <!-- <div>Page: </div>
+                                    <div><b>1/4</b></div> -->
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-bottom: 2px solid lightblue !important;">
+                                    <div>Customer No.: </div>
+                                    <div><b>C00514</b></div>
+                                </td>
+
+                                <td colspan="2" style="border-bottom: 2px solid lightblue !important;">
+                                    <div>VAT Number - Business Partner:</div>
+                                    <div><b>OM11100041620</b></div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" style="border-bottom: 2px solid lightblue !important;">
+                                    <div>Your Reference: </div>
+                                    <div><b>lpo-gcts-240025</b></div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-bottom: 2px solid lightblue !important;">
+                                    <div>Your Contact:</div>
+                                    <div><b>
+                                            ANESH GEORGE <br>
+                                            24494758 <br>
+                                            anesh&#64;sbmintl.com </b>
+                                    </div>
+                                </td>
+                                <td style="border-bottom: 2px solid lightblue !important;"></td>
+                                <td style="border-bottom: 2px solid lightblue !important;">
+                                    <div>Currency:</div>
+                                    <div> <b>OMR</b></div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" style="border-bottom: none !important;">
+                                    <div>Delivery Location:</div>
+                                    <div><b>
+                                        DHL Bahwan Misfah</b>
+                                    </div>
+                                </td>
+                                
+                            </tr>
+                        </tbody>
+                        </table>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div>
+        <div> MR#241274 & 241282/MM#25343/RIG-191</div>
+ 
+        <div> Delivery Date: 12.08.2024</div>
+        <div>  Cancellation Date: 11.09.2024</div>
+    </div>
+    <br>
+    <div style="background-color: rgb(240 244 247);">&nbsp;</div>
+    <section class="item-details">
+
+        <table class="table table-bottom-highlight" width="100%">
+            <thead>
+                <tr>
+                    <th width="20px" style="border-bottom: 2px solid lightblue !important;">#</th>
+                    <th style="border-bottom: 2px solid lightblue !important;">Description</th>
+                    <th style="border-bottom: 2px solid lightblue !important;">Quantity</th>
+                    <th style="border-bottom: 2px solid lightblue !important;">UoM</th>
+                    <th style="border-bottom: 2px solid lightblue !important;">Price</th>
+                    <th style="border-bottom: 2px solid lightblue !important;">Tax%</th>
+                    <th style="border-bottom: 2px solid lightblue !important;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of reportData.items; let i = index" style=" border-bottom: 2px solid rgb(146 200 240);">
+                    <td style="border-bottom: 2px solid lightblue !important;">{{ i + 1 }}</td>
+                    <td style="border-bottom: 2px solid lightblue !important;">{{ item.item_name }}</td>
+                    <td style="border-bottom: 2px solid lightblue !important;">{{ item.quantity }}</td>
+                    <td style="border-bottom: 2px solid lightblue !important;">{{ item.uom_code}}</td>
+                    <td style="border-bottom: 2px solid lightblue !important;">{{ item.unit_price | currency }}</td>
+                    <td style="border-bottom: 2px solid lightblue !important;">{{ item.tax_rate}}</td>
+                    <td style="border-bottom: 2px solid lightblue !important;">{{ item.total | currency }}</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" rowspan="4" style="padding: 25px !important;">
+                        <h4>Tax Details</h4>
+                        <table style="width: 90% !important;">
+                            <thead>
+                                <tr style=" border-bottom: 2px solid rgb(146 200 240);">
+
+                                    <th>Tax %</th>
+                                    <th>Base Amount</th>
+                                    <th>Tax</th>
+                                    <th>Gross</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style=" border-bottom: 2px solid rgb(146 200 240);">
+                                    <td>{{ reportData.items[0]?.tax_rate}}</td>
+                                    <td>{{ reportData.sub_total}}</td>
+                                    <td>{{ reportData.tax}}</td>
+                                    <td>{{ reportData.total}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <h5>Amount in words:{{setAmountInWords(reportData.total)  }}</h5>
+                    </td>
+                    <td class="text-right" style="border-bottom: 2px solid lightblue !important;">Subtotal:</td>
+                    <td style="border-bottom: 2px solid lightblue !important;">{{ reportData.sub_total | currency }}</td>
+                </tr>
+                <tr>
+                    <td class="text-right" style="border-bottom: 2px solid lightblue !important;">Total Before Tax :</td>
+                    <td style="border-bottom: 2px solid lightblue !important;">{{ reportData.sub_total | currency }}</td>
+                </tr>
+                <tr>
+                    <td class="text-right" style="border-bottom: 2px solid lightblue !important;">Total Tax Amount({{reportData.items[0]?.tax_rate }}%):</td>
+                    <td style="border-bottom: 2px solid lightblue !important;">{{ reportData.tax | currency }}</td>
+                </tr>
+                <tr>
+                    <th class="text-right" style="border-bottom: 2px solid lightblue !important;"><strong>Total Amount:</strong></th>
+                    <th style="border-bottom: 2px solid lightblue !important;"><strong>{{ reportData.total | currency }}</strong></th>
+                </tr>
+                <tr >
+                    <td colspan="7" style="border-bottom: 2px solid lightblue !important;">Payment Term: {{reportData.payment_terms?.name}}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </section>
+    <div class="footer" style="margin-top: 50px !important;">
+        <table><tr>
+            <td> <div class="prepared">
+                <p>Prepared By</p>
+                <p>Name: [Prepared Name]</p>
+              </div></td>
+              <td><div class="verified">
+                <p>Verified By</p>
+                <p>Name: [Verified Name]</p>
+              </div></td>
+              <td><div class="approved">
+                <p>Approved By</p>
+                <p>Name: [Approved Name]</p>
+              </div></td>
+              <td><div class="authorized">
+                <p>Authorized By</p>
+                <p>Name: [Authorized Name]</p>
+              </div></td>
+        </tr></table>
+     
+      
+      
+      
+    </div>
+  </div>
+  
+<div class="text-center">
+    <button class="btn btn-primary" (click)="print()">Print</button>
+     <button class="btn btn-primary" (click)="generatePDF()">Download PDF</button> 
+    </div>
+
+</app-card>
+</div>
+</div>

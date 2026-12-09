@@ -1,0 +1,126 @@
+<app-modal [modalHeader]="'Spare Item - ' + (lineItem.item_name)">
+  <div class="single-table-container">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;border: 2px solid black">S.No</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;border: 2px solid black">Type</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;border: 2px solid black">Item No</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;border: 2px solid black">Item Name</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;border: 2px solid black">Qty</th>
+          <th style="background-color: #4a7ebb; color: #fff; text-align:center; border:2px solid black">Warranty</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;border: 2px solid black">Warehouse</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;border: 2px solid black">Cost</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;border: 2px solid black">Total</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;border: 2px solid black"
+            *ngIf="showStatusColumn">Status</th>
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;border: 2px solid black"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of rows; let i = index">
+          <th style="background-color: #4a7ebb; color: #fff;text-align: center;border: 2px solid black" scope="row">{{
+            row.s_no }}</th>
+           <td style="border: 2px solid black;vertical-align: middle;">
+          <select class="form-select form-control-sm"
+        [(ngModel)]="row.type"
+        name="type_{{i}}"
+        (ngModelChange)="onTypeChange(row)">
+  <option [ngValue]="null" disabled>Select Type</option>
+  <option [ngValue]="1">Motor</option>
+  <option [ngValue]="2">Other Parts</option>
+</select>
+          </td>
+
+          <!-- Item No -->
+          <td style="border: 2px solid black;vertical-align: middle;">
+            <div class="input-group input-group-sm" [class.opacity-50]="isRowLocked(row)">
+              <input type="text" class="form-control form-control-sm border_none text-left" placeholder="Item No"
+                [value]="row.item_no" readonly [disabled]="isRowLocked(row)" (click)="openItemPicker(i)">
+              <button type="button" class="btn btn-outline-primary" [disabled]="isRowLocked(row)"
+                (click)="openItemPicker(i)">
+                <i class="feather icon-search"></i>
+              </button>
+            </div>
+          </td>
+
+          <!-- Item Name -->
+          <td style="border: 2px solid black;vertical-align: middle;">
+            <input type="text" class="form-control form-control-sm border_none text-right" [value]="row.item_name"
+              readonly>
+          </td>
+
+          <!-- Qty -->
+          <td style="border: 2px solid black;vertical-align: middle;">
+            <input type="number" min="0" class="form-control form-control-sm border_none text-right"
+              [(ngModel)]="row.qty" name="qty_{{i}}" [disabled]="!spareAllowed || !row.item_no || isRowLocked(row)"
+              (ngModelChange)="recalcRow(row)">
+          </td>
+
+          <td style="border: 2px solid black; vertical-align: middle;" class="text-center">
+  <span *ngIf="row.warranty_type_name"
+        class="badge"
+        [ngClass]="row.warranty_type === '1' ? 'bg-success' : 'bg-warning text-dark'">
+    {{ row.warranty_type_name }}
+  </span>
+</td>
+
+          <!-- Warehouse -->
+          <td style="border: 2px solid black;vertical-align: middle;">
+            <select class="form-select form-control-sm" [(ngModel)]="row.warehouse_id" name="wh_{{i}}"
+              [disabled]="!spareAllowed || !row.item_no || isRowLocked(row)" (ngModelChange)="onWarehouseChange(row)">
+              <option value="" disabled>Select warehouse</option>
+              <option *ngFor="let wh of warehouses" [value]="wh.id">{{ wh.name }}</option>
+            </select>
+          </td>
+
+          <!-- Cost -->
+          <td style="border: 2px solid black;vertical-align: middle;">
+            <input type="number" class="form-control form-control-sm border_none text-right" [value]="row.cost"
+               (ngModelChange)="onCostChange(row)" readonly>
+          </td>
+           <!-- Total -->
+          <td style="border: 2px solid black;vertical-align: middle;">
+            <input type="number" class="form-control form-control-sm border_none text-right" [value]="row.total"
+              readonly>
+          </td>
+
+          <td style="border: 2px solid black;vertical-align: middle;" class="text-center" *ngIf="showStatusColumn">
+            <select class="form-select" [(ngModel)]="row.status" (change)="onStatusChange(row)" name="status_{{i}}"
+              [disabled]="isRowLocked(row)">
+              <option value="" disabled>Select status</option>
+              <option *ngFor="let opt of statusOptions" [value]="opt">{{ opt }}</option>
+            </select>
+          </td>
+
+          <!-- Delete Button -->
+          <td style="border: 2px solid black;vertical-align: middle;" class="text-center">
+            <button type="button" class="btn btn-sm btn-link-danger" (click)="removeRow(i)"
+              [disabled]="rows.length === 1 && !row.item_no || isRowLocked(row)">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <!-- Optional: Add total row if needed -->
+        <tr>
+           <th class="text-end" colspan="4" style="background-color: #4a7ebb; color: #fff;border: 1px solid black;">Total</th>
+           <th class="text-end" style="background-color: #4a7ebb; color: #fff;border: 1px solid black;">{{ totalQty }}</th>
+          <!-- <th  class="text-end" style="background-color: #4a7ebb; color: #fff;border: 1px solid black;">Total</th> -->
+          <th colspan="3" class="text-end" style="background-color: #4a7ebb; color: #fff;border: 1px solid black;">{{ totalCost }}</th>
+          <th [attr.colspan]="showStatusColumn ? 2: 1" class="text-end" style="background-color: #4a7ebb; color: #fff;border: 1px solid black;"></th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="modal-footer">
+    <button *ngIf="canDownload && serviceCallId" type="button" class="btn btn-sm btn-primary" title="Download"
+      (click)="downloadPDF()">
+      <i class="feather icon-download"></i>
+    </button>
+    <button type="button" class="btn btn-sm btn-primary" (click)="save()">Save</button>
+    <button type="button" class="btn btn-sm btn-danger" (click)="cancel()">Cancel</button>
+  </div>
+</app-modal>

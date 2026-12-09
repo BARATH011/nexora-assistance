@@ -1,0 +1,341 @@
+<div class="row">
+  <div class="col-xl-12">
+    <!-- <div class="text-right"><button type='button' class='btn btn-sm btn-primary' (click)="addNew()">Add New</button>
+        </div> -->
+    <app-card [cardTitle]="title" [options]="false" blockClass="p-0">
+
+      <div class="inventory-audit-report">
+        <form class="form-inline">
+          <div class="form-group">
+            <label for="dateFrom">Date From</label>
+            <input type="date" id="dateFrom" class="form-control" [(ngModel)]="model.dateFrom" name="dateFrom"
+              (ngModelChange)="changeItems(model)">
+          </div>
+          <div class="form-group">
+            <label for="dateTo">Date To</label>
+            <input type="date" id="dateTo" class="form-control" [(ngModel)]="model.dateTo" name="dateTo"
+              (ngModelChange)="changeItems(model)">
+          </div>
+          <div class="form-group">
+            <label for="currency">Currency</label>
+            <!-- <input type="text" id="currency" class="form-control" [(ngModel)]="currency" name="currency" value="Omani Rial"> -->
+            <select class="form-select" placeholder="currency" name="currency" [(ngModel)]="model.currency">
+              <option *ngFor="let items of  currency_list" [value]="items.id">{{ items.name }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="items">Items</label>
+            <!-- <input type="text" id="items" class="form-control" [(ngModel)]="items" name="items" value="FG001"> -->
+            <select class="form-select" placeholder="items" name="items" [(ngModel)]="model.item_id"
+              (ngModelChange)="changeItems(model)">
+              <option value="All">All</option>
+              <option *ngFor="let items of  item_list" [value]="items.id">{{ items.name }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="warehouses">Warehouses</label>
+            <!-- <input type="text" id="warehouses" class="form-control" [(ngModel)]="warehouses" name="warehouses" value="All"> -->
+            <select class="form-select" placeholder="warehouses" name="warehouses" [(ngModel)]="model.warehouse_id"
+              (ngModelChange)="changeItems(model)">
+              <option value="All">All</option>
+              <option *ngFor="let items of  warehouse_list" [value]="items.id">{{ items.code }}-{{ items.name }}
+              </option>
+            </select>
+          </div>
+        </form>
+
+        <!-- <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Item No.</th>
+                <th>Description</th>
+                <th>Whse</th>
+                <th>System Date</th>
+                <th>Posting Date</th>
+                <th>Document</th>
+                <th>Quantity</th>
+                <th>Cost</th>
+                <th>Trans. Value</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngFor="let item of auditData; let i = index">
+                <tr>
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ item.itemNo }}</td>
+                  <td>{{ item.description }}</td>
+                  <td>{{ item.whse }}</td>
+                  <td>{{ item.systemDate }}</td>
+                  <td>{{ item.postingDate }}</td>
+                  <td>{{ item.document }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td>{{ item.cost }}</td>
+                  <td>{{ item.transValue }}</td>
+                  <td>
+                    <button (click)="item.expanded = !item.expanded">
+                      {{ item.expanded ? 'Collapse' : 'Expand' }}
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="item.expanded" class="child-row">
+                  <td colspan="11">
+                    <table class="table table-bordered">
+                       
+                        <tr *ngFor="let detail of item.details">
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                          <td>{{ detail.systemDate }}</td>
+                          <td>{{ detail.postingDate }}</td>
+                          <td>{{ detail.document }}</td>
+                          <td>{{ detail.quantity }}</td>
+                          <td>{{ detail.cost }}</td>
+                          <td>{{ detail.transValue }}</td>
+                        </tr>
+                     
+                    </table>
+                  </td>
+                </tr>
+              </ng-container>
+            </tbody>
+          </table> -->
+
+        <!-- <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Item No.</th>
+                <th>Description</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngFor="let item of auditData; let i = index">
+                <tr>
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ item.itemNo }}</td>
+                  <td>{{ item.description }}</td>
+                  <td>
+                    <button (click)="item.expanded = !item.expanded">
+                      {{ item.expanded ? 'Collapse' : 'Expand' }}
+                    </button>
+                  </td>
+                </tr>
+                <ng-container *ngIf="item.expanded">
+                  <tr *ngFor="let warehouse of item.warehouses">
+                    <td colspan="4">
+                      <table class="table table-bordered">
+                        <thead>
+                          <tr>
+                            <th>Warehouse</th>
+                            <th>Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>{{ warehouse.whse }}</td>
+                            <td>
+                              <button (click)="warehouse.expanded = !warehouse.expanded">
+                                {{ warehouse.expanded ? 'Collapse' : 'Expand' }}
+                              </button>
+                            </td>
+                          </tr>
+                          <tr *ngIf="warehouse.expanded">
+                            <td colspan="2">
+                              <table class="table table-bordered">
+                                <thead>
+                                  <tr>
+                                    <th>System Date</th>
+                                    <th>Posting Date</th>
+                                    <th>Document</th>
+                                    <th>Quantity</th>
+                                    <th>Cost</th>
+                                    <th>Trans. Value</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr *ngFor="let detail of warehouse.details">
+                                    <td>{{ detail.systemDate }}</td>
+                                    <td>{{ detail.postingDate }}</td>
+                                    <td>{{ detail.document }}</td>
+                                    <td>{{ detail.quantity }}</td>
+                                    <td>{{ detail.cost }}</td>
+                                    <td>{{ detail.transValue }}</td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </td>
+                  </tr>
+                </ng-container>
+              </ng-container>
+            </tbody>
+          </table> -->
+
+        <!-- <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Item No.</th>
+                <th>Description</th>
+                <th>Warehouse</th>
+                <th>System Date</th>
+                <th>Posting Date</th>
+                <th>Document</th>
+                <th>Quantity</th>
+                <th>Cost</th>
+                <th>Trans. Value</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngFor="let item of auditData; let i = index">
+                <tr *ngIf="item.itemNo">
+                  <td>{{ i + 1 }}</td>
+                  <td><b><span class="caret" (click)="toggleChild(item)" [ngClass]="showChildren ?  'caret caret-down' : 'caret' "></span></b> {{ item.itemNo }}</td>
+                  <td>{{ item.description }}</td>
+                  <td ></td> <td ></td> <td ></td> <td ></td>
+                  <td ></td> <td ></td> <td ></td>
+                  <td>
+                    <button class="btn btn-sm btn-primary" (click)="toggleExpand(i, 'item')">Expand</button>
+                  </td>
+                </tr>
+                <tr *ngIf="item.whse && showChildren">
+                  <td></td>
+                  <td colspan="2"></td>
+                  <td><b><span class="caret" (click)="toggleChild1(item)" [ngClass]="item?.showWchild ?  'caret caret-down' : 'caret' "></span></b> {{ item.whse }}</td>
+                  <td ></td> <td ></td> <td ></td>
+                  <td ></td> <td ></td> <td ></td>
+                  <td> <button  class="btn btn-sm btn-primary" (click)="toggleExpand(i, 'whse')">Expand</button></td>
+                </tr>
+                <tr *ngIf="item.systemDate && item.showWchild">
+                  <td></td>
+                  <td colspan="3"></td>
+                  <td>{{ item.systemDate }}</td>
+                  <td>{{ item.postingDate }}</td>
+                  <td>{{ item.document }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td>{{ item.cost }}</td>
+                  <td>{{ item.transValue }}</td>
+                </tr>
+              </ng-container>
+            </tbody>
+          </table> -->
+
+        <div class="table-responsive">
+          <div class="actions1">
+            <button class="btn btn-primary btn-sm" (click)="exportToExcel()">Export to Excel</button>
+            <button class="btn btn-primary btn-sm" (click)="printPreview()">Print Preview</button>
+          </div>
+          <div id="auditTable">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Item No.</th>
+                  <th>Description</th>
+                  <th>Warehouse</th>
+                  <th>System Date</th>
+                  <th>Posting Date</th>
+                  <th>Document</th>
+                  <th>Quantity</th>
+                  <th>Cost</th>
+                  <th>Trans. Value</th>
+                  <th>Cumulative Qty</th>
+                  <th>Cumulative Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let item of auditData; let i = index">
+                  <tr *ngIf="item.item_no">
+                    <td>{{ i + 1 }}</td>
+                    <td>
+                      <b><span class="caret" (click)="toggleExpand(item)"
+                          [ngClass]="item.showChildren ?  'caret caret-down' : 'caret' "></span></b>
+                      {{ item.item_no }}
+                      <button *ngIf="item.item_no" type="button" class="btn btn-sm btn-link-warning btn-eye"
+                        (click)="viewItemsDetails(item)"><i class="fas fa-eye text-right"></i></button>
+                    </td>
+                    <td>{{ item.name }}</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <ng-container *ngIf="item.showChildren">
+                    <ng-container *ngFor="let whse of item.warehouses">
+                      <tr>
+                        <td></td>
+                        <td colspan="2"></td>
+                        <td>
+                          <b><span class="caret" (click)="toggleWchild(whse)"
+                              [ngClass]="whse.showWchild ?  'caret caret-down' : 'caret' "></span></b>
+                          {{ whse.code }}- {{ whse.name }}
+                          <button type="button" class="btn btn-sm btn-link-warning btn-eye"
+                            (click)="viewWareHouse(whse)"><i class="fas fa-eye text-right"></i></button>
+                        </td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>
+                          <!-- <button (click)="toggleWchild(whse)">Expand</button> -->
+                        </td>
+                      </tr>
+                      <ng-container *ngIf="whse.showWchild">
+                        <ng-container *ngFor="let detail of whse.details">
+                          <tr>
+                            <td></td>
+                            <td colspan="3"></td>
+                            <td>{{ detail.document_date | date }}</td>
+                            <td>{{ detail.posting_date | date}}</td>
+                            <td>
+                              {{ detail.document }}
+                              <button type="button" class="btn btn-sm btn-link-warning btn-eye"
+                                (click)="viewDocument(detail.document_id, detail.document_type)"><i
+                                  class="fas fa-eye text-right"></i></button>
+                            </td>
+                            <td>
+                              <!-- <span *ngIf="detail.out_qty !=''">-</span> -->
+                              {{ detail.quantity }}
+                            </td>
+
+                            <td>{{ detail.stock_price }}</td>
+                            <td>{{ detail.total_cost }}</td>
+                            <td>{{ detail.stock_available }}</td>
+                            <td>{{ detail.item_cost }}</td>
+                          </tr>
+                        </ng-container>
+                      </ng-container>
+                    </ng-container>
+                  </ng-container>
+                </ng-container>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+
+        <div class="actions1 text-right">
+          <button class="btn btn-sm btn-primary" (click)="expandAll()">Expand</button>
+          <button class="btn btn-sm btn-secondary" (click)="collapseAll()">Collapse</button>
+          <!-- <button class="btn btn-success" (click)="ok()">OK</button> -->
+        </div>
+      </div>
+
+
+    </app-card>
+  </div>
+</div>

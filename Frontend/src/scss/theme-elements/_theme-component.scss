@@ -1,0 +1,631 @@
+// =============================================================================
+//  CENTRAL THEME — SHARED COMPONENT SKIN (application-wide)
+// -----------------------------------------------------------------------------
+//  One partial that gives every reused UI primitive a consistent look driven
+//  by the CSS custom properties in `_theme-root.scss`. No module gets its own
+//  styling system; no component templates / TypeScript / logic are changed.
+//
+//  Scope: only VISUAL consistency — border-radius, colour, border, shadow,
+//  hover / focus, typography colour. The app's deliberately compact form
+//  density (font-size / padding set elsewhere) is left intact.
+//
+//  Loaded LAST in `styles.scss` so it settles ties against the legacy inline
+//  overrides. `!important` is used only where a legacy `!important` rule or a
+//  component's own scoped rule must be overridden.
+//
+//  Covered: forms · inputs · selects · dropdowns · buttons · tables ·
+//  pagination · cards · modals · dialogs (SweetAlert2) · tabs · breadcrumbs ·
+//  alerts · toasts · badges · status indicators · date pickers · search
+//  fields · toolbars · empty states · loading states.
+// =============================================================================
+
+// ===========================================================================
+//  1 · FORMS · INPUTS · SELECTS · TEXTAREAS
+// ===========================================================================
+.form-control,
+.form-select,
+.custom-select,
+textarea.form-control,
+select.form-control {
+  border-radius: var(--input-radius);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+  background-color: var(--surface-color);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &::placeholder { color: var(--text-secondary); opacity: 1; }
+
+  &:focus {
+    border-color: rgba(var(--primary-rgb), 0.55);
+    box-shadow: var(--focus-ring);
+    background-color: var(--surface-color);
+  }
+
+  &:disabled,
+  &[readonly] {
+    background-color: var(--page-background) !important;
+    color: var(--text-secondary);
+    border-color: var(--border-color);
+  }
+}
+.readonly-select { background-color: var(--page-background) !important; }
+
+// labels
+.form-group label,
+.form-label,
+.col-form-label {
+  color: var(--text-primary);
+}
+.form-group { margin-bottom: 0.5rem; }
+
+// input groups
+.input-group {
+  border-radius: var(--input-radius);
+  .input-group-text {
+    background: var(--page-background);
+    border-color: var(--border-color);
+    color: var(--text-secondary);
+    border-radius: var(--input-radius);
+  }
+  > :first-child { border-top-left-radius: var(--input-radius); border-bottom-left-radius: var(--input-radius); }
+  > :last-child  { border-top-right-radius: var(--input-radius); border-bottom-right-radius: var(--input-radius); }
+}
+
+// checkbox / radio / switch
+.form-check-input {
+  border-color: var(--border-color);
+  &:checked { background-color: var(--primary-color); border-color: var(--primary-color); }
+  &:focus { border-color: rgba(var(--primary-rgb), 0.55); box-shadow: var(--focus-ring); }
+}
+
+// required-field marker
+.required:after { color: var(--danger-color); }
+
+// invalid state
+.form-control.is-invalid,
+.form-select.is-invalid,
+.ng-invalid.ng-touched.form-control {
+  border-color: var(--danger-color);
+  &:focus { box-shadow: 0 0 0 0.2rem rgba(211, 47, 47, 0.15); }
+}
+.invalid-feedback, .text-danger { color: var(--danger-color); }
+
+// ===========================================================================
+//  2 · NG-SELECT
+// ===========================================================================
+.ng-select {
+  .ng-select-container {
+    border-radius: var(--input-radius) !important;
+    border-color: var(--border-color) !important;
+    background: var(--surface-color) !important;
+    color: var(--text-primary);
+  }
+  &.ng-select-focused > .ng-select-container {
+    border-color: rgba(var(--primary-rgb), 0.55) !important;
+    box-shadow: var(--focus-ring) !important;
+  }
+  .ng-dropdown-panel {
+    border-radius: var(--input-radius);
+    border-color: var(--border-color);
+    box-shadow: var(--card-shadow);
+    background: var(--surface-color);
+  }
+  .ng-option {
+    color: var(--text-primary);
+    &.ng-option-selected,
+    &.ng-option-marked { background-color: var(--primary-soft) !important; color: var(--primary-color) !important; }
+  }
+  .ng-value { background: var(--primary-soft) !important; color: var(--primary-color) !important; border-radius: 4px; }
+}
+
+// ===========================================================================
+//  3 · DROPDOWNS (ng-bootstrap / Bootstrap)
+// ===========================================================================
+.dropdown-menu {
+  border: 1px solid var(--border-color);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  background: var(--surface-color);
+  color: var(--text-primary);
+  padding: 6px;
+
+  &.show:before { display: none; }   // drop the legacy "pct" arrow glyph
+
+  .dropdown-item {
+    border-radius: calc(var(--input-radius) - 2px);
+    color: var(--text-primary);
+    padding: 8px 12px;
+    &:hover, &:focus { background: var(--primary-soft); color: var(--primary-color); }
+    &.active, &:active { background: var(--primary-color); color: var(--text-on-primary); }
+    &.disabled { color: var(--text-secondary); }
+    i { color: inherit; }
+  }
+  .dropdown-divider { border-color: var(--border-color); }
+  > li > a { color: var(--text-primary); border-radius: calc(var(--input-radius) - 2px); &:hover { background: var(--primary-soft); color: var(--primary-color); } }
+}
+
+// ===========================================================================
+//  4 · BUTTONS
+// ===========================================================================
+.btn {
+  --bs-btn-border-radius: var(--input-radius);
+  border-radius: var(--input-radius);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  &:focus-visible { box-shadow: 0 0 0 0.2rem rgba(var(--primary-rgb), 0.3); }
+}
+.btn.btn-sm { border-radius: calc(var(--input-radius) - 2px); }
+.btn.btn-lg { border-radius: calc(var(--input-radius) + 2px); }
+
+// The Datta `button-variant` mixin compiles a static `background-color` onto
+// each `.btn-*`, so the palette tokens are re-applied directly here (this file
+// loads last). `!important` beats those equal-specificity static rules and the
+// higher-specificity `:active` variants.
+.btn-primary, a.btn-primary,
+.btn-info, a.btn-info {
+  --bs-btn-bg: var(--primary-color); --bs-btn-border-color: var(--primary-color);
+  background-color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  color: var(--text-on-primary) !important;
+
+  &:hover, &:focus,
+  &:not(:disabled):not(.disabled):active,
+  &:not(:disabled):not(.disabled).active,
+  .show > &.dropdown-toggle {
+    background-color: var(--primary-dark) !important;
+    border-color: var(--primary-dark) !important;
+    color: var(--text-on-primary) !important;
+  }
+  &:disabled, &.disabled { background-color: var(--primary-color) !important; border-color: var(--primary-color) !important; }
+}
+
+.btn-outline-primary {
+  color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  background-color: transparent !important;
+
+  &:hover, &:focus,
+  &:not(:disabled):not(.disabled):active,
+  &:not(:disabled):not(.disabled).active {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--text-on-primary) !important;
+  }
+}
+
+.btn-success, a.btn-success {
+  background-color: var(--success-color) !important; border-color: var(--success-color) !important; color: var(--text-on-primary) !important;
+  &:hover, &:focus { background-color: var(--success-dark) !important; border-color: var(--success-dark) !important; }
+}
+.btn-danger, a.btn-danger {
+  background-color: var(--danger-color) !important; border-color: var(--danger-color) !important; color: var(--text-on-primary) !important;
+  &:hover, &:focus { background-color: var(--danger-dark) !important; border-color: var(--danger-dark) !important; }
+}
+.btn-warning, a.btn-warning {
+  background-color: var(--warning-color) !important; border-color: var(--warning-color) !important; color: var(--text-primary) !important;
+}
+.btn-secondary { --bs-btn-bg: var(--text-secondary); --bs-btn-border-color: var(--text-secondary); }
+.btn-light {
+  background-color: var(--page-background) !important; border-color: var(--border-color) !important; color: var(--text-primary) !important;
+}
+.btn-link { color: var(--primary-color) !important; &:hover { color: var(--primary-dark) !important; } }
+
+// Datta theme button + icon buttons (card toolbar)
+.btn-theme, a.btn-theme { background: var(--sidebar-active-background); border: none; border-radius: var(--input-radius); }
+.btn-link-primary,   .avtar.btn-link-primary   { color: var(--primary-color); }
+.btn-link-secondary, .avtar.btn-link-secondary { color: var(--text-secondary); }
+.btn-link-success,   .avtar.btn-link-success   { color: var(--success-color); }
+.btn-link-warning,   .avtar.btn-link-warning   { color: var(--accent-color); }
+.btn-link-info,      .avtar.btn-link-info      { color: var(--primary-color); }
+.avtar {
+  border-radius: 8px;
+  transition: background-color 0.15s ease;
+  &:hover { background: var(--primary-soft); }
+}
+
+// ===========================================================================
+//  5 · TABLES
+// ===========================================================================
+.table {
+  --bs-table-color: var(--text-primary);
+  --bs-table-border-color: var(--border-color);
+  color: var(--text-primary);
+
+  > :not(caption) > * > * { border-bottom-color: var(--border-color); }
+
+  thead th,
+  > thead > tr > th {
+    background-color: var(--table-header-background);
+    color: var(--table-header-text-color);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    border-color: var(--table-header-background);
+    vertical-align: middle;
+  }
+
+  tbody tr { transition: background-color 0.12s ease; }
+  &.table-hover tbody tr:hover > * { background-color: var(--primary-soft); }
+  &.table-striped > tbody > tr:nth-of-type(odd) > * { background-color: rgba(0, 0, 0, 0.02); }
+
+  td, th { vertical-align: middle; }
+}
+
+// wrappers used across the app
+.table-responsive, .table-container, .single-table-container { border-radius: var(--card-radius); }
+.single-table-container th { background: var(--table-header-background); color: var(--table-header-text-color); }
+
+// DataTables.net
+table.dataTable {
+  thead th, thead td { border-bottom-color: var(--border-color); color: var(--table-header-text-color); background: var(--table-header-background); }
+  tbody tr:hover { background-color: var(--primary-soft) !important; }
+}
+.dataTables_wrapper {
+  .dataTables_filter input,
+  .dataTables_length select {
+    border: 1px solid var(--border-color);
+    border-radius: var(--input-radius);
+    color: var(--text-primary);
+  }
+  .dataTables_info, .dataTables_length, .dataTables_filter { color: var(--text-secondary); }
+}
+
+// shared app tables (app-data-table / app-dynamic-datatable) header + empty row
+app-data-table .table thead th,
+app-dynamic-datatable .table thead th { background: var(--table-header-background); color: var(--table-header-text-color); }
+
+// ===========================================================================
+//  6 · PAGINATION
+// ===========================================================================
+.pagination {
+  --bs-pagination-color: var(--text-primary);
+  --bs-pagination-border-color: var(--border-color);
+  --bs-pagination-hover-color: var(--primary-color);
+  --bs-pagination-hover-bg: var(--primary-soft);
+  --bs-pagination-hover-border-color: var(--border-color);
+  --bs-pagination-focus-color: var(--primary-color);
+  --bs-pagination-focus-bg: var(--primary-soft);
+  --bs-pagination-active-bg: var(--primary-color);
+  --bs-pagination-active-border-color: var(--primary-color);
+  --bs-pagination-border-radius: var(--input-radius);
+  gap: 4px;
+}
+.page-link { border-radius: var(--input-radius) !important; color: var(--primary-color); }
+.page-item.active .page-link { background-color: var(--primary-color); border-color: var(--primary-color); color: var(--text-on-primary); }
+.page-item.disabled .page-link { color: var(--text-secondary); }
+
+// custom paginations inside the shared table components
+.dynamic-datatable .pagination,
+app-data-table .pagination,
+app-dynamic-datatable .pagination,
+.table-container .pagination {
+  button, .btn {
+    border-radius: var(--input-radius);
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    color: var(--primary-color);
+    &:hover:not(:disabled) { background: var(--primary-soft); border-color: var(--primary-color); }
+    &:disabled { color: var(--text-secondary); opacity: 0.6; }
+    &.btn-primary { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-on-primary); }
+  }
+  span { color: var(--text-secondary); }
+}
+
+// ===========================================================================
+//  7 · CARDS  (single definition for the whole app; dashboard adds its own
+//             header-size refinements in _theme-dashboard.scss)
+// ===========================================================================
+.card {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  margin-top: 0;
+  margin-bottom: 24px;
+  transition: box-shadow 0.15s ease;
+
+  .card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--border-color);
+    padding: 16px 20px;
+    h5 {
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 600;
+      &:after { background-color: var(--primary-color); }
+    }
+  }
+  .card-body,
+  .card-block { padding: 20px; }
+  .card-footer {
+    background: transparent;
+    border-top: 1px solid var(--border-color);
+    padding: 16px 20px;
+  }
+}
+.card-red    { background: var(--danger-soft) !important; color: var(--danger-color) !important; }
+.card-blue   { background: var(--primary-soft) !important; color: var(--primary-dark) !important; }
+.card-yellow { background: var(--warning-soft) !important; color: var(--warning-dark) !important; }
+
+// ===========================================================================
+//  8 · MODALS · DIALOGS
+// ===========================================================================
+.modal-content {
+  border: 1px solid var(--border-color);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow-lg);
+  background: var(--surface-color);
+  color: var(--text-primary);
+}
+.modal-header {
+  border-bottom: 1px solid var(--border-color);
+  .modal-title { color: var(--text-primary); font-weight: 600; }
+  .btn-close { transition: opacity 0.15s ease; }
+}
+.modal-footer { border-top: 1px solid var(--border-color); }
+.modal-backdrop.show { opacity: 0.4; }
+
+// custom <app-modal> header — filled with the theme primary colour
+app-modal .modal-header,
+.modal-border > .modal-header {
+  background-color: var(--primary-color) !important;
+  color: var(--text-on-primary, #fff) !important;
+  border-bottom: 3px solid var(--primary-dark) !important;
+
+  .modal-title,
+  .modal-title span,
+  h1, h2, h3, h4, h5, h6 { color: var(--text-on-primary, #fff) !important; }
+}
+
+// ---- SweetAlert2 ----
+.swal2-popup {
+  border-radius: var(--card-radius) !important;
+  background: var(--surface-color) !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--shadow-lg) !important;
+  font-family: var(--font-family-base) !important;
+}
+.swal2-title { color: var(--text-primary) !important; font-weight: 700 !important; }
+.swal2-html-container { color: var(--text-secondary) !important; }
+.swal2-actions { gap: 8px; }
+.swal2-styled {
+  border-radius: var(--input-radius) !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+  &:focus { box-shadow: 0 0 0 0.2rem rgba(var(--primary-rgb), 0.3) !important; }
+}
+.swal2-styled.swal2-confirm { background-color: var(--primary-color) !important; }
+.swal2-styled.swal2-cancel  { background-color: var(--text-secondary) !important; }
+.swal2-styled.swal2-deny    { background-color: var(--danger-color) !important; }
+.swal2-input, .swal2-textarea, .swal2-select {
+  border-radius: var(--input-radius) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+  &:focus { border-color: rgba(var(--primary-rgb), 0.55) !important; box-shadow: var(--focus-ring) !important; }
+}
+.swal2-icon.swal2-success { border-color: var(--success-color); color: var(--success-color); }
+.swal2-icon.swal2-warning { border-color: var(--accent-color); color: var(--accent-color); }
+.swal2-icon.swal2-error   { border-color: var(--danger-color); color: var(--danger-color); }
+.swal2-icon.swal2-info,
+.swal2-icon.swal2-question { border-color: var(--primary-color); color: var(--primary-color); }
+
+// ===========================================================================
+//  9 · TABS
+// ===========================================================================
+.nav-tabs {
+  border-bottom: 1px solid var(--border-color);
+  gap: 2px;
+
+  .nav-link,
+  .nav-item .nav-link {
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 8px 8px 0 0;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 13px;
+    padding: 8px 14px;
+    background: transparent;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+
+    &:hover { color: var(--primary-color); border-bottom-color: rgba(var(--primary-rgb), 0.3); background: transparent; }
+    &.active {
+      color: var(--primary-color);
+      background: transparent;
+      border-color: transparent transparent var(--primary-color);
+    }
+    &.disabled { color: var(--text-secondary); opacity: 0.55; }
+  }
+}
+.nav-pills .nav-link {
+  border-radius: var(--input-radius);
+  color: var(--text-secondary);
+  &.active, &.show { background-color: var(--primary-color); color: var(--text-on-primary); }
+  &:hover:not(.active) { background: var(--primary-soft); color: var(--primary-color); }
+}
+.tab-content { padding-top: 14px; }
+
+// ===========================================================================
+//  10 · BREADCRUMBS  (content area — the shell header crumb is handled separately)
+// ===========================================================================
+.breadcrumb {
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  font-size: 12.5px;
+  margin-bottom: 0;
+}
+.breadcrumb-item {
+  a { color: var(--text-secondary); text-decoration: none; &:hover { color: var(--primary-color); } }
+  + .breadcrumb-item { color: var(--text-secondary); &::before { color: var(--text-secondary); } }
+  &.active { color: var(--text-primary); font-weight: 600; }
+}
+.page-header-title h5 { color: var(--text-primary); font-weight: 700; }
+
+// ===========================================================================
+//  11 · ALERTS  (Bootstrap .alert)  — soft tint + accent bar
+// ===========================================================================
+.alert {
+  border-radius: var(--card-radius);
+  border: 1px solid transparent;
+  border-left-width: 4px;
+  padding: 12px 16px;
+  font-size: 13.5px;
+}
+.alert-primary { background: rgba(var(--primary-rgb), 0.08); border-color: var(--primary-color); color: var(--primary-dark); }
+.alert-success { background: var(--success-soft);       border-color: var(--success-color); color: var(--success-dark); }
+.alert-danger  { background: var(--danger-soft);        border-color: var(--danger-color);  color: var(--danger-dark); }
+.alert-warning { background: var(--warning-soft);       border-color: var(--warning-color); color: var(--warning-dark); }
+.alert-info    { background: rgba(var(--primary-rgb), 0.08); border-color: var(--primary-color); color: var(--primary-dark); }
+.alert-secondary { background: var(--page-background); border-color: var(--border-color); color: var(--text-secondary); }
+
+// ===========================================================================
+//  12 · TOASTS (ngx-toastr)
+// ===========================================================================
+.toast-container .ngx-toastr {
+  border-radius: var(--card-radius) !important;
+  box-shadow: var(--shadow-md) !important;
+  font-family: var(--font-family-base);
+}
+.toast-success { background-color: var(--success-color) !important; }
+.toast-error   { background-color: var(--danger-color) !important; }
+.toast-warning { background-color: var(--accent-color) !important; }
+.toast-info    { background-color: var(--primary-color) !important; }
+
+// ===========================================================================
+//  13 · BADGES · STATUS INDICATORS
+// ===========================================================================
+.badge {
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  padding: 0.35em 0.7em;
+}
+.badge.bg-primary,   .badge.text-bg-primary   { background-color: var(--primary-color) !important; }
+.badge.bg-success,   .badge.text-bg-success   { background-color: var(--success-color) !important; }
+.badge.bg-danger,    .badge.text-bg-danger    { background-color: var(--danger-color) !important; }
+.badge.bg-warning,   .badge.text-bg-warning   { background-color: var(--warning-color) !important; color: var(--text-primary) !important; }
+.badge.bg-info,      .badge.text-bg-info      { background-color: var(--primary-color) !important; }
+.badge.bg-secondary, .badge.text-bg-secondary { background-color: var(--text-secondary) !important; }
+
+// soft status pills (opt-in) + the existing sc-status-* set
+.badge-soft-primary { background: var(--primary-soft); color: var(--primary-color); }
+.badge-soft-success { background: var(--success-soft); color: var(--success-dark); }
+.badge-soft-danger  { background: var(--danger-soft); color: var(--danger-dark); }
+.badge-soft-warning { background: var(--warning-soft); color: var(--warning-dark); }
+
+.status-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--text-secondary); margin-right: 6px; vertical-align: middle;
+}
+.status-dot-success { background: var(--success-color); }
+.status-dot-danger  { background: var(--danger-color); }
+.status-dot-warning { background: var(--accent-color); }
+.status-dot-primary { background: var(--primary-color); }
+
+// ===========================================================================
+//  14 · DATE PICKERS  (native + ng-bootstrap)
+// ===========================================================================
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="month"] {
+  border-radius: var(--input-radius);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+  &::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.65; &:hover { opacity: 1; } }
+  &:focus { border-color: rgba(var(--primary-rgb), 0.55); box-shadow: var(--focus-ring); }
+}
+ngb-datepicker {
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--card-radius) !important;
+  box-shadow: var(--card-shadow) !important;
+  .ngb-dp-header, .ngb-dp-weekdays { background: var(--page-background) !important; }
+  .ngb-dp-day .btn-light:hover { background: var(--primary-soft) !important; }
+  .ngb-dp-day .bg-primary { background: var(--primary-color) !important; }
+}
+
+// ===========================================================================
+//  15 · SEARCH FIELDS · TOOLBARS · FILTERS
+// ===========================================================================
+app-common-filter {
+  .container { border-radius: var(--card-radius); }
+  .form-group label { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+}
+.search-container input,
+.search-input,
+input.search {
+  border-radius: var(--input-radius);
+  border-color: var(--border-color);
+}
+.search-icon { color: var(--text-secondary); }
+
+// card toolbar (iconButtonConfig)
+.card-header-right .btn.dropdown-toggle,
+.card-header .list-inline-item .btn {
+  color: var(--text-secondary);
+  &:hover { color: var(--primary-color); }
+}
+
+// generic toolbars / action bars
+.toolbar, .action-bar, .filter-bar {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--card-radius);
+}
+
+// ===========================================================================
+//  16 · EMPTY STATES
+// ===========================================================================
+.no-records, .no-data, .empty-state,
+.dataTables_empty {
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 24px 16px;
+  font-size: 13px;
+}
+// "No records found" row inside the shared tables
+app-data-table td[colspan],
+app-dynamic-datatable td[colspan],
+.table tbody tr td.text-center[colspan] {
+  color: var(--text-secondary);
+  padding: 22px 12px;
+}
+
+// ===========================================================================
+//  17 · LOADING STATES
+// ===========================================================================
+body app-loading .loader-content {
+  background: var(--surface-color);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+}
+body app-loading .loader-spinner {
+  border-color: var(--border-color) !important;
+  border-top-color: var(--primary-color) !important;
+}
+body app-loading .loader-text { color: var(--text-secondary); }
+
+// Datta line loader + card loader
+.loader-bg .loader-track .loader-fill:after,
+.loader-bg .loader-track .loader-fill:before { background: var(--primary-color); }
+.card.card-load .card-loader,
+.card .card-loader { background-color: rgba(255, 255, 255, 0.7); i { color: var(--primary-color); } }
+
+// inline spinners
+.fa-spinner, .spinner-border, .spinner-grow { color: var(--primary-color); }
+.spinner-border.text-primary { color: var(--primary-color) !important; }
+
+// ===========================================================================
+//  18 · ACCESSIBILITY — visible focus for keyboard users
+// ===========================================================================
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible,
+.dropdown-item:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid rgba(var(--primary-rgb), 0.55);
+  outline-offset: 2px;
+}

@@ -1,0 +1,44 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+    <div class=" col-sm-12 row item_contents">
+       
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <tr>
+                    <th>#</th>
+                    <th>Freight Name</th>
+                    <th>Remarks</th>
+                    <th>Freight Amount</th>
+                    <th>Freight Gross Amount</th>
+                </tr>
+                <tr *ngFor="let item of freight_charges; let i = index">
+                    <th scope="row">{{ i + 1 }}</th>
+
+                    <td>{{ item.freight_name }}</td>
+
+                    <td>
+                        <input type="text" class="border_none form-control form-control-sm" name="remarks_{{i}}"
+                            [(ngModel)]="item.remarks" (ngModelChange)="onInputChange($event, i, 'remarks')">
+                    </td>
+
+                    <td>
+                        <input type="number" class="border_none form-control form-control-sm" min="0"
+                            name="net_amount_{{i}}" [(ngModel)]="item.net_amount" (blur)="updateTotal()">
+                    </td>
+
+                    <td class="text-right">
+                        {{ item.gross_amount | number: '1.3-3' }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td colspan="2" class="text-right">Total</td>
+                    <th class="text-right">{{ total_tax_amount | number: '1.3-3' }}</th>
+                    <th class="text-right">{{ total_amount | number: '1.3-3' }}</th>
+                    <th class="text-right">{{ total_gross_amount | number: '1.3-3' }}</th>
+                </tr>
+            </table>
+
+        </div>
+
+    </div>
+</app-modal>

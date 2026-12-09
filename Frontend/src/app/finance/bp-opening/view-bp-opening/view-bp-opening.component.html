@@ -1,0 +1,125 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName">
+    <div class="row">
+        <div class="col-xl-12">
+            <ng-container *ngTemplateOutlet="sharedContent"></ng-container>
+        </div>
+    </div>
+</app-modal>
+
+<ng-template #sharedContent>
+    <div class="row">
+        <div class="col-xl-12">
+            <div class="container-fluid">
+                <div class="form">
+                    <div class="view-card">
+                        <div class="view-fields-2col mb-3">
+                            <div class="vf-row">
+                                <div class="vf-label">No.</div>
+                                <div class="vf-value">{{ model.document_no }}</div>
+                            </div>
+                            <div class="vf-row">
+                                <div class="vf-label">Document Date</div>
+                                <div class="vf-value">{{ formatDate(model.document_date) }}</div>
+                            </div>
+                            <div class="vf-row">
+                                <div class="vf-label">Posting Date</div>
+                                <div class="vf-value">{{ formatDate(model.posting_date) }}</div>
+                            </div>
+                            <div class="vf-row">
+                                <div class="vf-label">BP Type</div>
+                                <div class="vf-value">{{ model.bp_type }}</div>
+                            </div>
+                            <div class="vf-row">
+                                <div class="vf-label">Opening Balance Account</div>
+                                <div class="vf-value">{{ model.opening_balance_account_no }} - {{
+                                    model.opening_balance_account_name }}</div>
+                            </div>
+                            <div class="vf-row">
+                                <div class="vf-label">Ref 1.</div>
+                                <div class="vf-value">{{ model.ref_no1 || '-' }}</div>
+                            </div>
+                            <div class="vf-row">
+                                <div class="vf-label">Ref 2.</div>
+                                <div class="vf-value">{{ model.ref_no2 || '-' }}</div>
+                            </div>
+                            <div class="vf-row" *ngIf="model.journal_no">
+                                <div class="vf-label">Journal No.</div>
+                                <div class="vf-value d-flex align-items-center gap-2">
+                                    <button type="button" class="btn btn-sm btn-link-warning btn-eye p-0"
+                                        (click)="viewJournal(model.journal_id)">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    {{ model.journal_no }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Items Table -->
+                        <div class="item_contents">
+                            <div class="entries table-responsive">
+                                <table class="table table-bordered">
+
+                                    <tr>
+                                        <th>#</th>
+                                        <th>BP Code</th>
+                                        <th>BP Name</th>
+                                        <th>Opening Balance</th>
+                                        <th>Accounts Receivable</th>
+                                        <th>Down Payment Clearing A/C</th>
+                                        <th>Sales Employee</th>
+                                        <th>Branch</th>
+                                        <th>Invoice No</th>
+                                        <th>Invoice Date</th>
+                                        <th>Due Date</th>
+                                        <th>Supplier Ref</th>
+                                        <th>Remarks</th>
+                                    </tr>
+                                    <tr *ngFor="let item of model.items; let i = index">
+                                        <th scope="row">{{ i + 1 }}</th>
+                                        <td>{{ item.bp_code }}</td>
+                                        <td>{{ item.bp_name }}</td>
+                                        <!-- <td class="text-end">{{ item.opening_balance | number:'1.2-2' }}</td> -->
+                                        <td class="text-end">{{ (item.original_opening_balance !== null && item.original_opening_balance !== undefined ?
+                                            item.original_opening_balance : item.opening_balance) | number:'1.2-2' }}</td>
+                                        <td>{{ item.accounts_receivable_no || '-' }}</td>
+                                        <td>{{ item.accounts_downpayment_no || '-' }}</td>
+                                        <td>{{ getSalesEmployeeName(item.sales_emp_id) || '-' }}</td>
+                                        <td>{{ getBranchName(item.branch_id) || '-' }}</td>
+                                        <td>{{ item.invoice_no || '-' }}</td>
+                                        <td>{{ formatDate(item.invoice_date) }}</td>
+                                        <td>{{ formatDate(item.due_date) }}</td>
+                                        <td>{{ item.supplier_ref || '-' }}</td>
+                                        <td>{{ item.remarks || '-' }}</td>
+                                    </tr>
+                                    <tr *ngIf="model.items?.length === 0">
+                                        <td colspan="13" class="text-center text-muted py-3">
+                                            No items found
+                                        </td>
+                                    </tr>
+
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="view-fields-2col mt-3">
+                            <div class="vf-row">
+                                <div class="vf-label">Remarks</div>
+                                <div class="vf-value">{{ model.remarks || '-' }}</div>
+                            </div>
+                            <div class="vf-row" *ngIf="model.journal_id">
+                                <div class="vf-label">Journal Entry No.</div>
+                                <div class="vf-value d-flex align-items-center gap-2">
+                                    <button type="button" class="btn btn-sm btn-link-warning btn-eye p-0"
+                                        (click)="viewJournal(model.journal_id)">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    {{ model.journal_no }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>

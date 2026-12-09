@@ -1,0 +1,129 @@
+// =============================================================================
+//  CENTRAL THEME — runtime CSS custom properties
+// -----------------------------------------------------------------------------
+//  Emitted ONCE from `styles.scss`. Every colour / radius / shadow used across
+//  the shell and shared components resolves to one of these variables, so the
+//  whole application can be re-skinned from here (and `_theme.scss`).
+//
+//  Legacy Datta tokens (--menu-*, --header-*, --table-header-*) are kept and
+//  re-pointed at the new theme, so the existing layout SCSS needs no changes.
+// =============================================================================
+@import "theme";
+
+:root {
+  // ---- Brand -------------------------------------------------------------
+  --primary-color:              #{$t-primary};
+  --primary-dark:               #{$t-primary-dark};
+  --primary-rgb:                25, 118, 210;
+  // secondary == primary unless a combo palette (X + Y) overrides it
+  --secondary-color:            var(--primary-color);
+  --secondary-dark:             var(--primary-dark);
+  --secondary-rgb:              var(--primary-rgb);
+  --accent-color:               #{$t-accent};
+
+  // ---- Status colours (value · rgb triple · dark shade · soft tint) ----
+  --success-color:              #{$t-success};
+  --success-rgb:                46, 125, 50;
+  --success-dark:               #1b5e20;
+  --success-soft:               rgba(var(--success-rgb), 0.12);
+  --warning-color:              #{$t-warning};
+  --warning-rgb:                249, 168, 37;
+  --warning-dark:               #7a5a00;
+  --warning-soft:               rgba(var(--warning-rgb), 0.16);
+  --danger-color:               #{$t-danger};
+  --danger-rgb:                 211, 47, 47;
+  --danger-dark:                #b71c1c;
+  --danger-soft:                rgba(var(--danger-rgb), 0.12);
+  --info-color:                 #{$t-info};
+
+  // ---- Surfaces & text -------------------------------------------------
+  --page-background:            #{$t-page-bg};
+  --surface-color:              #{$t-surface};
+  --border-color:               #{$t-border};
+  --text-primary:               #{$t-text-primary};
+  --text-secondary:             #{$t-text-secondary};
+  --text-on-primary:            #ffffff;
+
+  // Soft brand tints (hover / selected states)
+  --primary-soft:               rgba(var(--primary-rgb), 0.08);
+  --primary-soft-strong:        rgba(var(--primary-rgb), 0.14);
+
+  // ---- Sidebar -------------------------------------------------------
+  --sidebar-background:         #{$t-sidebar-bg};
+  --sidebar-text-color:         #{$t-text-primary};
+  --sidebar-muted-color:        #{$t-text-secondary};
+  --sidebar-hover-background:    var(--primary-soft);
+  --sidebar-active-background:   #{$t-nav-active-gradient};
+  --sidebar-active-color:        #ffffff;
+  --sidebar-border:             #{$t-border};
+
+  // ---- Header -------------------------------------------------------
+  --header-background:          #{$t-header-bg};
+  --header-text-color:          #{$t-text-primary};
+  --header-border:              #{$t-border};
+
+  // ---- Shape ---------------------------------------------------
+  --card-radius:                #{$t-card-radius};   // surfaces: cards, modals, dropdowns, panels
+  --input-radius:               #{$t-input-radius};  // controls: buttons, inputs, nav items, chips
+  --pill-radius:                999px;               // pills: badges, search, status
+
+  // ---- Elevation scale ----------------------------------------
+  --shadow-xs:                  0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-sm:                  0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.10);
+  --shadow-md:                  0 6px 16px rgba(16, 24, 40, 0.10);
+  --shadow-lg:                  0 16px 40px rgba(16, 24, 40, 0.18);
+  --card-shadow:                var(--shadow-sm);    // alias — the default card elevation
+  --focus-ring:                 0 0 0 0.2rem rgba(var(--primary-rgb), 0.15);
+
+  // ---- Layout metrics ------------------------------------------
+  --header-height:              #{$t-header-height};
+  --sidebar-width:              #{$t-sidebar-width};
+  --sidebar-collapsed-width:    #{$t-sidebar-collapsed};
+
+  // ---- Typography --------------------------------------------
+  --font-family-base:           #{$t-font-family};
+  --font-size-base:             #{$t-font-size};
+
+  // ---- Legacy Datta tokens — re-pointed, DO NOT rename ---------------
+  --menu-dark-background:        var(--sidebar-background);
+  --menu-dark-text-color:        var(--sidebar-text-color);
+  --menu-light-background:       var(--sidebar-background);
+  --menu-light-text-color:       var(--sidebar-text-color);
+  --menu-active-color:           var(--sidebar-active-background);
+  --submenu-background:          var(--surface-color);
+  --submenu-text-color:          var(--sidebar-muted-color);
+  --header-dark-background:      var(--header-background);
+  --header-dark-text-color:      var(--header-text-color);
+  --header-light-background:     var(--header-background);
+  --header-light-text-color:     var(--header-text-color);
+  --table-header-background:     var(--primary-color);
+  --table-header-text-color:     #ffffff;
+}
+
+// ---- Optional dark mode — inert until <html data-theme="dark"> --------------
+:root[data-theme="dark"] {
+  --page-background:      #0f172a;
+  --surface-color:        #1e293b;
+  --border-color:         #334155;
+  --text-primary:         #e5e7eb;
+  --text-secondary:       #94a3b8;
+
+  --sidebar-background:   #1e293b;
+  --sidebar-text-color:   #e5e7eb;
+  --sidebar-muted-color:  #94a3b8;
+  --sidebar-border:       #334155;
+
+  --header-background:    #1e293b;
+  --header-text-color:    #e5e7eb;
+  --header-border:        #334155;
+
+  --shadow-xs:            0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm:            0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md:            0 6px 16px rgba(0, 0, 0, 0.45);
+  --shadow-lg:            0 16px 40px rgba(0, 0, 0, 0.55);
+  --primary-soft:         rgba(var(--primary-rgb), 0.2);
+  --primary-soft-strong:  rgba(var(--primary-rgb), 0.28);
+  --success-soft:         rgba(var(--success-rgb), 0.2);
+  --warning-soft:         rgba(var(--warning-rgb), 0.22);
+  --danger-soft:          rgba(var(--danger-rgb), 0.2);
+}

@@ -1,0 +1,145 @@
+<div class="row">
+    <div class="col-xl-12">
+
+        <app-card cardTitle="Job Card" [options]="false" blockClass="p-0" [buttonConfig]="buttonConfig">
+
+
+            <div class="invoice-container" #content style="margin-top: 50px;">
+                <header>
+                    <h2>JOB CARD</h2>
+
+                </header>
+                <div class="header" style="border:0px solid #000;border-radius: 10px!important;">
+
+                    <table width="100%">
+                        <tr>
+                            <td width="50%" style="padding: 10px!important;">
+                                <div class="doc-info1">
+                                    <table width="100%">
+                                        <tr>
+                                            <td><strong>DATE </strong></td>
+                                            <td>:</td>
+                                            <td> {{ reportData.document_date | dateFormat }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>FLEET NO </strong></td>
+                                            <td>:</td>
+                                            <td>{{reportData.vehicles?.item_no }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>KM / HRS </strong></td>
+                                            <td>:</td>
+                                            <td>{{ reportData.current_hrs }}</td>
+                                        </tr>
+
+
+                                    </table>
+
+
+                                </div>
+                            </td>
+                            <td>
+                                <div class="doc-info1">
+                                    <table width="100%">
+                                        <tr>
+                                            <td><strong>Job Card No </strong></td>
+                                            <td>:</td>
+                                            <td> {{ reportData.jobcard_no }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>REG NO </strong></td>
+                                            <td>:</td>
+                                            <td>{{reportData.vehicles?.registration_no }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>CHASSIS NO </strong></td>
+                                            <td>:</td>
+                                            <td>{{ reportData.vehicles?.chassis_no }}</td>
+                                        </tr>
+
+
+                                    </table>
+
+
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                JOB CARRIED OUT
+                            </td>
+
+                        </tr>
+                        <tr>
+                            <td colspan="2">
+
+
+
+                                <table width="100%" class="item-table">
+                                    <thead>
+                                        <tr>
+                                            <!-- <th>SL NO</th> -->
+                                            <th>COMPLAINTS</th>
+                                            <th>WORK DESCRIPTION</th>
+                                            <th>PARTS</th>
+                                            <th>REMARK</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <!-- <td>{{ 1 }}</td> -->
+                                            <td [innerHTML]="getActivityName()"></td>
+                                            <td [innerHTML]="getWorkDescription()"></td>
+                                            <td [innerHTML]="getSparepartsItem()"></td>
+                                            <td [innerHTML]="getActivityRemarks()"></td>
+                                        </tr>
+                                        <tr *ngFor="let i of emptyRows">
+                                            <!-- <td>&nbsp;</td> -->
+                                            <td>&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td  >
+                                <p><strong>SERVICE DONE BY :</strong> {{reportData?.payment_terms?.name}}</p>
+                            </td>
+                            <td  >
+                                <p><strong>DRIVER DETAILS :</strong> {{reportData?.payment_terms?.name}}</p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td  >
+                                <p><strong>MECHANIC NAME :</strong> {{ reportData?.technician?.name }}</p>
+                            </td>
+                            <td  >
+                                <p><strong>NAME :</strong> {{ reportData.driver_name || reportData.vehicles?.driver_name
+                                    }}</p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <p><strong>SIGNATURE :</strong> </p>
+                            </td>
+                            <td>
+                                <p><strong>SIGNATURE :</strong> </p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+
+            </div>
+
+            <div class="text-center">
+                <button class="btn btn-primary" (click)="print()">Print</button>
+                <button class="btn btn-primary" (click)="generatePDF()">Download PDF</button>
+            </div>
+
+        </app-card>
+    </div>
+</div>

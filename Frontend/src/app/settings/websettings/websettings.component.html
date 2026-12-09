@@ -1,0 +1,391 @@
+<div class="row">
+  <div class="col-xl-12">
+    <!-- <div class="text-right"><button type='button' class='btn btn-sm btn-primary' (click)="addNew()">Add New</button>
+        </div> -->
+    <app-card cardTitle="Web Settings" [options]="false" blockClass="p-0" [hidHeader]="true">
+      <div class="container">
+        <div class="form">
+          <!-- <div class="logo"><img src="assets/images/logo6.png" height="77px" width="150px" alt="Logo" /><span> </span></div> -->
+          <h2> </h2>
+          <div class="col-sm-12 mb-3">
+
+
+            <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+              <li class="nav-item" [ngbNavItem]="1">
+                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">General Settings</a>
+                <ng-template ngbNavContent>
+
+                  <div class=" col-sm-12 row item_contents1">
+                    <form name="form" (ngSubmit)="f.form.valid && saveGeneralSetting()" #f="ngForm" novalidate>
+                      <div class="row col-sm-6">
+                        <div class="form-group row col-sm-12"
+                          [ngClass]="{ 'has-error': f.submitted && !app_name.valid }">
+                          <label for="app_name" class="col-sm-4 ">App Name</label>
+                          <div class="col-sm-8 text-left">
+                            <div class="input-container  input-group">
+                              <input type="text" class="form-control form-control-sm" placeholder="App Name"
+                                name="app_name" [(ngModel)]="settingsData.app_name" #app_name="ngModel" required>
+
+                            </div>
+
+
+                            <small *ngIf="f.submitted && !app_name.valid" class="text-danger">App Name is
+                              required</small>
+                          </div>
+                        </div>
+                        <div class="form-group row col-sm-12"
+                          [ngClass]="{ 'has-error': f.submitted && !app_title.valid }">
+                          <label for="app_title" class="col-sm-4 ">App Title</label>
+
+                          <div class="col-sm-8 text-left">
+                            <input type="text" class="form-control form-control-sm" placeholder=" App Title"
+                              name="app_title" [(ngModel)]="settingsData.app_title" #app_title="ngModel" required />
+                            <small *ngIf="f.submitted && !app_title.valid" class="text-danger">App Title is
+                              required</small>
+                          </div>
+                        </div>
+
+
+                        <div class="form-group row col-sm-12"
+                          [ngClass]="{ 'has-error': f.submitted && !currency.valid }">
+                          <label for="currency_id" class="col-sm-4 ">Currency</label>
+
+                          <div class="col-sm-8 text-left">
+                            <select class="form-select" placeholder="currency_id" name="currency"
+                              [(ngModel)]="settingsData.currency" #currency="ngModel">
+                              <option *ngFor="let items of  currency_list" [value]="items.id">{{ items.name }}
+                              </option>
+
+                            </select>
+                            <small *ngIf="f.submitted && !currency.valid" class="text-danger">Currency is
+                              required</small>
+                          </div>
+                        </div>
+                        <div class="form-group row col-sm-12"
+                          [ngClass]="{ 'has-error': f.submitted && !tax_code.valid }">
+                          <label for="tax_code" class="col-sm-4 ">Default Purchase Tax Code</label>
+
+                          <div class="col-sm-8 text-left">
+                            <select class="form-select" placeholder="tax_code" name="tax_code"
+                              [(ngModel)]="settingsData.tax_code" #tax_code="ngModel">
+                              <option *ngFor="let items of input_taxgroup_list" [value]="items.id">{{ items.name }}
+                              </option>
+
+                            </select>
+                            <small *ngIf="f.submitted && !tax_code.valid" class="text-danger">Purchase Tax Code is
+                              required</small>
+                          </div>
+                        </div>
+                        <div class="form-group row col-sm-12"
+                          [ngClass]="{ 'has-error': f.submitted && !sales_tax_code.valid }">
+                          <label for="tax_code" class="col-sm-4 ">Default Sales Tax Code</label>
+
+                          <div class="col-sm-8 text-left">
+                            <select class="form-select" placeholder="tax_code" name="sales_tax_code"
+                              [(ngModel)]="settingsData.sales_tax_code" #sales_tax_code="ngModel">
+                              <option *ngFor="let items of output_taxgroup_list" [value]="items.id">{{ items.name }}
+                              </option>
+
+                            </select>
+                            <small *ngIf="f.submitted && !sales_tax_code.valid" class="text-danger">Sales Tax Code is
+                              required</small>
+                          </div>
+                        </div>
+                        <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted }">
+                          <label for="enable_branch" class="col-sm-4">Enable Branch all screen</label>
+
+                          <div class="col-sm-8 text-left">
+                            <div class="form-check form-check-inline">
+                              <input type="radio" id="enable_branch_yes" name="enable_branch"
+                                class="form-check-input" [(ngModel)]="settingsData.enable_branch" [value]="1" />
+                              <label class="form-check-label" for="enable_branch_yes">Yes</label>
+                            </div>
+
+                            <div class="form-check form-check-inline">
+                              <input type="radio" id="enable_branch_no" name="enable_branch"
+                                class="form-check-input" [(ngModel)]="settingsData.enable_branch" [value]="0" />
+                              <label class="form-check-label" for="enable_branch_no">No</label>
+                            </div>
+                          </div>
+                        </div>
+                         
+                        <div class="form-group row col-sm-12"
+                          [ngClass]="{ 'has-error': f.submitted && !user_view.valid }">
+                          <label for="user_view" class="col-sm-4 ">Default View</label>
+
+                          <div class="col-sm-8 text-left">
+                            <select class="form-select" placeholder="user_view" name="user_view"
+                              [(ngModel)]="settingsData.user_view" #user_view="ngModel">
+                              <option *ngFor="let items of  userview_list" [value]="items.id">{{ items.name }}
+                              </option>
+
+                            </select>
+                            <small *ngIf="f.submitted && !user_view.valid" class="text-danger">Default View is
+                              required</small>
+                          </div>
+                        </div>
+                        <!-- Purchase Account Enabled -->
+<div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted }">
+    <label for="purchase_account_enabled" class="col-sm-4">Purchase Account Enabled</label>
+    <div class="col-sm-8 text-left">
+        <div class="form-check form-check-inline">
+            <input type="radio" id="purchase_account_enabled_yes" name="purchase_account_enabled"
+                class="form-check-input" [(ngModel)]="settingsData.purchase_account_enabled" [value]="1" />
+            <label class="form-check-label" for="purchase_account_enabled_yes">Yes</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input type="radio" id="purchase_account_enabled_no" name="purchase_account_enabled"
+                class="form-check-input" [(ngModel)]="settingsData.purchase_account_enabled" [value]="0" />
+            <label class="form-check-label" for="purchase_account_enabled_no">No</label>
+        </div>
+    </div>
+</div>
+                  
+                        <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted }">
+                          <label for="enable_product_image" class="col-sm-4">Enable Product Image</label>
+
+                          <div class="col-sm-8 text-left">
+                            <div class="form-check form-check-inline">
+                              <input type="radio" id="enable_product_image_yes" name="enable_product_image"
+                                class="form-check-input" [(ngModel)]="settingsData.enable_product_image" [value]="1" />
+                              <label class="form-check-label" for="enable_product_image_yes">Yes</label>
+                            </div>
+
+                            <div class="form-check form-check-inline">
+                              <input type="radio" id="enable_product_image_no" name="enable_product_image"
+                                class="form-check-input" [(ngModel)]="settingsData.enable_product_image" [value]="0" />
+                              <label class="form-check-label" for="enable_product_image_no">No</label>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !logo.valid }">
+                          <label for="logo" class="col-sm-4 ">Logo</label>
+
+                          <div class="col-sm-8 text-left">
+                            <div class="col-sm-6 form-group input-group-sm">
+                              <input type='file' class="form-control" name="logo" [(ngModel)]="settingsData.app_logo"
+                                #logo="ngModel" (change)="onFileSelected($event, 'logo')" #fileInput />
+                              <div class="row error text-danger" *ngIf="errors.length > 0">
+                                <ul>
+                                  <li *ngFor="let err of errors">{{err}}</li>
+                                </ul>
+                              </div>
+
+                            </div>
+                            <div *ngIf="settingsData.app_logo!='' && settingsData.app_logo!=null && !logo_flg">
+                              <img [src]="getFilePath(settingsData.app_logo)" width="150px" alt="App Logo">
+                            </div>
+                            <!-- <small *ngIf="f.submitted && !logo.valid"
+                                                class="text-danger">No is required</small> -->
+                          </div>
+                        </div>
+                        <div class="form-group row">
+                          <div class="col-sm-12 text-center">
+                            <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i
+                                class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                          </div>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                </ng-template>
+              </li>
+              <li class="nav-item" [ngbNavItem]="2">
+                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">PDF Settings</a>
+                <ng-template ngbNavContent>
+
+                  <form name="form" (ngSubmit)="f.form.valid && savePDFSetting()" #f="ngForm" novalidate>
+                    <div class="row col-sm-8 item_contents1">
+                      <div class="form-group row col-sm-12"
+                        [ngClass]="{ 'has-error': f.submitted && !pdf_header_image.valid }">
+                        <label for="pdf_header_image" class="col-sm-4 ">PDF Header Image</label>
+                        <div class="col-sm-8 text-left">
+                          <div class="col-sm-6 form-group input-group-sm">
+                            <input type='file' class="form-control" name="pdf_header_image"
+                              [(ngModel)]="settingsData.pdf_header_image" #pdf_header_image="ngModel"
+                              (change)="onFileSelected($event, 'pdf_header')" #fileInput />
+                            <div class="row error text-danger" *ngIf="errors.length > 0">
+                              <ul>
+                                <li *ngFor="let err of errors">{{err}}</li>
+                              </ul>
+                            </div>
+
+                          </div>
+                          <div
+                            *ngIf="settingsData.pdf_header_image!='' && settingsData.pdf_header_image!=null && !header_flg">
+                            <img [src]="getFilePath(settingsData.pdf_header_image)" width="250px" alt="PDF Header">
+                          </div>
+
+                          <!-- <small *ngIf="f.submitted && !pdf_header_image.valid"
+                                                    class="text-danger">Customer by is required</small> -->
+                        </div>
+                      </div>
+                      <div class="form-group row col-sm-12"
+                        [ngClass]="{ 'has-error': f.submitted && !pdf_footer_image.valid }">
+                        <label for="pdf_footer_image" class="col-sm-4 ">PDF Footer Image</label>
+
+                        <div class="col-sm-8 text-left">
+                          <div class="col-sm-6 form-group input-group-sm">
+                            <input type='file' class="form-control" name="pdf_footer_image"
+                              [(ngModel)]="settingsData.pdf_footer_image" #pdf_footer_image="ngModel"
+                              (change)="onFileSelected($event, 'pdf_footer')" #fileInput />
+                            <div class="row error text-danger" *ngIf="errors.length > 0">
+                              <ul>
+                                <li *ngFor="let err of errors">{{err}}</li>
+                              </ul>
+                            </div>
+
+                          </div>
+                          <div
+                            *ngIf="settingsData.pdf_footer_image!='' && settingsData.pdf_footer_image!=null && !footer_flg">
+                            <img [src]="getFilePath(settingsData.pdf_footer_image)" width="250px" alt="PDF Footer">
+                          </div>
+                          <!-- <small *ngIf="f.submitted && !pdf_footer_image.valid"
+                                                    class="text-danger">No is required</small> -->
+                        </div>
+                      </div>
+
+                      <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted  }">
+                        <label for="terms_condition" class="col-sm-4 ">Terms and Conditions</label>
+
+                        <div class="col-sm-8 text-left">
+                          <!-- <ckeditor  [(ngModel)]="editorData" ></ckeditor> -->
+
+                          <textarea type="text" class="form-control form-control-sm" placeholder=" No"
+                            name="terms_condition" [(ngModel)]="settingsData.terms_condition" #terms_condition="ngModel"
+                            rows="15"></textarea>
+                          <small *ngIf="f.submitted && !terms_condition.valid" class="text-danger">Terms and Conditions
+                            is required</small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row">
+                        <div class="col-sm-12 text-center">
+                          <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i
+                              class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                        </div>
+                      </div>
+                    </div>
+                  </form>
+                </ng-template>
+              </li>
+              <li class="nav-item" [ngbNavItem]="3">
+                <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Menu Settings</a>
+                <ng-template ngbNavContent>
+                  <button class="btn btn-sm btn-primary" (click)="addNew()">Add New</button>
+                  <button class="btn btn-sm btn-primary" (click)="addMenuSortingOrder()">Menu Sorting Order</button>
+                  <app-data-table [buttonConfig]="rowBtnConfig" [headers]="tableHeaders"
+                    [tableData]="menuSettingsData"></app-data-table>
+
+                </ng-template>
+              </li>
+            </ul>
+            <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+          </div>
+        </div>
+      </div>
+      <!-- <form [formGroup]="settingsForm" (ngSubmit)="onSubmit()">
+       
+        <div>
+          <h3>General Settings</h3>
+          <label for="appName">App Name</label>
+          <input id="appName" formControlName="appName" type="text">
+      
+          <label for="defaultLanguage">Default Language</label>
+          <select id="defaultLanguage" formControlName="defaultLanguage">
+            <option value="en">English</option>
+            <option value="ta">Tamil (தமிழ்)</option>
+            <option value="ml">Malayalam (മലയാളം)</option>
+          </select>
+      
+         
+        </div>
+      
+        
+        <div>
+          <h3>User Management</h3>
+          
+        </div>
+      
+      
+        <div>
+          <h3>Notifications</h3>
+          <label for="emailNotifications">Email Notifications</label>
+          <input id="emailNotifications" formControlName="emailNotifications" type="checkbox">
+      
+        
+        </div>
+      
+       
+        <div>
+          <h3>Security Settings</h3>
+         
+        </div>
+      
+        
+        <div>
+          <h3>API & Integrations</h3>
+         
+        </div>
+      
+   
+    <div>
+      <h3>User Preferences</h3>
+      <label for="theme">Theme</label>
+      <select id="theme" formControlName="theme">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+  
+      <label for="language">Language</label>
+      <select id="language" formControlName="language">
+        <option value="en">English</option>
+        <option value="ta">Tamil (தமிழ்)</option>
+        <option value="ml">Malayalam (മലയാളം)</option>
+      </select>
+    </div>
+  
+    
+    <div>
+      <h3>Account Settings</h3>
+      <label for="username">Username</label>
+      <input id="username" formControlName="username" type="text">
+  
+      <label for="email">Email</label>
+      <input id="email" formControlName="email" type="email">
+  
+      <label for="password">Password</label>
+      <input id="password" formControlName="password" type="password">
+  
+      
+    </div>
+  
+     
+    <div>
+      <h3>Notifications</h3>
+      <label for="emailNotifications">Email Notifications</label>
+      <input id="emailNotifications" formControlName="emailNotifications" type="checkbox">
+  
+     
+    </div>
+  
+     
+    <div>
+      <h3>Privacy Settings</h3>
+      <label for="profileVisibility">Profile Visibility</label>
+      <select id="profileVisibility" formControlName="profileVisibility">
+        <option value="public">Public</option>
+        <option value="private">Private</option>
+        <option value="friends">Friends Only</option>
+      </select>
+  
+      
+    </div>
+  
+    <button type="submit">Save</button>
+    <button type="button" (click)="onCancel()">Cancel</button>
+  </form> -->
+    </app-card>
+  </div>
+</div>

@@ -1,0 +1,333 @@
+<div class="row">
+  <div class="col-xl-12">
+    <app-card cardTitle="General Ledger" [options]="false" blockClass="p-0">
+      <div class="general-ledger-container mx-5 my-2">
+        <form name="form" (ngSubmit)="f.form.valid && applyFilters()" #f="ngForm" novalidate>
+          <div class="row mb-2">
+            <div class="form-group col-sm-6">
+              <label class="form-label small fw-bold d-block">Account</label>
+              <div class="d-flex align-items-center mb-1">
+                <div class="form-check me-2">
+                  <input class="form-check-input" type="checkbox" id="accountCheckbox" [(ngModel)]="isAccountSelected"
+                    (change)="onAccountCheckboxChange()" name="accountCheckbox">
+                  <label class="form-check-label small" for="accountCheckbox">Account</label>
+                </div>
+                <div class="input-container input-group flex-grow-1">
+                  <input type="text" class="form-control form-control-sm" [value]="model.accountCode"
+                    placeholder="Account Code" readonly>
+                  <button type="button" class="btn btn-outline-primary btn-sm" (click)="openAddModal('account')"
+                    [disabled]="!isAccountSelected">
+                    <i class="feather icon-search"></i>
+                  </button>
+                </div>
+              </div>
+              <small *ngIf="model.accountName" class="text-muted small">{{ model.accountName }}</small>
+
+              <div class="selected-items-container border rounded p-2 mt-1"
+                style="min-height: 60px; max-height: 120px; overflow-y: auto;">
+                <div *ngFor="let account of selectedAccounts"
+                  class="selected-item d-flex justify-content-between align-items-center p-1 mb-1 rounded border">
+                  <span class="selected-item-text flex-grow-1" style="font-size: 0.875rem; line-height: 1.2;">
+                    <strong>{{ account.code }}</strong> - {{ account.name }}
+                  </span>
+                  <button type="button" class="btn btn-sm btn-outline-danger border-0 p-0 ms-2 flex-shrink-0"
+                    style="width: 18px; height: 18px; font-size: 0.7rem; line-height: 1;"
+                    (click)="removeAccount(account)" title="Remove">
+                    ×
+                  </button>
+                </div>
+                <div *ngIf="selectedAccounts.length === 0" class="text-muted small text-center py-2">
+                  No accounts selected
+                </div>
+              </div>
+            </div>
+            <div class="form-group col-sm-6">
+              <label class="form-label small fw-bold d-block">Business Partner</label>
+              <div class="d-flex align-items-center mb-1">
+                <div class="form-check me-2">
+                  <input class="form-check-input" type="checkbox" id="bpCheckbox"
+                    [(ngModel)]="isBusinessPartnerSelected" (change)="onBusinessPartnerCheckboxChange()"
+                    name="bpCheckbox">
+                  <label class="form-check-label small" for="bpCheckbox">BP</label>
+                </div>
+                <div class="input-container input-group flex-grow-1">
+                  <input type="text" class="form-control form-control-sm" [value]="model.businessPartnerCode"
+                    placeholder="BP Code" readonly>
+                  <button type="button" class="btn btn-outline-primary btn-sm" (click)="openAddModal('businessPartner')"
+                    [disabled]="!isBusinessPartnerSelected">
+                    <i class="feather icon-search"></i>
+                  </button>
+                </div>
+              </div>
+              <small *ngIf="model.businessPartnerName" class="text-muted small">{{ model.businessPartnerName }}</small>
+
+              <div class="selected-items-container border rounded p-2 mt-1"
+                style="min-height: 60px; max-height: 120px; overflow-y: auto;">
+                <div *ngFor="let partner of selectedPartners"
+                  class="selected-item d-flex justify-content-between align-items-center p-1 mb-1 rounded border">
+                  <span class="selected-item-text flex-grow-1" style="font-size: 0.875rem; line-height: 1.2;">
+                    <strong>{{ partner.code }}</strong> - {{ partner.name }}
+                  </span>
+                  <button type="button" class="btn btn-sm btn-outline-danger border-0 p-0 ms-2 flex-shrink-0"
+                    style="width: 18px; height: 18px; font-size: 0.7rem; line-height: 1;"
+                    (click)="removePartner(partner)" title="Remove">
+                    ×
+                  </button>
+                </div>
+                <div *ngIf="selectedPartners.length === 0" class="text-muted small text-center py-2">
+                  No business partners selected
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="form-group col-sm-2">
+              <label for="dateType" class="form-label small fw-bold">Date Type</label>
+              <select id="dateType" name="dateType" class="form-select form-control-sm" [(ngModel)]="model.dateType"
+                #dateType="ngModel" required>
+                <option value="Posting Date">Posting Date</option>
+                <option value="Due Date">Due Date</option>
+                <option value="Document Date">Document Date</option>
+              </select>
+              <small *ngIf="(f?.submitted || dateType.touched) && !dateType.valid" class="text-danger">
+                Date Type is required
+              </small>
+            </div>
+            <div class="form-group col-sm-2">
+              <label for="fromDate" class="form-label small fw-bold">From Date</label>
+              <input id="fromDate" type="date" name="fromDate" class="form-control form-control-sm"
+                [(ngModel)]="model.fromDate" #fromDate="ngModel" required />
+              <small *ngIf="(f?.submitted || fromDate.touched) && !fromDate.valid" class="text-danger">
+                From Date is required
+              </small>
+            </div>
+            <div class="form-group col-sm-2">
+              <label for="toDate" class="form-label small fw-bold">To Date</label>
+              <input id="toDate" type="date" name="toDate" class="form-control form-control-sm"
+                [(ngModel)]="model.toDate" #toDate="ngModel" required />
+              <small *ngIf="(f?.submitted || toDate.touched) && !toDate.valid" class="text-danger">
+                To Date is required
+              </small>
+            </div>
+            <div class="form-group col-sm-2">
+              <label for="reconciliationStatus" class="form-label small fw-bold">Display</label>
+              <select id="reconciliationStatus" name="reconciliationStatus" class="form-select form-select-sm w-100"
+                [(ngModel)]="model.reconciliationStatus" #reconciliationStatus="ngModel">
+                <option value="All">All</option>
+                <option value="Not Fully Reconciled">Not Fully Reconciled</option>
+                <option value="Fully Reconciled">Fully Reconciled</option>
+              </select>
+              <small *ngIf="(f?.submitted || reconciliationStatus.touched) && !toDate.valid" class="text-danger">
+                To Date is required
+              </small>
+            </div>
+
+            <div class="form-group col-sm-2">
+              <div for="reconciliationStatus" class="form-group col-sm-12">&nbsp;</div>
+              <div class="form-group col-sm-12">
+                <button type="submit" class="btn btn-sm btn-primary me-2"
+                  [disabled]="selectedAccounts.length === 0 && selectedPartners.length === 0">Apply Filters</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="resetForm()">Reset</button>
+              </div>
+            </div>
+          </div>
+
+
+
+        </form>
+
+
+        <div class="table-responsive mt-3" *ngIf="enableFlg && dataList.length > 0">
+          <div class="actions mb-2">
+            <button (click)="exportToExcel()" class="btn btn-primary btn-sm me-2">Export to Excel</button>
+            <button (click)="printPreview()" class="btn btn-primary btn-sm me-2">Print</button>
+            <button (click)="exportToPDF()" class="btn btn-info btn-sm">PDF</button>
+          </div>
+
+        </div>
+        <div class="row">
+          <div class="col-xl-12">
+            <div>
+              <div class="col-12">
+                <label class="form-label small fw-bold me-2">Display Subtotal:</label>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" id="dailyRadio" [(ngModel)]="selectedSubtotal"
+                    name="subtotalOptions" value="daily" (change)="onSubtotalChange()">
+                  <label class="form-check-label small" for="dailyRadio">Daily</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" id="monthlyRadio" [(ngModel)]="selectedSubtotal"
+                    name="subtotalOptions" value="monthly" (change)="onSubtotalChange()">
+                  <label class="form-check-label small" for="monthlyRadio">Monthly</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" id="yearlyRadio" [(ngModel)]="selectedSubtotal"
+                    name="subtotalOptions" value="yearly" (change)="onSubtotalChange()">
+                  <label class="form-check-label small" for="yearlyRadio">Yearly</label>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex justify-content-end align-items-center mb-2" *ngIf="totalItems > 0">
+              <span class="small me-2">Show</span>
+              <select class="form-select form-select-sm"
+                style="width: 80px; -webkit-appearance: none; -moz-appearance: none; appearance: none;"
+                [(ngModel)]="pageSize" name="pageSize" (change)="onPageSizeChange()">
+                <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+              </select>
+              <span class="small ms-2">per page</span>
+            </div>
+
+            <div id="generalLedgerTable" class="gl-scroll-wrapper">
+              <table class="table table-bordered gl-sticky-table">
+                <thead>
+                  <tr>
+                    <th class="sticky-col sticky-col-1">#</th>
+                    <th class="sticky-col sticky-col-2">Document Date</th>
+                    <th>Posting Date</th>
+                    <th *ngIf="categorizationType !== 'accounts'">Due Date</th>
+                    <th>Doc. No.</th>
+                    <th>Trans. No.</th>
+                    <th *ngIf="categorizationType === 'accounts'">Offset Acc/Bp Code</th>
+                    <th *ngIf="categorizationType === 'accounts'">Offset Acc/Bp name</th>
+                    <th *ngIf="categorizationType === 'accounts'">BP code</th>
+                    <th *ngIf="categorizationType === 'accounts'">BP Name</th>
+                    <th *ngIf="categorizationType === 'partners'">Offset Acc/Bp Code</th>
+                    <th *ngIf="categorizationType === 'partners'">Offset Acc/Bp name</th>
+                    <th *ngIf="categorizationType === 'partners'">Offset Acc/Name</th>
+                    <th>Debit Amount</th>
+                    <th>Credit Amount</th>
+                    <th>Cumulative Balance</th>
+                    <th>Remarks</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ng-container *ngFor="let row of paginatedRows">
+
+                    <!-- Group Header Row -->
+                    <tr *ngIf="row.type === 'group'" class="parent-row"
+                      [class.partner-group]="categorizationType === 'partners'"
+                      [class.account-group]="categorizationType === 'accounts'">
+                      <td class="sticky-col sticky-col-1">{{ row.rowNumber }}</td>
+                      <td class="sticky-col sticky-col-1" style="left:50px;"
+                        [attr.colspan]="categorizationType === 'accounts' ? 2 : 2">
+                        <b>
+                          <span class="caret" (click)="toggleExpand(row.group)"
+                            [ngClass]="row.group.showChildren ? 'caret caret-down' : 'caret'">
+                          </span>
+                          {{ getGroupDisplayName(row.group) }}
+                        </b>
+                      </td>
+                      <td colspan="6" class="text-center"></td>
+                      <td class="text-success text-end"></td>
+                      <td class="text-danger text-end"></td>
+                      <td class="text-end"
+                        [ngClass]="(row.group.openingBalance || 0) >= 0 ? 'text-success' : 'text-danger'">
+                        <b>{{ row.group.openingBalance || 0 | number:'1.3-3' }}</b>
+                      </td>
+                      <td class="text-danger text-end"></td>
+                    </tr>
+
+                    <!-- Transaction Row -->
+                    <tr *ngIf="row.type === 'transaction'" class="child-row">
+                      <td class="sticky-col sticky-col-1"></td>
+                      <td class="sticky-col sticky-col-2">{{ row.transaction.documentDate | dateFormat}}</td>
+                      <td>{{ row.transaction.postingDate | dateFormat}}</td>
+                      <td *ngIf="categorizationType !== 'accounts'">{{ row.transaction.dueDate | dateFormat}}</td>
+                      <td>
+                        {{ row.transaction.origin === 'GL_OPENING' ? row.transaction.origin_document :
+                        row.transaction.origin_display_no }}
+                        <button *ngIf="!row.transaction.isVirtual" type="button"
+                          class="btn btn-sm btn-link-warning btn-eye" (click)="viewDocument(row.transaction)">
+                          <i class="fas fa-eye text-right"></i>
+                        </button>
+                      </td>
+                      <td>{{ row.transaction.docNo }}</td>
+                      <td *ngIf="categorizationType === 'accounts'">{{ row.transaction.offsetAccount }}</td>
+                      <td *ngIf="categorizationType === 'accounts'">{{ row.transaction.offsetAccountName }}</td>
+                      <td *ngIf="categorizationType === 'accounts'">
+                        <div><strong>{{ row.transaction.partnerCode }}</strong></div>
+                      </td>
+                      <td *ngIf="categorizationType === 'accounts'">{{ row.transaction.partnerName }}</td>
+                      <td *ngIf="categorizationType === 'partners'">{{ row.transaction.partnerCode }}</td>
+                      <td *ngIf="categorizationType === 'partners'">{{ row.transaction.partnerName }}</td>
+                      <td *ngIf="categorizationType === 'partners'">
+                        <div><strong>{{ row.transaction.offsetAccount }} - {{ row.transaction.offsetAccountName
+                            }}</strong></div>
+                      </td>
+                      <td class="text-success text-end">
+                        {{ row.transaction.isVirtual ? '-' : (row.transaction.debitAmount | numberFormat) }}
+                      </td>
+                      <td class="text-danger text-end">
+                        {{ row.transaction.isVirtual ? '-' : (row.transaction.creditAmount | numberFormat) }}
+                      </td>
+                      <td class="text-end"
+                        [ngClass]="row.transaction.cumulativeBalanceLC >= 0 ? 'text-success' : 'text-danger'">
+                        {{ row.transaction.cumulativeBalanceLC | numberFormat }}
+                      </td>
+                      <td>{{ row.transaction.remarks }}</td>
+                    </tr>
+
+                    <!-- Subtotal Row -->
+                    <tr *ngIf="row.type === 'subtotal'" class="subtotal-row">
+                      <td colspan="9" class="text-end">
+                        <strong class="text-primary">{{ row.transactionGroup.periodLabel }} Subtotal:</strong>
+                      </td>
+                      <td class="text-success text-end">
+                        <strong>{{ row.transactionGroup.totalDebit | number:'1.3-3' }}</strong>
+                      </td>
+                      <td class="text-danger text-end">
+                        <strong>{{ row.transactionGroup.totalCredit | number:'1.3-3' }}</strong>
+                      </td>
+                      <td class="text-end"
+                        [ngClass]="row.transactionGroup.cumulativeBalance >= 0 ? 'text-success' : 'text-danger'">
+                        <strong>{{ row.transactionGroup.cumulativeBalance | number:'1.3-3' }}</strong>
+                      </td>
+                      <td class="text-end"></td>
+                    </tr>
+
+                    <!-- Overall Total Row (per group) -->
+                    <tr *ngIf="row.type === 'overallTotal'" class="overall-total-row">
+                      <td colspan="9" class="text-end"><strong>Overall Total:</strong></td>
+                      <td class="text-success text-end"><strong>{{ row.group.totalDebit | number:'1.3-3' }}</strong>
+                      </td>
+                      <td class="text-danger text-end"><strong>{{ row.group.totalCredit | number:'1.3-3' }}</strong>
+                      </td>
+                      <td class="text-end"
+                        [ngClass]="(row.group.closingBalance || 0) >= 0 ? 'text-success' : 'text-danger'">
+                        <strong>{{ row.group.closingBalance || 0 | number:'1.3-3' }}</strong>
+                      </td>
+                      <td></td>
+                    </tr>
+                  </ng-container>
+                </tbody>
+              </table>
+            </div>
+            <div class="d-flex justify-content-center align-items-center gap-2 mt-3 mb-2" *ngIf="totalItems > 0">
+              <button type="button" class="btn btn-sm btn-primary" [disabled]="currentPage === 1"
+                (click)="goToFirstPage()">First</button>
+              <button type="button" class="btn btn-sm btn-primary" [disabled]="currentPage === 1"
+                (click)="goToPrevPage()">Previous</button>
+              <span class="mx-2 small">Page {{ currentPage }} of {{ totalPages }}</span>
+              <button type="button" class="btn btn-sm btn-primary" [disabled]="currentPage === totalPages"
+                (click)="goToNextPage()">Next</button>
+              <button type="button" class="btn btn-sm btn-primary" [disabled]="currentPage === totalPages"
+                (click)="goToLastPage()">Last</button>
+            </div>
+            <div class="record-count-info">
+              Showing {{ (currentPage - 1) * pageSize + 1 }}
+              - {{ Math.min(currentPage * pageSize, totalItems) }}
+              of {{ totalItems }} records
+            </div>
+            <div class="actions1 text-right mt-3">
+              <button class="btn btn-sm btn-primary me-2" (click)="expandAll()">Expand All</button>
+              <button class="btn btn-sm btn-secondary" (click)="collapseAll()">Collapse All</button>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="dataList.length === 0" class="text-center p-3">
+          <p class="text-muted small">Data not available.</p>
+        </div>
+      </div>
+    </app-card>
+  </div>
+</div>

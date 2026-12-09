@@ -1,0 +1,982 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="viewReport()">
+
+    <div>
+
+        <div class="container purchase-order-view" #printContent (contextmenu)="onMainRightClick($event)">
+            <div class="form">
+                <h2> </h2>
+
+                <div class="row col-sm-12">
+                    <div class="form-group row col-sm-6">
+                        <label for="vendor_id" class="col-sm-6 required">Supplier Code</label>
+                        <div class="col-sm-6 text-left">
+                            <span>{{model.vendor?.code}}</span>
+                            <i *ngIf="model.vendor_id || model.vendor?.id" class="fas fa-eye purchase-order-eye-icon"
+                                title="View Supplier" (click)="viewSupplierDetails()"
+                                style="margin-left: 8px; cursor: pointer;">
+                            </i>
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="quotation_no" class="col-sm-6 required">Order No</label>
+
+                        <div class="col-sm-6 text-left">
+                            {{model.order_no}}
+                        </div>
+                    </div>
+
+
+                    <div class="form-group row col-sm-6">
+                        <label for="name" class="col-sm-6 required">Supplier Name</label>
+                        <div class="col-sm-6 text-left">
+                            {{ model.name}}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="quotation_date" class="col-sm-6 required">Document Date</label>
+                        <div class="col-sm-6 text-left">
+                            {{model.order_date | dateFormat}}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="contact_person_id" class="col-sm-6 ">Contact Person</label>
+                        <div class="col-sm-6 text-left">
+
+                            {{ getContactName(model.contact_person_id) }}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="posting_date" class="col-sm-6 required">Posting Date</label>
+                        <div class="col-sm-6 text-left">
+                            {{ model.posting_date |dateFormat }}
+
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="vendor_ref_no" class="col-sm-6 ">Supplier Ref No.</label>
+                        <div class="col-sm-6 text-left">
+                            {{model.vendor_ref_no}}
+                        </div>
+                    </div>
+
+                    <div class="form-group row col-sm-6">
+                        <label for="posting_date" class="col-sm-6 ">Due Date</label>
+                        <div class="col-sm-6 text-left">
+                            {{ model.due_date |dateFormat }}
+                        </div>
+                    </div>
+
+                    <!-- <div class="form-group row col-sm-6">
+                        <label for="valid_until" class="col-sm-6 ">Valid Until</label>
+                        <div class="col-sm-6 text-left">
+                            {{model.valid_until | dateFormat}}
+                        </div>
+                    </div> -->
+
+                    <div class="form-group row col-sm-6">
+                        <label for="payment_term_id" class="col-sm-6 ">Payment Terms</label>
+                        <div class="col-sm-6 text-left">
+                            {{ getPaymenttermName(model.payment_term_id)}}
+                        </div>
+                    </div>
+
+                    <div class="form-group row col-sm-6">
+                        <label for="branch_showroom_id" class="col-sm-6 required">Branch</label>
+                        <div class="col-sm-6 text-left">
+                            {{ getBranchName(model.branch_showroom_id) }}
+                        </div>
+                    </div>
+
+                    <div class="form-group row col-sm-6">
+                        <label for="company" class="col-sm-6 required">Company</label>
+                        <div class="col-sm-6 text-left">
+                            {{ model.company?.company_name }}
+                        </div>
+                    </div>
+
+                    <div class="form-group row col-sm-6">
+                        <label for="currency_exchange" class="col-sm-6 required">Currency / Rate</label>
+                        <div class="col-sm-6 text-left">
+                            <span class="fw-bold">{{ getCurrencyName(model.currency_id) }}</span>
+                            <span class="mx-2 text-muted">/</span>
+                            <span>{{ model.exchange_rate || '' }}</span>
+                        </div>
+                    </div>
+
+                    <!-- delivery date  -->
+                    <!-- <div class="form-group row col-sm-6">
+                        <label for="posting_date" class="col-sm-6 required">Delivery Date</label>
+                        <div class="col-sm-6 text-left">
+                            {{ model.delivery_date |dateFormat }}
+                        </div>
+                    </div> -->
+
+                    <div class="form-group row col-sm-6">
+                        <label for="container_dispatch_date_1" class="col-sm-6">Container Dispatch Date 1</label>
+                        <div class="col-sm-6 text-left">
+                            {{ model.container_dispatch_date_1 | dateFormat }}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="container_arrival_date_1" class="col-sm-6">Container Arrival Date 1</label>
+                        <div class="col-sm-6 text-left">
+                            {{ model.container_arrival_date_1 | dateFormat }}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="container_dispatch_date_2" class="col-sm-6">Container Dispatch Date 2</label>
+                        <div class="col-sm-6 text-left">
+                            {{ model.container_dispatch_date_2 | dateFormat }}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="container_arrival_date_2" class="col-sm-6">Container Arrival Date 2</label>
+                        <div class="col-sm-6 text-left">
+                            {{ model.container_arrival_date_2 | dateFormat }}
+                        </div>
+                    </div>
+
+                    <div class="form-group row col-sm-6">
+                        <label for="status" class="col-sm-6 required">Status</label>
+                        <div class="col-sm-6 text-left">
+                            {{model.status}}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-12 mb-3">
+
+
+                    <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+                        <li class="nav-item" [ngbNavItem]="1">
+                            <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Contents</a>
+                            <ng-template ngbNavContent>
+
+                                <div class=" col-sm-12 row item_contents">
+
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <tr>
+                                                <th>#</th>
+                                                <th class="required">Item No.</th>
+                                                <th>Supplier Model</th>
+                                                <th class="required">Name</th>
+                                                <th class="required">Quantity</th>
+                                                <th class="required">Warehouse</th>
+                                                <th class="required">UoM Code</th>
+                                                <th>{{getUnitPriceHeader()}}</th>
+                                                <th *ngIf="isForeignCurrency">Unit Price (INR)</th>
+                                                <th>Discount %</th>
+                                                <th>Discount</th>
+                                                <!-- <th>Tax</th> -->
+                                                <th>Total (LC)</th>
+                                                <th *ngIf="isForeignCurrency">INR Value</th>
+                                                <th>Line Status</th>
+                                                <th>Open Qty</th>
+                                            </tr>
+                                            <tr *ngFor="let item of activeItems; let i = index">
+                                                <th scope="row">{{ i + 1 }}</th>
+                                                <td>{{item.item_no}}</td>
+                                                <td>{{item.msdc}}</td>
+                                                <td>{{item.item_name}}</td>
+                                                <td>{{item.quantity | number: '1.0-3'}}</td>
+                                                <td>{{getWarehouseName(item.warehouse_id)}}</td>
+                                                <td>{{getUOMName(item.uom_code)}}</td>
+                                                <td><span
+                                                        class="cur-symbol usd">{{getCurrencySymbol()}}</span>{{item.unit_price
+                                                    | number: '1.3-3'}}</td>
+                                                <td *ngIf="isForeignCurrency"><span
+                                                        class="cur-symbol inr">₹</span>{{getUnitPriceINR(item) | number:
+                                                    '1.3-3'}}
+                                                </td>
+                                                <td>{{item.discount_percent | number:'1.2-2'}}%</td>
+                                                <td>{{item.discount | number: '1.3-3'}}</td>
+                                                <!-- <td>{{item.tax_amount | number: '1.3-3'}}</td> -->
+                                                <td><span
+                                                        class="cur-symbol usd">{{getCurrencySymbol()}}</span>{{item.total
+                                                    | number: '1.3-3'}}</td>
+                                                <td *ngIf="isForeignCurrency"><span
+                                                        class="cur-symbol inr">₹</span>{{getINRValue(item) | number:
+                                                    '1.3-3'}}</td>
+                                                <td>{{item?.line_status}}</td>
+                                                <td>{{item?.open_qty | number: '1.0-3'}}</td>
+                                            </tr>
+                                        </table>
+
+                                    </div>
+
+                                </div>
+                            </ng-template>
+                        </li>
+                        <li class="nav-item" [ngbNavItem]="2">
+                            <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                aria-selected="true">Attachments</a>
+                            <ng-template ngbNavContent>
+                                <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+                                    [attachData]="model.attachments_list"></app-attachments>
+
+                            </ng-template>
+                        </li>
+                        <li class="nav-item" [ngbNavItem]="4">
+                            <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true"> Terms &
+                                Condition</a>
+                            <ng-template ngbNavContent>
+                                <div class="form-group row col-sm-12">
+                                    <label for="terms_condition" class="col-sm-2 "> Terms & Condition</label>
+
+                                    <div class="col-sm-10 text-left">
+                                        <div [innerHtml]="model.terms_condition "></div>
+                                    </div>
+                                </div>
+                            </ng-template>
+                        </li>
+                        <li class="nav-item" [ngbNavItem]="5">
+                            <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Sailing</a>
+                            <ng-template ngbNavContent>
+                                <div class="col-sm-12 item_contents">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <tr>
+                                                <th style="width: 40px;" class="text-center">#</th>
+                                                <th>Item No.</th>
+                                                <th>Quantity</th>
+                                                <th>Warehouse</th>
+                                                <th style="width: 140px;">Ready Stock</th>
+                                                <th style="width: 150px;">
+                                                    Sailing Qty 1
+                                                    <div *ngIf="model.container_dispatch_date_1 || model.container_arrival_date_1"
+                                                        style="font-size: 11.5px; font-weight: 600; background: #ffffff; color: #1e40af; border-radius: 4px; padding: 3px 6px; margin-top: 4px; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,0.06);">
+                                                        <div *ngIf="model.container_dispatch_date_1">
+                                                            <span style="color: #64748b; font-weight: 700;">Disp:</span>
+                                                            <span style="color: #0f172a;"> {{ model.container_dispatch_date_1 | dateFormat }}</span>
+                                                        </div>
+                                                        <div *ngIf="model.container_arrival_date_1">
+                                                            <span style="color: #64748b; font-weight: 700;">Arr:</span>
+                                                            <span style="color: #1e40af;"> {{ model.container_arrival_date_1 | dateFormat }}</span>
+                                                        </div>
+                                                    </div>
+                                                </th>
+                                                <th style="width: 160px;">
+                                                    Sailling Qty 2
+                                                    <div *ngIf="model.container_dispatch_date_2 || model.container_arrival_date_2"
+                                                        style="font-size: 11.5px; font-weight: 600; background: #ffffff; color: #1e40af; border-radius: 4px; padding: 3px 6px; margin-top: 4px; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,0.06);">
+                                                        <div *ngIf="model.container_dispatch_date_2">
+                                                            <span style="color: #64748b; font-weight: 700;">Disp:</span>
+                                                            <span style="color: #0f172a;"> {{ model.container_dispatch_date_2 | dateFormat }}</span>
+                                                        </div>
+                                                        <div *ngIf="model.container_arrival_date_2">
+                                                            <span style="color: #64748b; font-weight: 700;">Arr:</span>
+                                                            <span style="color: #1e40af;"> {{ model.container_arrival_date_2 | dateFormat }}</span>
+                                                        </div>
+                                                    </div>
+                                                </th>
+                                                <th>Remaining Qty</th>
+                                            </tr>
+                                            <tr *ngFor="let item of activeItems; let i = index">
+                                                <th scope="row" class="text-center">{{ i + 1 }}</th>
+                                                <td>{{item.item_no}}</td>
+                                                <td class="text-right">{{ (item.quantity != null && item.quantity !== '') ? (item.quantity | numberFormat) : (item.qty != null ? (item.qty | numberFormat) : '-') }}</td>
+                                                <td>{{getWarehouseName(item.warehouse_id)}}</td>
+                                                <td class="text-right">{{ item?.ready_stock != null && item?.ready_stock !== '' ? (item.ready_stock | numberFormat) : '-' }}</td>
+                                                <td class="text-right">{{ item?.sailing_qty_1 != null && item?.sailing_qty_1 !== '' ? (item.sailing_qty_1 | numberFormat) : '-' }}</td>
+                                                <td class="text-right">{{ item?.sailing_qty_2 != null && item?.sailing_qty_2 !== '' ? (item.sailing_qty_2 | numberFormat) : '-' }}</td>
+                                                <td class="text-right">{{ getRemainingQty(item) | numberFormat }}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+
+                                    <!-- Container & Sailing Visual Modal Template for View Order -->
+                                    <ng-template #containerModal let-modal>
+                                        <div class="modal-header d-flex justify-content-between align-items-center py-2 px-3 bg-primary text-white"
+                                             style="border-radius: 8px 8px 0 0;">
+                                            <div class="d-flex align-items-center">
+                                                <i class="feather icon-box mr-2" style="font-size: 19px;"></i>
+                                                <div>
+                                                    <div class="d-flex align-items-center">
+                                                        <h5 class="modal-title font-weight-bold mb-0 text-white" style="font-size: 15px; letter-spacing: 0.3px;">
+                                                            {{ modalTitle }}
+                                                        </h5>
+                                                        <span class="badge badge-light text-primary ml-2" style="font-size: 10px; font-weight: 600; text-transform: uppercase;">
+                                                            Shipment & Containers
+                                                        </span>
+                                                    </div>
+                                                    <span class="small" style="color: rgba(255,255,255,0.8); font-size: 11px;">
+                                                        Inspect container cargo manifest and view purchase order sailing quantities
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <button type="button" class="close text-white" style="opacity: 0.9;"
+                                                    (click)="modal.close()"
+                                                    aria-label="Close"
+                                                    title="Close window">
+                                                <i class="feather icon-x" style="font-size: 18px;"></i>
+                                            </button>
+                                        </div>
+
+                                        <!-- Modal Sub-Header Tabs: Containers & Manifest vs Shipment Route Overview -->
+                                        <div class="px-3 pt-2 pb-0 bg-white border-bottom d-flex align-items-center justify-content-between" style="border-color: #e2e8f0 !important;">
+                                            <div class="d-flex" style="gap: 8px;">
+                                                <button type="button" class="btn btn-sm d-flex align-items-center"
+                                                        [ngClass]="modalActiveTab === 'containers' ? 'btn-primary font-weight-bold shadow-sm' : 'btn-outline-secondary'"
+                                                        style="border-radius: 6px 6px 0 0; padding: 7px 16px; font-size: 12px; border-bottom: none; transition: all 0.2s ease;"
+                                                        (click)="switchModalTab('containers')">
+                                                    <i class="feather icon-box mr-1.5" style="font-size: 13px;"></i>
+                                                    <span>Containers & Manifest</span>
+                                                    <span class="badge ml-2" [ngClass]="modalActiveTab === 'containers' ? 'badge-light text-primary font-weight-bold' : 'badge-secondary'">
+                                                        {{ containerBins.length }}
+                                                    </span>
+                                                </button>
+                                                <button type="button" class="btn btn-sm d-flex align-items-center"
+                                                        [ngClass]="modalActiveTab === 'tracking' ? 'btn-primary font-weight-bold shadow-sm' : 'btn-outline-secondary'"
+                                                        style="border-radius: 6px 6px 0 0; padding: 7px 16px; font-size: 12px; border-bottom: none; transition: all 0.2s ease;"
+                                                        (click)="switchModalTab('tracking')">
+                                                    <i class="feather icon-navigation mr-1.5" style="font-size: 13px;"></i>
+                                                    <span>Shipment Route Overview</span>
+                                                </button>
+                                            </div>
+                                            <div class="small text-muted pb-1 d-none d-md-flex align-items-center" style="font-size: 11px;">
+                                                <span class="mr-2">Route: <strong>{{ shipmentOrigin.city }}</strong> &rarr; <strong style="color: #047857;">Coimbatore</strong></span>
+                                                <span class="badge badge-light border px-2 py-0.5 text-muted">Carrier: Ocean Shipping Line</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="modal-body p-3" style="max-height: 82vh; overflow-y: auto; background-color: #f8fafc;">
+
+                                            <!-- ========================================== -->
+                                            <!-- TAB 1: CONTAINERS DOCK & DEEP-DIVE DETAILS -->
+                                            <!-- ========================================== -->
+                                            <div *ngIf="modalActiveTab === 'containers'">
+                                                <!-- Container Dock Shelf -->
+                                                <div class="mb-3">
+                                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                                        <span class="font-weight-bold text-uppercase" style="color: #0f172a; font-size: 12px;">
+                                                            <i class="feather icon-layers text-primary mr-1"></i> Shipping Containers Dock ({{ containerBins.length }})
+                                                        </span>
+                                                        <span class="small text-muted" style="font-size: 11px;">
+                                                            <i class="feather icon-mouse-pointer mr-1 text-primary"></i> Click any container to open its cargo bay and complete details
+                                                        </span>
+                                                    </div>
+
+                                                    <div class="d-flex align-items-stretch" style="gap: 12px; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 8px;">
+                                                        <!-- Container Card (simple, professional) -->
+                                                        <div *ngFor="let bin of containerBins; let bIdx = index; trackBy: trackByContainerNo"
+                                                             class="card position-relative"
+                                                             [ngClass]="(isContainerBayOpen && isContainerSelected(bin.container_no)) ? 'border-primary' : 'border'"
+                                                             [ngStyle]="{
+                                                                 'min-width': '240px',
+                                                                 'flex': '0 0 240px',
+                                                                 'border-radius': '8px',
+                                                                 'cursor': 'pointer',
+                                                                 'transition': 'all 0.2s ease',
+                                                                 'overflow': 'hidden',
+                                                                 'box-shadow': (isContainerBayOpen && isContainerSelected(bin.container_no)) ? '0 0 0 2px rgba(37,99,235,0.25)' : '0 1px 3px rgba(0,0,0,0.08)'
+                                                             }"
+                                                             (click)="selectContainerBin(bin.container_no)"
+                                                             title="Click to open container {{ bin.container_no }} and view cargo details">
+
+                                                            <!-- Card Header: Container No, Status -->
+                                                            <div class="d-flex align-items-center justify-content-between px-2 py-2"
+                                                                 [ngClass]="(isContainerBayOpen && isContainerSelected(bin.container_no)) ? 'bg-primary text-white' : 'bg-light'">
+                                                                <span class="font-weight-bold" style="font-size: 13px;">
+                                                                    <i class="feather icon-box mr-1"></i>{{ bin.container_no }}
+                                                                </span>
+                                                                <span class="badge"
+                                                                      [ngClass]="(isContainerBayOpen && isContainerSelected(bin.container_no)) ? 'badge-light text-primary' : 'badge-secondary'"
+                                                                      style="font-size: 9.5px; font-weight: 700;">
+                                                                    {{ (isContainerBayOpen && isContainerSelected(bin.container_no)) ? 'OPEN' : 'CLOSED' }}
+                                                                </span>
+                                                            </div>
+
+                                                            <!-- Card Body: Items loaded in this container -->
+                                                            <div class="p-2" style="min-height: 110px;">
+                                                                <div class="d-flex justify-content-between align-items-center mb-2" style="font-size: 11px; color: #64748b;">
+                                                                    <span><i class="feather icon-calendar mr-1"></i>{{ formatDisplayDate(bin.arrival_date) }}</span>
+                                                                    <span class="font-weight-bold" style="color: #0f172a;">{{ bin.total_qty | numberFormat }} Qty</span>
+                                                                </div>
+                                                                <div style="max-height: 78px; overflow-y: auto; font-size: 11px;">
+                                                                    <div *ngFor="let it of bin.items" class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                                                                        <span class="text-truncate font-weight-bold" style="max-width: 130px;" title="{{ it.item_no }}">{{ it.item_no }}</span>
+                                                                        <span class="badge badge-light border">{{ it.sailing_qty | numberFormat }}</span>
+                                                                    </div>
+                                                                    <div *ngIf="bin.items.length === 0" class="text-muted text-center py-2" style="font-style: italic; font-size: 10.5px;">
+                                                                        No items loaded yet
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <!-- Card Footer: Item count -->
+                                                            <div class="bg-white py-1 px-2 text-muted border-top" style="font-size: 10.5px;">
+                                                                {{ bin.item_count }} item{{ bin.item_count !== 1 ? 's' : '' }}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Placeholder when Bay is Closed (Prompting User to click container) -->
+                                                <div *ngIf="!isContainerBayOpen || !currentContainer?.container_no" class="text-center py-4 bg-light rounded border border-dashed mb-3" style="border-color: #cbd5e1 !important;">
+                                                    <div style="width: 44px; height: 44px; border-radius: 50%; background: #e0f2fe; color: #0284c7; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 8px;">
+                                                        <i class="feather icon-package" style="font-size: 22px;"></i>
+                                                    </div>
+                                                    <div class="font-weight-bold text-dark" style="font-size: 13.5px;">Click Any Container Above to Open Details</div>
+                                                    <div class="text-muted small mt-1" style="font-size: 11.5px;">
+                                                        Click on a container to open its cargo manifest.
+                                                    </div>
+                                                </div>
+
+                                                <!-- OPENED CONTAINER INSPECTION BAY & COMPLETE CARGO DETAILS -->
+                                                <div #containerInspectionBay *ngIf="isContainerBayOpen && currentContainer?.container_no" class="card border shadow-sm mb-3" style="border-color: #cbd5e1 !important; border-radius: 8px; overflow: hidden;">
+                                                    <div class="card-header p-3 bg-light">
+                                                        <div class="d-flex flex-wrap justify-content-between align-items-center">
+                                                            <div class="d-flex align-items-center mb-2 mb-md-0">
+                                                                <div class="bg-primary text-white" style="width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 12px; flex-shrink: 0;">
+                                                                    <i class="feather icon-package" style="font-size: 22px;"></i>
+                                                                </div>
+                                                                <div>
+                                                                    <div class="d-flex align-items-center flex-wrap">
+                                                                        <span class="text-muted" style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;">
+                                                                            CONTAINER &bull;
+                                                                        </span>
+                                                                        <span class="font-weight-bolder ml-1.5 font-family-monospace text-primary"
+                                                                              style="font-size: 17px; letter-spacing: 1px;">
+                                                                            {{ currentContainer.container_no || '-' }}
+                                                                        </span>
+                                                                        <span class="badge badge-success ml-2" style="font-size: 10px; font-weight: 700;">
+                                                                            <i class="feather icon-check-circle mr-1"></i> OPEN
+                                                                        </span>
+                                                                    </div>
+                                                                    <div class="small text-muted" style="font-size: 11px;">
+                                                                        40' High Cube Dry Freight &bull; Route: <strong>{{ shipmentOrigin.city }}</strong> &rarr; <strong>Coimbatore</strong> &bull; Carrier: Ocean Shipping Line
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+                                                                <div class="text-right mr-2 d-none d-sm-block">
+                                                                    <div class="text-muted" style="font-size: 9.5px; text-transform: uppercase; font-weight: 700;">Scheduled ETA</div>
+                                                                    <div class="font-weight-bold" style="font-size: 13px; font-family: monospace; color: #0f172a;">
+                                                                        <i class="feather icon-calendar mr-1"></i>{{ formatDisplayDate(currentContainer.arrival_date) }}
+                                                                    </div>
+                                                                </div>
+                                                                <div class="text-right mr-3 d-none d-sm-block">
+                                                                    <div class="text-muted" style="font-size: 9.5px; text-transform: uppercase; font-weight: 700;">Loaded Quantity</div>
+                                                                    <div class="font-weight-bold text-success" style="font-size: 14px; font-family: monospace;">
+                                                                        {{ activeContainerTotalQty | number: '1.0-3' }} Qty
+                                                                    </div>
+                                                                </div>
+                                                                <span class="badge badge-info px-2 py-1.5" style="font-size: 11px;">
+                                                                    <i class="feather icon-eye mr-1"></i> Inspection View
+                                                                </span>
+                                                                <button type="button" class="btn btn-sm btn-outline-secondary px-2.5 py-1"
+                                                                        style="font-size: 11px; font-weight: 600;"
+                                                                        (click)="toggleContainerBay()"
+                                                                        title="Close container details">
+                                                                    <i class="feather icon-x mr-1"></i> Close Container
+                                                                </button>
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- Specifications Strip -->
+                                                        <div class="row no-gutters mt-2 pt-2 border-top" style="font-size: 11px;">
+                                                            <div class="col-md-3 col-6 py-1">
+                                                                <span class="text-muted">ISO Type:</span> <strong>40' High Cube Dry Freight</strong>
+                                                            </div>
+                                                            <div class="col-md-3 col-6 py-1">
+                                                                <span class="text-muted">Stowage Seal:</span> <strong class="text-primary">SL-{{ (currentContainer.container_no || '1').toUpperCase() }}-904B (Verified)</strong>
+                                                            </div>
+                                                            <div class="col-md-3 col-6 py-1">
+                                                                <span class="text-muted">Manifest Items:</span> <strong>{{ activeContainerAllocations.length }} Line Item(s)</strong>
+                                                            </div>
+                                                            <div class="col-md-3 col-6 py-1">
+                                                                <span class="text-muted">POL &rarr; POD:</span> <strong class="text-success">{{ shipmentOrigin.city }} &rarr; Coimbatore Depot</strong>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="table-responsive">
+                                                        <table class="table table-sm table-hover mb-0" style="font-size: 12px;">
+                                                            <thead style="background: #f8fafc; color: #334155; font-size: 11.5px; border-bottom: 2px solid #cbd5e1;">
+                                                                <tr>
+                                                                    <th style="width: 45px;" class="text-center font-weight-bold">#</th>
+                                                                    <th class="font-weight-bold">Item Number & Description</th>
+                                                                    <th class="font-weight-bold">Destination Warehouse</th>
+                                                                    <th class="font-weight-bold">Arrival Date (ETA)</th>
+                                                                    <th class="text-right font-weight-bold" style="width: 140px;">Sailing Qty</th>
+                                                                    <th class="font-weight-bold">Remarks</th>
+                                                                    <th style="width: 100px;" class="text-center font-weight-bold">Status</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr *ngFor="let alloc of activeContainerAllocations; let aIdx = index">
+                                                                    <td class="text-center text-muted font-weight-bold">{{ aIdx + 1 }}</td>
+                                                                    <td><strong style="color: #0f172a;">{{ alloc.item_no }}</strong></td>
+                                                                    <td>
+                                                                        <span class="badge badge-light border text-dark font-weight-normal px-2 py-1" style="font-size: 11px;">
+                                                                            {{ getWarehouseName(alloc.warehouse_id) }}
+                                                                        </span>
+                                                                    </td>
+                                                                    <td>
+                                                                        <span style="display: inline-flex; align-items: center; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 2px 8px; border-radius: 4px; font-weight: 700;">
+                                                                            <i class="feather icon-calendar mr-1"></i>{{ formatDisplayDate(alloc.arrival_date) }}
+                                                                        </span>
+                                                                    </td>
+                                                                    <td class="text-right font-weight-bold" style="color: #047857; font-size: 13px;">{{ alloc.sailing_qty | number: '1.0-3' }}</td>
+                                                                    <td><small class="text-muted">{{ alloc.remarks || '-' }}</small></td>
+                                                                    <td class="text-center">
+                                                                        <span class="badge badge-light border text-success"><i class="feather icon-check"></i> Loaded</span>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr *ngIf="activeContainerAllocations.length === 0">
+                                                                    <td colspan="7" class="text-center py-4 text-muted">
+                                                                        No items loaded into container "{{ currentContainer.container_no }}"
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                            <tfoot *ngIf="activeContainerAllocations.length > 0" style="background: #f8fafc; font-weight: bold;">
+                                                                <tr>
+                                                                    <td colspan="4" class="text-right">Total Loaded in Container "{{ currentContainer.container_no }}":</td>
+                                                                    <td class="text-right font-weight-bold" style="color: #047857; font-size: 13px;">{{ activeContainerTotalQty | number: '1.0-3' }}</td>
+                                                                    <td colspan="2"></td>
+                                                                </tr>
+                                                            </tfoot>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- ========================================== -->
+                                            <!-- TAB 2: DEDICATED LIVE SHIPMENT TRACKING    -->
+                                            <!-- ========================================== -->
+                                            <div *ngIf="modalActiveTab === 'tracking'">
+                                                <div class="card border shadow-sm mb-3" style="border-radius: 8px; border-color: #cbd5e1 !important; overflow: hidden;">
+                                                    <!-- Top Tracking Header -->
+                                                    <div class="p-3 bg-light border-bottom">
+                                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                                            <div class="d-flex align-items-center">
+                                                                <div class="bg-primary text-white font-weight-bold" style="font-size: 13px; padding: 4px 10px; border-radius: 6px; letter-spacing: 1px; margin-right: 12px; font-family: monospace;">
+                                                                    MSC
+                                                                </div>
+                                                                <div>
+                                                                    <div class="d-flex align-items-center">
+                                                                        <h5 class="mb-0 font-weight-bold font-family-monospace" style="letter-spacing: 1px; color: #0f172a;">
+                                                                            MSCU-PO-{{ model.order_no || '1000001' }}
+                                                                        </h5>
+                                                                        <span class="badge badge-secondary ml-2" style="font-size: 9.5px; font-weight: 700;">
+                                                                            Planned Route
+                                                                        </span>
+                                                                    </div>
+                                                                    <span class="small text-muted">
+                                                                        MSC Line &bull; Transoceanic Express &bull; 1 Transhipment Gateway
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="text-right">
+                                                                <span class="badge badge-light border" style="font-size: 11px; padding: 4px 10px;">
+                                                                    Container Inspected: <strong>{{ currentContainer.container_no || 'C1' }}</strong>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- POL ➔ POD Corridor Bar -->
+                                                        <div class="row no-gutters align-items-center py-2 px-1 bg-white rounded border">
+                                                            <div class="col-md-4 col-sm-12 text-left px-3 mb-2 mb-md-0">
+                                                                <div class="text-muted" style="font-size: 9.5px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">
+                                                                    PORT OF LOADING (POL)
+                                                                </div>
+                                                                <div class="font-weight-bold" style="font-size: 14px; color: #0f172a;">
+                                                                    <i class="feather icon-map-pin text-primary mr-1"></i>{{ shipmentOrigin.city }}
+                                                                    <span class="text-muted font-weight-normal" style="font-size: 11px;">({{ shipmentOrigin.country }})</span>
+                                                                </div>
+                                                                <div class="text-primary" style="font-size: 11px; font-family: monospace;">
+                                                                    ATD: {{ formatDisplayDate(model.order_date || model.posting_date) }}
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col-md-4 col-sm-12 text-center px-3 mb-2 mb-md-0">
+                                                                <div class="position-relative d-flex flex-column align-items-center">
+                                                                    <div class="text-success" style="font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px;">
+                                                                        <i class="fas fa-ship mr-1"></i> OCEAN ROUTE
+                                                                    </div>
+                                                                    <div style="width: 100%; height: 3px; background: repeating-linear-gradient(90deg, #3b82f6 0px, #3b82f6 6px, transparent 6px, transparent 10px); position: relative; margin: 8px 0;">
+                                                                        <div class="bg-success" style="position: absolute; top: 50%; left: 55%; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; color: #ffffff; display: flex; align-items: center; justify-content: center;">
+                                                                            <i class="fas fa-ship" style="font-size: 12px;"></i>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="text-muted" style="font-size: 10.5px;">
+                                                                        Total PO Cargo: <strong style="color: #0f172a;">{{ totalContainerSailingQty | number: '1.0-3' }} Qty</strong>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col-md-4 col-sm-12 text-md-right text-left px-3">
+                                                                <div class="text-muted" style="font-size: 9.5px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">
+                                                                    PORT OF DISCHARGE (POD)
+                                                                </div>
+                                                                <div class="font-weight-bold" style="font-size: 14px; color: #0f172a;">
+                                                                    <i class="feather icon-anchor text-success mr-1"></i>Coimbatore
+                                                                    <span class="text-muted font-weight-normal" style="font-size: 11px;">(India - Default)</span>
+                                                                </div>
+                                                                <div class="text-success font-weight-bold" style="font-size: 11px; font-family: monospace;">
+                                                                    ETA: {{ formatDisplayDate(currentContainer.arrival_date || model.delivery_date) }}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- 4 Metric Cards Row -->
+                                                    <div class="p-3 bg-light border-bottom" style="border-color: #e2e8f0 !important;">
+                                                        <div class="row">
+                                                            <div class="col-md-3 col-6 mb-2 mb-md-0">
+                                                                <div class="bg-white p-2.5 rounded border shadow-sm">
+                                                                    <div class="text-muted small mb-1" style="font-size: 10.5px;">
+                                                                        <i class="feather icon-box text-primary mr-1"></i> Containers
+                                                                    </div>
+                                                                    <div class="font-weight-bold" style="font-size: 16px; color: #0f172a;">
+                                                                        {{ containerBins.length }} Units
+                                                                    </div>
+                                                                    <div class="small text-muted" style="font-size: 10px;">Intermodal Standard</div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-3 col-6 mb-2 mb-md-0">
+                                                                <div class="bg-white p-2.5 rounded border shadow-sm">
+                                                                    <div class="text-muted small mb-1" style="font-size: 10.5px;">
+                                                                        <i class="feather icon-repeat text-info mr-1"></i> Transhipments
+                                                                    </div>
+                                                                    <div class="font-weight-bold" style="font-size: 16px; color: #0f172a;">
+                                                                        1 Hub
+                                                                    </div>
+                                                                    <div class="small text-muted" style="font-size: 10px;">Direct Maritime Hub</div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-3 col-6 mb-2 mb-md-0">
+                                                                <div class="bg-white p-2.5 rounded border shadow-sm">
+                                                                    <div class="text-muted small mb-1" style="font-size: 10.5px;">
+                                                                        <i class="feather icon-clock text-warning mr-1"></i> Transit Time
+                                                                    </div>
+                                                                    <div class="font-weight-bold" style="font-size: 16px; color: #0f172a;">
+                                                                        ~18 - 24 Days
+                                                                    </div>
+                                                                    <div class="small text-muted" style="font-size: 10px;">Port to Port Corridor</div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-3 col-6 mb-2 mb-md-0">
+                                                                <div class="bg-white p-2.5 rounded border shadow-sm">
+                                                                    <div class="text-muted small mb-1" style="font-size: 10.5px;">
+                                                                        <i class="feather icon-check-circle text-success mr-1"></i> Vessel Telemetry
+                                                                    </div>
+                                                                    <div class="font-weight-bold text-success" style="font-size: 16px;">
+                                                                        18.4 Knots
+                                                                    </div>
+                                                                    <div class="small text-muted" style="font-size: 10px;">Optimal High-Seas Speed</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Split Screen: Route Milestones on Left + Visual Route Map on Right -->
+                                                    <div class="p-3 bg-white">
+                                                        <div class="row">
+                                                            <!-- Left: Milestones Timeline -->
+                                                            <div class="col-lg-6 col-md-12 mb-3 mb-lg-0">
+                                                                <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
+                                                                    <span class="font-weight-bold text-uppercase" style="font-size: 11.5px; color: #0f172a; letter-spacing: 0.5px;">
+                                                                        <i class="feather icon-list mr-1 text-primary"></i> Route Milestones Timeline
+                                                                    </span>
+                                                                    <span class="badge badge-light border text-muted" style="font-size: 10.5px;">
+                                                                        Container: {{ currentContainer.container_no || 'C1' }}
+                                                                    </span>
+                                                                </div>
+
+                                                                <div class="pl-2" style="position: relative;">
+                                                                    <div style="position: absolute; top: 10px; bottom: 15px; left: 16px; width: 2px; background: #e2e8f0; z-index: 1;"></div>
+
+                                                                    <!-- Stage 1 -->
+                                                                    <div class="d-flex align-items-start mb-3 position-relative" style="z-index: 2;">
+                                                                        <div style="width: 22px; height: 22px; border-radius: 50%; background: #1e3a8a; border: 2px solid #3b82f6; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 9px; flex-shrink: 0; margin-right: 12px; box-shadow: 0 0 6px rgba(59,130,246,0.5);">
+                                                                            <i class="feather icon-check"></i>
+                                                                        </div>
+                                                                        <div class="flex-fill">
+                                                                            <div class="d-flex justify-content-between align-items-center">
+                                                                                <span class="font-weight-bold" style="font-size: 12.5px; color: #0f172a;">
+                                                                                    {{ shipmentOrigin.vendorName }} &bull; {{ shipmentOrigin.city }}
+                                                                                </span>
+                                                                                <span class="badge badge-success px-1.5 py-0.5" style="font-size: 9.5px;">ACTUAL</span>
+                                                                            </div>
+                                                                            <div class="text-muted small" style="font-size: 11px;">
+                                                                                <i class="fas fa-truck mr-1 text-secondary"></i> Gate out empty & Stuffing &bull; {{ formatDisplayDate(model.order_date || model.posting_date) }}
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <!-- Stage 2 -->
+                                                                    <div class="d-flex align-items-start mb-3 position-relative" style="z-index: 2;">
+                                                                        <div style="width: 22px; height: 22px; border-radius: 50%; background: #1e3a8a; border: 2px solid #3b82f6; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 9px; flex-shrink: 0; margin-right: 12px; box-shadow: 0 0 6px rgba(59,130,246,0.5);">
+                                                                            <i class="feather icon-check"></i>
+                                                                        </div>
+                                                                        <div class="flex-fill">
+                                                                            <div class="d-flex justify-content-between align-items-center">
+                                                                                <span class="font-weight-bold" style="font-size: 12.5px; color: #0f172a;">
+                                                                                    Port of Loading: {{ shipmentOrigin.city }} Seaport
+                                                                                </span>
+                                                                                <span class="badge badge-success px-1.5 py-0.5" style="font-size: 9.5px;">ACTUAL</span>
+                                                                            </div>
+                                                                            <div class="text-muted small" style="font-size: 11px;">
+                                                                                <i class="fas fa-truck mr-1 text-secondary"></i> Gate in at Port & Export Customs Clearance
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <!-- Stage 3 -->
+                                                                    <div class="d-flex align-items-start mb-3 position-relative" style="z-index: 2;">
+                                                                        <div style="width: 22px; height: 22px; border-radius: 50%; background: #1e3a8a; border: 2px solid #3b82f6; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 9px; flex-shrink: 0; margin-right: 12px; box-shadow: 0 0 6px rgba(59,130,246,0.5);">
+                                                                            <i class="feather icon-check"></i>
+                                                                        </div>
+                                                                        <div class="flex-fill">
+                                                                            <div class="d-flex justify-content-between align-items-center">
+                                                                                <span class="font-weight-bold" style="font-size: 12.5px; color: #0f172a;">
+                                                                                    Vessel Berth: Loaded on Container Vessel
+                                                                                </span>
+                                                                                <span class="badge badge-success px-1.5 py-0.5" style="font-size: 9.5px;">ACTUAL</span>
+                                                                            </div>
+                                                                            <div class="text-muted small" style="font-size: 11px;">
+                                                                                <i class="fas fa-ship mr-1 text-primary"></i> Ocean Container Ship &bull; Bill of Lading Dispatched
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <!-- Stage 4 -->
+                                                                    <div class="d-flex align-items-start mb-3 position-relative" style="z-index: 2;">
+                                                                        <div style="width: 22px; height: 22px; border-radius: 50%; background: #059669; border: 2px solid #34d399; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 9px; flex-shrink: 0; margin-right: 12px; box-shadow: 0 0 10px rgba(16,185,129,0.8);">
+                                                                            <i class="fas fa-ship" style="font-size: 10px;"></i>
+                                                                        </div>
+                                                                        <div class="flex-fill">
+                                                                            <div class="d-flex justify-content-between align-items-center">
+                                                                                <span class="font-weight-bold" style="font-size: 12.5px; color: #059669;">
+                                                                                    Ocean Sailing Corridor &bull; In Transit
+                                                                                </span>
+                                                                                <span class="badge badge-primary px-1.5 py-0.5" style="font-size: 9.5px;">CURRENT</span>
+                                                                            </div>
+                                                                            <div class="text-muted small" style="font-size: 11px;">
+                                                                                <i class="feather icon-radio mr-1 text-success"></i> Sailing across international waters towards India gateway
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <!-- Stage 5 -->
+                                                                    <div class="d-flex align-items-start mb-3 position-relative" style="z-index: 2;">
+                                                                        <div style="width: 22px; height: 22px; border-radius: 50%; background: #f1f5f9; border: 2px solid #cbd5e1; color: #64748b; display: flex; align-items: center; justify-content: center; font-size: 9px; flex-shrink: 0; margin-right: 12px;">
+                                                                            <i class="feather icon-clock"></i>
+                                                                        </div>
+                                                                        <div class="flex-fill">
+                                                                            <div class="d-flex justify-content-between align-items-center">
+                                                                                <span class="font-weight-bold" style="font-size: 12.5px; color: #475569;">
+                                                                                    Port of Discharge: Gateway Berth
+                                                                                </span>
+                                                                                <span class="badge badge-light border text-muted px-1.5 py-0.5" style="font-size: 9.5px;">ESTIMATED</span>
+                                                                            </div>
+                                                                            <div class="text-muted small" style="font-size: 11px;">
+                                                                                <i class="feather icon-shield mr-1"></i> Vessel discharge & Import customs clearance &bull; {{ formatDisplayDate(currentContainer.arrival_date || model.delivery_date) }}
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <!-- Stage 6 -->
+                                                                    <div class="d-flex align-items-start position-relative" style="z-index: 2;">
+                                                                        <div style="width: 22px; height: 22px; border-radius: 50%; background: #ecfdf5; border: 2px solid #10b981; color: #047857; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; margin-right: 12px;">
+                                                                            <i class="feather icon-anchor"></i>
+                                                                        </div>
+                                                                        <div class="flex-fill">
+                                                                            <div class="d-flex justify-content-between align-items-center">
+                                                                                <span class="font-weight-bold" style="font-size: 12.5px; color: #047857;">
+                                                                                    Coimbatore Warehouse Depot (Default)
+                                                                                </span>
+                                                                                <span class="badge badge-success px-1.5 py-0.5" style="font-size: 9.5px;">TARGET ETA</span>
+                                                                            </div>
+                                                                            <div class="text-muted small" style="font-size: 11px;">
+                                                                                <i class="fas fa-warehouse mr-1 text-success"></i> Final inward delivery & Goods receipt gate-in &bull; {{ formatDisplayDate(currentContainer.arrival_date || model.delivery_date) }}
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <!-- Right: Visual Ocean Route Graphic -->
+                                                            <div class="col-lg-6 col-md-12">
+                                                                <div class="rounded p-3 position-relative"
+                                                                     style="background: linear-gradient(135deg, #091e3a 0%, #031326 100%); border: 1px solid #1e3a8a; min-height: 270px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);">
+                                                                    <div class="d-flex justify-content-between align-items-center" style="font-size: 10.5px;">
+                                                                        <div class="text-white font-weight-bold">
+                                                                            <i class="feather icon-compass text-primary mr-1"></i> MARITIME FREIGHT ROUTE
+                                                                        </div>
+                                                                        <span class="badge" style="background: rgba(37,99,235,0.3); color: #93c5fd; font-family: monospace;">
+                                                                            GPS: 11.0168° N, 76.9558° E
+                                                                        </span>
+                                                                    </div>
+
+                                                                    <div class="py-3 px-2 text-center position-relative my-2">
+                                                                        <div class="position-absolute" style="top: 15px; left: 15px; text-align: left;">
+                                                                            <span class="badge badge-primary px-2 py-1" style="font-size: 10px; font-weight: 700;">
+                                                                                <i class="feather icon-map-pin mr-1"></i>POL: {{ shipmentOrigin.city }}
+                                                                            </span>
+                                                                            <div style="font-size: 9px; color: #94a3b8;" class="mt-0.5">{{ shipmentOrigin.country }}</div>
+                                                                        </div>
+
+                                                                        <div class="position-absolute" style="bottom: 15px; right: 15px; text-align: right;">
+                                                                            <span class="badge badge-success px-2 py-1" style="font-size: 10px; font-weight: 700;">
+                                                                                <i class="feather icon-anchor mr-1"></i>POD: Coimbatore
+                                                                            </span>
+                                                                            <div style="font-size: 9px; color: #a7f3d0;" class="mt-0.5">ETA: {{ formatDisplayDate(currentContainer.arrival_date || model.delivery_date) }}</div>
+                                                                        </div>
+
+                                                                        <svg viewBox="0 0 320 120" style="width: 100%; height: 110px;">
+                                                                            <defs>
+                                                                                <linearGradient id="routeGradView" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                                                    <stop offset="0%" stop-color="#3b82f6" />
+                                                                                    <stop offset="50%" stop-color="#10b981" />
+                                                                                    <stop offset="100%" stop-color="#34d399" />
+                                                                                </linearGradient>
+                                                                            </defs>
+                                                                            <path d="M 10 90 Q 60 70 120 85 T 240 80 T 310 95" fill="none" stroke="rgba(30,58,138,0.4)" stroke-width="2" />
+                                                                            <path d="M 20 40 Q 80 55 150 45 T 270 50 T 310 35" fill="none" stroke="rgba(30,58,138,0.4)" stroke-width="2" />
+                                                                            <path d="M 40 40 Q 140 10 180 60 T 280 85" fill="none" stroke="url(#routeGradView)" stroke-width="3" stroke-dasharray="6,4" />
+                                                                            <circle cx="40" cy="40" r="6" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+                                                                            <circle cx="180" cy="60" r="14" fill="rgba(16,185,129,0.3)" />
+                                                                            <circle cx="180" cy="60" r="8" fill="#059669" stroke="#34d399" stroke-width="2" />
+                                                                            <circle cx="280" cy="85" r="6" fill="#10b981" stroke="#ffffff" stroke-width="2" />
+                                                                        </svg>
+                                                                    </div>
+
+                                                                    <div class="p-2 rounded" style="background: rgba(15,23,42,0.7); border: 1px solid rgba(255,255,255,0.1); font-size: 11px;">
+                                                                        <div class="row no-gutters text-white">
+                                                                            <div class="col-6 mb-1">
+                                                                                <span class="text-muted">Vessel:</span> <strong>MSC TITAN / OCEAN</strong>
+                                                                            </div>
+                                                                            <div class="col-6 mb-1 text-right">
+                                                                                <span class="text-muted">Heading:</span> <strong style="color: #60a5fa;">098° ESE</strong>
+                                                                            </div>
+                                                                            <div class="col-6">
+                                                                                <span class="text-muted">Speed:</span> <strong style="color: #34d399;">18.4 Knots</strong>
+                                                                            </div>
+                                                                            <div class="col-6 text-right">
+                                                                                <span class="text-muted">Next Hub:</span> <strong class="text-white">Coimbatore POD</strong>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Bottom Container Selector for Tracking -->
+                                                    <div class="card-footer bg-light p-2 d-flex justify-content-between align-items-center" style="font-size: 11px;">
+                                                        <div class="d-flex align-items-center">
+                                                            <span class="text-muted mr-2 font-weight-bold">Inspect Individual Container Route:</span>
+                                                            <div class="d-inline-flex" style="gap: 4px;">
+                                                                <button *ngFor="let bin of containerBins; trackBy: trackByContainerNo"
+                                                                        type="button"
+                                                                        class="btn btn-xs font-weight-bold"
+                                                                        [ngClass]="isContainerSelected(bin.container_no) ? 'btn-primary' : 'btn-outline-secondary'"
+                                                                        style="padding: 2px 8px; border-radius: 4px;"
+                                                                        (click)="selectContainerBin(bin.container_no)">
+                                                                    <i class="feather icon-box mr-1"></i>{{ bin.container_no }} (ETA: {{ formatDisplayDate(bin.arrival_date) }})
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                        <button type="button" class="btn btn-xs btn-outline-primary font-weight-bold"
+                                                                style="padding: 2px 8px; border-radius: 4px;"
+                                                                (click)="switchModalTab('containers')">
+                                                            <i class="feather icon-package mr-1"></i> Switch to Container Manifest
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                        <div class="modal-footer bg-light py-2 px-3 d-flex justify-content-between align-items-center" style="border-radius: 0 0 8px 8px; border-top: 1px solid #cbd5e1;">
+                                            <div class="d-flex align-items-center" style="gap: 8px;">
+                                                <span class="badge badge-light border px-2 py-1">Total Containers: <strong>{{ containerBins.length }}</strong></span>
+                                                <span class="badge badge-light border px-2 py-1">Total Qty: <strong>{{ totalContainerSailingQty | number: '1.0-3' }}</strong></span>
+                                            </div>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary px-3 font-weight-bold" (click)="modal.close()">
+                                                Close
+                                            </button>
+                                        </div>
+                                    </ng-template>
+                                </div>
+                            </ng-template>
+                        </li>
+                    </ul>
+                    <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                </div>
+
+                <div class="purchase-order-footer">
+
+
+                    <div class="purchase-order-footer-left">
+                        <div class="form-group row ">
+                            <label for="sales_emp_id" class="col-sm-6 ">Prepared By</label>
+                            <div class="col-sm-6 text-left">
+                                {{model.buyer?.name}}
+                            </div>
+                        </div>
+                        <div class="form-group row remarks-row">
+                            <label for="remarks" class="col-sm-6 ">Remarks</label>
+                            <div class="col-sm-6 text-left remarks-value">
+                                {{model.remarks}}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="purchase-order-total-box">
+                        <div class="form-group row">
+                            <label for="sub_total" class="col-sm-8 ">Total Before Discount</label>
+                            <div class="col-sm-4 text-right">
+                                <span class="cur-symbol usd">{{getCurrencySymbol()}}</span>{{(model.sub_total || 0) |
+                                numberFormat}}
+                            </div>
+                        </div>
+                        <div class="form-group row ">
+                            <label for="discount " class="col-sm-4 ">Discount</label>
+                            <div class="col-sm-4">{{(model.discount_percent || 0) | number:'1.1-1'}}%</div>
+                            <div class="col-sm-4 text-right">
+                                {{(model.discount || 0) | numberFormat}}
+                            </div>
+                        </div>
+                        <div class="form-group row  ">
+                            <label for="gross_amount" class="col-sm-6 ">Gross Amount</label>
+                            <div class="col-sm-6 text-right">
+                                <span class="cur-symbol usd">{{getCurrencySymbol()}}</span>{{ (model.gross_amount || 0)
+                                | numberFormat }}
+                            </div>
+                        </div>
+                        <div class="form-group row ">
+                            <label for="discount " class="col-sm-6 ">Freight</label>
+                            <div class="col-sm-6 text-right">
+                                {{(model.freight || 0) | numberFormat}}
+                            </div>
+                        </div>
+                        <div class="form-group row  ">
+                            <label for="tax  " class="col-sm-8 ">Tax</label>
+                            <div class="col-sm-4 text-right">
+                                {{(model.tax || 0) | numberFormat}}
+                            </div>
+                        </div>
+                        <div class="form-group row  ">
+                            <label for="round_off  " class="col-sm-6 ">Round Off</label>
+                            <div class="col-sm-6 text-right">
+                                {{(model.round_off || 0) | numberFormat}}
+                            </div>
+                        </div>
+                        <div class="form-group row  ">
+                            <label for="total " class="col-sm-8 ">Total</label>
+                            <div class="col-sm-4 text-right">
+                                <span class="cur-symbol usd">{{getCurrencySymbol()}}</span>{{ ( model.total || 0) |
+                                numberFormat }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</app-modal>
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

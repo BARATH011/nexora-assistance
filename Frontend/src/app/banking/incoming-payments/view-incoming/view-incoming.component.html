@@ -1,0 +1,318 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="closeModal()">
+
+    <div>
+
+        <div class="container incoming-payment-view" #printContent (contextmenu)="onMainRightClick($event)">
+            <div class="form">
+                <h2> </h2>
+                <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+                    <div class="row col-sm-12">
+                        <div class="form-container">
+                            <div class="left-column">
+                                <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !bp_type.valid }">
+                                    <label class="col-sm-4 " for="selected_1">Customer/Vendor/Account</label>
+                                    <div class="col-sm-8 text-left row">
+                                        <div class="col-sm-4  form-check">
+                                            <label><input type="radio" class="form-check-input" name="selected_1"
+                                                    value="1" [(ngModel)]="model.bp_type" #bp_type="ngModel"
+                                                    [disabled]="!isEditMode" [checked]="model.bp_type == 'Customer'" />
+                                                Customer</label>
+                                        </div>
+                                        <div class="col-sm-4  form-check">
+                                            <label> <input type="radio" class="form-check-input" name="selected_2"
+                                                    value="2" [(ngModel)]="model.bp_type" [disabled]="!isEditMode"
+                                                    #bp_type="ngModel" [checked]="model.bp_type == 'Vendor'" />
+                                                Vendor</label>
+                                        </div>
+                                        <div class="col-sm-4   form-check">
+                                            <label> <input type="radio" class="form-check-input" name="selected_3"
+                                                    value="3" [(ngModel)]="model.bp_type" [disabled]="!isEditMode"
+                                                    #bp_type="ngModel" [checked]="model.bp_type == 'Account'" />
+                                                Account</label>
+                                        </div>
+                                        <small *ngIf="f.submitted && model.bp_type.length === 0" class="text-danger">At
+                                            least one item type must be selected</small>
+                                    </div>
+
+                                </div>
+                                <div class="form-group row" *ngIf="model.bp_type != 3">
+                                    <label for="code" class="col-sm-4">Customer / Vendor Code</label>
+
+                                    <div class="col-sm-8 text-left">
+                                        <div class="d-flex align-items-center">
+                                            <span>{{ model.vendor?.code }}</span>
+
+                                            <i *ngIf="model.customer_id" class="fas fa-eye customer-eye-icon"
+                                                title="View Customer" (click)="viewCustomerDetails()"
+                                                style="margin-left: 8px;">
+                                            </i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row" *ngIf="model.bp_type != 3">
+                                    <label for="name" class="col-sm-4 ">Name</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{ model.name }}
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group row">
+                                    <label for="bill-to" class="col-sm-4 ">Bill To</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{ model.bill_to }}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="contact-person" class="col-sm-4 ">Contact Person</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{ getContactName(model.contact_person_id) }}
+                                    </div>
+                                </div> -->
+                                <!-- NEW: Branch Showroom Display -->
+                                <div class="form-group row">
+                                    <label for="branch_showroom" class="col-sm-4 ">Branch</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{ model.branch_showroom_name }}
+                                    </div>
+                                </div>
+                                <!-- NEW: Sales Employee Display -->
+                                <div class="form-group row">
+                                    <label for="sales_emp" class="col-sm-4 ">Sales Employee</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{ model.sales_emp_name }}
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group row">
+                                    <label for="project" class="col-sm-4 ">Project</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{ model.bp_project_id }}
+                                    </div>
+                                </div> -->
+
+                            </div>
+                            <div class="right-column">
+
+                                <div class="form-group row">
+                                    <label for="incoming_no" class="col-sm-4 ">Incoming Payment No</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{ model.incoming_no }}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="posting_date" class="col-sm-4 ">Posting Date</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{model.posting_date | dateFormat}}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="due_date" class="col-sm-4 ">Due Date</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{ model.due_date | dateFormat}}
+                                    </div>
+                                </div>
+                                <div class="form-group row" *ngIf="model.bp_type != 3">
+                                    <label for="customer_order_no" class="col-sm-4 ">Customer Order No</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{ model.customer_order_no }}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="document_date" class="col-sm-4 ">Document Date</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{ model.document_date | dateFormat }}
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group row">
+                                    <label for="reference" class="col-sm-4 ">Reference</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{ model.reference }}
+                                    </div>
+                                </div> -->
+                                <div class="form-group row">
+                                    <label for="transaction_no" class="col-sm-4 ">Transaction No. </label>
+                                    <div class="col-sm-8 text-left">
+                                        <button *ngIf="model.transaction_no" type="button"
+                                            class="btn btn-sm btn-link-warning btn-eye"
+                                            (click)="viewJournal(model.transaction_no)"><i
+                                                class="fas fa-eye text-right"></i></button> {{ model.transaction_no }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class=" col-sm-12 row item_contents mb-3">
+                            <div class="table-wrapper">
+                                <div class="scrollable-content">
+                                    @if(model.bp_type !=3 ){
+                                    <table class="table">
+
+                                        <tr>
+                                            <th>#</th>
+                                            <th class="sticky-column">Document No.</th>
+                                            <th>Document Type</th>
+                                            <th>Date</th>
+                                            <th>Arrears</th>
+                                            <th>Over Due Days</th>
+                                            <th>Total</th>
+                                            <th>Collected Amount</th>
+                                            <th>Balance Due</th>
+                                        </tr>
+                                        <tr (contextmenu)="onRightClick($event, item)"
+                                            *ngFor="let item of model.items; let i = index"
+                                            [ngClass]="{ 'table-success': '' }">
+                                            <td>{{ i + 1 }}</td>
+                                            <td class="sticky-column">
+                                                {{item.document_no}}
+                                                <button *ngIf="item.document_no" type="button"
+                                                    class="btn btn-sm btn-link-warning btn-eye"
+                                                    (click)="viewDocument(item?.document_type, item.invoice_id)">
+                                                    <i class="fas fa-eye text-right"></i>
+                                                </button>
+                                            </td>
+                                            <td>{{item?.document_type}}</td>
+                                            <td>{{item?.document_date | dateFormat}}</td>
+                                            <td>{{item?.arrears}}</td>
+                                            <td>{{item?.overdue_days}}</td>
+                                            <td class="text-right">{{ item.total ? (item.total | numberFormat) : '' }}
+                                            </td>
+                                            <td class="text-right">{{ item.total_payment ? (item.total_payment |
+                                                numberFormat) : '' }}</td>
+                                            <td class="text-right">{{ (item.total - item.total_payment) ? ((item.total -
+                                                item.total_payment) | numberFormat) : '' }}</td>
+                                        </tr>
+
+                                    </table>
+                                    }
+                                    @else{
+                                    <table class="table">
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Gl Account</th>
+                                            <th>Description</th>
+                                            <th>Total</th>
+                                            <th>Cash Discount %</th>
+                                            <th>Total Payment</th>
+                                        </tr>
+                                        <tr (contextmenu)="onRightClick($event, item)"
+                                            *ngFor="let item of model.items; let i = index"
+                                            [ngClass]="{ 'table-success': '' }">
+
+                                            <td>{{i+1}}</td>
+                                            <td>
+                                                <div class="input-container input-group w-7">
+                                                    {{ item.gl_account?.account_no }}
+                                                </div>
+                                            </td>
+                                            <td> {{ item.gl_account?.account_name }}</td>
+                                            <td class="text-right">
+                                                {{ item.balance_due | numberFormat }}
+                                            </td>
+                                            <td class="text-right">
+                                                {{ item.cash_discount_percent | numberFormat}}
+                                            </td>
+                                            <td class="text-right">
+                                                {{item.total_payment | numberFormat}}
+                                            </td>
+
+                                        </tr>
+                                    </table>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bottom-section mb-2">
+                            <div class="left-column">
+                                <div class="form-group row">
+                                    <label for="remarks" class="col-sm-4 ">Remarks.</label>
+                                    <div class="col-sm-8 text-left">
+                                        <textarea id="remarks" name="remarks" class="form-control form-control-sm"
+                                            rows="3" readonly>{{ model.remarks }}</textarea>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="journal_remarks" class="col-sm-4 ">Journal Remarks</label>
+                                    <div class="col-sm-8 text-left">
+                                        {{ model.journal_remarks }}
+                                    </div>
+                                </div>
+
+                                <div class="form-group row"
+                                    *ngIf="model.cancel_remarks || model.status === 'Cancelled'">
+                                    <label for="cancel_remarks" class="col-sm-4 text-danger fw-bold">Cancel
+                                        Remarks</label>
+                                    <div class="col-sm-8 text-left">
+                                        <textarea id="cancel_remarks" name="cancel_remarks"
+                                            class="form-control form-control-sm border-danger text-danger" rows="2"
+                                            readonly>{{ model.cancel_remarks }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="right-column">
+                                <div class="row form-group">
+                                    <div class="col-sm-8 text-right">
+                                        <input type="checkbox" id="payment_on_account" name="payment_on_account"
+                                            [(ngModel)]="model.payment_on_account" #payment_on_account="ngModel"
+                                            [disabled]="!isEditMode" />
+                                        <label for="payment_on_account">Payment on Account</label>
+                                    </div>
+                                    <div class="col-sm-4 text-left">
+                                        <input type="text" id="payment_amount" name="payment_amount"
+                                            [(ngModel)]="model.payment_amount" #payment_amount="ngModel"
+                                            [disabled]="!isEditMode" class="form-control form-control-sm text-right"
+                                            readonly />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="total_amount" class="col-sm-8 text-right">Amount Received</label>
+                                    <div class="col-sm-4 text-left">
+                                        <input type="text" id="total_amount" name="total_amount"
+                                            [(ngModel)]="model.total_amount" #total_amount="ngModel"
+                                            [disabled]="!isEditMode" class="form-control form-control-sm text-right"
+                                            readonly />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="applied_amount" class="col-sm-8 text-right">Applied Amount
+                                    </label>
+                                    <div class="col-sm-4 text-left">
+                                        <div class="input-group">
+                                            <button class="btn btn-outline-primary btn-sm" type="button"
+                                                (click)="openAddModal('payment_means')"><i
+                                                    class="fab fa-steam"></i></button>
+
+                                            <input type="text" id="applied_amount" name="applied_amount"
+                                                [(ngModel)]="model.applied_amount" #applied_amount="ngModel"
+                                                [disabled]="!isEditMode" class="form-control form-control-sm text-right"
+                                                readonly />
+                                        </div>
+                                        <small *ngIf="f.submitted && !applied_amount.valid" class="text-danger">Applied
+                                            Amount is required</small>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="open_balance" class="col-sm-8 text-right">Open Balance</label>
+                                    <div class="col-sm-4 text-left">
+                                        <input type="text" id="open_balance" name="open_balance"
+                                            [(ngModel)]="model.open_balance" #open_balance="ngModel"
+                                            [disabled]="!isEditMode" class="form-control form-control-sm text-right"
+                                            readonly />
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row" *ngIf="isEditMode">
+                        <div class="col-sm-12 text-center">
+                            <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i
+                                    class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</app-modal>
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

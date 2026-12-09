@@ -1,0 +1,313 @@
+<div class="row">
+  <div class="col-xl-12">
+    <app-card [cardTitle]="title" [options]="false" [iconButtonConfig]="iconButtonConfig" #contentToDisplay blockClass="p-0">
+      <div>
+        <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+          <div class="form">
+            <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+              
+              <div class="row col-sm-12">
+                <!-- Left Column - Complaint Details -->
+                <div class="col-sm-6">
+              <!-- Complaint Num -->
+<div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !model.complaint_id }">
+  <label for="complaint_num" class="col-sm-4 required">Complaint Num</label>
+  <div class="col-sm-8 text-left">
+    <div class="input-container input-group">
+      <input type="hidden" name="complaint_id" [(ngModel)]="model.complaint_id" #complaint_id="ngModel" required>
+      <input #complaintSearchInput type="text" placeholder="Choose From List" class="form-control form-control-sm"
+        (keydown)="onComplaintKeyDown($event)" [value]="model.complaint?.complaint_num"
+        (focus)="toggleComplaintSearchIcon(true)" (blur)="toggleComplaintSearchIcon(false)" readonly>
+      <button type="button" class="btn btn-outline-primary search-icon"
+        [class.active]="complaintSearchIconActive" (click)="openAddModal('complaint')">
+        <i class="feather icon-search"></i>
+      </button>
+    </div>
+    <small *ngIf="f.submitted && !model.complaint_id" class="text-danger">Complaint is required</small>
+  </div>
+</div>
+
+                  <!-- Complaint Date -->
+                  <div class="form-group row">
+                    <label for="complaint_date" class="col-sm-4">Complaint Date</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="date" class="form-control form-control-sm" 
+                        name="complaint_date" [(ngModel)]="model.complaint_date" readonly/>
+                    </div>
+                  </div>
+
+                  <!-- Customer Code -->
+                  <div class="form-group row">
+                    <label for="customer_code" class="col-sm-4">Customer Code</label>
+                    <div class="col-sm-8 text-left">
+                      <div class="input-container input-group">
+                        <input type="hidden" name="customer_id" [(ngModel)]="model.customer_id">
+                        <input #searchInput type="text" placeholder="Customer Code" class="form-control form-control-sm"
+                          (keydown)="onKeyDown($event, 'customer')" [value]="model.customer?.code"
+                          (focus)="toggleSearchIcon(true)" (blur)="toggleSearchIcon(false)" readonly>
+                        <button type="button" class="btn btn-outline-primary search-icon"
+                          [class.active]="searchIconActive" (click)="openAddModal('customer')">
+                          <i class="feather icon-search"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Customer Name -->
+                  <div class="form-group row">
+                    <label for="customer_name" class="col-sm-4">Customer Name</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="text" class="form-control form-control-sm" placeholder="Customer Name" 
+                        name="customer_name" [(ngModel)]="model.customer_name" readonly/>
+                    </div>
+                  </div>
+
+                  <!-- Branch / Location -->
+                  <div class="form-group row">
+                    <label for="branch_location" class="col-sm-4">Branch / Location</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="text" class="form-control form-control-sm" placeholder="Branch / Location" 
+                        name="branch_location" [(ngModel)]="model.branch_location" readonly/>
+                    </div>
+                  </div>
+
+                  <!-- Contact Person -->
+                  <div class="form-group row">
+                    <label for="contact_person" class="col-sm-4">Contact Person</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="text" class="form-control form-control-sm" placeholder="Contact Person" 
+                        name="contact_person" [(ngModel)]="model.contact_person" readonly/>
+                    </div>
+                  </div>
+
+                  <!-- Mobile Num -->
+                  <div class="form-group row">
+                    <label for="mobile_num" class="col-sm-4">Mobile Num</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="text" class="form-control form-control-sm" placeholder="Mobile Num" 
+                        name="mobile_num" [(ngModel)]="model.mobile_num" readonly/>
+                    </div>
+                  </div>
+
+                  <!-- Email ID -->
+                  <div class="form-group row">
+                    <label for="email_id" class="col-sm-4">Email ID</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="email" class="form-control form-control-sm" placeholder="Email ID" 
+                        name="email_id" [(ngModel)]="model.email_id" readonly/>
+                    </div>
+                  </div>
+
+               <!-- Contract Reference -->
+<div class="form-group row">
+  <label for="contract_reference" class="col-sm-4">Contract Reference</label>
+  <div class="col-sm-8 text-left">
+    <div class="input-container input-group">
+      <input type="hidden" name="contract_id" [(ngModel)]="model.contract_id">
+      <input #contractSearchInput type="text" placeholder="Choose From List" class="form-control form-control-sm"
+        (keydown)="onContractKeyDown($event)" [value]="model.contract?.contract_code || model.contract_reference"
+        (focus)="toggleContractSearchIcon(true)" (blur)="toggleContractSearchIcon(false)" readonly>
+      <button type="button" class="btn btn-outline-primary search-icon"
+        [class.active]="contractSearchIconActive" (click)="openAddModal('contract')">
+        <i class="feather icon-search"></i>
+      </button>
+    </div>
+  </div>
+</div>
+                </div>
+
+                <!-- Right Column - Action Details -->
+                <div class="col-sm-6">
+                  <!-- Action Num -->
+                  <div class="form-group row">
+                    <label for="action_num" class="col-sm-4">Action Num</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="text" #findNo class="form-control form-control-sm" placeholder="Action Num" 
+                        name="action_num" [(ngModel)]="model.action_num" 
+                        (keydown.enter)="onEnterKeyPressed($event)" [readonly]="isReadOnly" />
+                    </div>
+                  </div>
+
+                  <!-- Action Date -->
+                  <div class="form-group row">
+                    <label for="action_date" class="col-sm-4">Action Date</label>
+                    <div class="col-sm-8 text-left">
+                      <input type="date" class="form-control form-control-sm" 
+                        name="action_date" [(ngModel)]="model.action_date" readonly />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tabs Section -->
+              <div class="col-sm-12 mb-3">
+                <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+                  
+                <!-- Assignment Tab -->
+<li class="nav-item" [ngbNavItem]="1">
+  <a class="nav-link" ngbNavLink>Assignment</a>
+  <ng-template ngbNavContent>
+    <div class="col-sm-12 row">
+      <!-- Assigned Department -->
+      <div class="form-group row col-sm-6">
+        <label for="assigned_department" class="col-sm-4">Assigned Department</label>
+        <div class="col-sm-8 text-left">
+          <select class="form-select form-control-sm" 
+            name="assignment_details.assigned_department" 
+            [(ngModel)]="model.assignment_details.assigned_department">
+            <option value="">Select Department</option>
+            <option *ngFor="let item of department_list" [value]="item">{{item}}</option>
+          </select>
+        </div>
+      </div>
+
+    <!-- In the Assignment Tab - Assigned To -->
+<div class="form-group row col-sm-6">
+  <label for="assigned_to" class="col-sm-4">Assigned To</label>
+  <div class="col-sm-8 text-left">
+    <div class="input-container input-group">
+      <input type="hidden" name="assignment_details.assigned_to_id" [(ngModel)]="model.assignment_details.assigned_to_id">
+      <input #assignedToSearchInput type="text" placeholder="Choose From List" class="form-control form-control-sm"
+        (keydown)="onAssignedToKeyDown($event)" [value]="model.assignment_details.assigned_to?.name"
+        (focus)="toggleAssignedToSearchIcon(true)" (blur)="toggleAssignedToSearchIcon(false)" readonly>
+      <button type="button" class="btn btn-outline-primary search-icon"
+        [class.active]="assignedToSearchIconActive" (click)="openAddModal('assigned_to')">
+        <i class="feather icon-search"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+      <!-- Action Taken / Remarks -->
+      <div class="form-group row col-sm-12">
+        <label for="action_taken_remarks" class="col-sm-2">Action Taken / Remarks</label>
+        <div class="col-sm-10 text-left">
+          <textarea class="form-control form-control-sm" rows="4" placeholder="Action Taken / Remarks" 
+            name="assignment_details.action_taken_remarks" 
+            [(ngModel)]="model.assignment_details.action_taken_remarks"></textarea>
+        </div>
+      </div>
+
+      <!-- Followup Date -->
+      <div class="form-group row col-sm-6">
+        <label for="followup_date" class="col-sm-4">Followup Date</label>
+        <div class="col-sm-8 text-left">
+          <input type="date" class="form-control form-control-sm" 
+            name="assignment_details.followup_date" 
+            [(ngModel)]="model.assignment_details.followup_date" />
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</li>
+
+<!-- Resolution Details Tab -->
+<li class="nav-item" [ngbNavItem]="2">
+  <a class="nav-link" ngbNavLink>Resolution Details</a>
+  <ng-template ngbNavContent>
+    <div class="col-sm-12 row">
+      <!-- Resolution Summary -->
+      <div class="form-group row col-sm-12">
+        <label for="resolution_summary" class="col-sm-2">Resolution Summary</label>
+        <div class="col-sm-10 text-left">
+          <textarea class="form-control form-control-sm" rows="4" placeholder="Resolution Summary" 
+            name="resolution_details.resolution_summary" 
+            [(ngModel)]="model.resolution_details.resolution_summary"></textarea>
+        </div>
+      </div>
+
+      <!-- Resolution Date -->
+      <div class="form-group row col-sm-6">
+        <label for="resolution_date" class="col-sm-4">Resolution Date</label>
+        <div class="col-sm-8 text-left">
+          <input type="date" class="form-control form-control-sm" 
+            name="resolution_details.resolution_date" 
+            [(ngModel)]="model.resolution_details.resolution_date" />
+        </div>
+      </div>
+
+      <!-- Resolution Status -->
+      <div class="form-group row col-sm-6">
+        <label for="resolution_status" class="col-sm-4">Resolution Status</label>
+        <div class="col-sm-8 text-left">
+          <select class="form-select form-control-sm" 
+            name="resolution_details.resolution_status" 
+            [(ngModel)]="model.resolution_details.resolution_status">
+            <option value="">Select Resolution Status</option>
+            <option *ngFor="let item of resolution_status_list" [value]="item">{{item}}</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Customer Acceptance -->
+      <div class="form-group row col-sm-6">
+        <label for="customer_acceptance" class="col-sm-4">Customer Acceptance</label>
+        <div class="col-sm-8 text-left">
+          <select class="form-select form-control-sm" 
+            name="resolution_details.customer_acceptance" 
+            [(ngModel)]="model.resolution_details.customer_acceptance">
+            <option value="">Select Customer Acceptance</option>
+            <option *ngFor="let item of customer_acceptance_list" [value]="item">{{item}}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</li>
+
+<!-- Attachment Tab -->
+<li class="nav-item" [ngbNavItem]="3">
+  <a class="nav-link" ngbNavLink>Attachment</a>
+  <ng-template ngbNavContent>
+    <div class="col-sm-12 row">
+      <div class="form-group row col-sm-12">
+        <label for="internal_remarks" class="col-sm-2">Internal Remarks</label>
+        <div class="col-sm-10 text-left">
+          <textarea class="form-control form-control-sm" rows="3" placeholder="Internal Remarks" 
+            name="attachments.internal_remarks"
+            [(ngModel)]="model.attachments.internal_remarks"></textarea>
+        </div>
+      </div>
+      <div class="form-group row col-sm-12" *ngIf="model.status === 'Cancelled' && model.cancel_reason">
+        <label class="col-sm-2" style="color: #dc3545;">Cancellation Reason</label>
+        <div class="col-sm-10 text-left">
+          <span style="color: #dc3545; font-weight: 600;" title="{{model.cancel_reason}}">{{ model.cancel_reason }}</span>
+        </div>
+      </div>
+
+      <!-- Attachments Component -->
+      <div class="col-sm-12">
+        <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+          [attachData]="model.attachments.attachments_list"
+          (attachmentsChanged)="updateAttachments($event)"></app-attachments>
+      </div>
+    </div>
+  </ng-template>
+</li>
+                </ul>
+                <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+              </div>
+
+              <!-- Buttons -->
+              <div class="form-group row">
+                <div class="col-sm-12 text-center">
+                  <button [disabled]="loading" class="btn btn-sm btn-primary">
+                    {{btnName}}
+                    <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+                  </button>
+                  <button type="button" [disabled]="loading" class="btn btn-sm btn-danger" (click)="back()">
+                    Cancel
+                    <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i>
+                  </button>
+                </div>
+              </div>
+
+            </form>
+          </div>
+        </div>
+      </div>
+    </app-card>
+  </div>
+</div>
+
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

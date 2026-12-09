@@ -1,0 +1,31 @@
+<div class="row">
+  <div class="col-xl-12">
+
+    <app-card [cardTitle]="title" [options]="false" [buttonConfig]="buttonConfig" [buttonsList]="buttonsList" [iconButtonConfig]="iconButtonConfig" blockClass="p-0">
+
+      <div class="table-responsive mt-2 items-table-wrap">
+        <!-- search -->
+        <div class="items-search-bar">
+          <div class="item-search" [class.is-active]="!!searchText">
+            <i class="fas fa-search item-search__icon" aria-hidden="true"></i>
+            <input type="text" class="item-search__input" placeholder="Search..." [(ngModel)]="searchText"
+              (input)="onSearchInput()" (keydown)="onSearchKeydown($event)" (blur)="onBlur()" autocomplete="off" />
+          </div>
+
+          <ul *ngIf="showDropdown && suggestions.length > 0" class="items-suggestions">
+            <li *ngFor="let item of suggestions; let i = index" [id]="'suggestion-item-' + i" (mousedown)="selectSuggestion(item)"
+              [class.is-highlighted]="i === highlightedIndex" (mouseover)="highlightedIndex = i"
+              (mouseout)="highlightedIndex = -1" class="items-suggestions__item">
+              <strong>{{ item.item_no }}</strong> — {{ item.name }}
+            </li>
+          </ul>
+        </div>
+
+        <div class="hide-inner-search">
+          <app-data-table [headers]="tableHeaders" [tableData]="dataList" [options]="tableOptions"
+            [buttonConfig]="rowBtnConfig"></app-data-table>
+        </div>
+      </div>
+    </app-card>
+  </div>
+</div>

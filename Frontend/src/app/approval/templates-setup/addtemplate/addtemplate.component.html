@@ -1,0 +1,286 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName" (onSubmitForm)="send()">
+  <div class="row">
+        <div class="col-xl-12">
+
+            <app-card cardTitle="{{''}}" [options]="false" loadCard="true" [iconButtonConfig]="iconButtonConfig"
+                #contentToDisplay blockClass="p-0">
+
+                <div>
+
+                    <div class="container" #printContent>
+                        <div class="form">
+                            <h2> </h2>
+                            <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+                                <div class="row col-sm-12">
+                                    <div class="form-container">
+                                        <div class="left-column">
+
+
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !name.valid }">
+                                                <label for="name" class="col-sm-4 required">Name</label>
+                                                <div class="col-sm-8 text-left">
+                                                    <input type="text" id="name" name="name"
+                                                        class="form-control form-control-sm" [(ngModel)]="model.name"
+                                                        #name="ngModel" required />
+                                                    <small *ngIf="f.submitted && !name.valid" class="text-danger">Name
+                                                        is
+                                                        required</small>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row"
+                                                [ngClass]="{ 'has-error': f.submitted && !description.valid }">
+                                                <label for="description" class="col-sm-4 ">Description</label>
+                                                <div class="col-sm-8 text-left">
+                                                    <input type="text" id="bill-to" name="bill-to"
+                                                        class="form-control form-control-sm"
+                                                        [(ngModel)]="model.description" #description="ngModel" />
+                                                    <small *ngIf="f.submitted && !description.valid"
+                                                        class="text-danger">Description
+                                                        is required</small>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group row" [ngClass]="{ 'has-error': f.submitted && !is_active.valid }">
+                                                <label for="remarks" class="col-sm-4 ">Status </label>
+                                                <div class="col-sm-8 text-left">
+                                                  <label for="is_active"><input type="checkbox" id="is_active" name="is_active" class="form-check-input"
+                                                      [(ngModel)]="model.is_active" #is_active="ngModel" />
+                                                    Active
+                                                  </label>
+                                    
+                                                  <small *ngIf="f.submitted && !is_active.valid" class="text-danger">Status is
+                                                    required</small>
+                                                </div>
+                                              </div>
+
+                                        </div>
+
+                                    </div>
+                                    <div class="col-sm-12 mb-3">
+
+
+                                        <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+                                            <li class="nav-item" [ngbNavItem]="1">
+                                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                                    aria-selected="true">Originator</a>
+                                                <ng-template ngbNavContent>
+                                                    <div class=" col-sm-12 row item_contents">
+                                                        <div class="table-wrapper">
+
+
+                                                            <div class="table-responsive">
+                                                                <table class="table table-bordered">
+                                                                    <tr>
+                                                                        <th>#</th>
+                                                                        <th class="required">User</th>
+                                                                        <th>Department</th>
+                                                                        <th></th>
+                                                                    </tr>
+                                                                    <tr (contextmenu)="onRightClick($event, item)"
+                                                                        *ngFor="let item of model.originators; let i = index"
+                                                                        [ngClass]="{ 'table-success': '' }">
+
+                                                                        <th scope="row">{{ i + 1 }}</th>
+                                                                        <td>
+                                                                            <div class="input-group">
+                                                                                <input #searchInput type="text"
+                                                                                    placeholder="Search..."
+                                                                                    class="form-control form-control-sm"
+                                                                                    (keydown)="onKeyDown($event, 'users', i)"
+                                                                                    [value]="item.user_name"
+                                                                                    (focus)="toggleSearchIcon(true)"
+                                                                                    (blur)="toggleSearchIcon(false)">
+                                                                                <button type="button"
+                                                                                    class="btn btn-outline-primary search-icon"
+                                                                                    [class.active]="searchIconActive"
+                                                                                    (click)="openAddModal('users', i)"><i
+                                                                                        class="feather icon-search"></i></button>
+                                                                            </div>
+                                                                        </td>
+
+                                                                        <td>
+                                                                            <select class="form-select"
+                                                                                name="department_{{i}}"
+                                                                                [(ngModel)]="item.department_id">
+                                                                                <option
+                                                                                    *ngFor="let center of department_list"
+                                                                                    [value]="center.id"
+                                                                                    [selected]="center.id === item.department_id">
+                                                                                    {{
+                                                                                    center.name
+                                                                                    }} </option>
+                                                                            </select>
+                                                                        </td>
+                                                                        <td><button type="button" class="btn btn-sm btn-link-danger"
+                                                                            *ngIf="  item.user_id != '' "
+                                                                            (click)="deleteOriginators(item, i)"
+                                                                            ><i
+                                                                                class="fas fa-trash-alt"></i></button></td>
+                                                                    </tr>
+                                                                    <tr *ngFor="let i of emptyRows; let last = last">
+                                                                        <th>&nbsp;</th>
+                                                                        <td>&nbsp;</td>
+                                                                        <td>&nbsp;</td>
+                                                                        <td>&nbsp;</td>
+                                                                    </tr>
+
+                                                                </table>
+
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+
+                                                </ng-template>
+                                            </li>
+                                            <li class="nav-item" [ngbNavItem]="2">
+                                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                                    aria-selected="true">Documents</a>
+                                                <ng-template ngbNavContent>
+                                                    <div class=" col-sm-12 " style="margin-left: 30px;;">
+
+                                                        <div class="form-group row col-sm-12"
+                                                            [ngClass]="{ 'has-error': f.submitted && model.document_approval.length === 0  }">
+
+
+                                                            <div class="col-sm-6 form-check" *ngFor="let center of document_category_list">
+                                                                <!-- Radio Button for Document Type -->
+                                                                <label>
+                                                                  <input
+                                                                    type="radio"
+                                                                    class="form-check-input"
+                                                                    name="document_type"
+                                                                    [value]="center.id"
+                                                                    [(ngModel)]="model.document_type"
+                                                                    (click)="onRadioChange(center.id)"
+                                                                  />
+                                                                  {{ center.name }}
+                                                                </label>
+                                                              
+                                                                <!-- Checkbox List for Document Approval -->
+                                                                <div class="col-sm-12 form-check" style="margin-left: 30px;">
+                                                                  <ul>
+                                                                    <li *ngFor="let child of center.children">
+                                                                      <label>
+                                                                        <input
+                                                                          type="checkbox"
+                                                                          class="form-check-input"
+                                                                          [value]="child.id"
+                                                                          [checked]="model.document_approval.includes(child.id)" 
+                                                                          (change)="onCheckboxChange(child.id, $event)"
+                                                                          [disabled]="isCheckboxDisabled(center.id)"
+                                                                        />
+                                                                        {{ child.title }}
+                                                                      </label>
+                                                                    </li>
+                                                                  </ul>
+                                                                </div>
+                                                              </div>
+                                                              
+                                                              
+                                                             
+                                                           
+                                                            
+                                                            <small *ngIf="f.submitted && model.document_type.length === 0"
+                                                                class="text-danger">At least one item type must be
+                                                                selected</small>
+                                                        </div>
+
+
+                                                    </div>
+
+                                                </ng-template>
+                                            </li>
+                                            <li class="nav-item" [ngbNavItem]="3">
+                                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                                    aria-selected="true">Stages</a>
+                                                <ng-template ngbNavContent>
+                                                    <div class=" col-sm-12 row item_contents">
+                                                        <div class="table-wrapper">
+
+                                                            <h5>Approval Stages</h5>
+                                                            <div class="table-responsive">
+                                                                <table class="table table-bordered">
+                                                                    <tr>
+                                                                        <th>#</th>
+                                                                        <th class="required">Stage Name</th>
+                                                                        <th>Stage Description</th>
+                                                                        <th></th>
+                                                                    </tr>
+                                                                    <tr (contextmenu)="onRightClick($event, item)"
+                                                                        *ngFor="let item of model.approval_stage; let i = index"
+                                                                        [ngClass]="{ 'table-success': '' }">
+
+                                                                        <th scope="row">{{ i + 1 }}</th>
+                                                                        <td>
+                                                                            <div class="input-group">
+                                                                                <input #searchInput type="text"
+                                                                                    placeholder="Search..."
+                                                                                    class="form-control form-control-sm"
+                                                                                    (keydown)="onKeyDown($event, 'approval_stage', i)"
+                                                                                    [value]="item.stage_name"
+                                                                                    (focus)="toggleSearchIcon(true)"
+                                                                                    (blur)="toggleSearchIcon(false)">
+                                                                                <button type="button"
+                                                                                    class="btn btn-outline-primary search-icon"
+                                                                                    [class.active]="searchIconActive"
+                                                                                    (click)="openAddModal('approval_stage', i)"><i
+                                                                                        class="feather icon-search"></i></button>
+                                                                            </div>
+                                                                        </td>
+
+                                                                        <td>
+                                                                             {{item.stage_description}}
+                                                                        </td>
+                                                                        <td><button type="button" class="btn btn-sm btn-link-danger"
+                                                                            *ngIf="  item.stage_id != '' "
+                                                                            (click)="deleteStage(item, i)"
+                                                                            ><i
+                                                                                class="fas fa-trash-alt"></i></button></td>
+                                                                    </tr>
+                                                                    <tr *ngFor="let i of emptyRows; let last = last">
+                                                                        <th>&nbsp;</th>
+                                                                        <td>&nbsp;</td>
+                                                                        <td>&nbsp;</td>
+                                                                        <td>&nbsp;</td>
+                                                                    </tr>
+
+                                                                </table>
+
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+                                                </ng-template>
+                                            </li>
+                                            <!-- <li class="nav-item" [ngbNavItem]="4">
+                                                <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                                    aria-selected="true">Terms</a>
+                                                <ng-template ngbNavContent>
+                                                </ng-template>
+                                            </li> -->
+                                        </ul>
+                                        <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <!-- <div class="col-sm-12 text-center">
+                                    <button [disabled]="loading" class="btn btn-sm btn-primary">Save <i
+                                            class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+
+                                </div> -->
+
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </app-card>
+        </div>
+    </div>
+    <app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>
+
+</app-modal>

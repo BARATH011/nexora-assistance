@@ -1,0 +1,482 @@
+// =============================================================================
+//  CENTRAL THEME — TOP HEADER
+// -----------------------------------------------------------------------------
+//  A single reusable skin for the existing Datta header
+//  (`app-nav-bar` → `.pcoded-header` → `app-nav-left` + `app-nav-right`).
+//  Three zones: brand / collapse (left) · global search (centre) · controls
+//  (right). Colours / metrics come only from the CSS custom properties in
+//  `_theme-root.scss`. Loaded from `styles.scss` after `_theme-overrides`.
+//
+//  DOM contract (unchanged except for additive chrome):
+//    header.pcoded-header
+//      .m-header                     ← mobile brand + hamburger  (≤991)
+//      a.header-collapse-btn         ← desktop sidebar toggle    (added)
+//      a#mobile-header.mobile-menu   ← mobile "⋯" toggle         (≤991)
+//      .collapse.navbar-collapse
+//        app-nav-left   → ul.navbar-nav [ logo · full-screen · .nav-search-item ]
+//        app-nav-right  → ul.navbar-nav.header-right
+//              [ db-badge · language · theme · dark · notification · user-chip ]
+// =============================================================================
+
+// ==========================================================================
+//  Appearance  (all screen sizes — colours & component skins, no layout)
+// ==========================================================================
+body .pcoded-header {
+  background: var(--header-background);
+  background-color: var(--header-background);
+  color: var(--header-text-color);
+  border-bottom: 1px solid var(--header-border);
+  box-shadow: var(--shadow-xs);
+
+  header { background: var(--header-background); }
+
+  a,
+  .dropdown-toggle,
+  .input-group .input-group-text { color: var(--header-text-color); }
+  a:hover { color: var(--primary-color); }
+  .b-brand .b-title { color: var(--header-text-color); }
+
+  // ngbDropdownToggle stamps `.dropdown-toggle` on the icon buttons, which
+  // pulls in Bootstrap's caret ::after. The header icons carry their own
+  // chevron (user chip) or none at all — drop the stray carets.
+  .nav-icon-btn.dropdown-toggle::after,
+  .header-right .dropdown-toggle::after,
+  app-notification .dropdown-toggle::after,
+  .user-chip.dropdown-toggle::after { display: none !important; }
+
+  // Datta ships `.pcoded-header .dropdown .dropdown-toggle { line-height:64px;
+  // display:inline-block }` (0-3-0) which outranks the single-class skins here
+  // and stretches every right-hand control to ~165px tall, wrapping the
+  // user-chip chevron onto a second line. Re-assert flex + normal line-height.
+  .dropdown .dropdown-toggle {
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    padding-right: 0;
+  }
+  .drp-user .dropdown-toggle.user-chip {
+    line-height: 1.2;
+    padding: 4px 8px 4px 6px;
+  }
+
+  // ---- shared icon button (collapse / language / theme / dark / notification / full-screen)
+  .header-collapse-btn,
+  .nav-icon-btn,
+  .full-screen,
+  app-notification > a,
+  app-notification .dropdown > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--input-radius);
+    color: var(--text-secondary);
+    position: relative;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    &:hover { background: var(--primary-soft); color: var(--primary-color); }
+    i { font-size: 17px; }
+  }
+  .header-collapse-btn i { font-size: 18px; }
+
+  // ---- notification badge
+  app-notification .notification-badge,
+  app-notification .badge,
+  .notification-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: var(--pill-radius);
+    background: var(--danger-color);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+  }
+
+  // ---- Live / Demo db badge
+  .db-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    margin-right: 4px;
+    border-radius: var(--pill-radius);
+    background: var(--primary-soft);
+    color: var(--primary-color);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  // ---- global search pill
+  #main-search .input-group,
+  app-search-dropdown .input-group {
+    background: var(--page-background);
+    border: 1px solid var(--border-color);
+    border-radius: var(--pill-radius);
+    padding: 0 8px 0 14px;
+    width: 100%;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+
+    &:focus-within {
+      background: var(--surface-color);
+      border-color: rgba(var(--primary-rgb), 0.55);
+      box-shadow: var(--focus-ring);
+    }
+
+    .form-control {
+      width: 100% !important;             // override the legacy expand-on-click width
+      min-width: 0;
+      flex: 1 1 auto;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      height: 100%;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      box-shadow: none;
+      &::placeholder { color: var(--text-secondary); }
+      &:focus { box-shadow: none; }
+    }
+    .search-btn {
+      order: -1;                          // search icon leads
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      padding: 0 8px 0 0;
+      color: var(--text-secondary);
+      .input-group-text { color: inherit; background: transparent; border: 0; padding: 0; }
+    }
+    .search-close {
+      color: var(--text-secondary);
+      padding: 0 2px;
+      &:hover { color: var(--danger-color); }
+    }
+  }
+
+  // search results dropdown
+  //  The component ships the <ul> as a flex child of `.input-group` with no
+  //  explicit `top`; the flex container then vertically-centres the abs-pos
+  //  list, throwing a tall result panel up over the header. Pin it under the
+  //  field instead.
+  #main-search .input-group,
+  app-search-dropdown .input-group { position: relative; }
+
+  app-search-dropdown ul {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    width: auto;
+    margin: 0;
+    padding: 4px;
+    max-height: 320px;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+    background: var(--surface-color);
+    color: var(--text-primary);
+    z-index: 1050;
+    li {
+      padding: 9px 14px;
+      border-radius: calc(var(--input-radius) - 2px);
+      font-size: 13px;
+      list-style: none;
+      &:hover { background: var(--primary-soft); color: var(--primary-color); }
+    }
+  }
+
+  // ---- user chip
+  .drp-user { line-height: normal; }
+  .user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px 4px 6px;
+    border-radius: var(--card-radius);
+    transition: background-color 0.15s ease;
+    &:hover { background: var(--primary-soft); }
+    &:after { display: none; }            // hide Datta's default caret
+
+    &__avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px var(--border-color);
+    }
+    &__meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      text-align: left;
+      max-width: 170px;
+    }
+    &__name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    &__role {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    &__caret { font-size: 15px; color: var(--text-secondary); flex-shrink: 0; }
+  }
+
+  .profile-notification .pro-head { background: var(--primary-color); color: #fff; }
+  .dropdown-menu { border: 1px solid var(--border-color); box-shadow: var(--card-shadow); }
+
+  // ---- theme-colour palette dropdown ----
+  .palette-menu {
+    width: 300px;
+    padding: 8px;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+
+    // only lay out as a grid once ngbDropdown opens it — otherwise the
+    // .dropdown-menu default `display:none` keeps it closed on load
+    &.show { display: grid; }
+
+    .dropdown-header {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      padding: 4px 8px 6px;
+    }
+    .dropdown-divider,
+    > a:last-child { grid-column: 1 / -1; }
+
+    .palette-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--input-radius);
+      font-size: 12.5px;
+
+      .palette-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      &.active { background: var(--primary-soft); color: var(--primary-color); font-weight: 600; }
+      .icon-check { font-size: 13px; }
+    }
+  }
+
+  // ---- language dropdown ----
+  .language-menu {
+    min-width: 200px;
+    padding: 8px;
+
+    .dropdown-header {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      padding: 4px 10px 8px;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--input-radius);
+      font-size: 13px;
+      color: var(--text-primary);
+      transition: background-color 0.15s ease, color 0.15s ease;
+
+      .icon-check {
+        font-size: 14px;
+        color: var(--primary-color);
+        width: 14px;
+        flex-shrink: 0;
+      }
+
+      &:hover {
+        background: var(--primary-soft);
+        color: var(--primary-color);
+      }
+
+      &.active {
+        background: var(--primary-soft);
+        color: var(--primary-color);
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+// ==========================================================================
+//  Desktop layout  (≥992px — the 3-zone flex row)
+// ==========================================================================
+@media (min-width: 992px) {
+  body .pcoded-header {
+    height: var(--header-height);
+    min-height: var(--header-height);
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      height: 100%;
+      padding: 0 20px;
+    }
+
+    .navbar-nav > li {
+      line-height: normal;
+      padding: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .header-collapse-btn { flex: 0 0 auto; }
+
+    .navbar-collapse {
+      display: flex;
+      align-items: center;
+      flex: 1 1 auto;
+      min-width: 0;
+      gap: 16px;
+    }
+
+    // LEFT + CENTRE zone
+    app-nav-left {
+      display: flex;
+      align-items: center;
+      flex: 1 1 auto;
+      min-width: 0;
+
+      > .navbar-nav {
+        display: flex;
+        align-items: center;
+        flex: 1 1 auto;
+        gap: 10px;
+        margin: 0;
+        min-width: 0;
+      }
+      // header company logo — override the template's inline width="100%"
+      // height="65px" so it sits as a tidy, aspect-correct mark
+      > .navbar-nav > li:first-child {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        img {
+          width: auto !important;
+          height: 60px !important;
+          max-width: 160px;
+          object-fit: contain;
+        }
+      }
+    }
+
+    // CENTRE — search grows and centres between logo and the right cluster
+    app-nav-left .nav-search-item,
+    app-nav-left li:has(app-search-dropdown) {
+      flex: 1 1 auto;
+      display: flex;
+      justify-content: center;
+      min-width: 0;
+    }
+    app-nav-left app-search-dropdown {
+      display: block;
+      width: 100%;
+      max-width: 260px;
+    }
+    #main-search,
+    app-search-dropdown .dropdown,
+    app-search-dropdown .main-search {
+      width: 100%;
+      max-width: 260px;
+    }
+
+    // RIGHT zone
+    app-nav-right {
+      display: flex;
+      align-items: center;
+      flex: 0 0 auto;
+
+      > .navbar-nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 0;
+      }
+    }
+  }
+}
+
+// ==========================================================================
+//  Mobile / tablet  (≤991px — keep Datta's off-canvas header behaviour)
+// ==========================================================================
+@media (max-width: 991.98px) {
+  body .pcoded-header {
+    .header-collapse-btn { display: none; }   // the .m-header hamburger takes over
+    .db-badge,
+    .header-datetime-item { display: none; }
+    .user-chip__meta { display: none; }       // avatar + caret only
+
+    // mobile brand — the shared Nexora mark, kept compact
+    .m-header .b-brand {
+      display: inline-flex;
+      align-items: center;
+      padding: 0;
+      app-nexora-logo { max-width: 100%; overflow: hidden; }
+    }
+
+    // the hamburger is CSS-drawn bars that ship white (for the old dark
+    // header) — the header is white now, so recolour them or they vanish
+    .m-header .mobile-menu,
+    #mobile-header {
+      span,
+      span::before,
+      span::after { background-color: var(--text-primary) !important; }
+      i { color: var(--text-secondary); }
+      &:hover span,
+      &:hover span::before,
+      &:hover span::after { background-color: var(--primary-color) !important; }
+    }
+
+    // the "⋯" panel that drops down when opened
+    .navbar-collapse {
+      background: var(--surface-color);
+      border-top: 1px solid var(--header-border);
+      box-shadow: var(--card-shadow);
+      padding: 8px 12px;
+    }
+    app-nav-right > .navbar-nav {
+      justify-content: flex-end;
+      gap: 4px;
+    }
+  }
+}
+
+@media (max-width: 575.98px) {
+  body .pcoded-header {
+    app-nav-right > .navbar-nav { gap: 2px; }
+    .nav-icon-btn,
+    app-notification > a { width: 34px; height: 34px; }
+  }
+  // very small screens — mark only, drop the wordmark so the row never crowds
+  body .pcoded-header .m-header .b-brand app-nexora-logo .nx-logo__wordmark { display: none; }
+}

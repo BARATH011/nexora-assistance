@@ -1,0 +1,341 @@
+<div class="row" style="padding:10px;">
+    <div class="col-xl-12">
+
+        <app-card cardTitle="Purchase Order" [options]="false" blockClass="p-0" [buttonConfig]="buttonConfig">
+
+
+            <div class="invoice-container" #content  style="margin-top: 50px;">
+                <!-- <div class="header">
+                    <img [src]="imageUrl" alt="Header Image" class="header-image" />
+                     
+                    <br>
+                </div> -->
+                <div style="text-align:center; font-size: 17px;"><b>PURCHASE ORDER</b></div>
+                <table class="table table-outer-border" cellspacing="5px" cellpadding="5px"
+                    style="border: 1px solid black; border-collapse: collapse;">
+                    <tbody>
+                        <!-- <tr>
+                            <td colspan="9">
+                                <table class="table inner-table"><tr>
+                                    <td width="40%">
+                                        <b><u>Supplier Details</u></b>
+                                        <p><b>{{reportData.vendor?.name}} </b></p>
+                                        <p> {{reportData.vendor?.billing_address }} </p>
+                                        <p> VATIN: {{reportData.vendor?.vat_no}}</p>
+                                        <p> Ph: {{reportData.vendor?.contactPersons[0]?.mobile}}</p>
+        
+                                    </td>
+                                    <td width="60%">
+                                        <table class="table inner-table">
+                                            <tr>
+                                                <td width="21%">PO No </td>
+                                                <td width="35%">: {{ reportData?.order_no }}</td>
+                                                <td width="17%">PO Date </td>
+                                                <td width="27%">: {{reportData?.order_date | dateFormat}} </td>
+                                            </tr>
+                                            <tr>
+                                                <td [ngStyle]="{'white-space': 'pre-wrap'}">Supplier's Ref / PQ No </td>
+                                                <td>: {{ reportData?.vendor_ref_no }}</td>
+                                                <td [ngStyle]="{'white-space': 'pre-wrap'}">Mode/Terms of Payment </td>
+                                                <td>: {{reportData?.payment_terms?.name}} </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Destination</td>
+                                                <td>: </td>
+                                                <td>Other Reference(s) </td>
+                                                <td>: {{ reportData?.vendor?.code }} </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr></table>
+                                
+                            </td>
+                        </tr>   -->
+                        <tr>
+                            <td colspan="4" style="vertical-align:top;padding:8px 0px 0px 8px;">
+                                <b><u>Supplier Details</u></b>
+                                <p><b>{{reportData.vendor?.name}} </b> <br>
+                                    @if(reportData.vendor?.billing_address != null){
+                                    {{reportData.vendor?.billing_address }}
+                                    }</p>
+                                <p> VATIN: {{reportData.vendor?.vat_no}} <br>
+                                    Ph: {{reportData.vendor?.contactPersons[0]?.mobile}}</p>
+
+                            </td>
+                            <td colspan="7" style="vertical-align:top;padding:0px;font-size: 11px;;">
+                                <table class="table inner-table">
+                                    <tr>
+                                        <td width="21%">PO No </td>
+                                        <td width="35%">: <b>{{ reportData?.order_no }}</b></td>
+                                        <td width="17%">PO Date </td>
+                                        <td width="27%">: <b>{{reportData?.order_date | dateFormat}}</b> </td>
+                                    </tr>
+                                    <tr>
+                                        <td [ngStyle]="{'white-space': 'pre-wrap'}">Supplier's Ref / PQ No </td>
+                                        <td>: {{ reportData?.vendor_ref_no }}</td>
+                                        <td [ngStyle]="{'white-space': 'pre-wrap'}">Mode/Terms of Payment </td>
+                                        <td>: {{reportData?.payment_terms?.name}} </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Destination</td>
+                                        <td>: {{ reportData?.destination }}</td>
+                                        <td>Other Reference(s) </td>
+                                        <td>: </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th style="border:1px solid #000!important;">Sl. No</th>
+                            <th style="border:1px solid #000!important;">Item Code</th>
+                            <th style="border:1px solid #000;">Desription of Goods / Service</th>
+                            <th style="border:1px solid #000;">Qty</th>
+                            <th style="border:1px solid #000;">UOM</th>
+                            <th style="border:1px solid #000;">Rate</th>
+                            <th style="border:1px solid #000;">Discount</th>
+                            <th style="border:1px solid #000;">Gross Amount</th>
+                            <th style="text-align:center">VAT %</th>
+                            <th style="text-align:center">VAT Amount</th>
+                            <th>Total Amount</th>
+                        </tr>
+
+                        <!-- <tr>
+                            <td colspan="8">&nbsp;</td>
+                        </tr> -->
+                    </tbody>
+
+                    <!--
+                    <tr>
+                        <th rowspan="2" style="border:1px solid #000!important;">Sl. No</th>
+                        <th rowspan="2" style="border:1px solid #000!important;">Item Code</th>
+                        <th rowspan="2" style="border:1px solid #000;">Desription of Goods / Service</th>
+                        <th rowspan="2" style="border:1px solid #000;">Qty</th>
+                        <th rowspan="2" style="border:1px solid #000;">Unit Price</th>
+                        <th rowspan="2" style="border:1px solid #000;">Gross Amount</th>
+                        <th colspan="2" style="text-align:center">VAT</th>
+                        <th rowspan="2">Total Amount</th>
+                    </tr>
+                    <tr>
+                        <th style="text-align:center">VAT %</th>
+                        <th style="text-align:center">VAT Amount</th>
+
+                    </tr> -->
+
+                    <tbody>
+                        <tr *ngFor="let item of reportData.items; let i=index">
+                            <td [ngStyle]="{'border-bottom': '1px solid transparent'}">{{ i+1 }}</td>
+                            <td [ngStyle]="{'border-bottom': '1px solid transparent'}">{{ item?.item_no }}</td>
+                            <td [ngStyle]="{'border-bottom': '1px solid transparent'}">{{ item?.item_name }}</td>
+
+                            <td class="text-right" style=" text-align: right;"
+                                [ngStyle]="{'border-bottom': '1px solid transparent'}">{{
+                                item.quantity | number:'1.3-3' }}</td>
+                            <td class="text-right" style=" text-align: right;"
+                                [ngStyle]="{'border-bottom': '1px solid transparent'}">{{
+                                (item.uom_name) }}</td>
+                            <td class="text-right" style=" text-align: right;"
+                                [ngStyle]="{'border-bottom': '1px solid transparent'}">{{
+                                item?.unit_price | number:'1.3-3' }}</td>
+                            <td class="text-right" style=" text-align: right;"
+                                [ngStyle]="{'border-bottom': '1px solid transparent'}">{{
+                                item?.footer_discount | number:'1.3-3' }}</td>
+                            <td class="text-right" style=" text-align: right;"
+                                [ngStyle]="{'border-bottom': '1px solid transparent'}">{{
+                                item?.total | number:'1.3-3' }}</td>
+                            <td class="text-center" style=" text-align: center;"
+                                [ngStyle]="{'border-bottom': '1px solid transparent'}">{{
+                                item?.tax_rate}}</td>
+                            <td class="text-right" style=" text-align: right;"
+                                [ngStyle]="{'border-bottom': '1px solid transparent'}">{{
+                                item?.tax_amount | number:'1.3-3' }}</td>
+                            <td class="text-right" style=" text-align: right;"
+                                [ngStyle]="{'border-bottom': '1px solid transparent'}">{{
+                                sumof(item?.total, item?.tax_amount) | number:'1.3-3' }}</td>
+                        </tr>
+                        <tr *ngFor="let i of emptyRows; let last = last">
+                            <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                &nbsp;</td>
+                            <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                &nbsp;</td>
+                            <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                &nbsp;</td>
+                            <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                &nbsp;</td>
+                            <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                &nbsp;</td>
+                            <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                &nbsp;</td>
+                            <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                &nbsp;</td>
+                            <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                &nbsp;</td>
+                            <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                &nbsp;</td>
+                            <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                &nbsp;</td>
+                            <td [ngStyle]="{'border-bottom': last ? '1px solid black' : '1px solid transparent'}">
+                                &nbsp;</td>
+                        </tr>
+                        <tr>
+                            <td colspan="5" class="text-right" style="border-bottom: 1px solid black !important;">Total
+                            </td>
+                            <td class="text-center"
+                                style="border-bottom: 1px solid black !important;text-align: right;">{{
+                                sumofQuantity() | number:'1.3-3' }}</td>
+                            <td class="text-center" style="border-bottom: 1px solid black !important;"> </td>
+                            <td class="text-center"
+                                style="border-bottom: 1px solid black !important;text-align: right;"> {{
+                                sumOfTaxableValue() | number:'1.3-3' }}</td>
+                            <td class="text-center"
+                                style="border-bottom: 1px solid black !important;text-align: right;">{{
+                                sumOfTax() }}</td>
+                            <td class="text-center"
+                                style="border-bottom: 1px solid black !important;text-align: right;">{{
+                                sumOfTaxAmount() | number:'1.3-3' }} </td>
+                            <td class="text-right" style="border-bottom: 1px solid black !important;text-align: right;">
+                                {{
+                                sumOfTotalAmount() | number:'1.3-3' }}</td>
+                        </tr>
+                        <!-- <tr>
+                            <td colspan="8" style="border-bottom: 1px solid black !important;">&nbsp;</td>
+                        </tr> -->
+                        <tr>
+                            <td colspan="7" class="text-left" style="border-bottom: 1px solid black !important;">
+                                Comments : {{ reportData?.narration }}</td>
+                            <td colspan="3" style="border-bottom: 1px solid black !important;" class="text-right">
+                                Total Amount:</td>
+                            <td style="border-bottom: 1px solid black !important;" class="text-right"
+                                style=" text-align: right;">
+                                {{
+                                reportData.sub_total | number:'1.3-3' }}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="7" rowspan="4" class="text-left"
+                                style="vertical-align: top;border-bottom: 1px solid black !important;">
+                                <u>Terms and Conditions</u>
+                                <div [ngStyle]="{'white-space': 'pre-wrap'}" [innerHTML]="reportData?.terms_condition">
+                                </div>
+                            </td>
+                            <td colspan="3" class="text-right" style="border-bottom: 1px solid black !important;">
+                                Discount ({{ (reportData.discount_percent || 0)| number:'1.1-1' }}%):</td>
+                            <td class="text-right" style="border-bottom: 1px solid black !important;"
+                                style=" text-align: right;">
+                                {{ (reportData.discount || 0) | number: '1.3-3' }}
+                            </td>
+
+                        </tr>
+                        <tr>
+
+                            <td colspan="3" style="border-bottom: 1px solid black !important;" class="text-right">Gross
+                                Amount :
+                            </td>
+                            <td style="border-bottom: 1px solid black !important;" class="text-right"
+                                style=" text-align: right;">
+                                {{reportData?.gross_amount | number:'1.3-3' }}</td>
+                        </tr>
+                        <tr>
+
+                            <td colspan="3" style="border-bottom: 1px solid black !important;" class="text-right">VAT
+                                ({{sumOfTax()+"%"}}) :
+                            </td>
+                            <td style="border-bottom: 1px solid black !important;" class="text-right"
+                                style=" text-align: right;">
+                                {{ reportData.tax
+                                | number:'1.3-3' }}</td>
+                        </tr>
+                        <tr>
+
+                            <th colspan="3" style="border-bottom: 1px solid black !important;" class="text-right">
+                                <strong>Net Amount {{reportData?.currency?.code}}:</strong>
+                            </th>
+                            <th style="border-bottom: 1px solid black !important;" class="text-right"
+                                style=" text-align: right;">
+                                <strong> {{
+                                    reportData.total | number:'1.3-3' }}</strong>
+                            </th>
+                        </tr>
+                        <!-- <tr>
+
+                            <td colspan="4" style="border-bottom: 1px solid black !important;" class="text-right">
+                            </td>
+
+                        </tr> -->
+                        <tr>
+                            <td colspan="11" style="border-bottom: 1px solid black !important;">
+                                <table class="table inner-table" width="100%">
+                                    <tr>
+                                        <td colspan="2" class="text-center">
+                                            <div class="prepared" style=" text-align: center;">
+                                                <p><b> Prepared By</b></p> 
+                                                
+                                                <div *ngIf="reportData.buyer?.signature!='' && reportData.buyer?.signature!=null">
+                                                    <img [src]="getFilePath(reportData.buyer?.signature)" width="100px" alt="User Sign">
+                                                  </div>
+                                                  <div *ngIf="!reportData.buyer?.signature || reportData.buyer?.signature === ''">
+                                                    <br><br>
+                                                </div>
+                                            
+                                                <!-- <br><br> -->
+                                                <p>{{reportData.buyer?.name}}</p>
+                                            </div>
+                                        </td>
+                                        <td colspan="2" class="text-center">
+                                            <div class="verified" style=" text-align: center;">
+                                                <p><b> Verified By</b></p>
+                                                
+                                                <div *ngIf="reportData.authorizer[0]?.signature!='' && reportData.authorizer[0]?.signature!=null">
+                                                    <img [src]="getFilePath(reportData.authorizer[0]?.signature)" width="100px" alt="User Sign">
+                                                  </div>
+                                                  <div *ngIf="!reportData.authorizer[0]?.signature || reportData.authorizer[0]?.signature === ''">
+                                                    <br><br>
+                                                </div>
+                                            
+                                                <p>{{reportData?.authorizer[0]?.authorizer_name}}</p>
+                                            </div>
+                                        </td>
+                                        <td colspan="2" class="text-center">
+                                            <div class="approved" style=" text-align: center;">
+                                                <p><b>Approved By</b></p> 
+                                                
+                                                <div *ngIf="reportData.authorizer[1]?.signature!='' && reportData.authorizer[1]?.signature!=null">
+                                                    <img [src]="getFilePath(reportData.authorizer[1]?.signature)" width="100px" alt="User Sign">
+                                                  </div>
+                                                  <div *ngIf="!reportData.authorizer[1]?.signature || reportData.authorizer[1]?.signature === ''">
+                                                    <br><br>
+                                                </div>
+                                                <p>{{reportData?.authorizer[1]?.authorizer_name}}</p>
+                                            </div>
+                                        </td>
+                                        <td colspan="2" class="text-center">
+                                            <div class="authorized" style=" text-align: center;">
+                                                <p><b>Authorized By</b></p>
+                                                 
+                                                <div *ngIf="reportData.authorizer[2]?.signature!='' && reportData.authorizer[2]?.signature!=null">
+                                                    <img [src]="getFilePath(reportData.authorizer[2]?.signature)" width="100px" alt="User Sign">
+                                                  </div>
+                                                  <div *ngIf="!reportData.authorizer[2]?.signature || reportData.authorizer[2]?.signature === ''">
+                                                    <br><br>
+                                                </div>
+                                                <p>{{reportData?.authorizer[2]?.authorizer_name}}</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+            <div class="text-center">
+                <button class="btn btn-primary" (click)="print()">Print</button>
+                <button class="btn btn-primary" (click)="generatePDF()">Download PDF</button>
+            </div>
+
+            <!-- <app-dynamic-tables [reportData]="reportData"></app-dynamic-tables> -->
+        </app-card>
+    </div>
+</div>
+ 

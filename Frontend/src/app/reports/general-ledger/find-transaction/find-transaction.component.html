@@ -1,0 +1,50 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName"
+  (onSubmitForm)="onSubmitForm()">
+
+  <div class="modal-body">
+
+
+
+    <!-- <div class="row mb-3" *ngIf="transactionList.length > 0">
+      <div class="col-md-12">
+        <div class="alert alert-info py-2">
+          <small>
+            Showing {{filteredTransactions.length}} of {{transactionList.length}} transactions
+            <span *ngIf="search"> matching "{{search}}"</span>
+          </small>
+        </div>
+      </div>
+    </div> -->
+
+    <div class="table-responsive" style="padding:5px;">
+      <div *ngIf="method=='Single'">
+        <app-data-table [headers]="tableHeaders" [tableData]="filteredTransactions" [buttonConfig]="buttonConfig">
+        </app-data-table>
+      </div>
+
+      <div *ngIf="method=='multipleSelect'">
+        <app-data-table [type]="'multipleSelect'" [headers]="tableHeaders" [tableData]="filteredTransactions"
+          (selectedItemsChange)="handleSelectedItems($event)">
+        </app-data-table>
+      </div>
+
+
+      <div *ngIf="filteredTransactions.length === 0 && !loading" class="text-center py-4">
+        <div class="alert alert-warning">
+          <i class="feather icon-alert-triangle mr-2"></i>
+          No transactions found
+          <span *ngIf="search"> matching "{{search}}"</span>
+        </div>
+      </div>
+
+
+      <div *ngIf="loading" class="text-center py-4">
+        <div class="spinner-border text-primary" role="status">
+          <span class="sr-only">Loading...</span>
+        </div>
+        <p class="mt-2">Loading transactions...</p>
+      </div>
+    </div>
+  </div>
+
+</app-modal>

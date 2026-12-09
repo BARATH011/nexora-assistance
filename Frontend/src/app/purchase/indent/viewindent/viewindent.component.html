@@ -1,0 +1,339 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="false" [btnName]="btnName" (onSubmitForm)="viewReport()">
+
+    <div class="enquiry-view">
+
+ <div class="container" #printContent (contextmenu)="onMainRightClick($event)">
+            <div class="form">
+
+                <div class="row col-sm-12">
+                    <div class="form-group row col-sm-6">
+                        <label for="location_id" class="col-sm-6 ">Location</label>
+                        <div class="col-sm-6 text-left">
+                            {{getLocationName(model.location_id)}}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="quotation_no" class="col-sm-6 ">Indent No</label>
+
+                        <div class="col-sm-6 text-left">
+                            {{model.indent_no}}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="status" class="col-sm-6 ">Status</label>
+                        <div class="col-sm-6 text-left">
+                            {{model.status}}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="quotation_date" class="col-sm-6 ">Document Date</label>
+                        <div class="col-sm-6 text-left">
+                            {{model.document_date | dateFormat }}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="contact_person_id" class="col-sm-6 ">Indent For</label>
+                        <div class="col-sm-6 text-left">
+                    
+                            {{ model.indent_for }}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="valid_until" class="col-sm-6 ">Department</label>
+                        <div class="col-sm-6 text-left">
+                            {{getDepartmentName(model.department_id)}}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="payment_term_id" class="col-sm-6 ">Payment Terms</label>
+                        <div class="col-sm-6 text-left">
+                    
+                            {{ getPaymenttermName(model.payment_term_id)}}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="document_date" class="col-sm-6 ">Comments</label>
+                        <div class="col-sm-6 text-left">
+                            {{model.narration}}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="posting_date" class="col-sm-6 required">Posting Date</label>
+                        <div class="col-sm-6 text-left">
+                            {{ model.posting_date |dateFormat }}
+                    
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="due_date" class="col-sm-6 required">Due Date</label>
+                        <div class="col-sm-6 text-left">
+                            {{ model.due_date |dateFormat }}
+                    
+                        </div>
+                    </div>
+                    <!-- <div class="form-group row col-sm-6">
+                        <label for="vendor_id" class="col-sm-6 ">Supplier Code</label>
+                        <div class="col-sm-6 text-left">
+                            {{model.supplier?.code}}
+                        </div>
+                    </div> -->
+                    <!-- <div class="form-group row col-sm-6">
+                        <label for="name" class="col-sm-6 ">Supplier Name</label>
+                        <div class="col-sm-6 text-left">
+                            {{ model.name}}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="quotation_date" class="col-sm-6 ">Document Date</label>
+                        <div class="col-sm-6 text-left">
+                            {{model.document_date | dateFormat }}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="contact_person_id" class="col-sm-6 ">Indent For</label>
+                        <div class="col-sm-6 text-left">
+
+                            {{ model.indent_for }}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="valid_until" class="col-sm-6 ">Department</label>
+                        <div class="col-sm-6 text-left">
+                            {{getDepartmentName(model.department_id)}}
+                        </div>
+                    </div> -->
+              
+
+                    <!-- <div class="form-group row col-sm-6">
+                        <label for="payment_term_id" class="col-sm-6 ">Payment Terms</label>
+                        <div class="col-sm-6 text-left">
+
+                            {{ getPaymenttermName(model.payment_term_id)}}
+                        </div>
+                    </div>
+  <div class="form-group row col-sm-6">
+    <label for="vendor_ref_no" class="col-sm-6 ">Purchase Type</label>
+    <div class="col-sm-6 text-left">
+        {{getPurchaseTypeDisplay(model.purchase_type)}} 
+    </div>
+</div> -->
+                    <!-- <div class="form-group row col-sm-6">
+                        <label for="bp_project_id" class="col-sm-6 ">Project Code</label>
+                        <div class="col-sm-6 text-left">
+
+                            {{model.bp_project?.code}}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="bp_project_id" class="col-sm-6 ">Project Name</label>
+                        <div class="col-sm-6 text-left">
+
+                            {{model.bp_project?.name}}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="document_date" class="col-sm-6 ">Branch</label>
+                        <div class="col-sm-6 text-left">
+                            {{getCompanyName(model.branch_id)}}
+                        </div>
+                    </div>
+                    <div class="form-group row col-sm-6">
+                        <label for="document_date" class="col-sm-6 ">Comments</label>
+                        <div class="col-sm-6 text-left">
+                            {{model.narration}}
+                        </div>
+                    </div>
+                     <div class="form-group row col-sm-6">
+                                    <label for="posting_date" class="col-sm-6 required">Posting Date</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.posting_date  |dateFormat }}
+
+                                    </div>
+                                    </div>
+                                    <div class="form-group row col-sm-6">
+                                    <label for="due_date" class="col-sm-6 required">Due Date</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.due_date  |dateFormat }}
+
+                                    </div>
+                                    </div>
+                                     <div class="form-group row col-sm-6">
+                                    <label for="mrs_no" class="col-sm-6 ">Mrs Ref</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.mrs_no }}
+
+                                    </div>
+                                    </div>
+                                     <div class="form-group row col-sm-6">
+                                    <label for="mrs_date" class="col-sm-6 ">MRS Date</label>
+                                    <div class="col-sm-6 text-left">
+                                        {{ model.mrs_date  |dateFormat }}
+
+                                    </div>
+                                    </div> -->
+
+                </div>
+                
+                <div class="col-sm-12 mb-3">
+
+
+                    <ul class="nav nav-tabs mb-3" ngbNav #nav1="ngbNav">
+
+                        <li class="nav-item" [ngbNavItem]="1">
+                            <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Contents</a>
+                            <ng-template ngbNavContent>
+
+                                <div class=" col-sm-12 row item_contents">
+
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <tr>
+                                                <th>#</th>
+                                                <th class="required">Item No.</th>
+                                                <th class="required">Name</th>
+                                                <th class="required">Quantity</th>
+                                                <th class="required">UOM Code</th>
+                                                <th class="required">Required Date</th>
+                                                <th>Commitment Date</th>
+                                                <th>RFQ</th>
+                                                <!-- <th>Cash Purchase</th> -->
+                                                <th>Purhcase Order</th>
+                                                <th class="required">Warehouse</th>
+                                                <th>Cost Center Code</th>
+                                                <th>Cost Center Name</th>
+                                                <th>Remarks</th>
+
+                                            </tr>
+                                            <tr *ngFor="let item of model.items; let i = index">
+                                                <th scope="row">{{ i + 1 }}</th>
+                                                <td>
+                                                    {{item.item_no}}
+                                                </td>
+                                                <td>{{item.item_name}}</td>
+                                                <td>{{item.quantity}}</td>
+                                                <td>{{getUOMName(item.uom_code)}}</td>
+                                                <td>{{item.required_date |  dateFormat }}</td>
+                                                <td>{{item.commitment_date | dateFormat }}</td>
+                                                <td><input type="checkbox" class="border_none "
+                                                    [checked]="item.rfq" [value]="item.rfq"
+
+                                                     [disabled]="true"></td>
+                                            <!-- <td><input type="checkbox" class="border_none "
+                                                    [checked]="item.cash_purchase"
+                                                    [value]="item.cash_purchase"
+                                                    (input)="onInputChange($event, i, 'cash_purchase')"
+                                                     [disabled]="true"></td> -->
+                                            <td><input type="checkbox" class="border_none "
+                                                    [checked]="item.purchase_order"
+                                                    [value]="item.purchase_order"
+
+                                                    [disabled]="true"></td>
+                                                <td>{{item.warehouse_name}}</td>
+                                                 <td>{{item.cost_center_code}}</td>
+                                                <td>{{getCostcenterName(item.cost_center_id)}}</td>
+
+                                                <td>{{item?.remarks}}</td>
+
+
+                                        </table>
+
+                                    </div>
+
+                                </div>
+                            </ng-template>
+                        </li>
+                        <li class="nav-item" [ngbNavItem]="2">
+                            <a class="nav-link" ngbNavLink aria-controls="pills-home"
+                                aria-selected="true">Attachments</a>
+                            <ng-template ngbNavContent>
+                                <app-attachments [id]="model.id" [type]="types" [edit]="editMode"
+                                    [attachData]="model.attachments_list"></app-attachments>
+
+                            </ng-template>
+                        </li>
+                    </ul>
+                    <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                </div>
+
+                <div class="form-group col-sm-12  row">
+
+
+                    <div class="form-group row col-sm-7">
+                        <div class="form-group row " >
+                            <label for="prefered_by" class="col-sm-6 required">Prefered By</label>
+                            <div class="col-sm-6 text-left">
+
+
+                                {{model.preferedBy?.name }}
+
+
+
+
+                            </div>
+                        </div>
+                        <div class="form-group row ">
+                            <label for="requested_by" class="col-sm-6 required">Requested by</label>
+                            <div class="col-sm-6 text-left">
+
+                                {{model.requestedBy?.name }}
+
+
+                            </div>
+                        </div>
+                        <div class="form-group row ">
+                            <label for="remarks" class="col-sm-6 ">Remarks</label>
+                            <div class="col-sm-6 text-left">
+                                {{model.remarks}}
+                            </div>
+                        </div>
+                    </div>
+                    <!-- <div class="form-group row col-sm-5">
+                        <div class="form-group row">
+                            <label for="sub_total" class="col-sm-8 ">Total Before Discount</label>
+                            <div class="col-sm-4 text-right">
+                                {{model.sub_total}}
+                            </div>
+                        </div>
+                        <div class="form-group row ">
+                            <label for="discount " class="col-sm-4 ">Discount</label>
+                            <div class="col-sm-4">{{model.discount_percent}}%</div>
+                            <div class="col-sm-4 text-right">
+                                {{model.discount}}
+                            </div>
+                        </div>
+                        <div class="form-group row  ">
+                            <label for="tax  " class="col-sm-8 ">Tax</label>
+                            <div class="col-sm-4 text-right">
+                                {{model.tax}}
+                            </div>
+                        </div>
+                        <div class="form-group row  ">
+                            <label for="round_off  " class="col-sm-6 ">Round Off</label>
+                            <div class="col-sm-6 text-right">
+                                {{model.round_off }}
+                            </div>
+                        </div>
+                        <div class="form-group row  ">
+                            <label for="total " class="col-sm-8 ">Total</label>
+                            <div class="col-sm-4 text-right">
+                                {{ model.total }}
+                            </div>
+                        </div>
+                    </div> -->
+
+
+
+                </div>
+
+
+
+
+            </div>
+        </div>
+    </div>
+
+
+</app-modal>
+
+<!-- </app-modal> -->
+<app-context-menu (optionSelected)="onOptionSelected($event)"></app-context-menu>

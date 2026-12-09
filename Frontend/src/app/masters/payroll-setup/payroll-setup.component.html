@@ -1,0 +1,426 @@
+<div class="row">
+    <div class="col-xl-12">
+        <!-- <div class="text-right"><button type='button' class='btn btn-sm btn-primary' (click)="addNew()">Add New</button>
+        </div> -->
+        <app-card [cardTitle]="title" [options]="false" blockClass="p-0" [hidHeader]="false">
+            <form name="form" (ngSubmit)="f.form.valid && saveFormsubmit(f)" #f="ngForm" novalidate>
+
+                <div class="col-sm-12 mb-3" style="padding:10px">
+
+
+                    <ul class="nav nav-tabs" ngbNav #nav1="ngbNav">
+
+                        <li class="nav-item" [ngbNavItem]="1">
+                            <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">General</a>
+                            <ng-template ngbNavContent>
+
+                                <div class=" col-sm-12 row item_contents1">
+
+                                    <div class="row col-sm-6">
+                                        <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !no_of_hours_per_day.valid }">
+                                            <label for="no_of_hours_per_day" class="col-sm-6 ">No of Hours Per Day
+                                                *</label>
+                                            <div class="col-sm-6 text-left">
+                                                <div class="input-container  input-group">
+                                                    <input type="text" class="form-control form-control-sm"
+                                                        placeholder="No of Hours Per Day" name="no_of_hours_per_day"
+                                                        [(ngModel)]="model.no_of_hours_per_day"
+                                                        #no_of_hours_per_day="ngModel" required>
+
+                                                </div>
+
+
+                                                <small *ngIf="f.submitted && !no_of_hours_per_day.valid"
+                                                    class="text-danger">No
+                                                    of Hours Per Day is required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !start_time.valid }">
+                                            <label for="start_time" class="col-sm-6 ">Start Time</label>
+
+                                            <div class="col-sm-6 text-left">
+                                                <input type="time" class="form-control form-control-sm"
+                                                    placeholder="Start Time" name="start_time"
+                                                    [(ngModel)]="model.start_time" #start_time="ngModel" required />
+                                                <small *ngIf="f.submitted && !start_time.valid"
+                                                    class="text-danger">Start Time is required</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !end_time.valid }">
+                                            <label for="end_time" class="col-sm-6 ">End Time</label>
+
+                                            <div class="col-sm-6 text-left">
+                                                <input type="time" class="form-control form-control-sm"
+                                                    placeholder="End Time" name="end_time" [(ngModel)]="model.end_time"
+                                                    #end_time="ngModel" required />
+                                                <small *ngIf="f.submitted && !end_time.valid" class="text-danger">End
+                                                    Time is required</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !lunch_start_time.valid }">
+                                            <label for="lunch_start_time" class="col-sm-6 ">Lunch Start Time</label>
+
+                                            <div class="col-sm-6 text-left">
+                                                <input type="time" class="form-control form-control-sm"
+                                                    placeholder="Lunch Start Time" name="lunch_start_time"
+                                                    [(ngModel)]="model.lunch_start_time" #lunch_start_time="ngModel"
+                                                    required />
+                                                <small *ngIf="f.submitted && !lunch_start_time.valid"
+                                                    class="text-danger">Lunch Start Time is required</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !lunch_end_time.valid }">
+                                            <label for="lunch_end_time" class="col-sm-6 ">Lunch End Time</label>
+
+                                            <div class="col-sm-6 text-left">
+                                                <input type="time" class="form-control form-control-sm"
+                                                    placeholder="Lunch End Time" name="lunch_end_time"
+                                                    [(ngModel)]="model.lunch_end_time" #lunch_end_time="ngModel"
+                                                    required />
+                                                <small *ngIf="f.submitted && !lunch_end_time.valid"
+                                                    class="text-danger">Lunch End Time is required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !grace_time.valid }">
+                                            <label for="grace_time" class="col-sm-6 ">Grace Time</label>
+
+                                            <div class="col-sm-6 text-left">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    placeholder="Grace Time" name="grace_time"
+                                                    [(ngModel)]="model.grace_time" #grace_time="ngModel"
+                                                    (blur)="checkTimeFormat()" required />
+                                                <small *ngIf="f.submitted && !grace_time.valid"
+                                                    class="text-danger">Grace Time is required</small>
+                                            </div>
+                                        </div>
+
+
+                                        <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !social_insurance_ec.valid }">
+                                            <label for="social_insurance_ec" class="col-sm-6 ">Social Insurance
+                                                EC</label>
+
+                                            <div class="col-sm-6 text-left">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    placeholder="Social Insurance EC" name="social_insurance_ec"
+                                                    [(ngModel)]="model.social_insurance_ec"
+                                                    #social_insurance_ec="ngModel" required />
+                                                <small *ngIf="f.submitted && !social_insurance_ec.valid"
+                                                    class="text-danger">Social Insurance EC is required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !social_insurance_ec1.valid }">
+                                            <label for="social_insurance_ec1" class="col-sm-6 ">Social Insurance
+                                                EC1</label>
+
+                                            <div class="col-sm-6 text-left">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    placeholder="Social Insurance EC1" name="social_insurance_ec1"
+                                                    [(ngModel)]="model.social_insurance_ec1"
+                                                    #social_insurance_ec1="ngModel" required />
+                                                <small *ngIf="f.submitted && !social_insurance_ec1.valid"
+                                                    class="text-danger">Social Insurance EC1 is required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !week_end.valid }">
+                                            <label for="social_insurance_deduction" class="col-sm-6 ">Week End Days
+                                            </label>
+                                            <div class="col-sm-6 text-left">
+                                               
+                                                <input type="hidden" class="form-control form-control-sm"
+                                                    placeholder="Week End" name="week_end" [(ngModel)]="model.week_end"
+                                                    #week_end="ngModel" required />
+                                                <label *ngFor="let day of Days">
+                                                    <input type="checkbox" class="form-check-input"
+                                                        [checked]="activeDays.includes(day)"
+                                                        (click)="toggleDay(day)" name="week_end" id="week_end_{{day}}">
+                                                    {{ day }}
+                                                </label>
+                                                <small *ngIf="f.submitted && !week_end.valid" class="text-danger">Week
+                                                    End is
+                                                    required</small>
+
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !weekdays_ot_allow_factor.valid }">
+                                            <label for="weekdays_ot_allow_factor" class="col-sm-6 ">Week Days OT
+                                                Allow
+                                                Factor</label>
+
+                                            <div class="col-sm-6 text-left">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    placeholder="Week Days OT Allow Factor"
+                                                    name="weekdays_ot_allow_factor"
+                                                    [(ngModel)]="model.weekdays_ot_allow_factor"
+                                                    #weekdays_ot_allow_factor="ngModel" required />
+                                                <small *ngIf="f.submitted && !weekdays_ot_allow_factor.valid"
+                                                    class="text-danger">Week Days OT Allow Factor is
+                                                    required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !weekend_ot_allow_factor.valid }">
+                                            <label for="weekend_ot_allow_factor" class="col-sm-6 ">Week End OT
+                                                Allow
+                                                Factor</label>
+
+                                            <div class="col-sm-6 text-left">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    placeholder="Week End OT Allow Factor"
+                                                    name="weekend_ot_allow_factor"
+                                                    [(ngModel)]="model.weekend_ot_allow_factor"
+                                                    #weekend_ot_allow_factor="ngModel" required />
+                                                <small *ngIf="f.submitted && !weekend_ot_allow_factor.valid"
+                                                    class="text-danger">Week End OT Allow Factor is
+                                                    required</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !night_duty_allow_factor.valid }">
+                                            <label for="night_duty_allow_factor" class="col-sm-6 ">Night Duty
+                                                Allowance
+                                                Facter</label>
+
+                                            <div class="col-sm-6 text-left">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    placeholder="Night Duty Allowance Factor"
+                                                    name="night_duty_allow_factor"
+                                                    [(ngModel)]="model.night_duty_allow_factor"
+                                                    #night_duty_allow_factor="ngModel" required />
+                                                <small *ngIf="f.submitted && !night_duty_allow_factor.valid"
+                                                    class="text-danger">Night Duty Allowance Factor is
+                                                    required</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !salary_pay_account.valid }">
+                                            <label for="salary_pay_account" class="col-sm-6 ">Salary Payable
+                                                Account</label>
+
+                                            <div class="col-sm-6 text-left">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    placeholder="Salary Payable Account" name="salary_pay_account"
+                                                    [(ngModel)]="model.salary_pay_account" #salary_pay_account="ngModel"
+                                                    required />
+                                                <small *ngIf="f.submitted && !salary_pay_account.valid"
+                                                    class="text-danger">Salary Payable Account is required</small>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !ot_account_code.valid }">
+                                            <label for="ot_account_code" class="col-sm-6 ">OT Account Code</label>
+
+                                            <div class="col-sm-6 text-left">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    placeholder="OT Account Code" name="ot_account_code"
+                                                    [(ngModel)]="model.ot_account_code" #ot_account_code="ngModel"
+                                                    required />
+                                                <small *ngIf="f.submitted && !ot_account_code.valid"
+                                                    class="text-danger">OT Account Code is required</small>
+                                            </div>
+                                        </div>
+
+                                        <!-- <div class="form-group row col-sm-12"
+                                            [ngClass]="{ 'has-error': f.submitted && !social_insurance_deduction.valid }">
+                                            <label for="social_insurance_deduction" class="col-sm-6 ">Social
+                                                Insurance
+                                                Deduction</label>
+
+                                            <div class="col-sm-6 text-left">
+                                                <input type="text" class="form-control form-control-sm"
+                                                    placeholder="Social Insurance Deduction"
+                                                    name="social_insurance_deduction"
+                                                    [(ngModel)]="model.social_insurance_deduction"
+                                                    #social_insurance_deduction="ngModel" required />
+                                                <small *ngIf="f.submitted && !social_insurance_deduction.valid"
+                                                    class="text-danger">Social Insurance Deduction is
+                                                    required</small>
+                                            </div>
+                                        </div> -->
+
+
+
+
+
+
+                                    </div>
+
+                                </div>
+                            </ng-template>
+                        </li>
+                        <li class="nav-item" [ngbNavItem]="2">
+                            <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Gratutity</a>
+                            <ng-template ngbNavContent>
+                                <div class=" col-sm-8 row item_contents">
+
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <tr>
+                                                <th>#</th>
+                                                <th>From Year</th>
+                                                <th>To Year</th>
+                                                <th>No.of Days Salary</th>
+                                            </tr>
+                                            <tr *ngFor="let item of model.gratutity; let i = index">
+                                                <th scope="row">{{ i + 1 }}</th>
+                                                <td>
+
+                                                    <input type="text" class="border_none" [(ngModel)]="item.from_year"
+                                                        name="from_year_{{i}}" (input)="addInput(item)">
+                                                </td>
+                                                <td>
+
+                                                    <input type="text" class="border_none" [(ngModel)]="item.to_year"
+                                                        name="to_year_{{i}}" (keydown.enter)="addInput(item)">
+                                                </td>
+                                                <td>
+
+                                                    <input type="text" class="border_none"
+                                                        [(ngModel)]="item.no_of_days_salary"
+                                                        name="no_of_days_salary_{{i}}" (keydown.enter)="addInput(item)">
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+
+                                </div>
+
+                            </ng-template>
+                        </li>
+                        <li class="nav-item" [ngbNavItem]="3">
+                            <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Account
+                                Determination</a>
+                            <ng-template ngbNavContent>
+                                <!-- <button class="btn btn-sm btn-primary" (click)="addNew()">Add New</button> -->
+
+                                <div class=" col-sm-12 row item_contents">
+                                    <div class=" col-sm-6 row">
+                                        <div class="table-responsive">
+
+                                            <table class="table table-bordered">
+
+                                                <tr *ngFor="let item of model.additional_account; let i = index">
+                                                    <th scope="row">{{item.name}}</th>
+                                                    <td>{{item.pay_element_name}}</td>
+                                                    <td>
+
+                                                        <!-- <input type="text" class="border_none"
+                                                            [(ngModel)]="item.gl_account_no" name="gl_account_no_{{i}}"> -->
+                                                        <div class="input-group">
+
+                                                            <input #searchInput type="text" placeholder="Search..."
+                                                                class="form-control form-control-sm"
+                                                                (keydown)="onKeyDown($event, 'additional_accounts', i)"
+                                                                [value]="item.account_no"
+                                                                (focus)="toggleSearchIcon(true)"
+                                                                (blur)="toggleSearchIcon(false)">
+                                                            <button type="button"
+                                                                class="btn btn-outline-primary search-icon"
+                                                                [class.active]="searchIconActive"
+                                                                (click)="openAddModal('additional_accounts', i)"><i
+                                                                    class="feather icon-search"></i></button>
+                                                        </div>
+                                                    </td>
+                                                    <!-- <td>
+
+                                                        <input type="text" class="border_none"
+                                                            [(ngModel)]="item.account_name"
+                                                            name="gl_account_name_{{i}}">
+                                                    </td> -->
+
+                                                </tr>
+
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class=" col-sm-6 row">
+                                        <div class="table-responsive">
+
+                                            <table class="table table-bordered">
+
+                                                <tr *ngFor="let item of model.deduction_account; let i = index">
+                                                    <th scope="row">{{item.name}}</th>
+                                                    <td>{{item.pay_element_name}}</td>
+                                                    <td>
+
+                                                        <!-- <input type="text" class="border_none"
+                                                            [(ngModel)]="item.gl_account_no" name="gl_account_no_{{i}}"> -->
+                                                        <div class="input-group">
+
+                                                            <input #searchInput type="text" placeholder="Search..."
+                                                                class="form-control form-control-sm"
+                                                                (keydown)="onKeyDown($event, 'deduction_accounts', i)"
+                                                                [value]="item?.account_no"
+                                                                (focus)="toggleSearchIcon(true)"
+                                                                (blur)="toggleSearchIcon(false)">
+                                                            <button type="button"
+                                                                class="btn btn-outline-primary search-icon"
+                                                                [class.active]="searchIconActive"
+                                                                (click)="openAddModal('deduction_accounts', i)"><i
+                                                                    class="feather icon-search"></i></button>
+                                                        </div>
+                                                    </td>
+                                                    <!-- <td>
+
+                                                        <input type="text" class="border_none"
+                                                            [(ngModel)]="item.account_name" name="account_name_{{i}}">
+                                                    </td> -->
+
+                                                </tr>
+
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </ng-template>
+                        </li>
+                        <li class="nav-item" [ngbNavItem]="4">
+                            <a class="nav-link" ngbNavLink aria-controls="pills-home" aria-selected="true">Payroll
+                                Account</a>
+                            <ng-template ngbNavContent>
+                                <!-- <button class="btn btn-sm btn-primary" (click)="addNew()">Add New</button> -->
+                                <div class=" col-sm-12 row item_contents1">
+                                </div>
+
+                            </ng-template>
+                        </li>
+                    </ul>
+                    <div [ngbNavOutlet]="nav1" class="mt-2"></div>
+                </div>
+                <div class=" col-sm-12" style="padding:10px">
+                    <div class="form-group row col-sm-12" [ngClass]="{ 'has-error': f.submitted && !remarks.valid }">
+                        <label for="remarks" class="col-sm-4 ">Remarks</label>
+                        <div class="col-sm-8 text-left">
+                            <textarea type="text" class="form-control form-control-sm" placeholder="Remarks"
+                                name="remarks" [(ngModel)]="model.remarks" #remarks="ngModel" required></textarea>
+                            <small *ngIf="f.submitted && !remarks.valid" class="text-danger">Remarks is
+                                required</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-sm-12 text-center">
+                        <button [disabled]="loading" class="btn btn-sm btn-primary">Save
+                            <i class="fa fa-spinner fa-spin fa-fw" *ngIf="loading"></i></button>
+                    </div>
+                </div>
+
+            </form>
+        </app-card>
+    </div>
+</div>

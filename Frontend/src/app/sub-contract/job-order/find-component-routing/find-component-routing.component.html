@@ -1,0 +1,21 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName"
+  (onSubmitForm)="onSubmitForm()">
+
+  <div class="table-responsive">
+    <div class="mb-3">
+      <input type="text" class="form-control" placeholder="Search..." [(ngModel)]="search" 
+             (input)="filterData()">
+    </div>
+    
+    <div *ngIf="method=='Single'">
+      <app-data-table [headers]="tableHeaders" [tableData]="filteredData" [buttonConfig]="buttonConfig">
+      </app-data-table>
+    </div>
+
+    <div *ngIf="method=='multipleSelect'">
+      <app-data-table [type]="'multipleSelect'" [headers]="tableHeaders" [tableData]="filteredData"
+        (selectedItemsChange)="selectedItems = $event"></app-data-table>
+    </div>
+  </div>
+
+</app-modal>

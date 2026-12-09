@@ -1,0 +1,1152 @@
+import { Component, ElementRef, EventEmitter, Input, Output, QueryList, SimpleChanges, ViewChild, ViewChildren } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ApiService } from 'src/app/_services/api.service';
+import { ModalService } from 'src/app/_services/modal.service';
+import { NgForm } from '@angular/forms';
+import { ToastrService } from 'ngx-toastr';
+import { DattaConfig } from 'src/app/app-config';
+
+
+import { MasterdataService } from 'src/app/_services/masterdata.service';
+
+import { NgbActiveModal, NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { WarehouseService } from 'src/app/_services/warehouse.service';
+
+import { TreeNode } from 'src/app/_interface/tree-node';
+import { LocationComponent } from 'src/app/masters/location/location.component';
+import { StatesComponent } from 'src/app/masters/states/states.component';
+import { WarehousesComponent } from 'src/app/masters/warehouses/warehouses.component';
+import { FindpartnerComponent } from 'src/app/masters/businesspartner/findpartner/findpartner.component';
+import { SalesempComponent } from 'src/app/masters/salesemp/salesemp.component';
+import { AddpaytermsComponent } from 'src/app/masters/paymentterms/addpayterms/addpayterms.component';
+import { FindempComponent } from 'src/app/masters/employees/findemp/findemp.component';
+import { FindbppComponent } from 'src/app/masters/bpproject/findbpp/findbpp.component';
+import { FinditemComponent } from 'src/app/masters/items/finditem/finditem.component';
+import { SharedModule } from 'src/app/theme/shared/shared.module';
+import { DecimalPipe } from '@angular/common';
+import { ContextMenuComponent } from 'src/app/context-menu/context-menu.component';
+import { ContextmenuService } from 'src/app/_services/contextmenu.service';
+
+import { FreightChargesComponent } from 'src/app/masters/freight-setup/freight-charges/freight-charges.component';
+import { PaymentMeansComponent } from 'src/app/masters/payment-means/payment-means.component';
+import { IconButtonService } from 'src/app/_services/icon-button.service';
+import { Observable, scheduled, Subscription } from 'rxjs';
+import { AlertService } from 'src/app/_services/alert.service';
+import { UserAccessService } from 'src/app/_services/user-access.service';
+
+
+import { FindOpertaionComponent } from 'src/app/masters/operations/find-opertaion/find-opertaion.component';
+import { FindorderComponent } from 'src/app/sales/orders/findorder/findorder.component';
+import { FindSalesOrderComponent } from 'src/app/sales/orders/find-sales-order/find-sales-order.component';
+
+import { FindShiftComponent } from 'src/app/masters/shift/find-shift/find-shift.component';
+import { FindVehicleComponent } from '../../vehicle/find-vehicle/find-vehicle.component';
+import { FindActivityComponent } from '../../activity/find-activity/find-activity.component';
+import { FindChecklistComponent } from '../../pm-checklist/find-checklist/find-checklist.component';
+import { FindmachineComponent } from 'src/app/masters/machines/findmachine/findmachine.component';
+import { FindequipmentComponent } from 'src/app/masters/machines/findequipment/findequipment.component';
+import { CanComponentDeactivate } from 'src/app/_guard/unsaved-changes.guard';
+import { isEqual } from 'lodash-es';
+import { TabService } from 'src/app/_services/tab.service';
+
+@Component({
+  selector: 'app-add-mplan',
+  // standalone: true,
+  // imports: [SharedModule],
+  templateUrl: './add-mplan.component.html',
+  styleUrl: './add-mplan.component.scss',
+  providers: [DecimalPipe]
+})
+export class AddMplanComponent implements CanComponentDeactivate {
+
+  @ViewChild(ContextMenuComponent) contextMenu!: ContextMenuComponent;
+  contextMenuOptions = [
+    // { label: 'Edit', action: 'edit' },
+    // { label: 'Relationship-Map', action: "openRelationshipMap" },
+    //  { label: 'Serial Number Transcations Report', action: 'serialno_transcation' },
+    //  { label: 'Batch Number Transcations Report', action: 'batchno_transcation' },
+    { label: 'Delete', action: 'delete' }
+  ];
+  contextMainMenuOptions: Array<{ label: string; action: string }>;
+  buttonConfig = {
+    name: 'Back',
+    onclickevent: () => this.back()
+  };
+
+  iconButtonConfig = [
+    {
+      name: 'Print',
+      onclickevent: () => this.printRecord()
+    },
+    {
+      name: 'Excel',
+      onclickevent: () => this.excelRecord()
+    },
+    // {
+    //   name: 'Word',
+    //   onclickevent: () => void()
+    // },
+    {
+      name: 'PDF',
+      onclickevent: () => this.viewReport()
+    },
+
+    {
+      name: 'Find',
+      onclickevent: () => this.findRecord()
+    },
+    {
+      name: 'Add New',
+      onclickevent: () => this.addNewRecord()
+    },
+    {
+      name: 'First Record',
+      onclickevent: () => this.firstRecord()
+    },
+    {
+      name: 'Previous Record',
+      onclickevent: () => this.previousRecord()
+    },
+    {
+      name: 'Next Record',
+      onclickevent: () => this.nextRecord()
+    },
+
+    {
+      name: 'Last Record',
+      onclickevent: () => this.lastRecord()
+    },
+    {
+      name: 'Duplicate',
+      onclickevent: () => this.duplicateRecord()
+    },
+    {
+      name: 'Back',
+      onclickevent: () => this.back()
+    }
+  ];
+
+
+  @ViewChild('findNo', { static: false }) findNo!: ElementRef;
+  @ViewChild('printContent', { static: false }) printContent!: ElementRef;
+  isReadOnly: boolean = true;
+  print_flg: boolean;
+  private subscription: Subscription;
+  price_list: any = [];
+  bom_type_list: any = [
+    { id: 'Assembly', name: 'Assembly' },
+    { id: 'Production', name: 'Production' }
+  ];
+  fileUrl = DattaConfig.fileUrl;
+  types = "work_order";
+  title: any = "Add Bill of Materials";
+  model: any = {
+    id: '',
+    plan_no: '',
+    location_id: '',
+    type_id: '',
+    category_id: '',
+    document_date: '',
+    department_id: '',
+    vechicle_id: '',
+    description: '',
+    next_scheduled_date: '',
+    prepared_by: '',
+    approved_by: '',
+    remarks: '',
+    activities: [{
+      id: '',
+      activity_id: '',
+      activity_name: '',
+      parameters: '',
+      remarks: ''
+    }],
+    items: [{
+      id: '',
+      item_no: '',
+      item_id: '',
+      item_name: '',
+      remarks: ''
+    }],
+
+  };
+  loading = false;
+  returnUrl: string | undefined;
+  //@Output() dataList: any[];
+  @Input() state: any;
+  @Input('itemId') itemId!: number;
+  @Input('tabId') tabId!: number;
+  @Input('tabFlg') tabFlg!: number;
+
+  @ViewChild('fileInput') fileInput!: ElementRef;
+  @ViewChild('f') ngForm: NgForm;
+  country_list: any;
+  @ViewChildren('inputField') inputFields!: QueryList<ElementRef>;
+  state_list: any = [];
+  errors: Array<string> = [];
+  item_service_type_list: any = [{ id: 'Item', name: 'Item' }, { id: 'Service', name: 'Service' },];
+  item_type_list: any = ['Stock', 'Cash Purchase'];
+  fileExt: string = "JPG, GIF, PNG, PDF";
+  maxFiles: number = 5;
+  maxSize: number = 5; // 5MB
+  editMode: boolean = false;
+  accountData: any;
+  emp_list: any;
+  location_list: any = [];
+  items_list: any = [];
+  btnName: any;
+  searchIconActive: boolean;
+  payment_terms_list: any;
+  current_date = new Date();
+  id: any;
+  type_list: any = [
+    // { id: 1, name: 'MC - Machine' },
+    // { id: 2, name: 'EQ - Equipment' },
+    // { id: 3, name: 'IN - Instrument' },
+    // { id: 4, name: 'VH - Vehicle' }
+  ]
+  grandTotal: any;
+  item_list: any;
+  // status_list: any = [
+  //   { id: 1, name: 'Open' },
+  //   { id: 2, name: 'Closed' }
+  // ];
+  uom_group_list: any;
+  cost_center_list: any;
+  tax_group_list: any;
+  department_list: any;
+  transfer_type_list: any = ['Regular'];
+  filterby_list: any = ['Process'];
+  print_source_list: any = [];
+  status_list: any = ['Draft']
+  //iconButtonConfig: { name: string; action: string }[];
+  formChanged: any = false;
+  chartaccount_list: any;
+  private menuId = 136; // The ID for this menu
+  public userPermissions: any = {};
+  table_type: any;
+  table_index: any;
+  vehicle_category_list: any;
+  originalModel: any;
+  is_disabled: boolean;
+  userbranch_list: any;
+  default_branch_id: string;
+  warehouse_list: any;
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private modalService: ModalService,
+    private apiService: ApiService,
+    private parentComponent: WarehousesComponent,
+    private toastr: ToastrService,
+    private masterService: MasterdataService,
+    private mService: NgbModal,
+    private warehouseService: WarehouseService,
+    private decimalPipe: DecimalPipe,
+    private contextMenuService: ContextmenuService,
+    private alertService: AlertService,
+    //  public activeModal: NgbActiveModal,
+    private iconButtonService: IconButtonService,
+    private userAccessService: UserAccessService,
+    private tabService: TabService,
+  ) {
+    this.default_branch_id = this.tabService.getDefaultBranch();
+  }
+
+
+
+  ngOnInit() {
+    this.userPermissions = this.userAccessService.getPermissionForMenu(this.menuId);
+    this.title = this.userPermissions.title;
+    this.initializeSubscription();
+    //this.initializeRouteParams();
+    this.tabService.changeFormMenuType(this);
+    this.getDropdownData();
+    this.fetchAdditionalData();
+  }
+
+
+  ngOnChanges(changes: SimpleChanges) {
+    // if (changes['model']) {
+    //   this.formChanged = true;
+    //   console.log('Model changed:', changes['model'].currentValue);
+    // }
+    if (changes['itemId'] || changes['itemId'] == undefined) {
+      //this.handleItemIdChange()
+      if (this.itemId != 0) this.setupEditMode(this.itemId)
+    }
+
+  }
+
+  initializeSubscription() {
+
+    this.subscription = this.iconButtonService.model$.subscribe((data) => {
+      if (data) {
+        this.model = data;
+        this.is_disabled = this.model.status !== "Open";
+
+      }
+    });
+
+  }
+
+  initializeRouteParams() {
+    this.route.params.subscribe((params) => {
+      this.itemId = params['id'] || '';
+      this.itemId ? this.setupEditMode(this.itemId) : this.setupAddMode();
+    });
+  }
+
+
+  handleItemIdChange() {
+    this.itemId != 0 ? this.setupEditMode(this.itemId) : this.setupAddMode();
+  }
+
+  setupAddMode() {
+
+    this.is_disabled = false;
+    this.btnName = "Save";
+    this.getNextItem();
+    this.status_list = ['Draft']
+    this.model = {
+      id: '',
+      plan_no: '',
+      location_id: '',
+      type_id: '',
+      category_id: '',
+      document_date: '',
+      department_id: '',
+      vechicle_id: '',
+      description: '',
+      next_scheduled_date: '',
+      prepared_by: '',
+      approved_by: '',
+      remarks: '',
+      activities: [{
+        id: '',
+        activity_id: '',
+        activity_name: '',
+        parameters: '',
+        remarks: ''
+      }],
+      items: [{
+        id: '',
+        item_no: '',
+        item_id: '',
+        item_name: '',
+        remarks: ''
+      }],
+      branch_id: this.default_branch_id,
+    };
+    let document_date = this.current_date.toISOString().slice(0, 10);
+    this.model.document_date = document_date;
+
+  }
+
+  setupEditMode(itemId) {
+    //this.title = "Edit Purchase Invoice";
+    this.editMode = true;
+    this.btnName = "Update";
+    this.getItemData(itemId);
+  }
+
+  fetchAdditionalData() {
+    this.warehouseService.getLocationList().subscribe(dataList => {
+      this.location_list = dataList;
+    });
+
+  }
+
+
+
+  addInput(item: any) {
+    const allItemsHaveIds = this.model.items.every(item => item.item_id != '');
+    if (allItemsHaveIds) {
+      this.model.items.push({
+        id: '',
+        item_no: '',
+        item_id: '',
+        item_name: '',
+        parameters: '',
+
+        remarks: ''
+      });
+
+
+    }
+  }
+
+  addActivityInput(item: any) {
+    const allItemsHaveIds = this.model.activities.every(item => item.activity_id != '');
+    if (allItemsHaveIds) {
+      this.model.activities.push({
+        id: '',
+        activity_id: '',
+        activity_name: '',
+        parameters: '',
+
+        remarks: ''
+      });
+
+
+    }
+  }
+
+
+
+  setNumberFormat(value: any, key: any): void {
+    this.model[key] = this.formatNumber(value);
+  }
+
+  formatNumber(value: any): string {
+
+    if (value !== null && value !== undefined) {
+      return parseFloat(value).toFixed(2);
+      // return this.decimalPipe.transform(value, '1.2-2'); // Formats the number to 2 decimal places
+    }
+    return '';
+  }
+
+  addOneMonth(date: Date): string {
+    const d = new Date(date);
+    d.setMonth(d.getMonth() + 1);
+
+    // Handle year increment if month addition crosses year boundary
+    if (d.getMonth() !== (date.getMonth() + 1) % 12) {
+      d.setDate(0);
+    }
+
+    return d.toISOString().slice(0, 10);
+  }
+  // checkboxChanged(){
+  //   var it = this.getSelectedItems()
+  //   console.log(it);
+  // }
+
+  // isAtLeastOneSelected(): boolean {
+  //   return Object.values(this.model.item_listed).some(value => value === true);
+  // }
+
+  // // To get all selected items in an array
+  // getSelectedItems(): string[] {
+  //   return Object.keys(this.model.item_listed).filter(key => this.model.item_listed[key] === true);
+  // }
+  send() { this.ngForm.onSubmit(undefined); }
+  saveFormsubmit(f: NgForm) {
+
+    let dataModel = this.model;
+    console.log("dataModel:", dataModel)
+    let itemId = dataModel.id;
+
+    const activitiesData = this.model.activities.filter(existingItem => existingItem.activity_id && existingItem.activity_id !== '');
+
+    if (activitiesData.length == 0) {
+      this.alertService.showAlert("Warning!", `Activities should not be left empty.`, "warning");
+      return;
+    }
+
+    // let alert_flg = 0;
+    // let make_order_qty = this.model.order_details.forEach((item) => {
+    //   if (item.planned_qty == "") {
+    //     alert_flg = 1;
+
+    //   }
+
+    // });
+
+    // if (alert_flg) {
+    //   this.alertService.showAlert("Warning!", "Please enter Planned Qty.", "warning");
+    //   return;
+    // }
+
+
+    if (itemId == "" || itemId == undefined) {
+      this.saveItem(dataModel);
+    }
+    else {
+
+      this.updateItem(dataModel);
+    }
+
+
+  }
+
+  getNextItem() {
+    this.apiService.get('maintenanceplan/getNextItem')
+      .subscribe(
+        data => {
+          this.model.plan_no = data.data;
+        }
+      );
+  }
+
+  getItemData(item_id: any) {
+    this.apiService.get('maintenanceplan/' + item_id)
+      .subscribe(
+        data => {
+          this.model = data.data;
+          // this.model.sub_total = this.formatNumber(this.model.sub_total);
+          // this.model.discount = this.formatNumber(this.model.discount);
+          // this.model.tax = this.formatNumber(this.model.tax);
+          // this.model.round_off = this.formatNumber(this.model.round_off);
+          // this.model.total = this.formatNumber(this.model.total);
+          // this.updateTotal();
+          this.addInput('');
+          this.addActivityInput('');
+          // this.model.items.push({
+          //   id: '', item_no: '', quantity: '', unit_price: '', cog_distr_rule: "",
+          //   discount: 0.00, distr_rule: '', tax_code: '', total: '', uom_code: '', remarks: ''
+          // });
+        }
+      );
+  }
+
+
+
+  getDropdownData() {
+    this.apiService.get('common/getDropdownData')
+      .subscribe(
+        data => {
+          //  console.log(data.message);
+          var dataList = data.data;
+          this.emp_list = dataList?.emp_list;
+          this.type_list = dataList?.type_list;
+          this.uom_group_list = dataList?.uom_group_list;
+          this.location_list = dataList?.location_list;
+          this.cost_center_list = dataList?.cost_center_list;
+          this.item_list = dataList?.item_list;
+          this.tax_group_list = dataList?.tax_group_list;
+          this.department_list = dataList?.department_list;
+          this.vehicle_category_list = dataList?.vehicle_category_list;
+          this.warehouse_list = dataList?.warehouse_list;
+          this.userbranch_list = dataList?.userbranch_list;
+        });
+  }
+
+
+  saveItem(model: any) {
+
+    this.apiService.post('maintenanceplan/add', model)
+      .subscribe(
+        data => {
+          if (data.status == "success") {
+            this.formChanged = false;
+            this.toastr.success(data.message, 'Success');
+            this.masterService.setDataList(data.data);
+            this.back();
+            //this.modalService.close();
+            // this.activeModal.close();
+          }
+          else {
+            this.toastr.success(data.message, 'Error');
+          }
+        });
+
+  }
+
+  updateItem(model: any) {
+
+    let itemId = model.id;
+    this.apiService.post('maintenanceplan/update/' + itemId, model)
+      .subscribe(
+        data => {
+          if (data.status == "success") {
+            this.formChanged = false;
+            this.toastr.success(data.message, 'Success');
+            this.masterService.setDataList(data.data);
+            this.back();
+            //this.modalService.close();
+            // this.activeModal.close();
+          } else {
+            this.toastr.success(data.message, 'Error');
+          }
+        });
+  }
+
+
+
+  toggleSearchIcon(active: boolean) {
+    this.searchIconActive = active;
+  }
+
+  toggleLock(event: any, item: any) {
+    item = event.target.checked; // Update item.is_locked with the new checkbox value
+  }
+
+
+  onInputChange(event: any, index: number, field: string) {
+    let val = event.target.value
+    this.model.items[index][field] = val;
+
+
+    if (field == "quantity") {
+      this.model.items[index].total = this.calculateTotal(this.model.items[index]);
+    }
+  }
+
+  calculateTotal(item: any): number {
+
+    const quantity = parseFloat(item.quantity) || 0;
+    const unit_price = parseFloat(item.unit_price) || 0;
+
+    let total_amount = (quantity * unit_price);
+
+    return total_amount;
+  }
+
+  openAddModal(type: string, index: any = ''): void {
+    let modalOptions: NgbModalOptions = {
+      // backdrop: 'static',
+      keyboard: false,
+      size: 'lg'
+    };
+    let modalRef: any;
+    if (type == "vehicles") {
+      if (this.model.type_id == "" || this.model.type_id == undefined) {
+        this.alertService.showAlert("Warning!", "Please select the Type.", "warning");
+        return;
+      }
+      if (this.model.type_id == 3) {
+        modalRef = this.mService.open(FindVehicleComponent, modalOptions);
+        modalRef.componentInstance.status_id = 'All'; //Only Active vechicles
+      }
+      else if (this.model.type_id != 3) {
+        modalRef = this.mService.open(FindequipmentComponent, modalOptions);
+      }
+      // modalRef.componentInstance.overall_amount = this.model.total;
+      //modalRef.componentInstance.payment_means = this.model.payment_means || {};
+      modalRef.componentInstance.selectedWarehouse.subscribe((item: any) => {
+        console.log('paymentMeans:', item);
+        this.model.vehicles = item;
+        this.model.vehicle_id = item.id;
+        if (this.model.type_id == 3) {
+          this.model.vehicles.registration_no = item.registration_no;
+          this.model.description = item.vehicle_name;
+          this.model.vehicles.item_no = item?.items?.item_no;
+        }
+        else if (this.model.type_id != 3) {
+          this.model.description = item.description;
+          this.model.vehicles.registration_no = item.machine_no;
+          this.model.vehicles.item_no = item?.items?.item_no;
+        }
+        this.onFormChange();
+        modalRef.close();
+      });
+    }
+    else if (type == "activity") {
+      modalOptions = {
+        // backdrop: 'static',
+        keyboard: false,
+        size: 'lg'
+      };
+      modalRef = this.mService.open(FindActivityComponent, modalOptions);
+      //modalRef.componentInstance.item_listed = 2; //sales item
+      modalRef.componentInstance.selectedWarehouse.subscribe((item: any) => {
+        // Check if warehouse with the same id already exists in selected_whse
+        let closeFlag = false;
+
+        // Check if the item already exists
+        const itemExists = this.model.activities.some(existingItem => existingItem.activity_id === item.id);
+
+        if (!itemExists) {
+          // Add the new item
+          this.model.activities[index] = {
+            ...this.model.activities[index],
+            activity: item,
+            activity_id: item.id,
+            activity_name: item.name,
+          };
+          this.onFormChange();
+          // Call addInput to handle additional actions
+          this.addActivityInput('');
+
+          closeFlag = true; // Indicate that the modal can be closed
+        } else {
+          // Show a warning if the item already exists
+          this.alertService.showAlert(
+            "Warning!",
+            `Item with Activity name: ${item.name} already exists.`,
+            "warning"
+          );
+          return; // Stop further execution
+        }
+
+        // Close the modal if an item was successfully added
+        if (closeFlag) {
+          modalRef.close();
+        }
+
+      });
+
+    }
+    else if (type == "bp_project") {
+      modalOptions = {
+        // backdrop: 'static',
+        keyboard: false,
+        size: 'lg'
+      };
+      modalRef = this.mService.open(FindbppComponent, modalOptions);
+      modalRef.componentInstance.selectedWarehouse.subscribe((item: any) => {
+        // Check if warehouse with the same id already exists in selected_whse
+        //const index = this.selected_whse.findIndex(item => item.id === warehouse.id);
+        this.model.project = item;
+        this.model.project_id = item.id;
+
+        modalRef.close();
+      });
+    }
+    else if (type == "prepared_by" || type == "approved_by") {
+      const modalRef = this.mService.open(FindempComponent, modalOptions);
+      modalRef.componentInstance.modalRef = modalRef;
+      modalRef.componentInstance.selectedWarehouse.subscribe((item: any) => {
+        // Check if warehouse with the same id already exists in selected_whse
+        //const index = this.selected_whse.findIndex(item => item.id === warehouse.id);
+        if (type == "prepared_by") {
+          this.model.preparedBy = item;
+          this.model.prepared_by = item.id;
+        }
+        else if (type == "approved_by") {
+          this.model.approvedBy = item;
+          this.model.approved_by = item.id;
+        }
+
+        // this.model.owner.name = item.last_name+' '+item.first_name;
+        modalRef.close();
+      });
+    }
+    else if (type == "sales_emp") {
+      modalOptions = {
+        // backdrop: 'static',
+        keyboard: false,
+        size: 'xl'
+      };
+      modalRef = this.mService.open(SalesempComponent, modalOptions);
+    }
+    else if (type == "items") {
+      modalOptions = {
+        // backdrop: 'static',
+        keyboard: false,
+        size: 'lg'
+      };
+      modalRef = this.mService.open(FinditemComponent, modalOptions);
+     // modalRef.componentInstance.item_listed = 2; //sales item
+      modalRef.componentInstance.type = "Item_Group_Exclude";
+      modalRef.componentInstance.selectedWarehouse.subscribe((item: any) => {
+        // Check if warehouse with the same id already exists in selected_whse
+        //const index = this.selected_whse.findIndex(item => item.id === warehouse.id);
+        this.model.items[index].item_no = item.item_no;
+        this.model.items[index].item_id = item.id;
+        this.model.items[index].item_name = item.name;
+        this.model.items[index].quantity = 1;
+        this.model.items[index].unit_price = item.item_cost;
+        this.model.items[index].uom_code = item.uom_group_id;
+        this.model.items[index].stock = item.stock_available;
+        this.model.items[index].warehouse_id = item.warehouse_id;
+        
+        this.model.items[index].total = this.calculateTotal(this.model.items[index]);
+        this.onFormChange();
+        this.addInput('');
+        modalRef.close();
+      });
+    }
+    else if (type == "pmchecklist") {
+
+      modalRef = this.mService.open(FindChecklistComponent, modalOptions);
+
+      modalRef.componentInstance.selectedWarehouse.subscribe((item: any) => {
+        console.log("item:", item);
+        this.model.checklist = item;
+        this.model.checklist_id = item.id;
+        this.model.service_checklist_name = item.name;
+        this.model.activities = item.activities;
+        this.onFormChange();
+      });
+    }
+    else if (type == "shift") {
+      modalRef = this.mService.open(FindShiftComponent, modalOptions);
+
+      modalRef.componentInstance.selectedWarehouse.subscribe((item: any) => {
+        console.log("shiftitem:", item)
+        this.model.shift = item;
+        this.model.shift_id = item.id;
+
+      });
+    }
+    else if (type == "product") {
+
+      modalRef = this.mService.open(FinditemComponent, modalOptions);
+      modalRef.componentInstance.item_listed = 2; //sales item
+      modalRef.componentInstance.selectedWarehouse.subscribe((item: any) => {
+        console.log("item:", item);
+        this.model.product = item;
+        this.model.product_id = item.id;
+        this.model.product_name = item.name;
+      });
+    }
+
+  }
+  openAddLocationeModal(): void {
+    const modalOptions: NgbModalOptions = {
+      // backdrop: 'static',
+      keyboard: false
+    };
+
+    const modalRef = this.mService.open(LocationComponent, modalOptions);
+    modalRef.componentInstance.modalRef = modalRef;
+  }
+
+  back() {
+    //this.router.navigateByUrl('maintenance/maintenance-plan');
+    this.tabService.back('maintenance/maintenance-plan', this.tabId);
+  }
+
+  getFindItemData(item_id: any, type: any) {
+    let url = "";
+    if (type == "enquiry") {
+      url = 'salesenquiry';
+    }
+    else if (type == "quotation") {
+      url = 'salesquotation';
+    }
+    else if (type == "orders") {
+      url = 'salesorder';
+    }
+    else if (type == "delivery") {
+      url = 'salesdelivery';
+    }
+
+    this.apiService.post(url, item_id)
+      .subscribe(
+        data => {
+          let res = data.data;
+          let id = res.id;
+          console.log("res:", res);
+          delete res.id;
+          if (type == "enquiry") {
+            delete res.enquiry_no;
+            delete res.enquiry_date;
+          }
+          else if (type == "quotation") {
+            delete res.quotaion_no;
+            delete res.quotaion_date;
+          }
+
+
+          //   this.model = { ...this.model, ...res };
+          this.model.items = res;
+          this.model.items.forEach(item => {
+            item.base_type = "Delivery";
+            item.base_id = item.delivery_id;
+            item.base_line_id = item.id;
+            item.id = '';
+            item.quantity = 1;
+          });
+          //this.model.items.forEach(item =>  item.quantity = 1);
+          this.model.remarks = "Based on Sales " + type + " " + item_id + ".\n";
+          this.model.items.push({
+            id: '', item_id: '', item_no: '', quantity: '', unit_price: '', cog_distr_rule: "",
+            discount: 0.00, distr_rule: '', tax_code: '', total: '', uom_code: '', remarks: '', cost_center_id: '', order_quantity: ''
+          });
+          console.log("Final items:", this.model);
+        }
+      );
+  }
+
+
+  toggleActivitiesSelected(event: any, item: any) {
+    if (item.process_id != "") {
+      this.model.activities.forEach(warehouse => {
+        warehouse.is_selected = false;
+      });
+      item.is_selected = true; // Update item.is_selected with the new checkbox value
+    }
+  }
+
+
+
+  toggleItemSelected(event: any, item: any) {
+
+    this.model.items.forEach(warehouse => {
+      warehouse.is_selected = false;
+    });
+    item.is_selected = true; // Update item.is_selected with the new checkbox value
+
+  }
+
+  onRightClick(event: MouseEvent, item: any, table_type: any, index: any): void {
+    event.preventDefault();
+    // console.log("right click")
+
+    this.table_type = table_type;
+    this.table_index = index;
+    this.contextMenu.show(event, item, this.contextMenuOptions);
+  }
+
+  onMainRightClick(event: MouseEvent): void {
+    event.preventDefault();
+    //console.log("right click")
+    this.contextMenu.show(event, '', this.contextMainMenuOptions);
+  }
+
+  private actionMap: { [key: string]: (item: any) => void } = {
+    openRelationshipMap: (item) => this.openRelationshipMap(item),
+    delete: (item) => this.delete(item),
+    // Add more actions here
+  };
+
+  onOptionSelected(data: any): void {
+    const option = data.option;
+    const item = data.item;
+    console.log('Option selected item:', data);
+    // Handle the option action (edit/delete/etc.)
+    switch (option.action) {
+      case 'edit':
+        // Handle edit action
+        break;
+      case 'delete':
+        // Handle delete action
+
+        this.deleteItem(item, this.table_index, this.table_type);
+
+
+        break;
+
+      case 'openRelationshipMap':
+        // Handle openRelationshipMap action
+        this.modalService.openRelationshipMap("purchase_invoice", this.model.id, "purchase");
+        break;
+      // Add more cases as needed
+    }
+  }
+
+  openRelationshipMap(item: any): void {
+    this.modalService.openRelationshipMap("sales_invoice", this.model.id, "sales");
+  }
+
+  delete(item: any): void {
+    // Handle delete action
+    console.log('Delete action for item:', item);
+  }
+
+
+  deleteItem(item: any, index: number, table_type: any): void {
+    this.alertService.showConfirm('Are you sure?', 'Do you want to delete this row?')
+      .then((result) => {
+        if (result.isConfirmed) {
+
+          const item_id = item.id;
+
+          let url_str: any;
+          if (table_type == "Activities") {
+            url_str = 'maintenanceplan/deleteActivity/' + item_id;
+            this.model.activities.splice(index, 1);
+          }
+          else if (table_type == "Items") {
+            url_str = 'maintenanceplan/deleteItem/' + item_id;
+            this.model.items.splice(index, 1);
+          }
+
+          if (item_id != "" && item_id != undefined) {
+            this.apiService.get(url_str)
+              .subscribe(
+                data => {
+                  const response = data.data;
+                  if (response.status == 'success') {
+                    this.alertService.showAlert('Deleted!', 'Record has been deleted.', 'success');
+
+                  }
+                  else {
+                    this.alertService.showAlert('Warning!', response.message, 'error');
+                  }
+                }
+              );
+          }
+          else if (item_id == undefined) {
+            this.alertService.showAlert('Deleted!', 'Record has been deleted.', 'success');
+
+          }
+          // Ensure change detection picks up the change
+          // this.model.items = [...this.model.items];
+          // this.updateGrandTotal();
+
+        } else if (result.isDismissed) {
+          // this.alertService.showAlert('Cancelled', 'Your Record is safe.', 'info');
+        }
+      });
+
+
+
+
+  }
+
+
+  findRecord() {
+    this.title = "View Maintenance Plan";
+    this.isReadOnly = false;
+    this.iconButtonService.findRecord(this.findNo, this.iconButtonService.model, 'maintenanceplan');
+  }
+
+  addNewRecord() {
+
+    this.title = "Add Maintenance Plan";
+    this.iconButtonService.addNewRecord('maintenanceplan');
+  }
+
+  previousRecord() {
+    this.title = "View Maintenance Plan";
+    this.iconButtonService.previousRecord(this.findNo, 'maintenanceplan');
+  }
+
+  nextRecord() {
+    this.title = "View Maintenance Plan";
+    this.iconButtonService.nextRecord(this.findNo, 'maintenanceplan');
+  }
+
+  firstRecord() {
+    this.title = "View Maintenance Plan";
+    this.iconButtonService.firstRecord('maintenanceplan');
+  }
+
+  async lastRecord() {
+    this.title = "View Maintenance Plan";
+    await this.iconButtonService.lastRecord(this.findNo, 'maintenanceplan');
+  }
+
+  printRecord() {
+    this.iconButtonService.printRecord(this.printContent, 'maintenanceplan');
+  }
+
+  async duplicateRecord() {
+    this.title = "Add Maintenance Plan";
+    await this.iconButtonService.duplicateRecord('maintenanceplan', this.model);
+  }
+
+  excelRecord() {
+    this.iconButtonService.excelRecord(this.model, 'maintenanceplan');
+  }
+
+  viewReport() {
+    //this.iconButtonService.viewReport(this.model, '/reports/tax-invoice');
+  }
+
+  onEnterKeyPressed(event: Event) {
+    this.iconButtonService.onEnterKeyPressed(event, this.findNo, 'maintenanceplan');
+    this.addInput('');
+    this.addActivityInput('');
+    // this.model.items.push({
+    //   id: '',
+    //   item_id: '',
+    //   item_no: '',
+    //   quantity: '',
+    //   unit_price: '',
+    //   cog_distr_rule: '',
+    //   discount: 0.0,
+    //   distr_rule: '',
+    //   tax_code: '',
+    //   total: '',
+    //   uom_code: '',
+    //   remarks: '',
+    //   cost_center_id: '',
+    //   quotation_quantity: '',
+    // });
+    this.isReadOnly = true;
+  }
+
+  ngOnDestroy() {
+    this.model = null;
+    // Unsubscribe to avoid memory leaks
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+  }
+
+
+  onKeyDown(event: KeyboardEvent, modelType: string, index: any = '') {
+    const inputElement = event.target as HTMLInputElement;
+
+    // Check if the Tab key is pressed and the input field is empty
+    if (event.key === 'Tab' && inputElement.value.trim() === '') {
+      event.preventDefault();  // Prevent the default tab behavior if needed
+      this.openAddModal(modelType, index)
+    }
+
+  }
+
+  //   deleteItem(item: any, index: number): void {
+  //     this.alertService.showConfirm('Are you sure?', 'Do you want to delete this row')
+  //       .then((result) => {
+  //         if (result.isConfirmed) {
+  //           const item_id = item.id;
+  //           this.model.items.splice(index, 1);
+  //           // Ensure change detection picks up the change
+  //           this.model.items = [...this.model.items];
+  //           this.updateGrandTotal();
+  //           this.alertService.showAlert('Deleted!', 'Record has been deleted.', 'success');
+  //         } else if (result.isDismissed) {
+  //           // this.alertService.showAlert('Cancelled', 'Your Record is safe.', 'info');
+  //         }
+  //       });
+
+  // }
+
+  get emptyRows() {
+    const minRows = 7;
+    const itemsLength = this.model.items.length;
+    return Array.from({ length: Math.max(0, minRows - itemsLength) });
+  }
+
+  get emptyActivityRows() {
+    const minRows = 7;
+    const itemsLength = this.model.activities.length;
+    return Array.from({ length: Math.max(0, minRows - itemsLength) });
+  }
+
+
+
+  canDeactivate(): Observable<boolean> | Promise<boolean> | boolean {
+    // this.formChanged = this.isModelChanged();
+    console.log(" this.formChangeddeactivate:", this.formChanged)
+
+    if (this.formChanged) {
+      return this.alertService.showConfirm('Unsaved Changes', 'You have unsaved changes. Do you really want to leave?')
+        .then((result) => { return result.isConfirmed; });
+
+      //return returnValue;
+    }
+    return true;
+  }
+
+  onFormChange(): void {
+
+    //this.formChanged = true;
+    this.formChanged = this.isModelChanged();
+  }
+
+  isModelChanged(): boolean {
+    // Compare the current model with the original model
+    return !isEqual(this.model, this.originalModel);
+  }
+
+
+  changeWareHouse(item: any) {
+    this.apiService.post('items/getStockByWarehouse', { item_id: item.item_id, warehouse_id: item.warehouse_id })
+      .subscribe(
+        data => {
+          const response = data;
+          if (response.status == 'success') {
+            if (response.data) {
+              item.stock = response.data.stock_available;
+            }
+            else {
+              this.alertService.showAlert('Warning!', 'Stock not available for selected Warehouse', 'error');
+            }
+          }
+          else {
+            this.alertService.showAlert('Warning!', 'Stock not available for selected Warehouse', 'error');
+          }
+        }
+      );
+  }
+
+}
+

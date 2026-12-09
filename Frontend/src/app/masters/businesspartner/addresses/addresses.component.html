@@ -1,0 +1,44 @@
+<div class="contact-person-list">
+  <div class="row">
+    <div class="col-sm-6">
+      <h5>{{title}}</h5>
+    </div>
+    <div class="col-sm-6 text-right">
+      <button type="button" class="btn btn-primary btn-sm" (click)="openaddModel()">
+        Add {{title}}
+      </button>
+    </div>
+  </div>
+
+  <table class="table ">
+    <tr>
+      <th>#</th>
+      <th>Address</th>
+      <!-- <th>State</th>
+        <th>Country</th> -->
+      <th>Default</th>
+      <th>Action</th>
+    </tr>
+    <tr *ngFor="let list of addresses; let i = index">
+      <th scope="row">{{i+1}}</th>
+      <td>{{list.address}}</td>
+      <!-- <td>{{list.state_name}}</td>
+       <td>{{list.country_name}}</td> -->
+      <td> 
+        <input type="checkbox" name="is_default" [checked]="list.is_default" [value]="list.is_default"
+          (change)="toggleDefault($event, list)">
+      </td>
+      <td> 
+        <button type="button" (click)="editContactPerson(list)" class="btn btn-link-primary btn-sm">
+          <i class="fas fa-edit"></i>
+        </button> 
+        <button type="button" (click)="removeContactPerson(list.id, i)" class="btn btn-link-danger btn-sm">
+          <i class="fas fa-trash-alt"></i>
+        </button>
+      </td>
+    </tr>
+    <tr *ngIf="!(addresses && addresses.length > 0)">
+      <td colspan="4" class="text-center">No data available</td>
+    </tr>
+  </table>
+</div>

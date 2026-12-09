@@ -1,0 +1,197 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { InventoryAuditComponent } from './inventory-audit/inventory-audit.component';
+import { RelationshipMapComponent } from './relationship-map/relationship-map.component';
+import { PoRegisterComponent } from './po-register/po-register.component';
+import { PurchaseOrderReportComponent } from './purchase-order-report/purchase-order-report.component';
+import { SalesOrderReportComponent } from './sales-order-report/sales-order-report.component';
+import { InvoiceComponent } from './invoice/invoice.component';
+import { SoRegisterComponent } from './so-register/so-register.component';
+import { DeliveryOrderComponent } from './delivery-order/delivery-order.component';
+import { SalesOrderComponent } from './sales-order/sales-order.component';
+import { SalesQuotationComponent } from './sales-quotation/sales-quotation.component';
+import { PurchaseReceiptComponent } from './purchase-receipt/purchase-receipt.component';
+import { PurchaseOrderComponent } from './purchase-order/purchase-order.component';
+import { PurchaseRequestComponent } from './purchase-request/purchase-request.component';
+import { TaxInvoiceComponent } from './tax-invoice/tax-invoice.component';
+import { BalanceSheetComponent } from './balance-sheet/balance-sheet.component';
+import { TrialBalanceComponent } from './trial-balance/trial-balance.component';
+import { ProfitLossStatementComponent } from './profit-loss-statement/profit-loss-statement.component';
+import { LpoMonthlySummaryComponent } from './lpo-monthly-summary/lpo-monthly-summary.component';
+import { LpoYearlySummaryComponent } from './lpo-yearly-summary/lpo-yearly-summary.component';
+import { LpoDailySummaryComponent } from './lpo-daily-summary/lpo-daily-summary.component';
+import { LpoDetailsComponent } from './lpo-details/lpo-details.component';
+import { SparepartsUsageDetailsComponent } from './spareparts-usage-details/spareparts-usage-details.component';
+import { PurchaseOrderPdfComponent } from './purchase-order-pdf/purchase-order-pdf.component';
+import { StockLedgerReportComponent } from './stock-ledger-report/stock-ledger-report.component';
+import { ServiceCallReportComponent } from './service-call-report/service-call-report.component';
+import { ServiceCallCsrDocumentReportComponent } from './service-call-csr-document-report/service-call-csr-document-report.component';
+import { ServiceCallCsrEngineerReportComponent } from './service-call-csr-engineer-report/service-call-csr-engineer-report.component';
+import { ServicePmsReportComponent } from './service-pms-report/service-pms-report.component';
+import { ServicePmsVisitReportComponent } from './service-pms-visit-report/service-pms-visit-report.component';
+import { ServiceAmcReportComponent } from './service-amc-report/service-amc-report.component';
+import { AmcItemWiseReportComponent } from './amc-item-wise-report/amc-item-wise-report.component';
+import { AmcInstallmentWiseReportComponent } from './amc-installment-wise-report/amc-installment-wise-report.component';
+import { ServiceInvoiceReportComponent } from './service-invoice-report/service-invoice-report.component';
+import { InstallationRequestReportComponent } from './installation-request-report/installation-request-report.component';
+import { InstallationRequestItemsReportComponent } from './installation-request-items-report/installation-request-items-report.component';
+import { InstallationCompletionReportComponent } from './installation-completion-report/installation-completion-report.component';
+import { InstallationCompletionItemsReportComponent } from './installation-completion-items-report/installation-completion-items-report.component';
+import { SpareRequestReportComponent } from './spare-request-report/spare-request-report.component';
+import { SpareInvoiceDeliveryReportComponent } from './spare-invoice-delivery-report/spare-invoice-delivery-report.component';
+import { SpareInvoiceDocumentReportComponent } from './spare-invoice-document-report/spare-invoice-document-report.component';
+import { SpareInvoiceItemWiseReportComponent } from './spare-invoice-item-wise-report/spare-invoice-item-wise-report.component';
+import { MaterialPendingDeliveryReportComponent } from './material-pending-delivery-report/material-pending-delivery-report.component';
+import { ClosingStockReportComponent } from './closing-stock-report/closing-stock-report.component';
+import { PoReturnReportsComponent } from './po-return-reports/po-return-reports.component';
+import { DailyprodItemReportComponent } from './daily-prod-item-reports/daily-prod-item-reports.component';
+import { DailyProductionComponent } from './daily-production/daily-production.component';
+import { MaterialConsolatedReportComponent } from './material-consolated-report/material-consolated-report.component';
+import { CustomerReceivableAgingComponent } from './customer-receivable-aging/customer-receivable-aging.component';
+import { SupplierAgingComponent } from './supplier-aging/supplier-aging.component';
+import { SalesRegisterComponent } from './sales-register/sales-register.component';
+import { PurchaseRegisterComponent } from './purchase-register/purchase-register.component';
+import { GeneralLedgerComponent } from './general-ledger/general-ledger.component';
+import { StockMovementComponent } from './stock-movement/stock-movement.component';
+import { SalesQuotationReportComponent } from './sales-quotation-report/sales-quotation-report.component';
+import { StocksInOutComponent } from './stocks-in-out/stocks-in-out.component';
+import { SalesDeliveryReportComponent } from './sales-delivery-report/sales-delivery-report.component';
+import { SalesInvoiceReportComponent } from './sales-invoice-report/sales-invoice-report.component';
+import { EmpSalesReportComponent } from './emp-sales-report/emp-sales-report.component';
+import { SupplierMovingReportComponent } from './supplier-moving-report/supplier-moving-report.component';
+import { ExecutiveStockReportComponent } from './executive-stock-report/executive-stock-report.component';
+import { SalesOrderRegisterReportComponent } from './sales-order-register-report/sales-order-register-report.component';
+import { StockMovementReportComponent } from './stock-movement-report/stock-movement-report.component';
+import { EnquiryClosedCallsComponent } from './enquiry-closed-calls/enquiry-closed-calls.component';
+import { PurchaseInvoiceReportComponent } from './purchase-invoice-report/purchase-invoice-report.component';
+import { ShowroomSourceWiseCombinedComponent } from './showroom-source-wise-combined/showroom-source-wise-combined.component';
+import { CustomerAgingReportComponent } from './customer-aging-report/customer-aging-report.component';
+import { IncomingPaymentsReportComponent } from './incoming-payments-report/incoming-payments-report.component';
+import { OutgoingPaymentsReportComponent } from './outgoing-payments-report/outgoing-payments-report.component';
+import { ExpenditureReportComponent } from './expenditure-report/expenditure-report.component';
+import { GpReportComponent } from './gp-report/gp-report.component';
+import { ExpenditureBranchWiseReportComponent } from './expenditure-branchwise-report/expenditure-branchwise-report.component';
+import { LowStockAlertReportComponent } from './low-stock-alert-report/low-stock-alert-report.component';
+import { SalesOrderQtyReportComponent } from './sales-order-qty-report/sales-order-qty-report.component';
+import { SalesCreditMemoReportComponent } from './sales-credit-memo-report-report/sales-credit-memo-report.component';
+import { SalesCreditMemoDocwiseReportComponent } from './sales-credit-memo-docwise-report/sales-credit-memo-docwise-report.component';
+import { EmployeeWiseConsolidateReportComponent } from './employee-wise-consolidate-report/employee-wise-consolidate-report.component';
+import { EmployeeMonthlySalesReportComponent } from './employee-monthly-sales-report/employee-monthly-sales-report.component';
+import { SalesEnquiryBranchReportComponent } from './sales-enquiry-branch-report/sales-enquiry-branch-report.component';
+import { SalesQuotationBranchReportComponent } from './sales-quotation-branch-report/sales-quotation-branch-report.component';
+import { SalesOrderBranchReportComponent } from './sales-order-branch-report/sales-order-branch-report.component';
+import { SalesInvoiceBranchReportComponent } from './sales-invoice-branch-report/sales-invoice-branch-report.component';
+import { SalesCreditmemoBranchReportComponent } from './sales-creditmemo-branch-report/sales-creditmemo-branch-report.component';
+import { PurchaseCreditmemoReportComponent } from './purchase-creditmemo-report/purchase-creditmemo-report.component';
+import { PurchaseInvoiceDetailedReportComponent } from './purchase-invoice-detailed-report/purchase-invoice-detailed-report.component';
+import { PurchaseConsolidateReportComponent } from './purchase-consolidate-report/purchase-consolidate-report.component';
+import { ExpenditureConsolidateReportComponent } from './expenditure-consolidate-report/expenditure-consolidate-report.component';
+import { ExpenditureConsolidateBranchWiseReportComponent } from './expenditure-consolidate-branch-wise-report/expenditure-consolidate-branch-wise-report.component';
+import { SalesOrderConsolidateReportComponent } from './sales-order-consolidate-report/sales-order-consolidate-report.component';
+import { ClosingStockBranchReportComponent } from './closing-stock-branch-report/closing-stock-branch-report.component';
+import { ContraReportComponent } from './contra-report/contra-report.component';
+import { ItemWiseSalesReportComponent } from './item-wise-sales-report/item-wise-sales-report.component';
+import { StockInOutBranchReportComponent } from './stock-in-out-branch-report/stock-in-out-branch-report.component';
+const routes: Routes = [
+  { path: 'inventory-audit', component: InventoryAuditComponent },
+  { path: 'relationship-map', component: RelationshipMapComponent },
+  { path: 'po-register', component: PoRegisterComponent },
+  { path: 'so-register', component: SoRegisterComponent },
+  { path: 'po-reports', component: PurchaseOrderReportComponent },
+  { path: 'so-reports', component: SalesOrderReportComponent },
+  { path: 'invoice/:id', component: InvoiceComponent },
+  { path: 'delivery-order/:id', component: DeliveryOrderComponent },
+  { path: 'sales-order/:id', component: SalesOrderComponent },
+  { path: 'sales-quotation/:id', component: SalesQuotationComponent },
+  { path: 'purchase-receipt/:id', component: PurchaseReceiptComponent },
+  { path: 'purchase-order/:id', component: PurchaseOrderComponent },
+  { path: 'purchase-order-pdf/:id', component: PurchaseOrderPdfComponent },
+  { path: 'purchase-request/:id', component: PurchaseRequestComponent },
+  { path: 'tax-invoice/:id', component: TaxInvoiceComponent },
+  { path: 'balance-sheets', component: BalanceSheetComponent },
+  { path: 'expenditure-report', component: ExpenditureReportComponent },
+  { path: 'gp-report', component: GpReportComponent },
+  { path: 'branchwise-expenditure-report', component: ExpenditureBranchWiseReportComponent },
+  { path: 'customer-receivable-aging.component', component: CustomerReceivableAgingComponent },
+  { path: 'supplier-aging.component', component: SupplierAgingComponent },
+  { path: 'sales-register.component', component: SalesRegisterComponent },
+  { path: 'purchase-register.component', component: PurchaseRegisterComponent },
+  { path: 'trial-balance', component: TrialBalanceComponent },
+  { path: 'profit-loss-statement', component: ProfitLossStatementComponent },
+  { path: 'lpo-monthly-summary', component: LpoMonthlySummaryComponent },
+  { path: 'lpo-yearly-summary', component: LpoYearlySummaryComponent },
+  { path: 'lpo-daily-summary', component: LpoDailySummaryComponent },
+  { path: 'lpo-details', component: LpoDetailsComponent },
+  { path: 'spareparts-usage-details', component: SparepartsUsageDetailsComponent },
+  { path: 'stock-ledger-reports', component: StockLedgerReportComponent },
+  { path: 'material-pending-reports', component: MaterialPendingDeliveryReportComponent },
+  { path: 'closing-stock-reports', component: ClosingStockReportComponent },
+  { path: 'po-return-reports', component: PoReturnReportsComponent },
+  { path: 'daily-prod-item-reports', component: DailyprodItemReportComponent },
+  { path: 'daily-production', component: DailyProductionComponent },
+  { path: 'material-consolidated-report', component: MaterialConsolatedReportComponent },
+  { path: 'general-ledger', component: GeneralLedgerComponent },
+  { path: 'stock-movement', component: StockMovementComponent },
+  { path: 'sales-quotation-report', component: SalesQuotationReportComponent },
+  { path: 'stock-in-out-reports', component: StocksInOutComponent },
+  { path: 'emp-sales-reports', component: EmpSalesReportComponent },
+  { path: 'supplier-moving-reports', component: SupplierMovingReportComponent },
+  { path: 'sales-delivery-report', component: SalesDeliveryReportComponent },
+  { path: 'sales-invoice-report', component: SalesInvoiceReportComponent },
+  { path: 'executive-stock-report', component: ExecutiveStockReportComponent },
+  { path: 'sales-order-register-report', component: SalesOrderRegisterReportComponent },
+  { path: 'stock-movement-report', component: StockMovementReportComponent },
+  { path: 'purchase-invoice-report', component: PurchaseInvoiceReportComponent },
+  { path: 'enquiry-closed-calls', component: EnquiryClosedCallsComponent },
+  { path: 'showroom-wise-combined', component: ShowroomSourceWiseCombinedComponent },
+  { path: 'customer-aging-report', component: CustomerAgingReportComponent },
+  { path: 'incoming-payments-report', component: IncomingPaymentsReportComponent },
+  { path: 'outgoing-payments-report', component: OutgoingPaymentsReportComponent },
+  { path: 'low-stock-alert-report', component: LowStockAlertReportComponent },
+  { path: 'sales-order-qty-report', component: SalesOrderQtyReportComponent },
+  { path: 'sales-credit-memo-report', component: SalesCreditMemoReportComponent },
+  { path: 'sales-credit-memo-docwise-report', component: SalesCreditMemoDocwiseReportComponent },
+  { path: 'employee-wise-consolidate-report', component: EmployeeWiseConsolidateReportComponent },
+  { path: 'employee-monthly-sales-report', component: EmployeeMonthlySalesReportComponent },
+  { path: 'sales-enquiry-branch-report', component: SalesEnquiryBranchReportComponent },
+  { path: 'sales-quotation-branch-report', component: SalesQuotationBranchReportComponent },
+  { path: 'sales-order-branch-report', component: SalesOrderBranchReportComponent },
+  { path: 'sales-invoice-branch-report', component: SalesInvoiceBranchReportComponent },
+  { path: 'sales-creditmemo-branch-report', component: SalesCreditmemoBranchReportComponent },
+  { path: 'purchase-creditmemo-report', component: PurchaseCreditmemoReportComponent },
+  { path: 'purchase-invoice-detailed-report', component: PurchaseInvoiceDetailedReportComponent },
+  { path: 'purchase-consolidate-report', component: PurchaseConsolidateReportComponent },
+  { path: 'expenditure-consolidated-report', component: ExpenditureConsolidateReportComponent },
+  { path: 'expenditure-consolidate-branch-wise-report', component: ExpenditureConsolidateBranchWiseReportComponent },
+  { path: 'sales-order-consolidate-report', component: SalesOrderConsolidateReportComponent },
+  { path: 'service-call-reports', component: ServiceCallReportComponent },
+  { path: 'service-call-csr-document-reports', component: ServiceCallCsrDocumentReportComponent },
+  { path: 'service-call-csr-engineer-reports', component: ServiceCallCsrEngineerReportComponent },
+  { path: 'service-pms-reports', component: ServicePmsReportComponent },
+  { path: 'service-pms-visit-reports', component: ServicePmsVisitReportComponent },
+  { path: 'service-amc-reports', component: ServiceAmcReportComponent },
+  { path: 'service-amc-item-reports', component: AmcItemWiseReportComponent },
+  { path: 'service-amc-installment-reports', component: AmcInstallmentWiseReportComponent },
+  { path: 'service-invoice-reports', component: ServiceInvoiceReportComponent },
+  { path: 'installation-request-reports', component: InstallationRequestReportComponent },
+  { path: 'installation-request-items-reports', component: InstallationRequestItemsReportComponent },
+  { path: 'installation-completion-reports', component: InstallationCompletionReportComponent },
+  { path: 'installation-completion-items-reports', component: InstallationCompletionItemsReportComponent },
+  { path: 'spare-request-reports', component: SpareRequestReportComponent },
+  { path: 'spare-invoice-delivery-reports', component: SpareInvoiceDeliveryReportComponent },
+  { path: 'spare-invoice-document-reports', component: SpareInvoiceDocumentReportComponent },
+  { path: 'spare-invoice-item-reports', component: SpareInvoiceItemWiseReportComponent },
+  { path: 'closing-stock-branch-reports', component: ClosingStockBranchReportComponent },
+  { path: 'closing-stock-branch-report', component: ClosingStockBranchReportComponent },
+  { path: 'contra-report', component: ContraReportComponent },
+  { path: 'item-wise-sales-report', component: ItemWiseSalesReportComponent },
+  { path: 'stock-in-out-branch-reports', component: StockInOutBranchReportComponent },
+  { path: 'stock-in-out-branch-report', component: StockInOutBranchReportComponent },
+
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class ReportsRoutingModule { }

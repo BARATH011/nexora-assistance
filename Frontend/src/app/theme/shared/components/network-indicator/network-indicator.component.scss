@@ -1,0 +1,180 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.net-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--pill-radius, 999px);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  user-select: none;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+  }
+
+  &.is-measuring {
+    opacity: 0.7;
+    cursor: wait;
+  }
+
+  &.level-poor {
+    animation: highPingPulse 2s infinite ease-in-out;
+  }
+}
+
+@keyframes highPingPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.15);
+  }
+}
+
+// ---------------- Signal Bars ----------------
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  padding-bottom: 1px;
+
+  .bar {
+    width: 2.5px;
+    border-radius: 1px;
+    background-color: rgba(148, 163, 184, 0.28);
+    transition: background-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+
+    &.bar-1 { height: 3px; }
+    &.bar-2 { height: 6px; }
+    &.bar-3 { height: 9px; }
+    &.bar-4 { height: 12px; }
+  }
+}
+
+.ping-text {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// ---------------- Status Themes ----------------
+
+// 1. Online: green bars with soft green background
+.status-online,
+.level-excellent,
+.level-good {
+  background: var(--success-soft, rgba(46, 125, 50, 0.12));
+  border: 1px solid rgba(var(--success-rgb, 46, 125, 50), 0.25);
+  color: var(--success-color, #2e7d32);
+
+  .bar.active {
+    background-color: var(--success-color, #2e7d32);
+    box-shadow: 0 0 4px rgba(var(--success-rgb, 46, 125, 50), 0.4);
+  }
+
+  &:hover {
+    background: rgba(var(--success-rgb, 46, 125, 50), 0.18);
+  }
+}
+
+// 2. Slow: amber bars with soft amber background
+.status-slow,
+.level-fair,
+.level-poor {
+  background: var(--warning-soft, rgba(249, 168, 37, 0.16));
+  border: 1px solid rgba(var(--warning-rgb, 249, 168, 37), 0.3);
+  color: var(--warning-dark, #b45309);
+
+  .bar.active {
+    background-color: var(--warning-color, #f59e0b);
+    box-shadow: 0 0 4px rgba(var(--warning-rgb, 249, 168, 37), 0.4);
+  }
+
+  &:hover {
+    background: rgba(var(--warning-rgb, 249, 168, 37), 0.22);
+  }
+}
+
+// 3. Offline: red bars with soft red background
+.status-offline,
+.level-offline {
+  background: var(--danger-soft, rgba(211, 47, 47, 0.12));
+  border: 1px solid rgba(var(--danger-rgb, 211, 47, 47), 0.25);
+  color: var(--danger-color, #d32f2f);
+
+  .bar {
+    background-color: var(--danger-color, #d32f2f) !important;
+    opacity: 0.6;
+    box-shadow: none !important;
+
+    &.bar-1 {
+      opacity: 1;
+    }
+  }
+
+  &:hover {
+    background: rgba(var(--danger-rgb, 211, 47, 47), 0.18);
+  }
+}
+
+// ---------------- Responsive (narrow screens) ----------------
+@media (max-width: 768px) {
+  .ping-text {
+    display: none;
+  }
+  .net-indicator {
+    padding: 0 6px;
+    gap: 0;
+  }
+}
+
+// ---------------- Dark mode support ----------------
+:host-context(body.dark),
+:host-context([data-theme="dark"]) {
+  .status-online,
+  .level-excellent,
+  .level-good {
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.3);
+    .bar.active {
+      background-color: #4ade80;
+      box-shadow: 0 0 4px rgba(74, 222, 128, 0.4);
+    }
+  }
+
+  .status-slow,
+  .level-fair,
+  .level-poor {
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.3);
+    .bar.active {
+      background-color: #fbbf24;
+      box-shadow: 0 0 4px rgba(251, 191, 36, 0.4);
+    }
+  }
+
+  .status-offline,
+  .level-offline {
+    color: #f87171;
+    border-color: rgba(248, 113, 113, 0.3);
+    .bar {
+      background-color: #f87171 !important;
+    }
+  }
+}

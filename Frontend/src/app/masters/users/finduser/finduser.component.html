@@ -1,0 +1,31 @@
+<app-modal [modalHeader]="title" [loading]="loading" [footer]="true" [btnName]="btnName"
+  (onSubmitForm)="onSubmitForm()">
+
+  <ng-container modal-header-buttons>
+    <div class="d-flex justify-content-end w-100">
+      <button type="button" class="btn btn-primary btn-sm" (click)="openAddWhseModal()">
+        <i class="fas fa-plus"></i> Add User
+      </button>
+    </div>
+  </ng-container>
+
+  <div class="table-responsive">
+    <div *ngIf="method === 'Single'">
+      <app-data-table 
+        [headers]="tableHeaders" 
+        [tableData]="filteredWarehouses" 
+        [buttonConfig]="buttonConfig">
+      </app-data-table>
+    </div>
+
+    <div *ngIf="method !== 'Single'">
+      <app-data-table 
+        [type]="'multipleSelect'"
+        [headers]="tableHeaders" 
+        [tableData]="filteredWarehouses" 
+        [buttonConfig]="buttonConfig"
+        (selectedItemsChange)="handleSelectedItems($event)">
+      </app-data-table>
+    </div>
+  </div>
+</app-modal>
