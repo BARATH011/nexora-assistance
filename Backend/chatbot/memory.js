@@ -162,7 +162,7 @@ class ConversationMemory {
 
     // 4. Check Entity swap follow-up:
     // e.g. "what about V4 FITNESS?", "what about Arun?", "and Arun?", "how about Varun?", "Show the same for V4 FITNESS"
-    const entityMatch = clean.match(/^(?:what\s+about|how\s+about|and)\s+([a-zA-Z0-9\s._-]+)$/i)
+    const entityMatch = clean.match(/^(?:what\s+about|how\s+about|and)\s+([a-zA-Z0-9\s._/&()+:,#-]+)$/i)
       || (!isBranchSameFollowUp ? sameForMatch : null);
     const isEntityFollowUp = Boolean(
       entityMatch &&
@@ -174,11 +174,7 @@ class ConversationMemory {
       !/^(the|this|that|last|next|all|more|help|hi|hello|september|october|november|december|january|february|march|april|may|june|july|august|this\s+month|last\s+month|this\s+week|last\s+week|its\s+aging|his\s+aging|aging|(?:the\s+)?previous\s+day|(?:the\s+)?day\s+before)$/i.test(entityMatch[1].trim())
     );
 
-    if (!isPeriodFollowUp && !isListModifier && !isEntityFollowUp && !isMetricFollowUp && !compareFollowUpMatch && !isBranchSameFollowUp) {
-      return null;
-    }
-
-    // Load spec from DB or memory
+    // Load spec from DB or memory (needed both for explicit follow-ups and direct clarification answers like "Q9" / "IFpro")
     let lastSpec = null;
     if (pool && conversationId) {
       try {
@@ -192,6 +188,58 @@ class ConversationMemory {
     if (!lastSpec) {
       const inMem = this.getLastEntry(conversationId);
       if (inMem?.spec) lastSpec = inMem.spec;
+    }
+
+    // 5. Direct clarification reply when previous turn was missing an entityRef (e.g. bot asked "Please specify an item code or name." and user replied "Q9" or "IFpro")
+    const isStandaloneQuestionWord = /\b(how\s+many|what\s+is|show|list|give|get|pending|overdue|top\s+\d+|total|count|stock|sales|balance|aging|ledger|orders?|invoices?|tables?|schema|hi|hello|hey|help|thanks?)\b/i.test(lower);
+    const wordCount = clean.split(/\s+/).filter(Boolean).length;
+    const prevMissingEntity = Boolean(
+      lastSpec &&
+      !lastSpec.entityRef &&
+      !lastSpec.resolvedId &&
+      !lastSpec.resolvedCode &&
+      ['GET_STOCK_LEVEL', 'GET_ACCOUNT_BALANCE', 'GET_CUSTOMER_AGING', 'GET_LEDGER', 'GET_EMPLOYEE_SALES', 'GET_EMPLOYEE_TARGET'].includes(lastSpec.intent || '')
+    );
+    const isDirectClarificationAnswer = Boolean(
+      prevMissingEntity &&
+      clean.length >= 1 &&
+      clean.length <= 80 &&
+      wordCount <= 6 &&
+      !isStandaloneQuestionWord &&
+      !isPeriodFollowUp &&
+      !isListModifier &&
+      !isMetricFollowUp &&
+      !compareFollowUpMatch &&
+      !isBranchSameFollowUp
+    );
+
+    // 5b. Date-column switch follow-up on a previous generic_query (e.g. "Stock transfer by posting date", "by document date")
+    const hasExplicitDateInFollowUp = /\b(jan|january|feb|february|mar|march|apr|april|may|jun|june|jul|july|aug|august|sep|sept|september|oct|october|nov|november|dec|december|this\s+month|last\s+month|this\s+year|last\s+year|this\s+week|last\s+week|today|yesterday|20\d{2})\b/i.test(lower);
+    let requestedDateCol = null;
+    if (/\bposting[\s_]+date\b/i.test(lower)) requestedDateCol = 'posting_date';
+    else if (/\b(?:doc|document)[\s_]+date\b/i.test(lower)) requestedDateCol = 'document_date';
+    else if (/\bdue[\s_]+date\b/i.test(lower)) requestedDateCol = 'due_date';
+    else if (/\b(?:created|entry)[\s_]+(?:date|at)\b/i.test(lower)) requestedDateCol = 'created_at';
+    const isDateColFollowUp = Boolean(
+      requestedDateCol &&
+      !hasExplicitDateInFollowUp &&
+      /\b(?:filter\s+)?(?:by\s+)?(?:posting|doc|document|due|created|entry)[\s_]+date\b/i.test(lower)
+    );
+
+    // 5c. Semantic plan follow-ups ("Only last month", "Group them by item", "Which item had the highest quantity?", "Only pending")
+    const isOnlyPeriodFollowUp = /^(?:only\s+)?(?:this\s+month|last\s+month|previous\s+month|this\s+year|last\s+year|this\s+week|last\s+week|today|yesterday|last\s+\d+\s+days?)$/i.test(lower);
+    const isGroupByFollowUp = /\b(?:group\s+(?:them\s+)?by|by|wise)\s*(items?|warehouses?|customers?|vendors?|suppliers?|employees?|branch(?:es)?)\b/i.test(lower)
+      || /\b(items?|warehouses?|customers?|vendors?|suppliers?)\s*[-]?\s*wise\b/i.test(lower);
+    const isHighestFollowUp = /\b(?:which\s+(?:item|one|warehouse|customer)\s+(?:had|has)\s+(?:the\s+)?(?:highest|most|largest|lowest|least)|(?:highest|lowest|largest|smallest)\s+(?:quantity|amount|first))\b/i.test(lower);
+    const isStatusOnlyFollowUp = /^(?:only\s+)?(pending|open|approved|completed|closed|rejected|cancelled)$/i.test(lower);
+    const isSemanticPlanFollowUp = Boolean(
+      lastSpec &&
+      (lastSpec.task === 'semantic_plan' || lastSpec.semanticPlan) &&
+      (isPeriodFollowUp || isOnlyPeriodFollowUp || isGroupByFollowUp || isHighestFollowUp || isStatusOnlyFollowUp || isLimitModifier || isDateColFollowUp)
+    );
+
+    if (!isPeriodFollowUp && !isListModifier && !isEntityFollowUp && !isMetricFollowUp && !compareFollowUpMatch && !isBranchSameFollowUp && !isDirectClarificationAnswer && !isDateColFollowUp && !isSemanticPlanFollowUp) {
+      return null;
     }
 
     // If no context exists, ask what to check
@@ -216,6 +264,61 @@ class ConversationMemory {
         unsupportedFollowUp: true,
         intent: 'UNSUPPORTED',
         reply: `Branch-wise filtering is not currently supported on this summary query. You can request company-wide totals or an individual employee's sales instead.`
+      };
+    }
+
+    // Case 0b: Semantic plan follow-up (preserves domain, warehouse filters, dateFilter, groupBy across turns)
+    if (isSemanticPlanFollowUp) {
+      const basePlan = { ...(lastSpec.semanticPlan || lastSpec) };
+      const { extractDateFilter } = require('./schemaAwareQueryEngine');
+      if (isPeriodFollowUp || isOnlyPeriodFollowUp) {
+        const df = extractDateFilter(lower);
+        if (df) basePlan.dateFilter = df;
+      }
+      if (isGroupByFollowUp) {
+        if (/\bitem/i.test(lower)) basePlan.groupBy = 'item';
+        else if (/\bwarehouse/i.test(lower)) basePlan.groupBy = 'warehouse';
+        else if (/\bcustomer/i.test(lower)) basePlan.groupBy = 'customer';
+        else if (/\b(vendor|supplier)/i.test(lower)) basePlan.groupBy = 'vendor';
+        basePlan.operation = 'summary';
+      }
+      if (isHighestFollowUp) {
+        basePlan.operation = 'ranking';
+        basePlan.sortDirection = /\b(lowest|least|smallest)\b/i.test(lower) ? 'ASC' : 'DESC';
+        if (!basePlan.groupBy && basePlan.domain === 'inventory_transfer') basePlan.groupBy = 'item';
+        if (/\bwhich\s+/i.test(lower)) basePlan.limit = 1;
+      }
+      if (isStatusOnlyFollowUp) {
+        basePlan.status = lower.replace(/^only\s+/i, '').trim();
+      }
+      if (isLimitModifier) {
+        const limM = lower.match(/(\d+)/);
+        if (limM) basePlan.limit = Math.min(Math.max(parseInt(limM[1], 10), 1), 100);
+      }
+      if (isDateColFollowUp && requestedDateCol) {
+        basePlan.preferredDateColumn = requestedDateCol;
+      }
+      basePlan.rawQuery = clean;
+      return {
+        task: 'semantic_plan',
+        table: lastSpec.table,
+        semanticPlan: basePlan
+      };
+    }
+
+    // Case 0: Date-column switch on a previous generic_query (preserves Sept/etc. dateFilter & filters)
+    if (isDateColFollowUp && (lastSpec.task === 'generic_query' || lastSpec.intent === 'GENERIC_LIST') && lastSpec.plan) {
+      const updatedPlan = {
+        ...lastSpec.plan,
+        preferredDateColumn: requestedDateCol,
+        rawQuery: clean
+      };
+      return {
+        task: 'generic_query',
+        intent: 'GENERIC_LIST',
+        table: lastSpec.table,
+        limit: lastSpec.limit || updatedPlan.limit,
+        plan: updatedPlan
       };
     }
 
@@ -293,9 +396,9 @@ class ConversationMemory {
       return merged;
     }
 
-    // Case 3: Entity swap follow-up ("what about V4 FITNESS?", "what about Arun?")
-    if (isEntityFollowUp && entityMatch) {
-      const newRef = entityMatch[1].trim();
+    // Case 3: Entity swap follow-up ("what about V4 FITNESS?", "what about Arun?") OR direct clarification answer ("Q9", "IFpro")
+    if ((isEntityFollowUp && entityMatch) || isDirectClarificationAnswer) {
+      const newRef = isDirectClarificationAnswer ? clean : entityMatch[1].trim();
       merged.entityRef = newRef;
       merged.resolvedId = null;
       merged.resolvedCode = null;
@@ -308,6 +411,13 @@ class ConversationMemory {
       delete merged.vendor;
       delete merged.employeeName;
       delete merged.employeeCode;
+      if (merged.entity === 'item' || merged.intent === 'GET_STOCK_LEVEL') {
+        merged.itemCode = newRef;
+        merged.itemName = newRef;
+      } else {
+        delete merged.itemCode;
+        delete merged.itemName;
+      }
       delete merged.empId;
       merged.rawQuery = clean;
       // Keep task (e.g. aging, employee_sales, account_balance), period, metrics

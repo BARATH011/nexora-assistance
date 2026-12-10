@@ -36,20 +36,29 @@ async function runReport(catalogEntry, filters = {}, context = {}) {
     menuIds: catalogEntry.menu_id ? [Number(catalogEntry.menu_id)] : [],
     urls: catalogEntry.frontend_route ? [catalogEntry.frontend_route] : []
   };
-  const hasScreenPerm = await checkScreenPermission(user, screenDescriptor, pool);
+  const hasScreenPerm = await checkScreenPermission(user, screenDescriptor, pool, {
+    req: incomingReq
+  });
   if (!hasScreenPerm) {
     throw new Error(`Permission denied: user lacks screen access for ${catalogEntry.display_name || catalogEntry.id}.`);
   }
 
-  const rawTenant =
-    incomingReq?.tenant ||
-    incomingReq?.dbName ||
-    incomingReq?.user?.tenant ||
-    incomingReq?.headers?.['x-database'] ||
-    context?.tenant ||
-    pool?.tenant ||
-    pool?.config?.database ||
-    null;
+  const isVerifiedDataMesh = Boolean(
+    incomingReq?.nexoraConnectionVerified === true &&
+    incomingReq?.nexoraVerifiedConnection?.db_name
+  );
+  const rawTenant = isVerifiedDataMesh
+    ? (incomingReq.nexoraVerifiedConnection.db_name || pool?.config?.database || null)
+    : (
+        incomingReq?.tenant ||
+        incomingReq?.dbName ||
+        incomingReq?.user?.tenant ||
+        incomingReq?.headers?.['x-database'] ||
+        context?.tenant ||
+        pool?.tenant ||
+        pool?.config?.database ||
+        null
+      );
   const canonicalTenant = rawTenant ? getCanonicalTenant(rawTenant) : null;
   if (!canonicalTenant) {
     throw new Error('Authenticated tenant context is required to execute report.');
@@ -57,8 +66,8 @@ async function runReport(catalogEntry, filters = {}, context = {}) {
 
   const req = {
     ...(incomingReq || {}),
-    pool: incomingReq?.pool || pool,
-    db: incomingReq?.db || pool,
+    pool: isVerifiedDataMesh ? pool : (incomingReq?.pool || pool),
+    db: isVerifiedDataMesh ? pool : (incomingReq?.db || pool),
     user,
     tenant: canonicalTenant,
     dbName: canonicalTenant,

@@ -513,11 +513,22 @@
           <div class="sidebar-section">
             <div class="sidebar-heading">Recent Conversations</div>
             <div class="sidebar-empty" *ngIf="sidebarConversations.length === 0">No past conversations yet</div>
-            <button type="button" *ngFor="let conv of sidebarConversations" class="sidebar-history-item"
-              [class.active]="conv.id === conversationId" [title]="conv.title" (click)="selectConversation(conv)">
-              <span class="pin-badge" *ngIf="conv.isPinned">📌</span>
-              <span class="sidebar-history-title">{{ conv.title }}</span>
-            </button>
+            <ng-container *ngFor="let conv of sidebarConversations">
+              <div *ngIf="editingConvId === conv.id" class="sidebar-history-item active" (click)="$event.stopPropagation()">
+                <input type="text" class="sidebar-rename-input" [(ngModel)]="editConvTitle"
+                  (keydown.enter)="saveRename(conv, $event)" (keydown.escape)="cancelRename($event)"
+                  (blur)="saveRename(conv, $event)" autofocus />
+              </div>
+              <button *ngIf="editingConvId !== conv.id" type="button" class="sidebar-history-item"
+                [class.active]="conv.id === conversationId"
+                [class.context-open]="contextMenu.visible && contextMenu.conv?.id === conv.id"
+                [title]="conv.title"
+                (click)="selectConversation(conv)"
+                (contextmenu)="openConvContextMenu($event, conv)">
+                <span class="pin-badge" *ngIf="conv.isPinned">📌</span>
+                <span class="sidebar-history-title">{{ conv.title }}</span>
+              </button>
+            </ng-container>
           </div>
         </div>
         <div class="sidebar-footer">
@@ -525,6 +536,25 @@
           <button type="button" class="sidebar-link" (click)="toggleThemePicker()">Appearance</button>
         </div>
       </aside>
+
+      <!-- Right-click context menu for sidebar conversations -->
+      <div class="conv-context-menu" *ngIf="contextMenu.visible && contextMenu.conv"
+        [style.left.px]="contextMenu.x" [style.top.px]="contextMenu.y"
+        (click)="$event.stopPropagation()" (contextmenu)="$event.preventDefault()">
+        <button type="button" class="conv-context-item" (click)="runContextAction('pin', $event)">
+          <span>{{ contextMenu.conv.isPinned ? 'Unpin' : 'Pin' }}</span>
+          <span class="conv-context-shortcut">P</span>
+        </button>
+        <button type="button" class="conv-context-item" (click)="runContextAction('rename', $event)">
+          <span>Rename</span>
+          <span class="conv-context-shortcut">R</span>
+        </button>
+        <div class="conv-context-divider"></div>
+        <button type="button" class="conv-context-item danger" (click)="runContextAction('delete', $event)">
+          <span>Delete</span>
+          <span class="conv-context-shortcut">Backspace</span>
+        </button>
+      </div>
 
       <div class="nexora-chat-col">
 

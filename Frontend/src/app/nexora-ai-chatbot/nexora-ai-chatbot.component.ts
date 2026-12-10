@@ -1,6 +1,6 @@
 import {
   Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef,
-  AfterViewChecked, ChangeDetectorRef, Input
+  AfterViewChecked, ChangeDetectorRef, Input, HostListener
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -154,7 +154,7 @@ export class NexoraAiChatbotComponent implements OnInit, AfterViewInit, AfterVie
       this.connSub = this.chatService.selectedConnection$.subscribe((connId) => {
         if (this.selectedConnectionId !== connId) {
           this.selectedConnectionId = connId;
-          this.loadQuickSuggestions();
+          this.resetChatForConnectionSwitch();
         }
       });
       const pending = this.chatService.consumePendingPrompt();
@@ -1709,6 +1709,76 @@ I can help you with your Nexora ERP data across these capability areas:
     });
   }
 
+  contextMenu: { visible: boolean; x: number; y: number; conv: ConversationItem | null } = {
+    visible: false,
+    x: 0,
+    y: 0,
+    conv: null
+  };
+
+  openConvContextMenu(event: MouseEvent, conv: ConversationItem): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const menuWidth = 200;
+    const menuHeight = 148;
+    const maxX = Math.max(8, window.innerWidth - menuWidth - 8);
+    const maxY = Math.max(8, window.innerHeight - menuHeight - 8);
+    this.contextMenu = {
+      visible: true,
+      x: Math.min(event.clientX, maxX),
+      y: Math.min(event.clientY, maxY),
+      conv
+    };
+    this.cdr.detectChanges();
+  }
+
+  closeConvContextMenu(): void {
+    if (!this.contextMenu.visible) return;
+    this.contextMenu = { visible: false, x: 0, y: 0, conv: null };
+    this.cdr.detectChanges();
+  }
+
+  runContextAction(action: 'pin' | 'rename' | 'delete', event?: Event): void {
+    if (event) event.stopPropagation();
+    const conv = this.contextMenu.conv;
+    this.closeConvContextMenu();
+    if (!conv) return;
+    const syntheticEvent = (event || { stopPropagation: () => {} }) as MouseEvent;
+    if (action === 'pin') {
+      this.togglePin(conv, syntheticEvent);
+    } else if (action === 'rename') {
+      this.startRename(conv, syntheticEvent);
+    } else if (action === 'delete') {
+      this.deleteConv(conv, syntheticEvent);
+    }
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    if (this.contextMenu.visible) {
+      this.closeConvContextMenu();
+    }
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(event: KeyboardEvent): void {
+    if (!this.contextMenu.visible) return;
+    const key = event.key;
+    if (key === 'Escape') {
+      event.preventDefault();
+      this.closeConvContextMenu();
+    } else if (key === 'p' || key === 'P') {
+      event.preventDefault();
+      this.runContextAction('pin');
+    } else if (key === 'r' || key === 'R') {
+      event.preventDefault();
+      this.runContextAction('rename');
+    } else if (key === 'Backspace' || key === 'Delete') {
+      event.preventDefault();
+      this.runContextAction('delete');
+    }
+  }
+
   startRename(conv: ConversationItem, event: MouseEvent): void {
     event.stopPropagation();
     this.editingConvId = conv.id;
@@ -1847,9 +1917,21 @@ I can help you with your Nexora ERP data across these capability areas:
     });
   }
 
+  private resetChatForConnectionSwitch(): void {
+    this.messages = [];
+    this.conversationId = 'conv_' + Math.random().toString(36).substring(2, 9);
+    this.isReadOnlyShared = false;
+    this.showHistory = false;
+    this.savedScrollTop = 0;
+    this.addWelcomeMessage();
+    this.loadQuickSuggestions();
+    this.loadConversations();
+    this.cdr.detectChanges();
+  }
+
   onConnectionChange(): void {
     this.chatService.setSelectedConnection(this.selectedConnectionId ? Number(this.selectedConnectionId) : null);
-    this.loadQuickSuggestions();
+    this.resetChatForConnectionSwitch();
     const active = this.dbConnections.find(c => Number(c.id) === Number(this.selectedConnectionId));
     if (active) {
       this.showToast(`Switched DB to ${active.connection_name} (${active.db_name})`);
@@ -2013,7 +2095,16 @@ I can help you with your Nexora ERP data across these capability areas:
         });
         msg.currentVersionIndex = (msg.versions?.length || 1) - 1;
 
+        // Move the edited question & its new reply to the end so it appears as the latest turn
+        const msgIdx = this.messages.indexOf(msg);
+        if (msgIdx !== -1) {
+          this.messages.splice(msgIdx, 1);
+        }
         if (assistantMsg) {
+          const aIdx = this.messages.indexOf(assistantMsg);
+          if (aIdx !== -1) {
+            this.messages.splice(aIdx, 1);
+          }
           assistantMsg.content = res.reply;
           assistantMsg.table = res.table;
           assistantMsg.keyMetrics = res.keyMetrics;
@@ -2021,9 +2112,11 @@ I can help you with your Nexora ERP data across these capability areas:
           assistantMsg.suggestions = res.suggestions;
           assistantMsg.intent = res.intent;
           assistantMsg.id = newReplyObj.id;
+          assistantMsg.timestamp = new Date();
           assistantMsg.versions = [newReplyObj];
           assistantMsg.currentVersionIndex = 0;
           assistantMsg._animatedOnce = false;
+          this.messages.push(msg, assistantMsg);
           this.startTypewriterAnimation(assistantMsg);
         } else {
           const addedMsg: ChatMessage = {
@@ -2032,7 +2125,7 @@ I can help you with your Nexora ERP data across these capability areas:
             currentVersionIndex: 0,
             versions: [newReplyObj]
           };
-          this.messages.push(addedMsg);
+          this.messages.push(msg, addedMsg);
           this.startTypewriterAnimation(addedMsg);
         }
 

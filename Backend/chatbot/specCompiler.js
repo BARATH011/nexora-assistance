@@ -320,7 +320,10 @@ async function compileAndExecuteSpec(spec, context) {
     : 'list';
 
   for (const requiredScreen of screenResolution.screens) {
-    const hasPerm = await checkScreenPermission(user, requiredScreen, pool, { accessType: requiredAccessType });
+    const hasPerm = await checkScreenPermission(user, requiredScreen, pool, {
+      accessType: requiredAccessType,
+      req
+    });
     if (!hasPerm) {
       return {
         reply: buildPoliteDenialMessage(requiredScreen.label),
@@ -632,12 +635,13 @@ async function compileAndExecuteSpec(spec, context) {
     if (resolved.needsClarification) {
       return {
         reply: resolved.message,
+        intent: 'GET_STOCK_LEVEL',
         needsClarification: true,
         options: resolved.options
       };
     }
     if (resolved.notFound) {
-      return { reply: resolved.message, needsClarification: false };
+      return { reply: resolved.message, intent: 'GET_STOCK_LEVEL', needsClarification: false };
     }
 
     const party = resolved.match;
@@ -802,12 +806,13 @@ async function compileAndExecuteSpec(spec, context) {
     if (resolved.needsClarification) {
       return {
         reply: resolved.message,
+        intent: 'GET_STOCK_LEVEL',
         needsClarification: true,
         options: resolved.options
       };
     }
     if (resolved.notFound) {
-      return { reply: resolved.message, needsClarification: false };
+      return { reply: resolved.message, intent: 'GET_STOCK_LEVEL', needsClarification: false };
     }
 
     const item = resolved.match;
@@ -836,7 +841,8 @@ async function compileAndExecuteSpec(spec, context) {
         SELECT 
           w.id AS warehouse_id,
           w.warehouse_name,
-          ISNULL(SUM(ISNULL(s.in_qty, 0) - ISNULL(s.out_qty, 0)), 0) AS available_qty
+          ISNULL(SUM(ISNULL(s.in_qty, 0) - ISNULL(s.out_qty, 0)), 0) AS available_qty,
+          ISNULL(SUM(CASE WHEN ISNULL(s.in_qty, 0) > 0 THEN ISNULL(s.stock_total, 0) ELSE -ISNULL(s.stock_total, 0) END), 0) AS ledger_value
         FROM warehouses w
         LEFT JOIN stocks s ON s.warehouse_id = w.id AND s.item_id = @itemId
         WHERE w.is_active = 1
@@ -849,7 +855,8 @@ async function compileAndExecuteSpec(spec, context) {
         SELECT 
           s.warehouse_id,
           w.warehouse_name,
-          SUM(ISNULL(s.in_qty, 0)) - SUM(ISNULL(s.out_qty, 0)) AS available_qty
+          SUM(ISNULL(s.in_qty, 0)) - SUM(ISNULL(s.out_qty, 0)) AS available_qty,
+          SUM(CASE WHEN ISNULL(s.in_qty, 0) > 0 THEN ISNULL(s.stock_total, 0) ELSE -ISNULL(s.stock_total, 0) END) AS ledger_value
         FROM stocks s
         LEFT JOIN warehouses w ON w.id = s.warehouse_id
         WHERE s.item_id = @itemId
@@ -863,7 +870,9 @@ async function compileAndExecuteSpec(spec, context) {
     const stockRes = await stockReq.query(stockQuery);
     const rows = stockRes.recordset;
     const totalAvailable = rows.reduce((acc, r) => acc + (parseFloat(r.available_qty) || 0), 0);
-    const totalValue = totalAvailable * unitPrice;
+    const totalValue = unitPrice > 0
+      ? totalAvailable * unitPrice
+      : rows.reduce((acc, r) => acc + Math.max(0, parseFloat(r.ledger_value) || 0), 0);
 
     const resolvedEntity = {
       type: 'item',
@@ -895,7 +904,7 @@ async function compileAndExecuteSpec(spec, context) {
 
     const tableRows = rows.map(r => {
       const qty = parseFloat(r.available_qty) || 0;
-      const rowVal = qty * unitPrice;
+      const rowVal = unitPrice > 0 ? qty * unitPrice : Math.max(0, parseFloat(r.ledger_value) || 0);
       return {
         'Warehouse': r.warehouse_name || 'Main Warehouse',
         'Quantity': `${qty.toLocaleString('en-IN')} units`,
@@ -926,7 +935,16 @@ async function compileAndExecuteSpec(spec, context) {
         { label: 'Total Units', value: `${totalAvailable.toLocaleString('en-IN')} units`, highlight: true },
         { label: 'Warehouses with Stock', value: whWord },
         { label: 'Total Value', value: valFormatted }
-      ]
+      ],
+      spec: {
+        ...spec,
+        intent: 'GET_STOCK_LEVEL',
+        entity: 'item',
+        entityRef: itemCode,
+        resolvedId: item.id,
+        resolvedCode: itemCode,
+        resolvedName: item.name
+      }
     };
   }
 

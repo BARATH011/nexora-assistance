@@ -15,6 +15,7 @@ const conversationMemory = require('../../chatbot/memory');
 const conversationStorage = require('../../chatbot/conversationStorage');
 const { handleGenericQuery } = require('../../chatbot/generic/genericQueryHandler');
 const { parseGenericQuery } = require('../../chatbot/generic/queryParser');
+const { trySchemaAwareQuery: runSchemaAwareQuery } = require('../../chatbot/schemaAwareQueryEngine');
 const nexoraConnections = require('./nexoraConnections.controller');
 
 /**
@@ -199,23 +200,6 @@ function createQueryCapturingPool(realPool) {
   };
 }
 
-const ERP_TABLE_SYNONYMS = {
-  customer: ['customer', 'customers', 'client', 'clients', 'party', 'parties', 'buyer', 'buyers', 'debtor', 'debtors', 'account', 'accounts'],
-  supplier: ['supplier', 'suppliers', 'vendor', 'vendors', 'creditor', 'creditors'],
-  vendor: ['vendor', 'vendors', 'supplier', 'suppliers', 'creditor', 'creditors'],
-  order: ['order', 'orders', 'sales_order', 'sales_orders', 'purchase_order', 'purchase_orders'],
-  stock: ['stock', 'stocks', 'inventory', 'item', 'items', 'product', 'products', 'material', 'materials', 'fabric', 'fabrics', 'goods'],
-  inventory: ['inventory', 'stock', 'stocks', 'item', 'items', 'product', 'products'],
-  item: ['item', 'items', 'product', 'products', 'stock', 'stocks', 'material', 'materials'],
-  product: ['product', 'products', 'item', 'items', 'stock', 'stocks', 'goods'],
-  invoice: ['invoice', 'invoices', 'bill', 'bills', 'billing'],
-  payment: ['payment', 'payments', 'receipt', 'receipts', 'voucher', 'vouchers'],
-  enquiry: ['enquiry', 'enquiries', 'inquiry', 'inquiries', 'quotation', 'quotations', 'quote', 'quotes', 'lead', 'leads'],
-  inquiry: ['inquiry', 'inquiries', 'enquiry', 'enquiries', 'quotation', 'quotations', 'quote', 'quotes'],
-  quotation: ['quotation', 'quotations', 'quote', 'quotes', 'enquiry', 'enquiries'],
-  employee: ['employee', 'employees', 'staff', 'user', 'users', 'salesperson', 'sales_rep']
-};
-
 async function getIndexedConnectionObjects(primaryPool, connectionId) {
   let objRes = await primaryPool.request()
     .input('cid', sql.Int, Number(connectionId))
@@ -236,203 +220,14 @@ async function getIndexedConnectionObjects(primaryPool, connectionId) {
  * Schema-aware query engine for any connected database using the indexed DataMesh
  * structure in nexora_db_objects (table & column names adapt per project).
  */
-async function trySchemaAwareQuery(primaryPool, targetPool, connectionId, cleanMessage, preloadedObjects = null) {
+async function trySchemaAwareQuery(primaryPool, targetPool, connectionId, cleanMessage, preloadedObjects = null, options = {}) {
   try {
     const objects = preloadedObjects && preloadedObjects.length > 0
       ? preloadedObjects
       : await getIndexedConnectionObjects(primaryPool, connectionId);
 
     if (!objects || objects.length === 0) return null;
-
-    const q = (cleanMessage || '').toLowerCase();
-    const rawTokens = q.replace(/[^a-z0-9_ ]/g, ' ').split(/\s+/).filter(t => t.length >= 2);
-    const stopWords = new Set([
-      'how', 'many', 'what', 'show', 'list', 'give', 'get', 'the', 'all', 'for', 'and', 'with',
-      'from', 'are', 'is', 'of', 'in', 'to', 'me', 'pending', 'open', 'unpaid', 'overdue',
-      'top', 'total', 'count', 'number', 'by', 'this', 'year', 'month', 'today', 'available',
-      'highest', 'lowest', 'recent', 'latest', 'details', 'detail', 'an', 'a'
-    ]);
-    const tokens = rawTokens.filter(t => !stopWords.has(t) && !/^\d+$/.test(t));
-    if (tokens.length === 0) return null;
-
-    // Score each table by token overlap + ERP synonyms (singular/plural aware)
-    const stems = tokens.map((t) => t.replace(/ies$/, 'y').replace(/s$/, ''));
-    const phrase = tokens.join('_');
-    const stemPhrase = stems.join('_');
-    const asksForItems = /\b(item|items|line|lines|detail|details)\b/i.test(cleanMessage || '');
-
-    let bestObj = null;
-    let bestScore = 0;
-    for (const obj of objects) {
-      const nameLower = (obj.object_name || '').toLowerCase();
-      if (/password|token|secret|session|migration/.test(nameLower)) continue;
-      let score = 0;
-      for (let i = 0; i < tokens.length; i++) {
-        const tok = tokens[i];
-        const stem = stems[i];
-        if (nameLower === tok || nameLower === `${stem}s`) {
-          score += 10;
-        } else if (nameLower.includes(stem)) {
-          score += 5;
-        } else {
-          const syns = ERP_TABLE_SYNONYMS[stem] || ERP_TABLE_SYNONYMS[tok] || [];
-          if (syns.some(s => nameLower === s || nameLower.includes(s))) {
-            score += 4;
-          }
-        }
-      }
-      if (tokens.length >= 2) {
-        if (nameLower === phrase || nameLower === `${stemPhrase}s`) score += 15;
-        else if (nameLower.includes(phrase) || nameLower.includes(stemPhrase)) score += 8;
-      }
-      if (!asksForItems && /_(items|lines|details)$/.test(nameLower)) score -= 2;
-      if (obj.object_type === 'TABLE') score += 0.5;
-      if (score > bestScore) {
-        bestScore = score;
-        bestObj = obj;
-      }
-    }
-
-    if (!bestObj || bestScore < 4) return null;
-
-    let cols = [];
-    try { cols = JSON.parse(bestObj.columns_json || '[]'); } catch (_e) { cols = []; }
-    if (cols.length === 0) return null;
-
-    const schemaEsc = String(bestObj.schema_name || 'dbo').replace(/\]/g, ']]');
-    const tableEsc = String(bestObj.object_name).replace(/\]/g, ']]');
-    const fullTable = `[${schemaEsc}].[${tableEsc}]`;
-
-    const isCount = /\b(how many|count|total count|number of)\b/i.test(cleanMessage);
-    const isPending = /\b(pending|open|unpaid|overdue)\b/i.test(cleanMessage);
-    const statusCol = cols.find(c => /^(status|doc_status|order_status|payment_status|approval_status|state)$/i.test(c.name))
-      || cols.find(c => /status/i.test(c.name));
-
-    let whereSql = '';
-    if (isPending && statusCol) {
-      const sCol = `[${statusCol.name.replace(/\]/g, ']]')}]`;
-      whereSql = `WHERE LOWER(CAST(${sCol} AS NVARCHAR(100))) IN ('open', 'pending', 'partial', 'unpaid', 'in_progress', 'in progress', 'draft', 'new', 'active')`;
-    }
-
-    let sqlText = '';
-    if (isCount) {
-      sqlText = `SELECT COUNT(*) AS total_count FROM ${fullTable}${whereSql ? '\n' + whereSql : ''};`;
-      const res = await targetPool.request().query(sqlText);
-      const total = Number(res?.recordset?.[0]?.total_count || 0);
-      return {
-        reply: `Found **${total}** matching record(s) in **${bestObj.object_name}** (schema: \`${bestObj.schema_name}\`).`,
-        intent: 'SCHEMA_AWARE_COUNT',
-        category: 'ERP_QUERY',
-        data: null,
-        keyMetrics: [{ label: bestObj.object_name, value: String(total), highlight: true }],
-        table: null,
-        needsClarification: false,
-        options: null,
-        suggestions: null,
-        generatedQuery: sqlText,
-        spec: { task: 'count', table: bestObj.object_name, generatedQuery: sqlText }
-      };
-    }
-
-    const topMatch = q.match(/\btop\s+(\d+)\b/i);
-    const explicitTopN = topMatch ? Math.min(Math.max(parseInt(topMatch[1], 10), 1), 100) : null;
-
-    // Smart stock aggregation when asking for available stock on an In/Out movement table
-    const asksAvailableStock = /\b(available\s+stock|stock|inventory)\b/i.test(cleanMessage);
-    if (asksAvailableStock) {
-      const inCol = cols.find(c => /^(inqty|in_qty|qty_in|received_qty|inward_qty)$/i.test(c.name));
-      const outCol = cols.find(c => /^(outqty|out_qty|qty_out|issued_qty|outward_qty)$/i.test(c.name));
-      const codeCol = cols.find(c => /^(itemcode|item_code|product_code|sku|code)$/i.test(c.name));
-      const nameCol = cols.find(c => /^(itemname|item_name|product_name|material_name|name|description)$/i.test(c.name));
-
-      if (inCol && outCol && (codeCol || nameCol)) {
-        const groupCols = [codeCol, nameCol].filter(Boolean).map(c => `[${c.name.replace(/\]/g, ']]')}]`);
-        const inEsc = `[${inCol.name.replace(/\]/g, ']]')}]`;
-        const outEsc = `[${outCol.name.replace(/\]/g, ']]')}]`;
-        const topClause = explicitTopN ? `TOP ${explicitTopN} ` : '';
-        sqlText = `SELECT ${topClause}${groupCols.join(', ')},\n  SUM(ISNULL(${inEsc}, 0)) AS total_in,\n  SUM(ISNULL(${outEsc}, 0)) AS total_out,\n  SUM(ISNULL(${inEsc}, 0) - ISNULL(${outEsc}, 0)) AS available_stock\nFROM ${fullTable}${whereSql ? '\n' + whereSql : ''}\nGROUP BY ${groupCols.join(', ')}\nORDER BY available_stock DESC;`;
-
-        const res = await targetPool.request().query(sqlText);
-        const rows = res?.recordset || [];
-        const columns = [
-          ...[codeCol, nameCol].filter(Boolean).map(c => c.name),
-          'total_in',
-          'total_out',
-          'available_stock'
-        ];
-        const totalAvail = rows.reduce((sum, r) => sum + Number(r.available_stock || 0), 0);
-        return {
-          reply: rows.length > 0
-            ? `Available stock summary for **${rows.length}** item(s) in **${bestObj.object_name}** (total available: **${totalAvail}**).`
-            : `No stock records found in **${bestObj.object_name}**.`,
-          intent: 'SCHEMA_AWARE_STOCK_SUMMARY',
-          category: 'ERP_QUERY',
-          data: null,
-          table: rows.length > 0 ? { title: `${bestObj.object_name} Summary`, columns, rows } : null,
-          keyMetrics: [
-            { label: 'Items', value: String(rows.length), highlight: true },
-            { label: 'Total Available', value: String(totalAvail), highlight: false }
-          ],
-          needsClarification: false,
-          options: null,
-          suggestions: null,
-          generatedQuery: sqlText,
-          spec: { task: 'stock_summary', table: bestObj.object_name, generatedQuery: sqlText }
-        };
-      }
-    }
-
-    const countRes = await targetPool.request().query(`SELECT COUNT(*) AS cnt FROM ${fullTable}${whereSql ? '\n' + whereSql : ''};`);
-    const totalMatching = Number(countRes?.recordset?.[0]?.cnt || 0);
-    const applyTopN = explicitTopN || (totalMatching > 50 ? 50 : null);
-
-    const safeCols = cols
-      .filter(c => !/password|token|secret|hash|salt|binary|image/i.test(c.name) && !/varbinary|image/i.test(c.type))
-      .sort((a, b) => {
-        const prio = (n) => /no$|code$|name$|title$|status$|date$|total|amount|balance|outstanding|qty|quantity/i.test(n) ? 0 : 1;
-        return prio(a.name) - prio(b.name);
-      })
-      .slice(0, 8);
-
-    const colSelect = safeCols.map(c => `[${c.name.replace(/\]/g, ']]')}]`).join(', ');
-
-    // Choose ORDER BY column based on metric mentioned in question, else id/date
-    const metricTokens = ['balance', 'outstanding', 'due', 'amount', 'total', 'sales', 'revenue', 'qty', 'quantity', 'stock', 'value', 'price'];
-    const requestedMetric = metricTokens.find(m => q.includes(m));
-    const numericTypes = /int|decimal|numeric|float|real|money/i;
-    const metricCol = requestedMetric
-      ? cols.find(c => numericTypes.test(c.type || '') && c.name.toLowerCase().includes(requestedMetric))
-      : null;
-
-    const idCol = cols.find(c => /^id$/i.test(c.name)) || cols.find(c => /_id$|date$/i.test(c.name));
-    const orderCol = metricCol || idCol;
-    const orderSql = orderCol ? `ORDER BY [${orderCol.name.replace(/\]/g, ']]')}] DESC` : '';
-    const topSql = applyTopN ? `TOP ${applyTopN} ` : '';
-    sqlText = `SELECT ${topSql}${colSelect}\nFROM ${fullTable}${whereSql ? '\n' + whereSql : ''}${orderSql ? '\n' + orderSql : ''};`;
-
-    const res = await targetPool.request().query(sqlText);
-    const rows = res?.recordset || [];
-    const columns = safeCols.map(c => c.name);
-
-    const replyText = rows.length === 0
-      ? `No matching records found in **${bestObj.object_name}**.`
-      : (applyTopN && totalMatching > rows.length
-          ? `Showing **${rows.length}** of **${totalMatching}** record(s) from **${bestObj.object_name}**.`
-          : `Found **${rows.length}** record(s) in **${bestObj.object_name}**.`);
-
-    return {
-      reply: replyText,
-      intent: 'SCHEMA_AWARE_QUERY',
-      category: 'ERP_QUERY',
-      data: null,
-      table: rows.length > 0 ? { title: bestObj.object_name, columns, rows } : null,
-      keyMetrics: [{ label: 'Records Found', value: String(rows.length), highlight: true }],
-      needsClarification: false,
-      options: null,
-      suggestions: null,
-      generatedQuery: sqlText,
-      spec: { task: 'list', table: bestObj.object_name, generatedQuery: sqlText }
-    };
+    return await runSchemaAwareQuery(primaryPool, targetPool, connectionId, cleanMessage, objects, options);
   } catch (fallbackErr) {
     console.warn('[Nexora Chatbot] Schema-aware query error:', fallbackErr.message);
     return null;
@@ -496,15 +291,25 @@ async function runChatbotPipeline({ req, pool, user, userId, convId, cleanMessag
   }
 
   const activeConnectionId = req?.body?.connectionId || req?.headers?.['x-chatbot-connection-id'] || null;
+  let preloadedMeshObjects = null;
+  let primaryMeshPool = null;
+  const authPool = req?.pool || await getConnection(req);
   if (activeConnectionId && !isSimpleGreeting && !isEntityChoice) {
     try {
-      const primaryPool = req?.pool || await getConnection(req);
-      const indexedObjects = await getIndexedConnectionObjects(primaryPool, activeConnectionId);
+      primaryMeshPool = authPool;
+      const indexedObjects = await getIndexedConnectionObjects(primaryMeshPool, activeConnectionId);
+      preloadedMeshObjects = indexedObjects;
       if (indexedObjects.length > 0) {
         const objNames = new Set(indexedObjects.map((o) => (o.object_name || '').toLowerCase()));
-        const isEfsSchema = objNames.has('sales_orders_items') && objNames.has('customer_master');
+        const isEfsSchema =
+          (objNames.has('businesspartners') && (objNames.has('sales_orders') || objNames.has('sales_invoice'))) ||
+          (objNames.has('sales_orders_items') && objNames.has('customer_master'));
         if (!isEfsSchema) {
-          const schemaResult = await trySchemaAwareQuery(primaryPool, pool, activeConnectionId, cleanMessage, indexedObjects);
+          const schemaResult = await trySchemaAwareQuery(primaryMeshPool, pool, activeConnectionId, cleanMessage, indexedObjects, {
+            user,
+            authPool,
+            req
+          });
           if (schemaResult) {
             return schemaResult;
           }
@@ -548,6 +353,29 @@ async function runChatbotPipeline({ req, pool, user, userId, convId, cleanMessag
   });
 
   if (understood.isHandled) {
+    const respIntent = understood.response?.intent;
+    if (activeConnectionId && !isSimpleGreeting && !isEntityChoice &&
+        (respIntent === 'FALLBACK' || respIntent === 'UNSUPPORTED' || respIntent === 'UNSUPPORTED_TASK')) {
+      const lastEntry = conversationMemory.getLastEntry(convId);
+      const lastPlan = lastEntry?.spec?.plan;
+      const schemaFallback = await trySchemaAwareQuery(
+        primaryMeshPool || authPool,
+        pool,
+        activeConnectionId,
+        cleanMessage,
+        preloadedMeshObjects,
+        {
+          user,
+          authPool,
+          req,
+          inheritedDateFilter: lastPlan?.dateFilter || null,
+          inheritedPreferredDateCol: lastPlan?.preferredDateColumn || null
+        }
+      );
+      if (schemaFallback) {
+        return schemaFallback;
+      }
+    }
     const gq = understood.response?.generatedQuery || getCapturedQueries();
     return {
       ...understood.response,
@@ -560,6 +388,72 @@ async function runChatbotPipeline({ req, pool, user, userId, convId, cleanMessag
 
   const { spec, isFollowUp, parserUsed } = understood;
 
+  // Direct execution for semantic_plan queries & follow-ups (Phase A-D)
+  if (spec?.task === 'semantic_plan' && activeConnectionId) {
+    const semPlan = spec.semanticPlan || spec;
+    const schemaResult = await trySchemaAwareQuery(
+      primaryMeshPool || authPool,
+      pool,
+      activeConnectionId,
+      cleanMessage,
+      preloadedMeshObjects,
+      {
+        user,
+        authPool,
+        req,
+        semanticPlan: semPlan,
+        inheritedDateFilter: semPlan?.dateFilter || null,
+        inheritedPreferredDateCol: semPlan?.preferredDateColumn || null
+      }
+    );
+    if (schemaResult) {
+      conversationMemory.addEntry(convId, {
+        role: 'user',
+        message: cleanMessage,
+        spec: schemaResult.spec || { task: 'semantic_plan', semanticPlan: semPlan },
+        task: 'semantic_plan'
+      });
+      await logChatbotExecution({
+        pool,
+        userId,
+        intent: schemaResult.intent || 'SCHEMA_AWARE_SEMANTIC',
+        params: { message: cleanMessage, domain: semPlan.domain, operation: semPlan.operation },
+        durationMs: Date.now() - startTime,
+        status: 'success'
+      });
+      return schemaResult;
+    }
+  }
+
+  // Direct execution for resolved generic_query follow-ups (preserves previous plan filters/dateFilter)
+  if (spec?.task === 'generic_query' && spec?.plan && process.env.CHATBOT_GENERIC_QUERY_ENABLED === 'true') {
+    const genericResult = await handleGenericQuery(cleanMessage, { req, pool: trackedPool, user, userId, convId, startTime, plan: spec.plan });
+    if (genericResult && genericResult.intent !== 'FALLBACK') {
+      conversationMemory.addEntry(convId, {
+        role: 'user',
+        message: cleanMessage,
+        spec: genericResult.spec || { task: 'generic_query', plan: spec.plan },
+        task: 'generic_query'
+      });
+      await logChatbotExecution({
+        pool,
+        userId,
+        intent: genericResult.intent,
+        params: { message: cleanMessage },
+        durationMs: Date.now() - startTime,
+        status: 'success'
+      });
+      const gq = genericResult.debugQuery || getCapturedQueries();
+      return {
+        ...genericResult,
+        generatedQuery: gq,
+        spec: genericResult.spec && typeof genericResult.spec === 'object'
+          ? { ...genericResult.spec, generatedQuery: gq }
+          : { generatedQuery: gq }
+      };
+    }
+  }
+
   // 4. SQL & COMPILATION
   const context = {
     req,
@@ -571,7 +465,15 @@ async function runChatbotPipeline({ req, pool, user, userId, convId, cleanMessag
   const finalSpec = result.spec || spec;
 
   // Generic Query fallback stage when existing handler has no confident intent
-  if (process.env.CHATBOT_GENERIC_QUERY_ENABLED === 'true' && !isProtectedExistingPhrase(cleanMessage)) {
+  const isItemOrWhWiseStock = /\b(?:item\s*[-]?\s*wise|by\s+items?|warehouse\s*[-]?\s*wise|by\s+warehouses?)\b/i.test(cleanMessage) && /\b(stock|inventory)\b/i.test(cleanMessage);
+  const isAggregateStockForMesh = Boolean(
+    activeConnectionId &&
+    /\b(stock|inventory)\b/i.test(cleanMessage) &&
+    (isItemOrWhWiseStock ||
+      (!/\b(transfer|tansfer|movement|ledger|history|log|entry|entries)\b/i.test(cleanMessage) &&
+       /\b(overall|total|all|available|low\s+stock|out\s+of\s+stock|zero\s+stock|summary|list)\b/i.test(cleanMessage)))
+  );
+  if (process.env.CHATBOT_GENERIC_QUERY_ENABLED === 'true' && !isProtectedExistingPhrase(cleanMessage) && !isAggregateStockForMesh) {
     const isUnconfident = result.intent === 'FALLBACK' || !result.intent || result.status === 'fallback' ||
       (spec?.entity === 'customer' && spec?.task === 'aggregate' && !spec?.entityRef && !/\b(balance|outstanding|customer)\b/i.test(cleanMessage));
 
@@ -602,6 +504,30 @@ async function runChatbotPipeline({ req, pool, user, userId, convId, cleanMessag
             : { generatedQuery: gq }
         };
       }
+    }
+  }
+
+  // Schema-aware DataMesh fallback for EFS/non-EFS queries not handled by domain handlers
+  if (activeConnectionId && !isSimpleGreeting && !isEntityChoice &&
+      (result.intent === 'FALLBACK' || result.intent === 'UNSUPPORTED_TASK' || result.status === 'fallback')) {
+    const lastEntry = conversationMemory.getLastEntry(convId);
+    const lastPlan = lastEntry?.spec?.plan;
+    const schemaFallback = await trySchemaAwareQuery(
+      primaryMeshPool || authPool,
+      pool,
+      activeConnectionId,
+      cleanMessage,
+      preloadedMeshObjects,
+      {
+        user,
+        authPool,
+        req,
+        inheritedDateFilter: lastPlan?.dateFilter || null,
+        inheritedPreferredDateCol: lastPlan?.preferredDateColumn || null
+      }
+    );
+    if (schemaFallback) {
+      return schemaFallback;
     }
   }
 
@@ -666,6 +592,46 @@ async function runChatbotPipeline({ req, pool, user, userId, convId, cleanMessag
     generatedQuery,
     spec: persistedSpec
   };
+}
+
+async function resolveAuthorizedTargetPool(req, pool, connectionId, user) {
+  if (!connectionId) {
+    return { allowed: true, targetPool: pool };
+  }
+  const isAssistanceTenant = String(req?.tenant || '').toLowerCase() === 'nexora_assistance_db';
+  if (!isAssistanceTenant) {
+    return {
+      allowed: false,
+      forbiddenPayload: {
+        reply: "You don't have permission to switch database connections from this tenant.",
+        intent: 'FORBIDDEN',
+        status: 'forbidden',
+        category: 'ERP_QUERY',
+        table: null,
+        needsClarification: false
+      }
+    };
+  }
+  const connVerification = await nexoraConnections.verifyConnectionAccess(pool, connectionId, user);
+  if (!connVerification.allowed) {
+    return {
+      allowed: false,
+      forbiddenPayload: {
+        reply: "You don't have permission to access the selected database connection, or the connection is inactive.",
+        intent: 'FORBIDDEN',
+        status: 'forbidden',
+        category: 'ERP_QUERY',
+        table: null,
+        needsClarification: false
+      }
+    };
+  }
+  if (req && typeof req === 'object') {
+    req.nexoraConnectionVerified = true;
+    req.nexoraVerifiedConnection = connVerification.connection;
+  }
+  const targetPool = await nexoraConnections.getTargetPool(pool, connectionId);
+  return { allowed: true, targetPool };
 }
 
 /**
@@ -735,8 +701,15 @@ exports.ask = async (req, res) => {
       }
     }
 
+    const connectionId = req.body?.connectionId || req.headers?.['x-chatbot-connection-id'] || null;
+
+    const connAuth = await resolveAuthorizedTargetPool(req, pool, connectionId, user);
+    if (!connAuth.allowed) {
+      return res.status(403).json(connAuth.forbiddenPayload);
+    }
+
     // Ensure conversation exists in DB; enforces strict ownership (returns 404 if owned by another user)
-    const convResult = await conversationStorage.ensureConversation(pool, userId, conversationId, cleanMessage);
+    const convResult = await conversationStorage.ensureConversation(pool, userId, conversationId, cleanMessage, connectionId);
     if (convResult?.notFound) {
       return res.status(404).json({
         error: 'Conversation not found or unauthorized.',
@@ -754,8 +727,7 @@ exports.ask = async (req, res) => {
       content: cleanMessage
     });
 
-    const connectionId = req.body?.connectionId || req.headers?.['x-chatbot-connection-id'] || null;
-    const targetPool = connectionId ? await nexoraConnections.getTargetPool(pool, connectionId) : pool;
+    const targetPool = connAuth.targetPool;
 
     const pipelineResult = await runChatbotPipeline({
       req,
@@ -829,7 +801,10 @@ exports.ask = async (req, res) => {
     if (hasConnectionSelected && isMissingErpSchema && pool && cleanMessage) {
       try {
         const targetPool = await nexoraConnections.getTargetPool(pool, connectionId);
-        const schemaResult = await trySchemaAwareQuery(pool, targetPool, connectionId, cleanMessage);
+        const schemaResult = await trySchemaAwareQuery(pool, targetPool, connectionId, cleanMessage, null, {
+          user,
+          authPool: req?.pool || pool
+        });
         if (schemaResult) {
           const botMsgId = await conversationStorage.saveMessage(pool, {
             conversationId: convId,
@@ -930,7 +905,8 @@ exports.getConversations = async (req, res) => {
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
     const pool = await getConnection(req);
-    const conversations = await conversationStorage.getUserConversations(pool, userId);
+    const connectionId = req.headers?.['x-chatbot-connection-id'] || req.query?.connectionId || null;
+    const conversations = await conversationStorage.getUserConversations(pool, userId, connectionId);
     return res.status(200).json({ conversations });
   } catch (error) {
     console.error('[Nexora Chatbot] getConversations error:', error);
@@ -976,7 +952,8 @@ exports.createConversation = async (req, res) => {
     }
 
     const pool = await getConnection(req);
-    const newConv = await conversationStorage.createConversation(pool, userId, cleanTitle);
+    const connectionId = req.body?.connectionId || req.headers?.['x-chatbot-connection-id'] || null;
+    const newConv = await conversationStorage.createConversation(pool, userId, cleanTitle, connectionId);
     return res.status(201).json(newConv);
   } catch (error) {
     console.error('[Nexora Chatbot] createConversation error:', error);
@@ -1091,7 +1068,11 @@ exports.editMessage = async (req, res) => {
 
       // Re-run execution pipeline for the edited question
       const connectionId = req.body?.connectionId || req.headers?.['x-chatbot-connection-id'] || null;
-      const targetPool = connectionId ? await nexoraConnections.getTargetPool(pool, connectionId) : pool;
+      const connAuth = await resolveAuthorizedTargetPool(req, pool, connectionId, user);
+      if (!connAuth.allowed) {
+        return res.status(403).json(connAuth.forbiddenPayload);
+      }
+      const targetPool = connAuth.targetPool;
       const pipelineResult = await runChatbotPipeline({
         req,
         pool: targetPool,
@@ -1143,7 +1124,11 @@ exports.editMessage = async (req, res) => {
       }
 
       const connectionId = req.body?.connectionId || req.headers?.['x-chatbot-connection-id'] || null;
-      const targetPool = connectionId ? await nexoraConnections.getTargetPool(pool, connectionId) : pool;
+      const connAuth = await resolveAuthorizedTargetPool(req, pool, connectionId, user);
+      if (!connAuth.allowed) {
+        return res.status(403).json(connAuth.forbiddenPayload);
+      }
+      const targetPool = connAuth.targetPool;
       const pipelineResult = await runChatbotPipeline({
         req,
         pool: targetPool,
@@ -1226,7 +1211,11 @@ exports.regenerateMessage = async (req, res) => {
       }
 
       const connectionId = req.body?.connectionId || req.headers?.['x-chatbot-connection-id'] || null;
-      const targetPool = connectionId ? await nexoraConnections.getTargetPool(pool, connectionId) : pool;
+      const connAuth = await resolveAuthorizedTargetPool(req, pool, connectionId, user);
+      if (!connAuth.allowed) {
+        return res.status(403).json(connAuth.forbiddenPayload);
+      }
+      const targetPool = connAuth.targetPool;
 
       const pipelineResult = await runChatbotPipeline({
         req,
@@ -1270,7 +1259,11 @@ exports.regenerateMessage = async (req, res) => {
       await conversationStorage.archiveChildMessages(pool, oldMsg.id);
 
       const connectionId = req.body?.connectionId || req.headers?.['x-chatbot-connection-id'] || null;
-      const targetPool = connectionId ? await nexoraConnections.getTargetPool(pool, connectionId) : pool;
+      const connAuth = await resolveAuthorizedTargetPool(req, pool, connectionId, user);
+      if (!connAuth.allowed) {
+        return res.status(403).json(connAuth.forbiddenPayload);
+      }
+      const targetPool = connAuth.targetPool;
 
       const pipelineResult = await runChatbotPipeline({
         req,

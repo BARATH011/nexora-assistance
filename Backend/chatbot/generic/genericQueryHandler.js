@@ -109,7 +109,7 @@ const HIDDEN_TABLE_RECOMMENDATIONS = {
  * @returns {object} Chatbot response payload
  */
 async function handleGenericQuery(cleanMessage, context) {
-  const { pool, user } = context;
+  const { pool, user, req } = context || {};
   const userId = user?.id || context.userId;
 
   // 1. PARSE QUERY
@@ -270,7 +270,10 @@ async function handleGenericQuery(cleanMessage, context) {
     // Special exception for user count: "how many users" — MUST authorize BEFORE querying [users]
     if (tableName === 'users' && plan.kind === 'count') {
       const usersScreen = resolveGenericTableScreen('users');
-      const hasUsersPerm = await checkScreenPermission(user, usersScreen, pool);
+      const hasUsersPerm = await checkScreenPermission(user, usersScreen, pool, {
+        req,
+        enforceErpScreenRbac: true
+      });
       if (!hasUsersPerm) {
         return {
           reply: buildPoliteDenialMessage(usersScreen?.label),
@@ -335,7 +338,7 @@ async function handleGenericQuery(cleanMessage, context) {
   // 7. EXACT SCREEN PERMISSIONS CHECK (Fail-Closed)
   const requiredScreen = resolveGenericTableScreen(tableName);
   const accessType = plan.kind === 'detail' ? 'view' : 'list';
-  const hasPerm = await checkScreenPermission(user, requiredScreen, pool, { accessType });
+  const hasPerm = await checkScreenPermission(user, requiredScreen, pool, { accessType, req });
   if (!hasPerm) {
     return {
       reply: buildPoliteDenialMessage(requiredScreen?.label),
@@ -500,6 +503,12 @@ async function handleGenericQuery(cleanMessage, context) {
       suggestions.push('Employees of Chennai Commercial');
       suggestions.push('How many employees');
       suggestions.push('Sales of Arun');
+    } else if (tableName === 'stocks') {
+      const isTransfer = Array.isArray(plan.filters) && plan.filters.some(f => f.column === 'document_type' && String(f.value || '').includes('transfer'));
+      suggestions.push(isTransfer ? 'Item wise stock transfer' : 'Item wise stock');
+      if (plan.preferredDateColumn !== 'posting_date') suggestions.push('Stock transfer by posting date');
+      if (plan.preferredDateColumn === 'posting_date') suggestions.push('Stock transfer by document date');
+      suggestions.push('Stock movements this month');
     } else {
       suggestions.push(`How many ${friendlyName}`);
       suggestions.push(`First 5 ${friendlyName}`);

@@ -57,7 +57,9 @@ async function executeReport(catalogEntry, filters = {}, context = {}) {
     return buildForbiddenReportResponse(screenDescriptor.label);
   }
   try {
-    const hasScreenPerm = await checkScreenPermission(user, screenDescriptor, pool);
+    const hasScreenPerm = await checkScreenPermission(user, screenDescriptor, pool, {
+      req: context?.req
+    });
     if (!hasScreenPerm) {
       return buildForbiddenReportResponse(screenDescriptor.label);
     }

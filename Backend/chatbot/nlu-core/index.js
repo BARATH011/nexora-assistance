@@ -17,6 +17,7 @@ const { handleOutOfScopeMessage, generateDynamicExamples, detectScopeCategory } 
 const { logChatbotExecution } = require('../logger');
 const conversationMemory = require('../memory');
 const { matchSpecByKeywords } = require('../keywordFallback');
+const { parseSemanticQuery, scoreKeywordMatchConfidence } = require('./semanticIntentParser');
 const { validateSpec: validateSpecCatalogue } = require('../specValidator');
 const { detectUnsupportedQuery, checkSpecFidelity } = require('../fidelityGuard');
 const { buildSemanticSystemPrompt } = require('../semanticPrompt');
@@ -316,6 +317,7 @@ async function understand(cleanMessage, domainPack = 'energy-fitness', context =
       parserUsed = 'entityChoice';
     } else {
       const llmMode = process.env.CHATBOT_LLM_MODE || 'fallback';
+      const protectedPhrase = isProtectedExistingPhrase(cleanMessage, pack);
       if (llmMode === 'off') {
         spec = matchSpecByKeywords(cleanMessage);
         parserUsed = 'keywordFallback';
@@ -332,6 +334,22 @@ async function understand(cleanMessage, domainPack = 'energy-fitness', context =
         if (!spec || typeof spec !== 'object') {
           spec = matchSpecByKeywords(cleanMessage);
           parserUsed = 'keywordFallback';
+        }
+      }
+
+      // Confidence-gated semantic reconsideration:
+      // If keywordFallback returned null OR a weak/hijacked match (and not a protected phrase),
+      // use the reusable semantic parser to interpret unseen phrasing/Tanglish/Tamil/typos.
+      if (!protectedPhrase && (!spec || (parserUsed === 'keywordFallback' && scoreKeywordMatchConfidence(cleanMessage, spec) < 0.7))) {
+        const semanticCandidate = parseSemanticQuery(cleanMessage, pack?.config || {});
+        if (semanticCandidate && semanticCandidate.confidence >= 0.75) {
+          // Prefer enabled financial reports when matched cleanly
+          const enabledReports = (pack.reports?.catalog || []).filter(r => r.enabled);
+          const repMatch = enabledReports.length > 0 ? reportMatcher.matchReport(cleanMessage, enabledReports) : null;
+          if (!repMatch?.matched && !repMatch?.isAmbiguous) {
+            spec = semanticCandidate;
+            parserUsed = 'semanticIntentParser';
+          }
         }
       }
 
@@ -420,6 +438,16 @@ async function understand(cleanMessage, domainPack = 'energy-fitness', context =
       });
       return { isHandled: true, response: reportResult };
     }
+  }
+
+  // Bypass legacy spec catalogue validator for resolved semantic_plan / generic_query follow-ups
+  if (spec && (spec.task === 'semantic_plan' || spec.task === 'generic_query')) {
+    return {
+      isHandled: false,
+      spec,
+      isFollowUp,
+      parserUsed
+    };
   }
 
   // 5. ENTITY & SPEC VALIDATION + FIDELITY GUARD
@@ -532,7 +560,7 @@ async function understand(cleanMessage, domainPack = 'energy-fitness', context =
     if (process.env.CHATBOT_GENERIC_QUERY_ENABLED === 'true' && !isProtected) {
       const { handleGenericQuery } = require('../generic/genericQueryHandler');
       const plan = spec?.plan ? { ...spec.plan, limit: spec.limit || spec.plan.limit } : null;
-      const genericResult = await handleGenericQuery(cleanMessage, { pool, user, userId, convId, startTime, plan });
+      const genericResult = await handleGenericQuery(cleanMessage, { req: context?.req, pool, user, userId, convId, startTime, plan });
       if (genericResult && genericResult.intent !== 'FALLBACK') {
         conversationMemory.addEntry(convId, {
           role: 'user',

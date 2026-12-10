@@ -162,6 +162,27 @@ function rowGrantsAccess(row, accessType = 'list') {
 }
 
 /**
+ * Determine whether the request is running inside an authenticated, connection-verified
+ * Nexora Assistance DataMesh session (nexora_assistance_db + active nexora_db_connections).
+ * Direct ERP tenant logins must always use users_menu_access screen RBAC instead.
+ */
+function isVerifiedNexoraDataMeshContext(user, options = {}) {
+  if (options?.enforceErpScreenRbac === true) return false;
+  if (process.env.NEXORA_DATAMESH_REQUIRE_ERP_SCREEN_RBAC === 'true') return false;
+  if (!user || typeof user !== 'object') return false;
+  const userId = Number(user.id);
+  if (!Number.isInteger(userId) || userId <= 0) return false;
+
+  const req = options?.req;
+  if (!req || typeof req !== 'object') return false;
+  if (String(req.tenant || '').toLowerCase() !== 'nexora_assistance_db') return false;
+  if (req.nexoraConnectionVerified !== true) return false;
+
+  const connId = Number(req.nexoraVerifiedConnection?.id);
+  return Number.isInteger(connId) && connId > 0;
+}
+
+/**
  * Reusable exact screen-level RBAC checker against users_menu_access JOIN menu_settings.
  * Checks ms.is_active = 1 and exact ms.id / exact ms.url equality (never LIKE wildcards).
  * Enforces access-flag policy ('list' vs 'view' vs 'fullaccess') and duplicate-URL isolation.
@@ -185,9 +206,69 @@ async function checkScreenPermission(user, screenDescriptor, pool, options = {})
     return false;
   }
 
-  // 3. All authenticated users can query valid mapped screens via the chatbot
-  // regardless of users_menu_access screen restrictions.
-  return true;
+  // 3. Preserve existing ERP superuser behavior (users.is_super_user)
+  if (user.is_super_user === 1 || user.is_super_user === true || user.is_super_user === '1') {
+    return true;
+  }
+
+  // 3b. Nexora Assistance DataMesh mode: authenticated user with a verified active DB connection
+  // is authorized to query DataMesh-indexed business tables without requiring ERP UI screen grants
+  // (unless NEXORA_DATAMESH_REQUIRE_ERP_SCREEN_RBAC=true or enforceErpScreenRbac=true is set).
+  if (isVerifiedNexoraDataMeshContext(user, options)) {
+    return true;
+  }
+
+  // 4. Require authenticated tenant DB pool for users_menu_access lookup (fail closed)
+  if (!pool || typeof pool.request !== 'function') {
+    return false;
+  }
+
+  try {
+    const req = pool.request();
+    req.input('userId', userId);
+
+    const matchClauses = [];
+    if (parsedScreen.menuIds.length > 0) {
+      const idParams = parsedScreen.menuIds.map((id, idx) => {
+        const pName = `menuId_${idx}`;
+        req.input(pName, id);
+        return `@${pName}`;
+      });
+      matchClauses.push(`ms.id IN (${idParams.join(', ')})`);
+    }
+    if (parsedScreen.urls.length > 0) {
+      const urlParams = parsedScreen.urls.map((u, idx) => {
+        const pName = `menuUrl_${idx}`;
+        req.input(pName, u);
+        return `@${pName}`;
+      });
+      matchClauses.push(`LOWER(LTRIM(RTRIM(ISNULL(ms.url, '')))) IN (${urlParams.join(', ')})`);
+    }
+
+    if (matchClauses.length === 0) {
+      return false;
+    }
+
+    const res = await req.query(`
+      SELECT
+        uma.is_list,
+        uma.is_view,
+        uma.is_fullaccess,
+        ms.id AS menu_id,
+        ms.url AS menu_url
+      FROM users_menu_access uma
+      INNER JOIN menu_settings ms ON ms.id = uma.menu_id
+      WHERE uma.user_id = @userId
+        AND ms.is_active = 1
+        AND (${matchClauses.join(' OR ')});
+    `);
+
+    const rows = res?.recordset || [];
+    return rows.some(row => rowGrantsAccess(row, accessType));
+  } catch (err) {
+    console.warn('[PermissionChecker] Screen permission check failed (fail closed):', err.message);
+    return false;
+  }
 }
 
 /**
@@ -196,7 +277,11 @@ async function checkScreenPermission(user, screenDescriptor, pool, options = {})
  */
 async function enforceHandlerScreenAccess(context, screenDescriptor, options = {}) {
   const { user, pool } = context || {};
-  const hasPerm = await checkScreenPermission(user, screenDescriptor, pool, options);
+  const mergedOptions = {
+    ...options,
+    req: options?.req || context?.req
+  };
+  const hasPerm = await checkScreenPermission(user, screenDescriptor, pool, mergedOptions);
   if (!hasPerm) {
     return {
       allowed: false,
@@ -217,6 +302,7 @@ module.exports = {
   checkUserPermission,
   checkScreenPermission,
   enforceHandlerScreenAccess,
+  isVerifiedNexoraDataMeshContext,
   buildPoliteDenialMessage,
   normalizeScreenUrl,
   rowGrantsAccess,

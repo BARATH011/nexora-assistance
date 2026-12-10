@@ -576,6 +576,20 @@ function parseGenericQuery(text) {
     filters.push({ column: colRaw, op: sqlOp, value: valNum });
   }
 
+  // Date column preference (e.g. "by posting date", "by document date", "by due date")
+  let preferredDateColumn = null;
+  if (/\bposting[\s_]+date\b/i.test(textWithoutDates)) preferredDateColumn = 'posting_date';
+  else if (/\b(?:doc|document)[\s_]+date\b/i.test(textWithoutDates)) preferredDateColumn = 'document_date';
+  else if (/\bdue[\s_]+date\b/i.test(textWithoutDates)) preferredDateColumn = 'due_date';
+  else if (/\b(?:created|entry)[\s_]+(?:date|at)\b/i.test(textWithoutDates)) preferredDateColumn = 'created_at';
+  else if (/\binvoice[\s_]+date\b/i.test(textWithoutDates)) preferredDateColumn = 'invoice_date';
+  else if (/\border[\s_]+date\b/i.test(textWithoutDates)) preferredDateColumn = 'order_date';
+
+  // Stock transfer document_type filter when querying stocks table (handles common typos like "tansfer")
+  if (matchedTable === 'stocks' && /\bstock[\s_]+(?:transfers?|tansfers?|trnsfers?)\b/i.test(rawClean)) {
+    filters.push({ column: 'document_type', op: 'LIKE', value: '%transfer%' });
+  }
+
   // Date range filter
   if (dateFilter) {
     filters.push({
@@ -601,6 +615,7 @@ function parseGenericQuery(text) {
     kind,
     table: matchedTable,
     virtualType: matchedVirtualType,
+    preferredDateColumn,
     columns,
     wantsAllDetails,
     filters,

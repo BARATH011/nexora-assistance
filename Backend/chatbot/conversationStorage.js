@@ -26,6 +26,29 @@ function stripHtml(input) {
   return input.replace(/<[^>]*>?/gm, '').trim();
 }
 
+function normalizeConnectionId(connectionId) {
+  if (connectionId === null || connectionId === undefined || connectionId === '') return null;
+  const parsed = parseInt(connectionId, 10);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+const ensuredConnectionColumnPools = new WeakSet();
+async function ensureConnectionIdColumn(pool) {
+  if (!pool || ensuredConnectionColumnPools.has(pool)) return;
+  try {
+    await pool.request().query(`
+      IF OBJECT_ID(N'[dbo].[chatbot_conversations]', N'U') IS NOT NULL
+         AND COL_LENGTH('dbo.chatbot_conversations', 'connectionId') IS NULL
+      BEGIN
+        ALTER TABLE [dbo].[chatbot_conversations] ADD [connectionId] INT NULL;
+      END
+    `);
+    ensuredConnectionColumnPools.add(pool);
+  } catch (err) {
+    console.warn('[ConversationStorage] ensureConnectionIdColumn warning:', err.message);
+  }
+}
+
 /**
  * Ensure a conversation exists; create if not present.
  * - If client sends an ID that does NOT exist: create it for the current user only.
@@ -33,9 +56,11 @@ function stripHtml(input) {
  * - If it exists and belongs to current user: updates updatedAt, returns { convId }.
  * - If client does NOT send an ID: creates a new unguessable GUID for current user.
  */
-async function ensureConversation(pool, userId, conversationId, initialPrompt = '') {
+async function ensureConversation(pool, userId, conversationId, initialPrompt = '', connectionId = null) {
   if (!pool || !userId) return { notFound: true };
+  await ensureConnectionIdColumn(pool);
   const uid = parseInt(userId, 10);
+  const connId = normalizeConnectionId(connectionId);
   const rawTitle = stripHtml(initialPrompt || 'New Chat').slice(0, 100);
   const title = (rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1)) || 'New Chat';
 
@@ -44,7 +69,7 @@ async function ensureConversation(pool, userId, conversationId, initialPrompt = 
       const checkReq = pool.request();
       checkReq.input('id', sql.NVarChar(64), conversationId);
       const existing = await checkReq.query(`
-        SELECT id, userId, isDeleted FROM chatbot_conversations WHERE id = @id;
+        SELECT id, userId, isDeleted, connectionId FROM chatbot_conversations WHERE id = @id;
       `);
 
       if (existing.recordset.length > 0) {
@@ -54,13 +79,15 @@ async function ensureConversation(pool, userId, conversationId, initialPrompt = 
           return { notFound: true };
         }
 
-        // Exists and belongs to this user: touch updatedAt
+        // Exists and belongs to this user: touch updatedAt (and backfill connectionId if missing)
         const updateReq = pool.request();
         updateReq.input('id', sql.NVarChar(64), conversationId);
         updateReq.input('userId', sql.Int, uid);
+        updateReq.input('connectionId', sql.Int, connId);
         await updateReq.query(`
           UPDATE chatbot_conversations
-          SET updatedAt = GETDATE()
+          SET updatedAt = GETDATE(),
+              connectionId = COALESCE(connectionId, @connectionId)
           WHERE id = @id AND userId = @userId AND isDeleted = 0;
         `);
         return { convId: conversationId };
@@ -70,9 +97,10 @@ async function ensureConversation(pool, userId, conversationId, initialPrompt = 
         insertReq.input('id', sql.NVarChar(64), conversationId);
         insertReq.input('userId', sql.Int, uid);
         insertReq.input('title', sql.NVarChar(255), title);
+        insertReq.input('connectionId', sql.Int, connId);
         await insertReq.query(`
-          INSERT INTO chatbot_conversations (id, userId, title, isPinned, isDeleted, createdAt, updatedAt)
-          VALUES (@id, @userId, @title, 0, 0, GETDATE(), GETDATE());
+          INSERT INTO chatbot_conversations (id, userId, title, connectionId, isPinned, isDeleted, createdAt, updatedAt)
+          VALUES (@id, @userId, @title, @connectionId, 0, 0, GETDATE(), GETDATE());
         `);
         return { convId: conversationId };
       }
@@ -83,9 +111,10 @@ async function ensureConversation(pool, userId, conversationId, initialPrompt = 
       insertReq.input('id', sql.NVarChar(64), newConvId);
       insertReq.input('userId', sql.Int, uid);
       insertReq.input('title', sql.NVarChar(255), title);
+      insertReq.input('connectionId', sql.Int, connId);
       await insertReq.query(`
-        INSERT INTO chatbot_conversations (id, userId, title, isPinned, isDeleted, createdAt, updatedAt)
-        VALUES (@id, @userId, @title, 0, 0, GETDATE(), GETDATE());
+        INSERT INTO chatbot_conversations (id, userId, title, connectionId, isPinned, isDeleted, createdAt, updatedAt)
+        VALUES (@id, @userId, @title, @connectionId, 0, 0, GETDATE(), GETDATE());
       `);
       return { convId: newConvId };
     }
@@ -148,19 +177,30 @@ async function saveMessage(pool, msg) {
 }
 
 /**
- * Fetch all conversations for a user (excluding soft-deleted)
+ * Fetch all conversations for a user (excluding soft-deleted),
+ * scoped to the selected database connectionId when provided.
  */
-async function getUserConversations(pool, userId) {
+async function getUserConversations(pool, userId, connectionId = null) {
   if (!pool || !userId) return [];
+  await ensureConnectionIdColumn(pool);
   const uid = parseInt(userId, 10);
+  const connId = normalizeConnectionId(connectionId);
 
   const req = pool.request();
   req.input('userId', sql.Int, uid);
+  if (connId !== null) {
+    req.input('connectionId', sql.Int, connId);
+  }
+
+  const connFilter = connId !== null
+    ? 'AND c.connectionId = @connectionId'
+    : 'AND c.connectionId IS NULL';
 
   const res = await req.query(`
     SELECT 
       c.id,
       c.title,
+      c.connectionId,
       c.isPinned,
       c.createdAt,
       c.updatedAt,
@@ -169,6 +209,7 @@ async function getUserConversations(pool, userId) {
     FROM chatbot_conversations c
     WHERE c.userId = @userId 
       AND c.isDeleted = 0
+      ${connFilter}
       AND EXISTS (SELECT 1 FROM chatbot_messages m WHERE m.conversationId = c.id AND m.isCurrent = 1 AND m.userId = @userId)
     ORDER BY c.isPinned DESC, c.updatedAt DESC;
   `);
@@ -178,6 +219,7 @@ async function getUserConversations(pool, userId) {
     .map(row => ({
       id: row.id,
       title: row.title,
+      connectionId: row.connectionId ?? null,
       isPinned: Boolean(row.isPinned),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
@@ -444,9 +486,11 @@ async function setActiveMessageVersion(pool, userId, messageId) {
 /**
  * Create a new empty conversation with unguessable GUID
  */
-async function createConversation(pool, userId, title = 'New Chat') {
+async function createConversation(pool, userId, title = 'New Chat', connectionId = null) {
   if (!pool || !userId) throw new Error('User required');
+  await ensureConnectionIdColumn(pool);
   const uid = parseInt(userId, 10);
+  const connId = normalizeConnectionId(connectionId);
   const convId = crypto.randomUUID();
   const cleanTitle = stripHtml(title || 'New Chat').slice(0, 100) || 'New Chat';
 
@@ -454,15 +498,17 @@ async function createConversation(pool, userId, title = 'New Chat') {
   req.input('id', sql.NVarChar(64), convId);
   req.input('userId', sql.Int, uid);
   req.input('title', sql.NVarChar(255), cleanTitle);
+  req.input('connectionId', sql.Int, connId);
 
   await req.query(`
-    INSERT INTO chatbot_conversations (id, userId, title, isPinned, isDeleted, createdAt, updatedAt)
-    VALUES (@id, @userId, @title, 0, 0, GETDATE(), GETDATE());
+    INSERT INTO chatbot_conversations (id, userId, title, connectionId, isPinned, isDeleted, createdAt, updatedAt)
+    VALUES (@id, @userId, @title, @connectionId, 0, 0, GETDATE(), GETDATE());
   `);
 
   return {
     id: convId,
     title: cleanTitle,
+    connectionId: connId,
     isPinned: false,
     createdAt: new Date(),
     updatedAt: new Date()

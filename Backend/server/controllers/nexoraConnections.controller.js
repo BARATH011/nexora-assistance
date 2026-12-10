@@ -107,6 +107,46 @@ async function getTargetPool(primaryPool, connectionId) {
   }
 }
 
+/**
+ * Verify that a connectionId is a valid, active registered connection in nexora_db_connections
+ * for an authenticated user. Fails closed on invalid/missing/inactive connections.
+ */
+async function verifyConnectionAccess(primaryPool, connectionId, user) {
+  if (!user || typeof user !== 'object' || !Number.isInteger(Number(user.id)) || Number(user.id) <= 0) {
+    return { allowed: false, reason: 'UNAUTHORIZED_USER' };
+  }
+  if (!connectionId || !primaryPool || typeof primaryPool.request !== 'function') {
+    return { allowed: false, reason: 'INVALID_CONNECTION' };
+  }
+  const idNum = Number(connectionId);
+  if (!Number.isInteger(idNum) || idNum <= 0) {
+    return { allowed: false, reason: 'INVALID_CONNECTION' };
+  }
+
+  try {
+    const res = await primaryPool.request()
+      .input('id', sql.Int, idNum)
+      .query(`
+        SELECT TOP 1 id, connection_name, db_name, domain_pack, is_active
+        FROM nexora_db_connections
+        WHERE id = @id
+      `);
+
+    const row = res?.recordset?.[0];
+    if (!row) {
+      return { allowed: false, reason: 'CONNECTION_NOT_FOUND' };
+    }
+    if (row.is_active !== true && row.is_active !== 1) {
+      return { allowed: false, reason: 'CONNECTION_INACTIVE' };
+    }
+    return { allowed: true, connection: row };
+  } catch (err) {
+    console.warn('[Nexora Connections] Connection verification failed (fail closed):', err.message);
+    return { allowed: false, reason: 'VERIFICATION_ERROR' };
+  }
+}
+
+exports.verifyConnectionAccess = verifyConnectionAccess;
 exports.getTargetPool = getTargetPool;
 
 exports.listConnections = async (req, res) => {

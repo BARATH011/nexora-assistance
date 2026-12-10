@@ -510,7 +510,11 @@ export class NexoraAiChatbotService {
    */
   createConversation(title?: string): Observable<ConversationItem> {
     const url = `${this.baseUrl}chatbot/conversations`;
-    return this.http.post<ConversationItem>(url, { title }, { headers: this.getHeaders() });
+    const body: any = { title };
+    if (this.selectedConnectionId) {
+      body.connectionId = this.selectedConnectionId;
+    }
+    return this.http.post<ConversationItem>(url, body, { headers: this.getHeaders() });
   }
 
   /**

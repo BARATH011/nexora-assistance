@@ -141,10 +141,24 @@ function compileGenericQuery(plan, context = {}) {
       targetCols = merged;
     } else if (Array.isArray(tableDef.defaultDisplayColumns) && tableDef.defaultDisplayColumns.length > 0) {
       // Curated default display columns from catalog
-      targetCols = tableDef.defaultDisplayColumns;
+      targetCols = [...tableDef.defaultDisplayColumns];
     } else {
       // Fallback to first 6 non-hidden columns
       targetCols = tableDef.columns.slice(0, 6).map(c => c.name);
+    }
+
+    // Ensure user-requested date column (e.g. document_date vs posting_date) is displayed
+    if (!plan.wantsAllDetails && plan.preferredDateColumn && tableColNames.has(plan.preferredDateColumn.toLowerCase())) {
+      const prefLower = plan.preferredDateColumn.toLowerCase();
+      if (!targetCols.some(c => c.toLowerCase() === prefLower)) {
+        const dateSet = new Set((tableDef.dateColumns || []).map(d => d.toLowerCase()));
+        const existingDateIdx = targetCols.findIndex(c => dateSet.has(c.toLowerCase()));
+        if (existingDateIdx !== -1) {
+          targetCols[existingDateIdx] = plan.preferredDateColumn;
+        } else {
+          targetCols.push(plan.preferredDateColumn);
+        }
+      }
     }
 
     // Filter out hidden / sensitive columns
@@ -233,15 +247,19 @@ function compileGenericQuery(plan, context = {}) {
       if (tableColNames.has(lowerCol) || f.column === 'date') {
         let actualCol = f.column;
         if (f.column === 'date') {
-          // Use table's primary date column
-          actualCol = (tableDef.dateColumns && tableDef.dateColumns[0]) || 'created_at';
-          if (!tableColNames.has(actualCol.toLowerCase())) actualCol = 'id';
+          // Prefer user-specified date column (e.g. posting_date) if present on table, else primary date column
+          if (plan.preferredDateColumn && tableColNames.has(plan.preferredDateColumn.toLowerCase())) {
+            actualCol = plan.preferredDateColumn;
+          } else {
+            actualCol = (tableDef.dateColumns && tableDef.dateColumns[0]) || 'created_at';
+            if (!tableColNames.has(actualCol.toLowerCase())) actualCol = 'id';
+          }
         }
 
         if (f.op === 'BETWEEN') {
           const p1 = addParam(sql.Date, f.value);
           const p2 = addParam(sql.Date, f.secondValue);
-          whereConditions.push(`([t].${quoteIdent(actualCol)} BETWEEN ${p1} AND ${p2})`);
+          whereConditions.push(`(CAST([t].${quoteIdent(actualCol)} AS DATE) BETWEEN ${p1} AND ${p2})`);
         } else if (f.op === 'LIKE') {
           const pRef = addParam(sql.NVarChar(255), f.value);
           whereConditions.push(`([t].${quoteIdent(actualCol)} LIKE ${pRef})`);
@@ -277,7 +295,11 @@ function compileGenericQuery(plan, context = {}) {
     let sortCol = 'id';
     let sortDir = plan.orderBy?.[0]?.dir || 'DESC';
 
-    if (tableName === 'incoming_payments' && plan.sortPriority === 'latest') {
+    if (plan.preferredDateColumn && tableColNames.has(plan.preferredDateColumn.toLowerCase()) &&
+        plan.sortPriority !== 'first' && plan.sortPriority !== 'top') {
+      sortCol = plan.preferredDateColumn;
+      sortDir = plan.orderBy?.[0]?.dir || 'DESC';
+    } else if (tableName === 'incoming_payments' && plan.sortPriority === 'latest') {
       sortCol = 'id';
       sortDir = 'DESC';
     } else if (plan.sortPriority === 'latest') {

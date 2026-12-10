@@ -483,18 +483,40 @@ async function resolveItem(identifier, pool, pendingSpec = null) {
       FROM items
       WHERE (
         REPLACE(REPLACE(LOWER(ISNULL(item_no, '')), ' ', ''), '-', '') = @norm
-        OR (is_active = 1 AND REPLACE(REPLACE(LOWER(ISNULL(item_no, '')), ' ', ''), '-', '') LIKE @norm + '%')
+        OR (ISNULL(is_active, 1) = 1 AND REPLACE(REPLACE(LOWER(ISNULL(item_no, '')), ' ', ''), '-', '') LIKE @norm + '%')
         OR REPLACE(REPLACE(LOWER(ISNULL(item_code, '')), ' ', ''), '-', '') = @norm
         OR item_no = @clean
       )
-      ORDER BY is_active DESC, (CASE WHEN REPLACE(REPLACE(LOWER(ISNULL(item_no, '')), ' ', ''), '-', '') = @norm THEN 1 ELSE 0 END) DESC, id ASC;
+      ORDER BY ISNULL(is_active, 1) DESC, (CASE WHEN REPLACE(REPLACE(LOWER(ISNULL(item_no, '')), ' ', ''), '-', '') = @norm THEN 1 ELSE 0 END) DESC, id ASC;
     `);
 
-  // An exact code match must NEVER trigger a clarification question
+  // An exact code match (or single prefix match) returns immediately; multiple prefix-only matches ask for clarification
   if (codeResult.recordset.length >= 1) {
-    const itemMatch = codeResult.recordset[0];
-    itemMatch.code = itemMatch.item_no || itemMatch.item_code || String(itemMatch.id);
-    return { match: itemMatch };
+    const exactMatch = codeResult.recordset.find(r =>
+      normalizeCode(r.item_no) === norm ||
+      normalizeCode(r.item_code) === norm ||
+      String(r.item_no || '').trim().toLowerCase() === clean.toLowerCase()
+    );
+    if (exactMatch || codeResult.recordset.length === 1) {
+      const itemMatch = exactMatch || codeResult.recordset[0];
+      itemMatch.code = itemMatch.item_no || itemMatch.item_code || String(itemMatch.id);
+      return { match: itemMatch };
+    }
+    return {
+      needsClarification: true,
+      options: codeResult.recordset.slice(0, 5).map(r => {
+        const code = r.item_no || r.item_code || String(r.id);
+        return {
+          label: `${code} - ${r.name}`,
+          value: code,
+          type: 'entity_choice',
+          entity: 'item',
+          code,
+          pendingSpec: pendingSpec || { intent: 'GET_STOCK_LEVEL' }
+        };
+      }),
+      message: `I found ${codeResult.recordset.length} items matching "${clean}". Which one did you mean?`
+    };
   }
 
   // 2. Exact name match (case-insensitive, trimmed)
@@ -503,7 +525,7 @@ async function resolveItem(identifier, pool, pendingSpec = null) {
     .query(`
       SELECT TOP 5 id, item_no, item_code, name, unit_price, is_active
       FROM items
-      WHERE is_active = 1
+      WHERE ISNULL(is_active, 1) = 1
         AND LOWER(TRIM(name)) = LOWER(@clean)
       ORDER BY id ASC;
     `);

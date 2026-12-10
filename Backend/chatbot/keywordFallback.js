@@ -214,17 +214,21 @@ function matchSpecByKeywords(text) {
     };
   }
 
-  // 3. Top N employees by sales
+  // 3. Top N employees by sales OR employee-wise sales breakdown
   const topEmpMatch = lower.match(/\btop\s*(\d+)?\s*(employees?|salesm[ae]n?|sales\s*persons?|staff)\b/i);
-  if (topEmpMatch || (/\btop\b/i.test(lower) && /\b(salesm[ae]n|salesperson|employees?)\b/i.test(lower) && /\b(sales|revenue)\b/i.test(lower))) {
-    const limit = topEmpMatch && topEmpMatch[1] ? parseInt(topEmpMatch[1], 10) : 10;
+  const empWiseSales = /\b(sales?|revenue|turnover|billing)\b/i.test(lower)
+    && (/\b(?:by|per|each)\s+(?:employees?|salesm[ae]n?|sales\s*persons?|staff)(?:\s+wise)?\b/i.test(lower)
+      || /\b(?:employees?|salesm[ae]n?|sales\s*persons?|staff)\s*[-]?\s*wise\b/i.test(lower));
+  if (topEmpMatch || empWiseSales || (/\btop\b/i.test(lower) && /\b(salesm[ae]n|salesperson|employees?)\b/i.test(lower) && /\b(sales|revenue)\b/i.test(lower))) {
+    const limit = topEmpMatch && topEmpMatch[1] ? parseInt(topEmpMatch[1], 10) : (empWiseSales ? 50 : 10);
     return {
       task: 'report',
       entity: 'employee',
       metrics: ['sales_invoiced_total'],
       sort: { field: 'sales', direction: 'DESC' },
       limit: Math.min(limit, 50),
-      period: extractedPeriod || 'this year'
+      period: extractedPeriod || (empWiseSales ? 'this month' : 'this year'),
+      ...(fromDate && toDate ? { fromDate, toDate } : {})
     };
   }
 
@@ -267,11 +271,14 @@ function matchSpecByKeywords(text) {
     };
   }
 
-  // 5. Top N customers by outstanding or sales
+  // 5. Top N customers by outstanding or sales, OR customer-wise sales breakdown
   const topCustMatch = lower.match(/\btop\s*(\d+)?\s*(customers?|debtors?|clients?)\b/i);
-  if (topCustMatch) {
-    const limit = topCustMatch[1] ? parseInt(topCustMatch[1], 10) : 10;
-    const isSales = /\b(sales|revenue|turnover|invoiced?)\b/i.test(lower);
+  const custWiseSales = /\b(sales?|revenue|turnover|invoiced?|billing)\b/i.test(lower)
+    && (/\b(?:by|per|each)\s+(?:customers?|debtors?|clients?)(?:\s+wise)?\b/i.test(lower)
+      || /\b(?:customers?|debtors?|clients?)\s*[-]?\s*wise\b/i.test(lower));
+  if (topCustMatch || custWiseSales) {
+    const limit = topCustMatch && topCustMatch[1] ? parseInt(topCustMatch[1], 10) : (custWiseSales ? 50 : 10);
+    const isSales = custWiseSales || /\b(sales?|revenue|turnover|invoiced?|billing)\b/i.test(lower);
     return {
       task: 'report',
       intent: isSales ? 'GET_TOP_CUSTOMERS_BY_SALES' : 'GET_OUTSTANDING_SUMMARY',
@@ -279,7 +286,7 @@ function matchSpecByKeywords(text) {
       metrics: isSales ? ['sales_invoiced_total'] : ['customer_account_balance'],
       sort: { field: isSales ? 'sales' : 'balance', direction: 'DESC' },
       limit: Math.min(limit, 50),
-      period: isSales ? (extractedPeriod || 'this year') : null,
+      period: isSales ? (extractedPeriod || (custWiseSales ? 'this month' : 'this year')) : null,
       ...(isSales && fromDate && toDate ? { fromDate, toDate } : {})
     };
   }
@@ -468,7 +475,12 @@ function matchSpecByKeywords(text) {
   }
 
   // 11. Stock / Inventory of item (GET_STOCK_LEVEL)
-  if (/\b(stock|stok|inventory|quantity\s+available|available\s+stock|how\s+much\s+stock|quantity\s+of|qty)\b/i.test(lower) && !/\b(closing\s+stock\s+report|stock\s+ledger|low\s+stock)\b/i.test(lower)) {
+  // Skip overall / item-wise / warehouse-wise / low-stock / out-of-stock queries so they route to aggregated stock summary
+  const hasSpecificItemPrep = /\b(?:stock|stok|inventory|quantity|qty)\s+(?:of|for)\s+(?!all\b|overall\b|total\b|every\b|each\b|items?\b)[a-zA-Z0-9]/i.test(lower);
+  const isAggregateStockQuery = /\b(?:item\s*[-]?\s*wise|by\s+items?|per\s+item|all\s+items?|each\s+item|warehouse\s*[-]?\s*wise|by\s+warehouses?|per\s+warehouse|each\s+warehouse|low\s+stock|out\s+of\s+stock|zero\s+stock|stock\s+below)\b/i.test(lower)
+    || (!hasSpecificItemPrep && /\b(?:overall|total|all|available|current)\s+(?:stock|stok|inventory)\b/i.test(lower))
+    || (!hasSpecificItemPrep && /\b(?:stock|stok|inventory)\s+(?:summary|overview|report|list|levels?)\b/i.test(lower));
+  if (!isAggregateStockQuery && /\b(stock|stok|inventory|quantity\s+available|available\s+stock|how\s+much\s+stock|quantity\s+of|qty)\b/i.test(lower) && !/\b(closing\s+stock\s+report|stock\s+ledger|transfers?|tansfers?|trnsfers?|movements?)\b/i.test(lower)) {
     let itemRef = null;
     let warehouseFilter = null;
     let showAllWarehouses = false;
@@ -493,15 +505,15 @@ function matchSpecByKeywords(text) {
       .replace(/\b(warehouse-wise|warehouse wise|in each warehouse|in all warehouses)\b/i, '')
       .trim();
 
-    // Pattern 1: stock phrase before item code/name
-    // e.g. "stock of item IC2021ELITE", "stock ic2021elite", "how much stock of IC2021ELITE", "quantity of IC2021ELITE", "available stock of IC2021ELITE", "stock of treadmill"
-    const prefixMatch = textWithoutWh.match(/\b(?:how\s+much\s+)?(?:available\s+)?(?:stock|stok|inventory|quantity|qty)(?:\s+(?:available|level))?(?:\s+(?:of|for|in))?(?:\s+(?:the|an?))?(?:\s+(?:item|product|material))?\s+([a-zA-Z0-9._\s-]+)$/i);
+    // Pattern 1: stock phrase before item code/name (supports '/', '&', '(', ')', '+', ':', ',')
+    // e.g. "stock of item IC2021ELITE", "Stock of LAT PULL / SEATED ROW", "available stock of IC2021ELITE"
+    const prefixMatch = textWithoutWh.match(/\b(?:how\s+much\s+)?(?:available\s+)?(?:stock|stok|inventory|quantity|qty)(?:\s+(?:available|level))?(?:\s+(?:of|for|in))?(?:\s+(?:the|an?))?(?:\s+(?:item|product|material))?\s+([a-zA-Z0-9._\s/&()+:,#-]+)$/i);
     if (prefixMatch && prefixMatch[1]) {
       itemRef = cleanSearchTerm(prefixMatch[1].trim(), 'item');
     } else {
       // Pattern 2: item code/name before stock phrase
-      // e.g. "IC2021ELITE stock", "IC2021ELITE available stock", "treadmill stock"
-      const suffixMatch = textWithoutWh.match(/^([a-zA-Z0-9._\s-]+?)\s+(?:available\s+)?(?:stock|stok|inventory|quantity|qty)\b/i);
+      // e.g. "IC2021ELITE stock", "LAT PULL / SEATED ROW available stock", "treadmill stock"
+      const suffixMatch = textWithoutWh.match(/^([a-zA-Z0-9._\s/&()+:,#-]+?)\s+(?:available\s+)?(?:stock|stok|inventory|quantity|qty)\b/i);
       if (suffixMatch && suffixMatch[1]) {
         itemRef = cleanSearchTerm(suffixMatch[1].trim(), 'item');
       }
@@ -661,7 +673,10 @@ function matchSpecByKeywords(text) {
   }
 
   // 12. Employee Sales / Total Sales (e.g. "sales of VinothKumar in June", "yesterday sale value", "how much did we sell yesterday?")
-  if (/\b(sales?|revenue|turnover|sell|sold|billing)\b/i.test(lower) && !/\b(sales?\s*(?:orders?|quotations?|enquir(?:y|ies)|deliver(?:y|ies)|return)|orders?|aging|ageing|ledger)\b/i.test(lower)) {
+  // Skip if user explicitly asked for a non-employee dimension breakdown (e.g. "sales by branch wise", "item wise sales")
+  const hasOtherDimBreakdown = /\b(?:by|per|each)\s+(?:customer|client|vendor|supplier|item|product|branch|warehouse|category|city|region|status)s?\b/i.test(lower)
+    || /\b(?:customer|client|vendor|supplier|item|product|branch|warehouse|category|city|region|status)s?\s*[-]?\s*wise\b/i.test(lower);
+  if (!hasOtherDimBreakdown && /\b(sales?|revenue|turnover|sell|sold|billing)\b/i.test(lower) && !/\b(sales?\s*(?:orders?|quotations?|enquir(?:y|ies)|deliver(?:y|ies)|return)|orders?|aging|ageing|ledger)\b/i.test(lower)) {
     const isMy = /\b(my|mine|i)\b/i.test(lower);
     let empRef = isMy ? 'my' : null;
 
