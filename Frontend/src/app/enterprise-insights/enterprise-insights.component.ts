@@ -7,6 +7,8 @@ import { DattaConfig } from 'src/app/app-config';
 import { TabService } from 'src/app/_services/tab.service';
 import { NexoraAiChatbotService } from 'src/app/nexora-ai-chatbot/nexora-ai-chatbot.service';
 import { NexoraAiChatbotComponent } from 'src/app/nexora-ai-chatbot/nexora-ai-chatbot.component';
+import { DatabaseConnectionsComponent } from 'src/app/database-connections/database-connections.component';
+import { DatameshExplorerComponent } from 'src/app/datamesh-explorer/datamesh-explorer.component';
 
 export interface InsightGroup {
   id: string;
@@ -150,6 +152,29 @@ export class EnterpriseInsightsComponent implements OnInit, OnDestroy {
     }
     this.aiQuestion = '';
     this.openNexoraAssistance(q);
+  }
+
+  get activeBranchLabel(): string {
+    if (this.selectedBranchId === 'all') return 'All Branches';
+    const found = this.branches.find(b => String(b.id) === String(this.selectedBranchId));
+    return found?.name || 'Selected Branch';
+  }
+
+  get activeDatabaseLabel(): string {
+    return localStorage.getItem('db_name') || localStorage.getItem('database') || localStorage.getItem('tenant') || 'Workspace';
+  }
+
+  openWorkspaceScreen(screen: 'databases' | 'datamesh'): void {
+    const menuView = this.tabService.getUserMenuView();
+    if (screen === 'databases') {
+      if (menuView === 'tabview') {
+        this.tabService.addTabToDynamicTabs('Database', DatabaseConnectionsComponent, '/database-connections', 0, 0);
+      }
+      return;
+    }
+    if (menuView === 'tabview') {
+      this.tabService.addTabToDynamicTabs('DataMesh', DatameshExplorerComponent, '/datamesh-explorer', 0, 0);
+    }
   }
 
   openNexoraAssistance(prompt?: string): void {

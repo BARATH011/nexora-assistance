@@ -38,6 +38,7 @@ export class NavContentComponent implements OnInit {
 
 ngOnInit() {
   this.navigation = this.userAccessService.getUserPermissions();
+  this.applyMenuIcons(this.navigation);
 
   const userId = this.navigation.find((menu: any) => menu.user_id)?.user_id;
 
@@ -124,12 +125,95 @@ ngOnInit() {
       };
 
       sortMenu(menus);
+      this.applyMenuIcons(menus);
     },
     error => {
       console.error('Error loading user menu sort order:', error);
     }
   );
 }
+  private applyMenuIcons(items: any[]): void {
+    if (!Array.isArray(items)) return;
+    for (const item of items) {
+      if (!item) continue;
+      if (item.type !== 'group') {
+        item.icon = this.resolveMenuIcon(item);
+      }
+      if (Array.isArray(item.children) && item.children.length > 0) {
+        this.applyMenuIcons(item.children);
+      }
+    }
+  }
+
+  private resolveMenuIcon(item: any): string {
+    const title = String(item?.title || '').toLowerCase();
+    const url = String(item?.url || '').toLowerCase();
+    const key = `${title} ${url}`;
+
+    if (key.includes('nexora assistance') || key.includes('chatbot')) return 'feather icon-cpu';
+    if (key.includes('datamesh')) return 'feather icon-share-2';
+    if (key.includes('database') || key.includes('connection')) return 'feather icon-server';
+    if (key.includes('dashboard')) return 'feather icon-layout';
+
+    if (key.includes('sales return') || key.includes('credit note')) return 'feather icon-rotate-ccw';
+    if (key.includes('sales invoice') || key.includes('ar invoice')) return 'feather icon-file-plus';
+    if (key.includes('sales quotation')) return 'feather icon-file-text';
+    if (key.includes('sales order')) return 'feather icon-clipboard';
+    if (key.includes('delivery')) return 'feather icon-navigation-2';
+    if (key.includes('enquiry')) return 'feather icon-help-circle';
+    if (key.includes('sales')) return 'feather icon-shopping-cart';
+
+    if (key.includes('purchase return') || key.includes('debit note')) return 'feather icon-rotate-cw';
+    if (key.includes('purchase invoice') || key.includes('ap invoice')) return 'feather icon-file-minus';
+    if (key.includes('goods receipt') || key.includes('grn')) return 'feather icon-download';
+    if (key.includes('purchase order') || key.includes('lpo')) return 'feather icon-clipboard';
+    if (key.includes('approved vendor')) return 'feather icon-check-circle';
+    if (key.includes('purchase')) return 'feather icon-inbox';
+
+    if (key.includes('stock transfer') || key.includes('material transfer')) return 'feather icon-repeat';
+    if (key.includes('warehouse')) return 'feather icon-home';
+    if (key.includes('item group')) return 'feather icon-layers';
+    if (key.includes('uom')) return 'feather icon-hash';
+    if (key.includes('items') || key.includes('item ')) return 'feather icon-package';
+    if (key.includes('inventory') || key.includes('stock') || key.includes('material')) return 'feather icon-box';
+
+    if (key.includes('chart') && key.includes('account')) return 'feather icon-book';
+    if (key.includes('journal')) return 'feather icon-edit-2';
+    if (key.includes('reconcil')) return 'feather icon-check-square';
+    if (key.includes('incoming') || key.includes('receipt')) return 'feather icon-arrow-down-left';
+    if (key.includes('outgoing') || key.includes('payment')) return 'feather icon-arrow-up-right';
+    if (key.includes('bank')) return 'feather icon-credit-card';
+    if (key.includes('financ') || key.includes('account')) return 'feather icon-bar-chart-2';
+
+    if (key.includes('business partner') || key.includes('customer') || key.includes('supplier')) return 'feather icon-user-check';
+    if (key.includes('payroll') || key.includes('salary')) return 'feather icon-award';
+    if (key.includes('attendance')) return 'feather icon-clock';
+    if (key.includes('leave')) return 'feather icon-calendar';
+    if (key.includes('employee') || key.includes('hr')) return 'feather icon-user';
+    if (key.includes('users') || key.includes('user ')) return 'feather icon-users';
+    if (key.includes('department')) return 'feather icon-grid';
+    if (key.includes('branch')) return 'feather icon-map-pin';
+    if (key.includes('country')) return 'feather icon-globe';
+    if (key.includes('company')) return 'feather icon-briefcase';
+    if (key.includes('tax')) return 'feather icon-percent';
+    if (key.includes('price') || key.includes('freight') || key.includes('shipping')) return 'feather icon-tag';
+    if (key.includes('target')) return 'feather icon-target';
+
+    if (key.includes('report')) return 'feather icon-pie-chart';
+    if (key.includes('approval')) return 'feather icon-check-square';
+    if (key.includes('alert') || key.includes('notification')) return 'feather icon-bell';
+    if (key.includes('message') || key.includes('inbox')) return 'feather icon-mail';
+    if (key.includes('crm')) return 'feather icon-phone-call';
+    if (key.includes('project')) return 'feather icon-folder';
+    if (key.includes('maintenance')) return 'feather icon-activity';
+    if (key.includes('quality')) return 'feather icon-shield';
+    if (key.includes('production') || key.includes('jobwork') || key.includes('sub-contract')) return 'feather icon-aperture';
+    if (key.includes('document numbering')) return 'feather icon-hash';
+    if (key.includes('setting') || key.includes('admin')) return 'feather icon-settings';
+
+    return item?.icon || 'feather icon-circle';
+  }
+
   hasPermission(menu: string, permissionType: string) {
     const permissions = this.userAccessService.getPermissionForMenu(menu);
     return permissions ? permissions[permissionType] : false;

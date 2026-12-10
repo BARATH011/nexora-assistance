@@ -17,12 +17,10 @@ import { CommonModule } from '@angular/common';
 
 type LogoSize = 'sm' | 'md' | 'lg' | number;
 
-const ICON_SIZES: Record<string, number> = { sm: 20, md: 30, lg: 40 };
-const BASE_ICON_SIZE = 34;
-// NEXORA is the dominant element of the lockup; "Enterprise..." sits under it
-// as the smaller supporting line. Ratios measured off the sidebar reference.
-const BASE_NEXORA_REM = 1.5;
-const BASE_ENTERPRISE_REM = 0.7;
+const ICON_SIZES: Record<string, number> = { sm: 24, md: 32, lg: 40 };
+const BASE_ICON_SIZE = 32;
+const BASE_NEXORA_REM = 1.05;
+const BASE_ENTERPRISE_REM = 0.58;
 const ENTERPRISE_TEXT = 'Enterprise...';   // word that gets the typing animation
 const ENTERPRISE_LETTER_SPACING_PX = 4;
 

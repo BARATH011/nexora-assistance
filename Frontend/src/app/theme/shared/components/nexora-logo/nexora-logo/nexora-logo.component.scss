@@ -1,12 +1,14 @@
 :host {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   line-height: 1;
 }
 
 .nx-logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  user-select: none;
 
   &__mark {
     position: relative;
@@ -14,84 +16,49 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    border-radius: 9px;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
   }
 
-  // the breathing animation
-  &__img {
-    object-fit: contain;
-    animation: nx-logo-breathe 2.6s ease-in-out infinite;
+  &:hover &__mark {
+    transform: translateY(-0.5px);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.36);
   }
 
   &__wordmark {
     display: inline-flex;
     flex-direction: column;
     justify-content: center;
-    // both lines flush to the same left edge so "Enterprise..." starts under the "N"
     align-items: flex-start;
+    gap: 2px;
   }
 
   &__nexora {
-    font-weight: 900;
-    line-height: 1.05;
-    letter-spacing: 0.15em;
+    font-family: var(--font-family-base, 'Inter', sans-serif);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: var(--text-primary, #0f172a);
     white-space: nowrap;
   }
 
   &__enterprise {
-    font-weight: 700;
+    font-family: var(--font-family-base, 'Inter', sans-serif);
+    font-weight: 600;
     line-height: 1;
-    letter-spacing: 4px;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: #f97316;
-    display: flex;
-    align-items: center;
-    // clear the reserved reveal width so the row never reflows mid-animation
-    min-height: 1em;
-  }
-
-  &__typing {
-    display: inline-block;
-    overflow: hidden;
+    color: var(--text-secondary, #64748b);
     white-space: nowrap;
-    vertical-align: bottom;
-    width: var(--nx-typing-width, 0);
-    animation: nx-enterprise-typing 30s ease-in-out infinite;
   }
-}
 
-@keyframes nx-logo-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.08);
-  }
-}
-
-// full type -> hold -> erase -> loop
-@keyframes nx-enterprise-typing {
-  0%,
-  5% {
-    width: 0;
-  }
-  45%,
-  60% {
-    width: var(--nx-typing-width, 100%);
-  }
-  95%,
-  100% {
-    width: 0;
-  }
-}
-
-// respect reduced-motion preferences
-@media (prefers-reduced-motion: reduce) {
-  .nx-logo__img {
-    animation: none;
-  }
-  .nx-logo__typing {
-    animation: none;
-    width: var(--nx-typing-width, auto);
+  &--light {
+    .nx-logo__nexora {
+      color: #ffffff;
+    }
+    .nx-logo__enterprise {
+      color: rgba(248, 250, 252, 0.72);
+    }
   }
 }
