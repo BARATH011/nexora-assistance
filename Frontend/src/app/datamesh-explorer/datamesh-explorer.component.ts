@@ -56,6 +56,18 @@ export class DatameshExplorerComponent implements OnInit {
     return Array.from(set).sort();
   }
 
+  get factCount(): number {
+    return this.objects.filter(o => o.role === 'FACT').length;
+  }
+
+  get dimensionCount(): number {
+    return this.objects.filter(o => o.role === 'DIMENSION').length;
+  }
+
+  get totalColumnsCount(): number {
+    return this.objects.reduce((sum, o) => sum + (Array.isArray(o.columns) ? o.columns.length : 0), 0);
+  }
+
   get filteredObjects(): any[] {
     const q = this.searchText.trim().toLowerCase();
     return this.objects.filter(o => {

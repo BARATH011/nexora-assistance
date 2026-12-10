@@ -25,6 +25,7 @@ export class DatabaseConnectionsComponent implements OnInit {
   isLoading = false;
   isSaving = false;
   showAddForm = false;
+  viewMode: 'grid' | 'table' = 'grid';
   statusMessage = '';
   statusType: 'success' | 'error' = 'success';
 
@@ -57,6 +58,24 @@ export class DatabaseConnectionsComponent implements OnInit {
       (c.db_name || '').toLowerCase().includes(q) ||
       (c.db_server || '').toLowerCase().includes(q)
     );
+  }
+
+  isLocalServer(server: string | undefined): boolean {
+    const s = (server || '').toLowerCase();
+    return s.includes('localhost') || s.includes('127.0.0.1') || s.includes('sqlexpress');
+  }
+
+  get activeConnectionsCount(): number {
+    return this.connections.filter(c => c.is_active !== false && c.is_active !== 0).length;
+  }
+
+  get localConnectionsCount(): number {
+    return this.connections.filter(c => this.isLocalServer(c.db_server)).length;
+  }
+
+  get selectedConnectionName(): string {
+    const found = this.connections.find(c => c.id === this.selectedConnectionId);
+    return found?.connection_name || 'Workspace Default';
   }
 
   loadConnections(): void {

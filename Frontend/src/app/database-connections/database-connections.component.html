@@ -1,10 +1,11 @@
 <div class="db-page">
+  <!-- Page Header -->
   <div class="db-header-card">
-    <div>
+    <div class="db-header-left">
       <span class="db-eyebrow">DATA FOUNDATION</span>
-      <h2 class="db-title">Databases</h2>
+      <h2 class="db-title">Database Connections</h2>
       <p class="db-subtitle">
-        {{ connections.length }} connected database(s) &bull; Select a database below to query it from Nexora Assistance.
+        Manage SQL Server connections and switch the active DataMesh target for Nexora Assistance.
       </p>
     </div>
 
@@ -14,20 +15,61 @@
         <span>Open Nexora Assistance</span>
       </button>
       <button type="button" class="btn-primary" (click)="showAddForm = !showAddForm">
-        <i class="feather icon-plus"></i>
+        <i class="feather" [ngClass]="showAddForm ? 'icon-x' : 'icon-plus'"></i>
         <span>{{ showAddForm ? 'Close Form' : 'Connect Database' }}</span>
       </button>
     </div>
   </div>
 
+  <!-- Executive KPI Strip -->
+  <div class="db-kpi-grid">
+    <div class="db-kpi-card">
+      <div class="kpi-icon kpi-indigo"><i class="feather icon-database"></i></div>
+      <div class="kpi-meta">
+        <span class="kpi-label">Total Connections</span>
+        <span class="kpi-value">{{ connections.length }}</span>
+      </div>
+    </div>
+    <div class="db-kpi-card">
+      <div class="kpi-icon kpi-emerald"><i class="feather icon-check-circle"></i></div>
+      <div class="kpi-meta">
+        <span class="kpi-label">Active Connections</span>
+        <span class="kpi-value">{{ activeConnectionsCount }}</span>
+      </div>
+    </div>
+    <div class="db-kpi-card">
+      <div class="kpi-icon kpi-sky"><i class="feather icon-server"></i></div>
+      <div class="kpi-meta">
+        <span class="kpi-label">Local / Live Split</span>
+        <span class="kpi-value">{{ localConnectionsCount }} <span class="kpi-sub">/ {{ connections.length - localConnectionsCount }}</span></span>
+      </div>
+    </div>
+    <div class="db-kpi-card kpi-highlight">
+      <div class="kpi-icon kpi-amber"><i class="feather icon-cpu"></i></div>
+      <div class="kpi-meta">
+        <span class="kpi-label">Active Chatbot DB</span>
+        <span class="kpi-value kpi-value-sm">{{ selectedConnectionName }}</span>
+      </div>
+    </div>
+  </div>
+
   <!-- Status Banner -->
   <div class="db-banner" *ngIf="statusMessage" [ngClass]="statusType">
-    {{ statusMessage }}
+    <i class="feather" [ngClass]="statusType === 'success' ? 'icon-check-circle' : 'icon-alert-circle'"></i>
+    <span>{{ statusMessage }}</span>
   </div>
 
   <!-- Add Connection Form -->
   <div class="db-form-card" *ngIf="showAddForm">
-    <h5>New SQL Server Database Connection</h5>
+    <div class="db-form-header">
+      <div>
+        <h5>New SQL Server Connection</h5>
+        <p>Configure connection credentials to index schema objects and query via DataMesh.</p>
+      </div>
+      <button type="button" class="icon-btn" (click)="showAddForm = false" title="Close">
+        <i class="feather icon-x"></i>
+      </button>
+    </div>
     <div class="db-form-grid">
       <div class="form-field">
         <label>Connection Name</label>
@@ -59,26 +101,106 @@
         <input type="checkbox" [(ngModel)]="newConn.is_default" />
         <span>Set as default chatbot database</span>
       </label>
-      <button type="button" class="btn-primary" (click)="saveConnection()" [disabled]="isSaving">
-        {{ isSaving ? 'Saving...' : 'Save Connection' }}
-      </button>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn-outline" (click)="showAddForm = false">Cancel</button>
+        <button type="button" class="btn-primary" (click)="saveConnection()" [disabled]="isSaving">
+          <i class="feather icon-save"></i>
+          <span>{{ isSaving ? 'Saving...' : 'Save Connection' }}</span>
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- Search & Table Card -->
-  <div class="db-table-card">
+  <!-- Search & View Controls -->
+  <div class="db-surface-card">
     <div class="db-toolbar">
       <div class="search-box">
         <i class="feather icon-search"></i>
         <input type="text" [(ngModel)]="searchText" placeholder="Search by connection name, database, or server..." />
       </div>
-      <button type="button" class="btn-outline" (click)="loadConnections()" [disabled]="isLoading">
-        <i class="feather icon-refresh-cw"></i>
-        <span>Refresh</span>
-      </button>
+
+      <div class="toolbar-right">
+        <div class="view-toggle" role="group" aria-label="View mode">
+          <button type="button" class="view-toggle-btn" [class.active]="viewMode === 'grid'" (click)="viewMode = 'grid'" title="Grid view">
+            <i class="feather icon-grid"></i>
+            <span>Cards</span>
+          </button>
+          <button type="button" class="view-toggle-btn" [class.active]="viewMode === 'table'" (click)="viewMode = 'table'" title="Table view">
+            <i class="feather icon-list"></i>
+            <span>Table</span>
+          </button>
+        </div>
+
+        <button type="button" class="btn-outline" (click)="loadConnections()" [disabled]="isLoading">
+          <i class="feather icon-refresh-cw" [class.spin]="isLoading"></i>
+          <span>Refresh</span>
+        </button>
+      </div>
     </div>
 
-    <div class="table-responsive">
+    <!-- Modern Card Grid View -->
+    <div class="db-cards-grid" *ngIf="viewMode === 'grid'">
+      <div class="conn-card" *ngFor="let conn of filteredConnections" [class.is-selected]="conn.id === selectedConnectionId" (click)="selectConnection(conn)">
+        <div class="conn-card-top">
+          <div class="conn-card-title-wrap">
+            <div class="conn-db-icon">
+              <i class="feather icon-database"></i>
+            </div>
+            <div>
+              <div class="conn-name-row">
+                <h6 class="conn-name">{{ conn.connection_name }}</h6>
+                <span class="env-badge" [class.env-local]="isLocalServer(conn.db_server)">
+                  {{ isLocalServer(conn.db_server) ? 'LOCAL' : 'LIVE' }}
+                </span>
+              </div>
+              <span class="db-code-pill">{{ conn.db_name }}</span>
+            </div>
+          </div>
+          <span class="status-pill">&bull; ACTIVE</span>
+        </div>
+
+        <div class="conn-card-meta">
+          <div class="meta-item">
+            <span class="meta-k">Server</span>
+            <span class="meta-v">{{ conn.db_server }}:{{ conn.db_port || 1433 }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-k">Domain Pack</span>
+            <span class="meta-v">{{ conn.domain_pack === 'energy-fitness' || !conn.domain_pack ? 'ERP / SQL Server' : conn.domain_pack }}</span>
+          </div>
+        </div>
+
+        <div class="conn-card-footer" (click)="$event.stopPropagation()">
+          <button type="button" class="active-badge" *ngIf="conn.id === selectedConnectionId"
+            (click)="selectConnection(conn)" title="Click to switch back to nexora_assistance_db">
+            <i class="feather icon-check"></i>
+            <span>Selected for Chatbot</span>
+          </button>
+          <button type="button" class="btn-select" *ngIf="conn.id !== selectedConnectionId"
+            (click)="selectConnection(conn)">
+            <i class="feather icon-corner-down-right"></i>
+            <span>Use in Chatbot</span>
+          </button>
+
+          <div class="conn-card-actions">
+            <button type="button" class="icon-btn" title="Test Connection" (click)="testConnection(conn)">
+              <i class="feather icon-zap"></i>
+            </button>
+            <button type="button" class="icon-btn danger" title="Remove Connection" (click)="deleteConnection(conn)">
+              <i class="feather icon-trash-2"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-grid-state" *ngIf="!isLoading && filteredConnections.length === 0">
+        <i class="feather icon-database"></i>
+        <p>No database connections found. Click <strong>Connect Database</strong> to add one.</p>
+      </div>
+    </div>
+
+    <!-- Table View -->
+    <div class="table-responsive" *ngIf="viewMode === 'table'">
       <table class="db-table">
         <thead>
           <tr>
@@ -94,7 +216,14 @@
         <tbody>
           <tr *ngFor="let conn of filteredConnections" [class.selected-row]="conn.id === selectedConnectionId"
             (click)="selectConnection(conn)">
-            <td class="fw-semibold">{{ conn.connection_name }}</td>
+            <td class="fw-semibold">
+              <div class="conn-name-cell">
+                <span>{{ conn.connection_name }}</span>
+                <span class="env-badge" [class.env-local]="isLocalServer(conn.db_server)">
+                  {{ isLocalServer(conn.db_server) ? 'LOCAL' : 'LIVE' }}
+                </span>
+              </div>
+            </td>
             <td><span class="db-code-pill">{{ conn.db_name }}</span></td>
             <td class="text-muted">{{ conn.db_server }}:{{ conn.db_port || 1433 }}</td>
             <td>{{ conn.domain_pack === 'energy-fitness' || !conn.domain_pack ? 'ERP / SQL Server' : conn.domain_pack }}</td>
