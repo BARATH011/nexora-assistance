@@ -7,10 +7,10 @@
       </div>
       <div>
         <div class="ai-title-line">
-          <h4 class="ai-title">Nexora AI Insights</h4>
+          <h4 class="ai-title">Nexora Assistance &bull; Executive Dashboard</h4>
           <span class="ai-live-badge">Live ERP Intelligence</span>
         </div>
-        <p class="ai-subtitle">Real-time executive insights across Sales, Purchase, Inventory &amp; Finance powered by Nexora Assistance.</p>
+        <p class="ai-subtitle">Real-time executive KPIs across Sales, Purchase, Inventory &amp; Finance.</p>
       </div>
     </div>
 
@@ -129,6 +129,52 @@
       </div>
     </div>
 
+    <!-- Executive 6-Card Live KPI Strip -->
+    <div class="exec-kpi-strip" *ngIf="!selectedGroup && groups.length > 0">
+      <div class="exec-kpi-card">
+        <div class="exec-kpi-icon kpi-indigo"><i class="feather icon-trending-up"></i></div>
+        <div class="exec-kpi-body">
+          <span class="exec-kpi-label">Total Sales Revenue</span>
+          <span class="exec-kpi-val">{{ getKpiValue('executive', 0) }}</span>
+        </div>
+      </div>
+      <div class="exec-kpi-card">
+        <div class="exec-kpi-icon kpi-sky"><i class="feather icon-shopping-bag"></i></div>
+        <div class="exec-kpi-body">
+          <span class="exec-kpi-label">Total Purchase Spend</span>
+          <span class="exec-kpi-val">{{ getKpiValue('executive', 1) }}</span>
+        </div>
+      </div>
+      <div class="exec-kpi-card">
+        <div class="exec-kpi-icon kpi-emerald"><i class="feather icon-clipboard"></i></div>
+        <div class="exec-kpi-body">
+          <span class="exec-kpi-label">Sales Orders</span>
+          <span class="exec-kpi-val">{{ getKpiValue('sales', 2) }}</span>
+        </div>
+      </div>
+      <div class="exec-kpi-card">
+        <div class="exec-kpi-icon kpi-amber"><i class="feather icon-inbox"></i></div>
+        <div class="exec-kpi-body">
+          <span class="exec-kpi-label">Purchase Orders</span>
+          <span class="exec-kpi-val">{{ getKpiValue('purchase', 1) }}</span>
+        </div>
+      </div>
+      <div class="exec-kpi-card">
+        <div class="exec-kpi-icon kpi-violet"><i class="feather icon-package"></i></div>
+        <div class="exec-kpi-body">
+          <span class="exec-kpi-label">Active Items</span>
+          <span class="exec-kpi-val">{{ getKpiValue('inventory', 0) }}</span>
+        </div>
+      </div>
+      <div class="exec-kpi-card">
+        <div class="exec-kpi-icon kpi-indigo"><i class="feather icon-users"></i></div>
+        <div class="exec-kpi-body">
+          <span class="exec-kpi-label">Business Partners</span>
+          <span class="exec-kpi-val">{{ getKpiValue('finance', 2) }}</span>
+        </div>
+      </div>
+    </div>
+
     <!-- 5 AI Insight Cards -->
     <div class="ai-cards-grid" *ngIf="!selectedGroup">
       <div class="ai-insight-card" *ngFor="let group of groups" [ngClass]="'accent-' + group.accent"
@@ -156,6 +202,32 @@
             <i class="feather icon-arrow-up-right"></i>
           </button>
         </div>
+      </div>
+    </div>
+
+    <!-- Live Domain Breakdown Grid (Sales, Purchase, Inventory, Finance) -->
+    <div class="exec-domain-grid" *ngIf="!selectedGroup && (getDomainDetail('sales') || getDomainDetail('purchase'))">
+      <div class="exec-domain-card" *ngFor="let key of ['sales', 'purchase', 'inventory', 'finance']">
+        <ng-container *ngIf="getDomainDetail(key) as dom">
+          <div class="exec-domain-head">
+            <h6 class="exec-domain-title">{{ dom.title }}</h6>
+            <button type="button" class="exec-domain-ask" (click)="openNexoraAssistance(dom.chatbotPrompts[0])" *ngIf="dom.chatbotPrompts.length">
+              <span>Ask AI</span>
+              <i class="feather icon-arrow-up-right"></i>
+            </button>
+          </div>
+          <div class="exec-domain-metrics">
+            <div class="exec-metric-row" *ngFor="let k of dom.kpis">
+              <span class="exec-metric-k">{{ k.label }}</span>
+              <span class="exec-metric-v" [class.highlight]="k.highlight">{{ k.value }}</span>
+            </div>
+          </div>
+          <div class="exec-domain-prompts" *ngIf="dom.chatbotPrompts.length">
+            <button type="button" class="exec-mini-chip" *ngFor="let p of dom.chatbotPrompts.slice(0, 2)" (click)="openNexoraAssistance(p)">
+              {{ p }}
+            </button>
+          </div>
+        </ng-container>
       </div>
     </div>
   </div>

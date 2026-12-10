@@ -78,20 +78,76 @@ export class SearchDropdownComponent {
 
   filterItems(): any[] {
     if (!this.searchText) return this.items;
-    return this.items.filter(item => item.title.toLowerCase().includes(this.searchText.toLowerCase()));
+    const q = this.searchText.toLowerCase();
+    return this.items.filter(item =>
+      (item.title || '').toLowerCase().includes(q) ||
+      (item.url || '').toLowerCase().includes(q)
+    );
+  }
+
+  resolveItemCategory(item: any): 'Reports' | 'Transactions' | 'Masters' | 'Menus' {
+    const u = String(item?.url || '').toLowerCase();
+    const t = String(item?.title || '').toLowerCase();
+    if (u.includes('report') || t.includes('report')) return 'Reports';
+    if (
+      u.includes('sales') || u.includes('purchase') || u.includes('finance') ||
+      u.includes('payment') || u.includes('material') || u.includes('production') ||
+      u.includes('approval') || t.includes('invoice') || t.includes('order') ||
+      t.includes('quotation') || t.includes('journal') || t.includes('transfer')
+    ) {
+      return 'Transactions';
+    }
+    if (
+      u.includes('masters') || u.includes('settings') || u.includes('users') ||
+      t.includes('master') || t.includes('partner') || t.includes('warehouse') ||
+      t.includes('item') || t.includes('employee') || t.includes('branch')
+    ) {
+      return 'Masters';
+    }
+    return 'Menus';
+  }
+
+  resolveItemIcon(item: any): string {
+    const cat = this.resolveItemCategory(item);
+    if (cat === 'Reports') return 'feather icon-pie-chart';
+    if (cat === 'Transactions') return 'feather icon-file-text';
+    if (cat === 'Masters') return 'feather icon-database';
+    return 'feather icon-compass';
+  }
+
+  get groupedResults(): { label: string; items: { item: any; flatIndex: number }[] }[] {
+    const filtered = this.filterItems();
+    const order: ('Menus' | 'Transactions' | 'Reports' | 'Masters')[] = ['Menus', 'Transactions', 'Reports', 'Masters'];
+    const buckets: Record<string, any[]> = { Menus: [], Transactions: [], Reports: [], Masters: [] };
+    for (const item of filtered) {
+      buckets[this.resolveItemCategory(item)].push(item);
+    }
+    let idx = 0;
+    const groups: { label: string; items: { item: any; flatIndex: number }[] }[] = [];
+    for (const label of order) {
+      if (buckets[label].length > 0) {
+        groups.push({
+          label,
+          items: buckets[label].map(item => ({ item, flatIndex: idx++ }))
+        });
+      }
+    }
+    return groups;
+  }
+
+  get flatFilteredItems(): any[] {
+    return this.groupedResults.reduce((acc: any[], g) => acc.concat(g.items.map(x => x.item)), []);
   }
 
     onSearchTextChange(): void {
-      const results = this.filterItems();
+      const results = this.flatFilteredItems;
 
       this.selectedIndex = results.length > 0 ? 0 : -1;
       this.dropdownOpen = true;
     }
 
     onSearchKeydown(event: KeyboardEvent): void {
-
-      console.log('Keyboard pressed:', event.key, 'Selected:', this.selectedIndex);
-      const results = this.filterItems();
+      const results = this.flatFilteredItems;
 
       switch (event.key) {
 

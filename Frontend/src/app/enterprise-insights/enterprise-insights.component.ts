@@ -2,7 +2,8 @@ import { Component, OnDestroy, OnInit, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Subscription } from 'rxjs';
+import { Subscription, forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { DattaConfig } from 'src/app/app-config';
 import { TabService } from 'src/app/_services/tab.service';
 import { NexoraAiChatbotService } from 'src/app/nexora-ai-chatbot/nexora-ai-chatbot.service';
@@ -49,6 +50,7 @@ export class EnterpriseInsightsComponent implements OnInit, OnDestroy {
   branches: { id: number; name: string }[] = [];
   selectedBranchId = 'all';
   groups: InsightGroup[] = [];
+  groupDetailsMap: Record<string, InsightGroupDetail> = {};
   selectedGroup: InsightGroup | null = null;
   groupDetail: InsightGroupDetail | null = null;
 
@@ -97,12 +99,33 @@ export class EnterpriseInsightsComponent implements OnInit, OnDestroy {
   loadOverview(): void {
     this.isLoading = true;
     this.errorMessage = '';
-    const url = `${this.baseUrl}nexora-insights/overview?branchId=${encodeURIComponent(this.selectedBranchId)}`;
-    this.http.get<any>(url, { headers: this.getAuthHeaders() }).subscribe({
-      next: (res) => {
+    const headers = this.getAuthHeaders();
+    const bParam = encodeURIComponent(this.selectedBranchId);
+    const url = `${this.baseUrl}nexora-insights/overview?branchId=${bParam}`;
+
+    forkJoin({
+      overview: this.http.get<any>(url, { headers }),
+      executive: this.http.get<any>(`${this.baseUrl}nexora-insights/group/executive?branchId=${bParam}`, { headers }).pipe(catchError(() => of(null))),
+      sales: this.http.get<any>(`${this.baseUrl}nexora-insights/group/sales?branchId=${bParam}`, { headers }).pipe(catchError(() => of(null))),
+      purchase: this.http.get<any>(`${this.baseUrl}nexora-insights/group/purchase?branchId=${bParam}`, { headers }).pipe(catchError(() => of(null))),
+      inventory: this.http.get<any>(`${this.baseUrl}nexora-insights/group/inventory?branchId=${bParam}`, { headers }).pipe(catchError(() => of(null))),
+      finance: this.http.get<any>(`${this.baseUrl}nexora-insights/group/finance?branchId=${bParam}`, { headers }).pipe(catchError(() => of(null)))
+    }).subscribe({
+      next: ({ overview, executive, sales, purchase, inventory, finance }) => {
         this.isLoading = false;
-        this.branches = res?.branches || [];
-        this.groups = res?.groups || [];
+        this.branches = overview?.branches || [];
+        this.groups = overview?.groups || [];
+        this.groupDetailsMap = {};
+        for (const d of [executive, sales, purchase, inventory, finance]) {
+          if (d?.groupId) {
+            this.groupDetailsMap[d.groupId] = {
+              groupId: d.groupId,
+              title: d.title,
+              kpis: d.kpis || [],
+              chatbotPrompts: d.chatbotPrompts || []
+            };
+          }
+        }
         if (this.selectedGroup) {
           this.openGroup(this.selectedGroup);
         }
@@ -112,6 +135,14 @@ export class EnterpriseInsightsComponent implements OnInit, OnDestroy {
         this.errorMessage = 'Unable to load AI Insights right now.';
       }
     });
+  }
+
+  getKpiValue(groupId: string, index: number, fallback = '—'): string {
+    return this.groupDetailsMap[groupId]?.kpis?.[index]?.value ?? fallback;
+  }
+
+  getDomainDetail(groupId: string): InsightGroupDetail | null {
+    return this.groupDetailsMap[groupId] || null;
   }
 
   onBranchChange(): void {

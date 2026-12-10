@@ -1,121 +1,54 @@
-<!-- search-dropdown.component.html -->
-
-  <!-- <div id="main-search" class="main-search dropdown">
-    <div class="input-group">
-      <input
-        type="text"
-        id="m-search"
-        [(ngModel)]="searchText"
-        class="form-control"
-        placeholder="Search . . ."
-        [style.width]="'200px'"
-      />
-      <ul *ngIf="filterItems().length && searchText.length > 0" >
-        <li *ngFor="let item of filterItems()" (click)="onItemSelect(item)">
-          {{ item.name }}
-        </li>
-      </ul>
-      <p *ngIf="!filterItems().length">No results found</p>
-       
-    </div>
-  </div> -->
-<!-- 
-  <div class="dropdown main-search">
-    <div class="input-group"> 
-    <input type="text" [(ngModel)]="searchText" [placeholder]="placeholder" 
-           class="form-control" (focus)="toggleDropdown()" (click)="toggleDropdown()" />
-  
-    
-    <ul *ngIf="dropdownOpen && filterItems().length">
-      <li *ngFor="let item of filterItems()" (click)="onItemSelect(item)">
-        {{ item.name }}
-      </li>
-    </ul>
-    <p *ngIf="dropdownOpen && !filterItems().length">No results found</p>
-
-    <span
-      class="input-group-append search-btn btn btn-primary"
-      (click)="searchOn()"
-    >
-      <i class="feather icon-search input-group-text"></i>
+<div id="main-search" class="dropdown main-search" [class.search-open]="dropdownOpen">
+  <div class="input-group nx-search-group">
+    <span class="nx-search-icon" aria-hidden="true">
+      <i class="feather icon-search"></i>
     </span>
+
+    <input
+      type="text"
+      id="m-search"
+      class="form-control nx-search-input"
+      [(ngModel)]="searchText"
+      (focus)="toggleDropdown()"
+      (click)="toggleDropdown()"
+      (ngModelChange)="onSearchTextChange()"
+      (keydown)="onSearchKeydown($event)"
+      [placeholder]="placeholder || 'Search menus, transactions, reports...'"
+      autocomplete="off"
+    />
+
+    <button
+      *ngIf="searchText"
+      type="button"
+      class="nx-search-clear"
+      (click)="searchOff()"
+      title="Clear search"
+      aria-label="Clear search">
+      <i class="feather icon-x"></i>
+    </button>
+
+    <div class="search-results nx-search-dropdown" [class.open]="dropdownOpen && groupedResults.length > 0">
+      <div class="nx-search-group-block" *ngFor="let group of groupedResults">
+        <div class="nx-search-group-label">{{ group.label }}</div>
+        <ul class="nx-search-group-list">
+          <li
+            *ngFor="let entry of group.items"
+            #searchResult
+            class="nx-search-item"
+            [class.active]="selectedIndex === entry.flatIndex"
+            (mouseenter)="selectedIndex = entry.flatIndex"
+            (click)="onItemSelect(entry.item)">
+            <i class="nx-search-item-icon" [ngClass]="resolveItemIcon(entry.item)"></i>
+            <span class="nx-search-item-title">{{ entry.item.title }}</span>
+            <span class="nx-search-item-url" *ngIf="entry.item.url">{{ entry.item.url }}</span>
+          </li>
+        </ul>
+      </div>
     </div>
-  </div> -->
 
-
-    <div
-      id="main-search"
-      class="dropdown main-search"
-      [class.search-open]="dropdownOpen">
-      <div class="input-group">
-      <input
-        type="text"
-        id="m-search"
-        class="form-control"
-        [(ngModel)]="searchText"  
-         (focus)="toggleDropdown()"
-          (click)="toggleDropdown()"
-          (ngModelChange)="onSearchTextChange()"
-        (keydown)="onSearchKeydown($event)"
-        placeholder="Search . . ."
-        autocomplete="off"
-      />
-      <!-- <ul *ngIf="dropdownOpen && filterItems().length">
-        <li *ngFor="let item of filterItems()" (click)="onItemSelect(item)">
-          {{ item.title }}
-        </li>
-        <li *ngIf="dropdownOpen && !filterItems().length">No results found</li>
-      </ul> -->
-
-      <!-- <ul *ngIf="dropdownOpen && filterItems().length"
-          class="search-results">
-
-        <li
-          *ngFor="let item of filterItems(); let i = index"
-          #searchResult
-          [class.active]="selectedIndex === i"
-          (mouseenter)="selectedIndex = i"
-          (click)="onItemSelect(item)">
-
-          {{ item.title }}
-
-        </li>
-
-      </ul> -->
-
-      <ul
-        class="search-results"
-        [class.open]="dropdownOpen && filterItems().length > 0">
-
-        <li
-          *ngFor="let item of filterItems(); let i = index"
-          #searchResult
-          [class.active]="selectedIndex === i"
-          (mouseenter)="selectedIndex = i"
-          (click)="onItemSelect(item)">
-
-          {{ item.title }}
-
-        </li>
-      </ul>
-
-      <p *ngIf="dropdownOpen && !filterItems().length">
-        No results found
-      </p>
-       
-      <a
-        href="javascript:"
-        class="input-group-append search-close"
-        (click)="searchOff()"
-      >
-        <i class="feather icon-x input-group-text"></i>
-      </a>
-      <span
-        class="input-group-append search-btn btn btn-primary"
-        (click)="searchOn()"
-      >
-        <i class="feather icon-search input-group-text"></i>
-      </span>
+    <div class="nx-search-empty" *ngIf="dropdownOpen && groupedResults.length === 0 && searchText">
+      <i class="feather icon-search"></i>
+      <span>No matching menus, transactions, or reports found</span>
     </div>
   </div>
-  
+</div>
