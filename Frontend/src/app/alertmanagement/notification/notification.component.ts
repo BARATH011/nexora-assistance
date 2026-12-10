@@ -3,8 +3,6 @@ import { interval, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { ModalService } from 'src/app/_services/modal.service';
 
-import { ViewmsgComponent } from '../inbox/viewmsg/viewmsg.component';
-import { ViewapprovalComponent } from 'src/app/approval/inbox/viewapproval/viewapproval.component';
 import { TabService } from 'src/app/_services/tab.service';
 
 @Component({
@@ -98,15 +96,7 @@ export class NotificationComponent implements OnInit, OnDestroy {
     });
 
     // 3. Open the corresponding modal
-    if (item.message_type != "Approval") {
-      this.modalRef = this.modalService.showStaticModal('lg', 'View Item', ViewmsgComponent);
-      this.modalRef.componentInstance.itemId = targetId;
-    }
-    else {
-      this.modalRef = this.modalService.showStaticModal('lg', 'View Item', ViewapprovalComponent);
-      this.modalRef.componentInstance.itemId = item.document_ids;
-      this.modalRef.componentInstance.messageId = targetId;
-    }
+    this.modalRef = this.modalService.alertModal(item, item?.subject || item?.message || 'Notification');
 
     // 4. Refresh notifications when the modal is closed or dismissed to ensure perfect synchronization
     if (this.modalRef && this.modalRef.result) {
@@ -118,8 +108,7 @@ export class NotificationComponent implements OnInit, OnDestroy {
   }
 
   viewApprovalItem(item: any) {
-    this.modalRef = this.modalService.showStaticModal('lg', 'View Item', ViewapprovalComponent);
-    this.modalRef.componentInstance.itemId = item.document_ids;
+    this.modalRef = this.modalService.alertModal(item, item?.subject || item?.message || 'Approval Notification');
   }
 
   isAlertType(item: any): boolean {

@@ -11014,40 +11014,13 @@ for (let i = 0; i < maxRows; i++) {
     return parts.join('_');
   }
 
-    async viewReport(model: any, pageUrl: string) {
-  let document_id = model.id || '';
-  if (document_id != '') {
-    let component;
-    let title;
-    if (pageUrl == "/reports/tax-invoice") {
-      title = "Tax Invoice";
-      component = (await import('../reports/tax-invoice/tax-invoice.component')).TaxInvoiceComponent;
+  async viewReport(model: any, pageUrl: string) {
+    let document_id = model?.id || '';
+    if (document_id != '') {
+      const url = this.router.serializeUrl(this.router.createUrlTree([pageUrl, document_id]));
+      this.router.navigateByUrl(url);
     }
-    if (pageUrl == "/reports/purchase-invoice") {
-      title = "Purchase Invoice";
-      component = (await import('../reports/purchase-invoice-pdf/purchase-invoice-pdf.component')).PurchaseInvoicePdfComponent;
-    }
-    else if (pageUrl == '/reports/delivery-order') {
-      title = "DELIVERY ORDER";
-      component = (await import('../reports/delivery-order/delivery-order.component')).DeliveryOrderComponent;
-    }
-    else if (pageUrl == '/reports/purchase-order') {
-      title = "PURCHASE ORDER";
-      component = (await import('../reports/purchase-order/purchase-order.component')).PurchaseOrderComponent;
-    }
-    else if (pageUrl == '/maintenance/jobcard-sheet') {
-      title = "Job card Sheet";
-      component = (await import('../maintenance/jobacard-sheet/jobacard-sheet.component')).JobacardSheetComponent;
-    }
-    else if (pageUrl == '/maintenance/maintenancecarried-sheet') {
-      title = "Maintenance Carried Sheet";
-      component = (await import('../maintenance/maintenancecarried-sheet/maintenancecarried-sheet.component')).MaintenancecarriedSheetComponent;
-    }
-    const url = this.router.serializeUrl(this.router.createUrlTree([pageUrl, document_id]));
-    this.tabService.changeMenuType(title, component, url, document_id)
-    // window.open(url, '_blank');
   }
-}
 
   // viewReport(model: any, pageUrl: string) {
   //   let document_id = model.id || '';

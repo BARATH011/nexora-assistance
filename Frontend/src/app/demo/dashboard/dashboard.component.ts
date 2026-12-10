@@ -1060,17 +1060,7 @@ export default class DashboardComponent implements OnInit {
   }
 
   async openCustomerSalesEmployeeModal(): Promise<void> {
-    const { FindempComponent } = await import('src/app/masters/employees/findemp/findemp.component');
-    const modalRef = this.mService.open(FindempComponent, { keyboard: false, size: 'xl' });
-    modalRef.componentInstance.modalRef = modalRef;
-    modalRef.componentInstance.selectedWarehouse.subscribe((employee: any) => {
-      if (employee && employee.id) {
-        this.selectedCustomerSalesEmployeeId = employee.id;
-        console.log('Selected employee:', employee, 'Sample row:', this.customerOutstanding?.[0]);
-        this.onCustomerSalesEmployeeChange(employee.name);
-      }
-      modalRef.close();
-    });
+    this.router.navigate(['/dashboard']);
   }
 
   clearCustomerSalesEmployee(): void {
@@ -1098,27 +1088,6 @@ export default class DashboardComponent implements OnInit {
   async viewBpHistory(item: any): Promise<void> {
     const bpId = item?.id || item?.customer_id || item?.vendor_id;
     if (!bpId) return;
-
-    this.bpViewHandoff.set({
-      bp_id: bpId,
-      openTab: 'history'
-    });
-
-    sessionStorage.setItem('bp_open_tab', 'history');
-
-    try {
-      const { AddpartnerComponent } = await import('src/app/masters/businesspartner/addpartner/addpartner.component');
-      this.tabService.changeMenuType(
-        'Edit Business Partner',
-        AddpartnerComponent,
-        'masters/businesspartner/edit',
-        bpId,
-        18
-      );
-    } catch (err) {
-      console.error('Error navigating to Business Partner Edit:', err);
-      this.router.navigate(['/masters/businesspartner/edit', bpId]);
-    }
   }
 
   getDeliveryDateStatus(deliveryDate: string): string {
@@ -2737,36 +2706,13 @@ export default class DashboardComponent implements OnInit {
 
         if (!component) {
           switch (this.selectedCardDetail?.type) {
-            case 'enquiry': {
-              const { EnquiryComponent } = await import('../../sales/enquiry/enquiry.component');
-              component = EnquiryComponent;
+            case 'enquiry':
+            case 'quotation':
+            case 'order':
+            case 'sales':
+            case 'purchase':
+            case 'expense':
               break;
-            }
-            case 'quotation': {
-              const { QuotationComponent } = await import('../../sales/quotation/quotation.component');
-              component = QuotationComponent;
-              break;
-            }
-            case 'order': {
-              const { OrdersComponent } = await import('../../sales/orders/orders.component');
-              component = OrdersComponent;
-              break;
-            }
-            case 'sales': {
-              const { EmployeeMonthlySalesReportComponent } = await import('../../reports/employee-monthly-sales-report/employee-monthly-sales-report.component');
-              component = EmployeeMonthlySalesReportComponent;
-              break;
-            }
-            case 'purchase': {
-              const { ExpenditureConsolidateReportComponent } = await import('../../reports/expenditure-consolidate-report/expenditure-consolidate-report.component');
-              component = ExpenditureConsolidateReportComponent;
-              break;
-            }
-            case 'expense': {
-              const { ExpenditureConsolidateReportComponent } = await import('../../reports/expenditure-consolidate-report/expenditure-consolidate-report.component');
-              component = ExpenditureConsolidateReportComponent;
-              break;
-            }
           }
         }
 

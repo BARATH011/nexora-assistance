@@ -6,7 +6,6 @@ import { AuthService } from 'src/app/_services/auth.service';
 import { UserAccessService } from 'src/app/_services/user-access.service';
 import { TabService } from 'src/app/_services/tab.service';
 import { ModalService } from 'src/app/_services/modal.service';
-import { ChangeCompanyComponent } from 'src/app/masters/company-details/change-company/change-company.component';
 import { TableListComponent } from 'src/app/settings/table-list/table-list.component';
 import { ExcelUploadComponent } from 'src/app/settings/excel-upload/excel-upload.component';
 
@@ -111,7 +110,7 @@ export class NavRightComponent implements OnInit {
   }
 
   changeCompany() {
-    this.modalRef = this.modalService.showStaticModal('md', 'Add Item', ChangeCompanyComponent);
+    // Company switching is handled via Nexora Assistance Database Connections
   }
 
   TableList() {

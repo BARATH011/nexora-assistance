@@ -4,10 +4,7 @@ import { TabsComponent } from '../tabs/tabs.component';
 import { Router } from '@angular/router';
 import { RouteResolverService } from 'src/app/_services/route-resolver.service';
 import { TabService } from 'src/app/_services/tab.service';
-import { DepartmentsComponent } from 'src/app/masters/departments/departments.component';
-import { BranchComponent } from 'src/app/masters/branch/branch.component';
 import DashboardComponent from 'src/app/demo/dashboard/dashboard.component';
-import { AddquoteComponent } from 'src/app/purchase/quotation/addquote/addquote.component';
 
 
 
