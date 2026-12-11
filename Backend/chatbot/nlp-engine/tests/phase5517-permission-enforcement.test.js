@@ -8,7 +8,7 @@
 const assert = require('assert');
 const path = require('path');
 
-const { checkUserPermission, normalizeScreenUrl, VALID_ERP_MODULES } = require('../../../chatbot/permissionChecker');
+const { checkUserPermission, checkScreenPermission, normalizeScreenUrl, VALID_ERP_MODULES } = require('../../../chatbot/permissionChecker');
 const { resolveRequiredPermissions, compileAndExecuteSpec } = require('../../../chatbot/specCompiler');
 const { getPermissions } = require('../../../chatbot/semantic');
 const { generateDynamicExamples, handleOutOfScopeMessage } = require('../../../chatbot/outOfScopeManager');
@@ -43,11 +43,15 @@ async function runTest(description, testFn) {
 /**
  * Creates a controllable mock SQL connection pool
  */
-function createMockPool({ allowedModules = [], shouldThrow = false, customerData = [] } = {}) {
+function createMockPool({ allowedModules = [], inactiveScreens = [], shouldThrow = false, customerData = [] } = {}) {
   const allowedSet = new Set(allowedModules.map(m => m.toLowerCase()));
+  const inactiveSet = new Set(inactiveScreens.map(u => normalizeScreenUrl(u)));
   const isScreenAllowed = (menuIds, urls) => {
     const idSet = new Set(menuIds.map(Number));
     const urlSet = new Set(urls.map(u => normalizeScreenUrl(u)));
+    for (const u of urlSet) {
+      if (inactiveSet.has(u)) return null;
+    }
     const has = (m) => allowedSet.has(m);
 
     if (idSet.has(109) || urlSet.has('reports/balance-sheets')) return has('reports') ? { menu_id: 109, url: 'reports/balance-sheets' } : null;
@@ -73,17 +77,18 @@ function createMockPool({ allowedModules = [], shouldThrow = false, customerData
       const menuIds = [];
       const urls = [];
       return {
-        input(name, type, val) {
+        input(name, typeOrVal, maybeVal) {
+          const val = arguments.length >= 3 ? maybeVal : typeOrVal;
           if (name === 'moduleSearch') {
             currentModule = String(val).replace(/%/g, '').toLowerCase();
           }
           if (name === 'userId') {
             currentUserId = val;
           }
-          if (/^menuId\d+$/.test(name)) {
+          if (/^menuId_?\d+$/.test(name)) {
             menuIds.push(Number(val));
           }
-          if (/^url\d+$/.test(name)) {
+          if (/^(?:menuUrl_?|url)\d+$/.test(name)) {
             urls.push(String(val));
           }
           return this;
@@ -174,75 +179,82 @@ function createMockPool({ allowedModules = [], shouldThrow = false, customerData
   const permissionsConfig = getPermissions();
 
   // ---------------------------------------------------------------------------
-  // SUITE 1: Permission Checker Fail-Closed Semantics
+  // SUITE 1: Screen-Level Permission Checker Fail-Closed Semantics
   // ---------------------------------------------------------------------------
-  console.log('\n--- 1. Permission Checker Fail-Closed Semantics ---');
+  console.log('\n--- 1. Screen-Level Permission Checker Fail-Closed Semantics ---');
 
-  await runTest('1.1 Authorized user with explicit menu access returns true', async () => {
+  const accountsScreen = { menuIds: [5194], urls: ['reports/general-ledger'], label: 'General Ledger' };
+  const salesScreen = { menuIds: [301], urls: ['sales/orders'], label: 'Sales Orders' };
+
+  await runTest('1.1 Authorized user with explicit active screen access returns true', async () => {
     const pool = createMockPool({ allowedModules: ['Accounts'] });
     const user = { id: 10, is_super_user: false };
-    const result = await checkUserPermission(user, 'Accounts', pool);
-    assert.strictEqual(result, true, 'Explicitly authorized module must return true');
+    const result = await checkScreenPermission(user, accountsScreen, pool);
+    assert.strictEqual(result, true, 'Explicitly authorized active screen must return true');
   });
 
-  await runTest('1.2 Unauthorized user without menu access returns false (fail-closed)', async () => {
+  await runTest('1.2 Unauthorized user without assigned screen access returns false (fail-closed)', async () => {
     const pool = createMockPool({ allowedModules: ['Sales'] });
     const user = { id: 10, is_super_user: false };
-    const result = await checkUserPermission(user, 'Accounts', pool);
-    assert.strictEqual(result, false, 'Unassigned module must return false');
+    const result = await checkScreenPermission(user, accountsScreen, pool);
+    assert.strictEqual(result, false, 'Unassigned screen must return false');
+    assert.strictEqual(await checkScreenPermission(user, salesScreen, pool), true, 'Assigned Sales screen must return true');
   });
 
   await runTest('1.3 Missing user context (null/undefined) returns false', async () => {
     const pool = createMockPool({ allowedModules: ['Accounts', 'Sales'] });
-    assert.strictEqual(await checkUserPermission(null, 'Accounts', pool), false);
-    assert.strictEqual(await checkUserPermission(undefined, 'Accounts', pool), false);
-    assert.strictEqual(await checkUserPermission({}, 'Accounts', pool), false);
+    assert.strictEqual(await checkScreenPermission(null, accountsScreen, pool), false);
+    assert.strictEqual(await checkScreenPermission(undefined, accountsScreen, pool), false);
+    assert.strictEqual(await checkScreenPermission({}, accountsScreen, pool), false);
   });
 
-  await runTest('1.4 Missing or empty permission/module argument returns false', async () => {
+  await runTest('1.4 Missing or empty screen descriptor returns false', async () => {
     const pool = createMockPool({ allowedModules: ['Accounts'] });
     const user = { id: 10 };
-    assert.strictEqual(await checkUserPermission(user, '', pool), false);
-    assert.strictEqual(await checkUserPermission(user, null, pool), false);
-    assert.strictEqual(await checkUserPermission(user, undefined, pool), false);
+    assert.strictEqual(await checkScreenPermission(user, '', pool), false);
+    assert.strictEqual(await checkScreenPermission(user, null, pool), false);
+    assert.strictEqual(await checkScreenPermission(user, undefined, pool), false);
+    assert.strictEqual(await checkScreenPermission(user, {}, pool), false);
   });
 
-  await runTest('1.5 Unknown or unmapped permission name returns false', async () => {
-    const pool = createMockPool({ allowedModules: ['Accounts', 'Sales'] });
+  await runTest('1.5 Inactive menus, unmapped screens, and wildcard descriptors return false', async () => {
+    const pool = createMockPool({ allowedModules: ['Accounts', 'Sales'], inactiveScreens: ['reports/general-ledger'] });
     const user = { id: 10 };
+    assert.strictEqual(await checkScreenPermission(user, accountsScreen, pool), false, 'Inactive menu must return false');
+    assert.strictEqual(await checkScreenPermission(user, { menuIds: [99999], urls: ['unknown/screen'] }, pool), false);
+    assert.strictEqual(await checkScreenPermission(user, { urls: ['reports/*'] }, pool), false);
     assert.strictEqual(await checkUserPermission(user, 'UNKNOWN_INVENTED_MODULE', pool), false);
-    assert.strictEqual(await checkUserPermission(user, 'SQL_INJECTION_MODULE', pool), false);
     assert.strictEqual(await checkUserPermission(user, 'Public', pool), false);
   });
 
   await runTest('1.6 Database lookup failure returns false (no throw, fail-closed)', async () => {
     const errorPool = createMockPool({ shouldThrow: true });
     const user = { id: 10, is_super_user: false };
-    const result = await checkUserPermission(user, 'Accounts', errorPool);
+    const result = await checkScreenPermission(user, accountsScreen, errorPool);
     assert.strictEqual(result, false, 'Database timeout/error must fail closed with false');
   });
 
   await runTest('1.7 Thrown exception / unavailable pool returns false', async () => {
     const brokenPool = null;
     const user = { id: 10, is_super_user: false };
-    const result = await checkUserPermission(user, 'Accounts', brokenPool);
+    const result = await checkScreenPermission(user, accountsScreen, brokenPool);
     assert.strictEqual(result, false, 'Unavailable connection pool must fail closed');
   });
 
   await runTest('1.8 Invalid or malformed user context returns false', async () => {
     const pool = createMockPool({ allowedModules: ['Accounts'] });
-    assert.strictEqual(await checkUserPermission({ id: 'invalid_string' }, 'Accounts', pool), false);
-    assert.strictEqual(await checkUserPermission({ id: -1 }, 'Accounts', pool), false);
-    assert.strictEqual(await checkUserPermission({ id: 0 }, 'Accounts', pool), false);
-    assert.strictEqual(await checkUserPermission({ id: NaN }, 'Accounts', pool), false);
+    assert.strictEqual(await checkScreenPermission({ id: 'invalid_string' }, accountsScreen, pool), false);
+    assert.strictEqual(await checkScreenPermission({ id: -1 }, accountsScreen, pool), false);
+    assert.strictEqual(await checkScreenPermission({ id: 0 }, accountsScreen, pool), false);
+    assert.strictEqual(await checkScreenPermission({ id: NaN }, accountsScreen, pool), false);
   });
 
-  await runTest('1.9 Malformed permission data types return false', async () => {
+  await runTest('1.9 Malformed screen descriptor data types return false', async () => {
     const pool = createMockPool({ allowedModules: ['Accounts'] });
     const user = { id: 10 };
-    assert.strictEqual(await checkUserPermission(user, { module: 'Accounts' }, pool), false);
-    assert.strictEqual(await checkUserPermission(user, ['Accounts'], pool), false);
-    assert.strictEqual(await checkUserPermission(user, 12345, pool), false);
+    assert.strictEqual(await checkScreenPermission(user, { module: 'Accounts' }, pool), false);
+    assert.strictEqual(await checkScreenPermission(user, ['Accounts'], pool), false);
+    assert.strictEqual(await checkScreenPermission(user, 12345, pool), false);
   });
 
   // ---------------------------------------------------------------------------
@@ -448,26 +460,34 @@ function createMockPool({ allowedModules = [], shouldThrow = false, customerData
     assert.notStrictEqual(res.intent, 'FORBIDDEN', 'Authorized pending orders must not be denied');
   });
 
-  await runTest('4.3 Administrator access (is_super_user: true / ID 1, 21) preserved for all valid modules', async () => {
-    const pool = createMockPool({ allowedModules: [] }); // DB has zero entries for user 1
-    const adminUser = { id: 1, is_super_user: false };
+  await runTest('4.3 Superuser access (is_super_user: true) preserved across ERP screens', async () => {
+    const pool = createMockPool({ allowedModules: [] }); // DB has zero entries for superuser
     const superUser = { id: 99, is_super_user: true };
+    const screens = [
+      { menuIds: [5194], urls: ['reports/general-ledger'] },
+      { menuIds: [301], urls: ['sales/orders'] },
+      { menuIds: [401], urls: ['masters/items'] },
+      { menuIds: [110], urls: ['reports/trial-balance'] },
+      { menuIds: [501], urls: ['masters/employees'] }
+    ];
 
+    for (const scr of screens) {
+      assert.strictEqual(await checkScreenPermission(superUser, scr, pool), true, `Superuser must have access to ${scr.urls[0]}`);
+    }
     for (const mod of VALID_ERP_MODULES) {
-      assert.strictEqual(await checkUserPermission(adminUser, mod, pool), true, `Master Admin ID 1 must have access to ${mod}`);
-      assert.strictEqual(await checkUserPermission(superUser, mod, pool), true, `Superuser must have access to ${mod}`);
+      assert.strictEqual(await checkUserPermission(superUser, mod, pool), true, `Authenticated superuser must pass module check for ${mod}`);
     }
   });
 
-  await runTest('4.4 Normal user permissions strictly isolated per assigned modules', async () => {
+  await runTest('4.4 Normal user permissions strictly isolated per assigned screens', async () => {
     const inventoryUser = { id: 42, is_super_user: false };
     const invPool = createMockPool({ allowedModules: ['Inventory'] });
 
-    assert.strictEqual(await checkUserPermission(inventoryUser, 'Inventory', invPool), true);
-    assert.strictEqual(await checkUserPermission(inventoryUser, 'Accounts', invPool), false);
-    assert.strictEqual(await checkUserPermission(inventoryUser, 'Sales', invPool), false);
-    assert.strictEqual(await checkUserPermission(inventoryUser, 'Purchase', invPool), false);
-    assert.strictEqual(await checkUserPermission(inventoryUser, 'HR', invPool), false);
+    assert.strictEqual(await checkScreenPermission(inventoryUser, { menuIds: [401], urls: ['masters/items'] }, invPool), true);
+    assert.strictEqual(await checkScreenPermission(inventoryUser, { menuIds: [5194], urls: ['reports/general-ledger'] }, invPool), false);
+    assert.strictEqual(await checkScreenPermission(inventoryUser, { menuIds: [301], urls: ['sales/orders'] }, invPool), false);
+    assert.strictEqual(await checkScreenPermission(inventoryUser, { menuIds: [110], urls: ['reports/trial-balance'] }, invPool), false);
+    assert.strictEqual(await checkScreenPermission(inventoryUser, { menuIds: [501], urls: ['masters/employees'] }, invPool), false);
   });
 
   await runTest('4.5 Existing chatbot workflows: resolution of "my" context preserved', async () => {

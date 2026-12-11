@@ -38,14 +38,15 @@ function createMockTenantPool({ database = 'cprofit_db', allowedModules = [] } =
       const menuIds = [];
       const urls = [];
       return {
-        input(name, _type, val) {
+        input(name, typeOrVal, maybeVal) {
+          const val = arguments.length >= 3 ? maybeVal : typeOrVal;
           if (name === 'moduleSearch') {
             currentModule = String(val).replace(/%/g, '').toLowerCase();
           }
-          if (/^menuId\d+$/.test(name)) {
+          if (/^menuId_?\d+$/.test(name)) {
             menuIds.push(Number(val));
           }
-          if (/^url\d+$/.test(name)) {
+          if (/^(?:menuUrl_?|url)\d+$/.test(name)) {
             urls.push(String(val));
           }
           return this;
